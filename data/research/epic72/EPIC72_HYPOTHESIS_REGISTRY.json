@@ -1,0 +1,102 @@
+[
+  {
+    "id": "H5_M2_Positive_CLV",
+    "desc": "M2 Pure Opta achieves statistically positive Ratio CLV",
+    "raw_p": 6.790312546245403e-06,
+    "rank": 1,
+    "holm_critical_val": 0.005,
+    "holm_significant": true,
+    "bh_critical_val": 0.005,
+    "bh_significant": true
+  },
+  {
+    "id": "H10_M3_Positive_CLV",
+    "desc": "M3 Ensemble achieves positive Ratio CLV",
+    "raw_p": 0.004274733960172528,
+    "rank": 2,
+    "holm_critical_val": 0.005556,
+    "holm_significant": true,
+    "bh_critical_val": 0.01,
+    "bh_significant": true
+  },
+  {
+    "id": "H1_M2_vs_M0_Brier",
+    "desc": "M2 Pure Opta improves Brier score over M0 Market Prior",
+    "raw_p": 0.005247937158825905,
+    "rank": 3,
+    "holm_critical_val": 0.00625,
+    "holm_significant": true,
+    "bh_critical_val": 0.015,
+    "bh_significant": true
+  },
+  {
+    "id": "H2_M2_vs_M0_LogLoss",
+    "desc": "M2 Pure Opta improves LogLoss over M0 Market Prior",
+    "raw_p": 0.005926422015006253,
+    "rank": 4,
+    "holm_critical_val": 0.007143,
+    "holm_significant": true,
+    "bh_critical_val": 0.02,
+    "bh_significant": true
+  },
+  {
+    "id": "H8_M3_vs_M0_Brier",
+    "desc": "M3 Ensemble improves Brier score over M0 Market Prior",
+    "raw_p": 0.006617651823794732,
+    "rank": 5,
+    "holm_critical_val": 0.008333,
+    "holm_significant": true,
+    "bh_critical_val": 0.025,
+    "bh_significant": true
+  },
+  {
+    "id": "H7_M2_Beat_Close_50",
+    "desc": "M2 Beat Close rate exceeds 50% fair benchmark",
+    "raw_p": 0.039569744365349546,
+    "rank": 6,
+    "holm_critical_val": 0.01,
+    "holm_significant": false,
+    "bh_critical_val": 0.03,
+    "bh_significant": false
+  },
+  {
+    "id": "H9_M3_vs_M1_Brier",
+    "desc": "M3 Ensemble improves Brier score over M1 Model B",
+    "raw_p": 0.1003593239210341,
+    "rank": 7,
+    "holm_critical_val": 0.0125,
+    "holm_significant": false,
+    "bh_critical_val": 0.035,
+    "bh_significant": false
+  },
+  {
+    "id": "H3_M2_vs_M1_Brier",
+    "desc": "M2 Pure Opta improves Brier score over M1 Model B",
+    "raw_p": 0.10783005439895728,
+    "rank": 8,
+    "holm_critical_val": 0.016667,
+    "holm_significant": false,
+    "bh_critical_val": 0.04,
+    "bh_significant": false
+  },
+  {
+    "id": "H4_M2_vs_M1_LogLoss",
+    "desc": "M2 Pure Opta improves LogLoss over M1 Model B",
+    "raw_p": 0.11509313507962521,
+    "rank": 9,
+    "holm_critical_val": 0.025,
+    "holm_significant": false,
+    "bh_critical_val": 0.045,
+    "bh_significant": false
+  },
+  {
+    "id": "H6_M2_Permutation_CLV",
+    "desc": "M2 Ratio CLV exceeds permutation null distribution",
+    "raw_p": 0.2867132867132867,
+    "rank": 10,
+    "holm_critical_val": 0.05,
+    "holm_significant": false,
+    "bh_critical_val": 0.05,
+    "bh_significant": false
+  }
+]
