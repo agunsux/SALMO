@@ -1,0 +1,46 @@
+{
+  "canonical_research_v1.parquet": {
+    "sha256": "05ff8b3bf9dd407df06b28e70737b021521328bd370f30ce7ec47701acebb81a",
+    "bytes": 727502
+  },
+  "WALK_FORWARD_RESULTS_ENHANCED.csv": {
+    "sha256": "b58fd177570537b36f48021487f8367f8a63553a97c774d8a6d164f477fba3f9",
+    "bytes": 25020666
+  },
+  "FORMULA_VALIDATION_EXECUTIVE_REPORT.md": {
+    "sha256": "29fd224ba328b117563a5d504b614adff299f0bbce15c1fb7c2f8e349675d8cc",
+    "bytes": 10786
+  },
+  "FORMULA_FORENSIC_REPORT.md": {
+    "sha256": "9d90c67f6ee5ce5df2c7c5b7804343d41ace0a529dfde6740d09189c5bd4410c",
+    "bytes": 11010
+  },
+  "DATA_LEAKAGE_AUDIT.md": {
+    "sha256": "5771f6bb58c6a2e098902936cd061fc08696a6bd9458cc793624944d81b2eebb",
+    "bytes": 6787
+  },
+  "BASELINE_COMPARISON.md": {
+    "sha256": "ef51ba4e9c414c4268cb0ad3373757f874d8b081e18c99538f3e1c5a2affdbd4",
+    "bytes": 6041
+  },
+  "AH_BACKTEST_REPORT.md": {
+    "sha256": "4cfdef7cbe3d0223f93d5597001565bf33f7a3c9f0c0b097ed7d84cd9f083349",
+    "bytes": 5625
+  },
+  "OU_BACKTEST_REPORT.md": {
+    "sha256": "e91f2f2df68e5f9e2d30e7f1ab4b1fb4c9da4287c91e230576fef772d951c03a",
+    "bytes": 6049
+  },
+  "CLV_ANALYSIS.md": {
+    "sha256": "1ce72cd469df0ac9b4f0f067e21194498fe4ae989ff083de1b940d385306afb3",
+    "bytes": 5598
+  },
+  "CALIBRATION_REPORT.md": {
+    "sha256": "f5a26f125d107da666aae25b44ba7cf1b39bc7e7dfe29daa1229837101668bc6",
+    "bytes": 6008
+  },
+  "AH_EV_PRECISION_AUDIT.md": {
+    "sha256": "2cc33a7bcb4e0b75a732163cddd76636ca5a361137d7e767a786a5ce3a5d965b",
+    "bytes": 6177
+  }
+}
