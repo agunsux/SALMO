@@ -1,0 +1,6 @@
+arm,description,n_selections,mean_clv_pct,cluster_se,status
+Arm_A_ModelB_Frozen,Pre-registered Top-500 edge ranking using Frozen Model B,500,1.4159,0.2979,COMPUTED
+Arm_B_PureOpta_M2,Pre-registered Top-500 edge ranking using Pure Opta M2,500,1.4096,0.2921,COMPUTED
+Arm_C_Anchor_Only,"Anchor-only delta=0. Edge identically 0.0 across all 17,428 opps; expected CLV = universe mean",500,-0.0501,0.0821,COMPUTED
+Arm_D_M2_Permuted_Features,"Stored league/season constrained permuted feature runs (1,000 iterations)",1000,0.6797,0.0813,COMPUTED
+Arm_E_Random_Placebo,"Stored odds-matched random selection placebo (1,000 iterations)",1000,-0.0478,0.0078,COMPUTED
