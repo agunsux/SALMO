@@ -1,0 +1,142 @@
+[
+  {
+    "id": "H12_Odds_Matched_Placebo",
+    "desc": "M2 CLV exceeds odds-matched random selection placebo",
+    "raw_p": 0.0,
+    "rank": 1,
+    "holm_crit": 0.003571,
+    "holm_sig": true,
+    "bh_crit": 0.003571,
+    "bh_sig": true
+  },
+  {
+    "id": "H08_M2_Positive_CLV_10",
+    "desc": "M2 Pure Opta Ratio CLV > 0 at 1.0% edge threshold",
+    "raw_p": 1.5209921033765283e-07,
+    "rank": 2,
+    "holm_crit": 0.003846,
+    "holm_sig": true,
+    "bh_crit": 0.007143,
+    "bh_sig": true
+  },
+  {
+    "id": "H05_M2_Positive_CLV_15",
+    "desc": "M2 Pure Opta Ratio CLV > 0 at 1.5% edge threshold",
+    "raw_p": 8.575986427006299e-06,
+    "rank": 3,
+    "holm_crit": 0.004167,
+    "holm_sig": true,
+    "bh_crit": 0.010714,
+    "bh_sig": true
+  },
+  {
+    "id": "H09_M1_Positive_CLV_10",
+    "desc": "M1 Model B Ratio CLV > 0 at 1.0% edge threshold",
+    "raw_p": 7.635700065744544e-05,
+    "rank": 4,
+    "holm_crit": 0.004545,
+    "holm_sig": true,
+    "bh_crit": 0.014286,
+    "bh_sig": true
+  },
+  {
+    "id": "H01_M2_vs_M0_Brier",
+    "desc": "M2 Pure Opta improves Brier score over M0 Market Prior",
+    "raw_p": 0.004857787985437012,
+    "rank": 5,
+    "holm_crit": 0.005,
+    "holm_sig": true,
+    "bh_crit": 0.017857,
+    "bh_sig": true
+  },
+  {
+    "id": "H02_M2_vs_M0_LogLoss",
+    "desc": "M2 Pure Opta improves LogLoss over M0 Market Prior",
+    "raw_p": 0.005494875407103583,
+    "rank": 6,
+    "holm_crit": 0.005556,
+    "holm_sig": true,
+    "bh_crit": 0.021429,
+    "bh_sig": true
+  },
+  {
+    "id": "H11_CohortB_vs_CohortC",
+    "desc": "Cohort C (M2 unique) CLV > Cohort B (M1 unique) CLV at 1.0%",
+    "raw_p": 0.005618882148838988,
+    "rank": 7,
+    "holm_crit": 0.00625,
+    "holm_sig": true,
+    "bh_crit": 0.025,
+    "bh_sig": true
+  },
+  {
+    "id": "H06_M2_Beat_Close_15",
+    "desc": "M2 Beat Close rate > 50% at 1.5% edge threshold",
+    "raw_p": 0.030260280020471653,
+    "rank": 8,
+    "holm_crit": 0.007143,
+    "holm_sig": false,
+    "bh_crit": 0.028571,
+    "bh_sig": false
+  },
+  {
+    "id": "H10_Delta_CLV_Threshold_10",
+    "desc": "Delta CLV (M2 - M1) > 0 at 1.0% edge threshold",
+    "raw_p": 0.05019091187903002,
+    "rank": 9,
+    "holm_crit": 0.008333,
+    "holm_sig": false,
+    "bh_crit": 0.032143,
+    "bh_sig": false
+  },
+  {
+    "id": "H14_M3_vs_M1_Brier",
+    "desc": "M3 Ensemble improves Brier score over M1 Model B",
+    "raw_p": 0.1003593239210341,
+    "rank": 10,
+    "holm_crit": 0.01,
+    "holm_sig": false,
+    "bh_crit": 0.035714,
+    "bh_sig": false
+  },
+  {
+    "id": "H03_M2_vs_M1_Brier",
+    "desc": "M2 Pure Opta improves Brier score over M1 Model B",
+    "raw_p": 0.1201548106070327,
+    "rank": 11,
+    "holm_crit": 0.0125,
+    "holm_sig": false,
+    "bh_crit": 0.039286,
+    "bh_sig": false
+  },
+  {
+    "id": "H04_M2_vs_M1_LogLoss",
+    "desc": "M2 Pure Opta improves LogLoss over M1 Model B",
+    "raw_p": 0.1277110695361654,
+    "rank": 12,
+    "holm_crit": 0.016667,
+    "holm_sig": false,
+    "bh_crit": 0.042857,
+    "bh_sig": false
+  },
+  {
+    "id": "H13_Constrained_Permutation",
+    "desc": "M2 CLV exceeds league/season constrained permutation",
+    "raw_p": 0.328,
+    "rank": 13,
+    "holm_crit": 0.025,
+    "holm_sig": false,
+    "bh_crit": 0.046429,
+    "bh_sig": false
+  },
+  {
+    "id": "H07_Paired_Delta_CLV_Top500",
+    "desc": "Paired Delta CLV (M2 - M1) > 0 on Top 500 opportunities",
+    "raw_p": 0.9792,
+    "rank": 14,
+    "holm_crit": 0.05,
+    "holm_sig": false,
+    "bh_crit": 0.05,
+    "bh_sig": false
+  }
+]
