@@ -40,6 +40,10 @@ scratch/
 /data/external/football-data/
 /data/sync/
 /data/quota/
+data/dribble360_archive/
+/data/dribble360_archive/
+__pycache__/
+*.pyc
 
 .vercel
 .env*
