@@ -67,3 +67,17 @@ def test_dribble360_offline_query_capability():
     # Check that Opta shots on target can be aggregated cleanly offline
     agg = df[df["ontarget_scoring_att"].notna()]["ontarget_scoring_att"].mean()
     assert agg > 0.0, "Expected positive average shots on target"
+
+def test_handicaplab_independent_dataset_access():
+    hl_norm = Path(r"C:\Users\RYZEN\.antigravity-ide\HandicapLab\data\research\dribble360\normalized")
+    assert hl_norm.exists(), "HandicapLab normalized directory missing"
+    
+    df_hl_tm = pd.read_parquet(hl_norm / "team_matches_70651.parquet")
+    assert len(df_hl_tm) == 70651
+    assert len(df_hl_tm.columns) == 303
+    
+    df_hl_m = pd.read_parquet(hl_norm / "matches_44899.parquet")
+    assert len(df_hl_m) == 44899
+    
+    df_hl_t = pd.read_parquet(hl_norm / "teams_8035.parquet")
+    assert len(df_hl_t) == 8035
