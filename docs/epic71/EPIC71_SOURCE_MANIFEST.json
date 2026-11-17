@@ -1,0 +1,27 @@
+{
+  "audit_version": "1.0.0",
+  "epic": "EPIC 71",
+  "created_at_utc": "2026-11-17T18:32:27Z",
+  "salmo_location": "C:\\Users\\RYZEN\\.antigravity-ide\\SALMO\\data\\providers\\dribble360",
+  "drive_d_vault": "D:\\SALMO_Backups\\dribble360_vault_20261118",
+  "total_files": 19,
+  "total_bytes": 571664165,
+  "records": {
+    "unique_matches": 44899,
+    "unique_teams": 8035,
+    "total_team_match_rows": 70651,
+    "unique_team_match_observations": 70392,
+    "duplicate_team_match_observations": 259,
+    "duplicate_explanation": "259 records represent fixture updates or multi-feed ingestion with identical (team_id, match_id), resolved by keeping latest timestamp."
+  },
+  "seasons_verified": [
+    "2020/2021",
+    "2021/2022",
+    "2022/2023",
+    "2023/2024",
+    "2024/2025",
+    "2025/2026"
+  ],
+  "season_2019_2020_stub_excluded": true,
+  "hash_verification": "PASS (0 mismatches)"
+}
