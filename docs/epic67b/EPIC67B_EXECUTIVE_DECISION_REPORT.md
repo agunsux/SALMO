@@ -204,9 +204,10 @@ Comprehensive unit and integration test suites:
 
 ## 15. COMMIT HASH
 
-- Baseline Commit: `1818c7a37e830372ed17a62c2b23cd42079d3526`
+- Baseline Commit (EPIC 67A Freeze): `1818c7a37e830372ed17a62c2b23cd42079d3526`
+- EPIC 67B Implementation Commit: `31b77e1d3ca6c3050109987aa47c509a3eed0330`
 - Active Working Branch: `epic67b/market-anchored-model`
-- All research code, scripts, tests, and documentation are isolated on this branch.
+- All research code, scripts, tests, and documentation are committed and isolated on this branch. No merge into `main` and no production changes.
 
 ---
 
