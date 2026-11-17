@@ -1,0 +1,70 @@
+{
+  "season": "2026-2027",
+  "files": [
+    {
+      "div": "E0",
+      "league_id": "ENG-PL",
+      "league_name": "Premier League",
+      "country": "England",
+      "season": "2026-2027",
+      "raw_filename": "2026-2027_E0.csv",
+      "file_size_bytes": 49046,
+      "sha256": "D598A5F681E1A9A4ACF9DAD9FB203B68DA6F67E2D195678DBE99E95FBBA14593",
+      "fixture_rows": 100,
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
+      "downloaded_at_utc": "2026-11-17T16:45:25.504730+00:00"
+    },
+    {
+      "div": "SP1",
+      "league_id": "ESP-LALIGA",
+      "league_name": "La Liga",
+      "country": "Spain",
+      "season": "2026-2027",
+      "raw_filename": "2026-2027_SP1.csv",
+      "file_size_bytes": 56854,
+      "sha256": "B4C9A5CC1139F30DBD1026679C360DE4626CE97FE64AE62FF1FF8BA3AF0B7828",
+      "fixture_rows": 119,
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv",
+      "downloaded_at_utc": "2026-11-17T16:45:28.374564+00:00"
+    },
+    {
+      "div": "D1",
+      "league_id": "DEU-BUNDESLIGA",
+      "league_name": "Bundesliga",
+      "country": "Germany",
+      "season": "2026-2027",
+      "raw_filename": "2026-2027_D1.csv",
+      "file_size_bytes": 39030,
+      "sha256": "85B5FF5199866F452016473E927FF2431C05C7B2AE045B5EDD3B7F5BB5847D2A",
+      "fixture_rows": 81,
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/D1.csv",
+      "downloaded_at_utc": "2026-11-17T16:45:32.332202+00:00"
+    },
+    {
+      "div": "I1",
+      "league_id": "ITA-SERIEA",
+      "league_name": "Serie A",
+      "country": "Italy",
+      "season": "2026-2027",
+      "raw_filename": "2026-2027_I1.csv",
+      "file_size_bytes": 52274,
+      "sha256": "91F517FEDB41215A32E80FAA8F4EC44E26D970E557C6C120A664686DBC4D22F0",
+      "fixture_rows": 110,
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv",
+      "downloaded_at_utc": "2026-11-17T16:45:43.259678+00:00"
+    },
+    {
+      "div": "F1",
+      "league_id": "FRA-LIGUE1",
+      "league_name": "Ligue 1",
+      "country": "France",
+      "season": "2026-2027",
+      "raw_filename": "2026-2027_F1.csv",
+      "file_size_bytes": 43048,
+      "sha256": "351303E69FFD3E18A25AC6F06463929FAA3DB6B86ABBF2564709F3C5A9F92F31",
+      "fixture_rows": 90,
+      "source_url": "https://www.football-data.co.uk/mmz4281/2627/F1.csv",
+      "downloaded_at_utc": "2026-11-17T16:45:53.081331+00:00"
+    }
+  ]
+}
