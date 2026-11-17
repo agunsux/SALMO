@@ -1,0 +1,30 @@
+{
+  "dataset": "dribble360_matches",
+  "total_records": 44899,
+  "fields_count": 22,
+  "fields": {
+    "id": "str",
+    "coverage_level": "int",
+    "date": "str",
+    "description": "str",
+    "week": "int",
+    "status": "str",
+    "length_min": "NoneType",
+    "length_sec": "NoneType",
+    "second_half_start_min": "int",
+    "home_score": "int",
+    "away_score": "int",
+    "winner": "NoneType",
+    "attendance": "NoneType",
+    "venue_id": "str",
+    "season_id": "str",
+    "last_updated": "str",
+    "slug": "str",
+    "match_phase": "NoneType",
+    "home_et_score": "NoneType",
+    "away_et_score": "NoneType",
+    "home_penalties": "NoneType",
+    "away_penalties": "NoneType"
+  },
+  "description": "Historical matches catalog with scores, dates, status, and venue/season IDs."
+}

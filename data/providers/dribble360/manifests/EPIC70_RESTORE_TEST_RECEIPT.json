@@ -1,0 +1,102 @@
+{
+  "timestamp_utc": "2026-11-17T18:32:43Z",
+  "parquet_integrity": [
+    {
+      "location": "SALMO",
+      "file": "matches_44899.parquet",
+      "rows": 44899,
+      "cols": 22,
+      "status": "PASS"
+    },
+    {
+      "location": "Drive_D",
+      "file": "matches_44899.parquet",
+      "rows": 44899,
+      "cols": 22,
+      "status": "PASS"
+    },
+    {
+      "location": "SALMO",
+      "file": "teams_8035.parquet",
+      "rows": 8035,
+      "cols": 11,
+      "status": "PASS"
+    },
+    {
+      "location": "Drive_D",
+      "file": "teams_8035.parquet",
+      "rows": 8035,
+      "cols": 11,
+      "status": "PASS"
+    },
+    {
+      "location": "SALMO",
+      "file": "team_matches_70651.parquet",
+      "rows": 70651,
+      "cols": 303,
+      "status": "PASS"
+    },
+    {
+      "location": "Drive_D",
+      "file": "team_matches_70651.parquet",
+      "rows": 70651,
+      "cols": 303,
+      "status": "PASS"
+    }
+  ],
+  "jsonl_integrity": [
+    {
+      "location": "SALMO",
+      "file": "raw/matches/matches_master_44899.jsonl",
+      "records": 44899,
+      "status": "PASS"
+    },
+    {
+      "location": "Drive_D",
+      "file": "raw/matches/matches_master_44899.jsonl",
+      "records": 44899,
+      "status": "PASS"
+    },
+    {
+      "location": "SALMO",
+      "file": "raw/matches/matches_catalog_44302.jsonl",
+      "records": 44302,
+      "status": "PASS"
+    },
+    {
+      "location": "Drive_D",
+      "file": "raw/matches/matches_catalog_44302.jsonl",
+      "records": 44302,
+      "status": "PASS"
+    },
+    {
+      "location": "SALMO",
+      "file": "raw/teams/teams_8035.jsonl",
+      "records": 8035,
+      "status": "PASS"
+    },
+    {
+      "location": "Drive_D",
+      "file": "raw/teams/teams_8035.jsonl",
+      "records": 8035,
+      "status": "PASS"
+    },
+    {
+      "location": "SALMO",
+      "file": "raw/team_matches/team_matches_2025_2026.jsonl",
+      "records": 11916,
+      "status": "PASS"
+    },
+    {
+      "location": "Drive_D",
+      "file": "raw/team_matches/team_matches_2025_2026.jsonl",
+      "records": 11916,
+      "status": "PASS"
+    }
+  ],
+  "checksum_verification": [],
+  "offline_query_test": {},
+  "network_calls_detected": 0,
+  "credentials_required": false,
+  "status": "PASS"
+}

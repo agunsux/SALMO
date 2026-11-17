@@ -47,3 +47,8 @@ __pycache__/
 
 .vercel
 .env*
+
+# Dribble360 raw and normalized large binary/JSONL datasets (backed up locally and to Drive D:)
+/data/providers/dribble360/raw/
+/data/providers/dribble360/normalized/
+
