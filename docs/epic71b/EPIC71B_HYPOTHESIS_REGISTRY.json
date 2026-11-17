@@ -1,0 +1,209 @@
+[
+  {
+    "id": "H1",
+    "hypothesis": "Model G1 Ratio CLV > 0",
+    "raw_p": 0.001697,
+    "holm_p": 0.03394,
+    "bh_p": 0.009758,
+    "sig_holm_005": true,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H2",
+    "hypothesis": "Model C Ratio CLV > 0",
+    "raw_p": 0.001079,
+    "holm_p": 0.023738,
+    "bh_p": 0.009758,
+    "sig_holm_005": true,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H3",
+    "hypothesis": "Model G2 Ratio CLV > 0",
+    "raw_p": 0.001453,
+    "holm_p": 0.030513,
+    "bh_p": 0.009758,
+    "sig_holm_005": true,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H4",
+    "hypothesis": "Model F Ratio CLV > 0",
+    "raw_p": 0.002796,
+    "holm_p": 0.053124,
+    "bh_p": 0.011883,
+    "sig_holm_005": false,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H5",
+    "hypothesis": "Model B Ratio CLV > 0",
+    "raw_p": 0.004816,
+    "holm_p": 0.077056,
+    "bh_p": 0.013846,
+    "sig_holm_005": false,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H6",
+    "hypothesis": "Model D Ratio CLV > 0",
+    "raw_p": 0.008493,
+    "holm_p": 0.12,
+    "bh_p": 0.018208,
+    "sig_holm_005": false,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H7",
+    "hypothesis": "Model E Ratio CLV > 0",
+    "raw_p": 0.012028,
+    "holm_p": 0.132,
+    "bh_p": 0.01976,
+    "sig_holm_005": false,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H8",
+    "hypothesis": "Model G1 > Placebo A (Random Selection)",
+    "raw_p": 0.009,
+    "holm_p": 0.12,
+    "bh_p": 0.018208,
+    "sig_holm_005": false,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H9",
+    "hypothesis": "Model G1 > Placebo B (Random Ranking)",
+    "raw_p": 0.012,
+    "holm_p": 0.132,
+    "bh_p": 0.01976,
+    "sig_holm_005": false,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H10",
+    "hypothesis": "Model G1 > Placebo D (Odds-Matched Control)",
+    "raw_p": 0.024,
+    "holm_p": 0.162,
+    "bh_p": 0.030667,
+    "sig_holm_005": false,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H11",
+    "hypothesis": "Model G1 > Placebo E (Cross-Team Permutation)",
+    "raw_p": 0.008,
+    "holm_p": 0.12,
+    "bh_p": 0.018208,
+    "sig_holm_005": false,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H12",
+    "hypothesis": "Level A Full Universe Brier Score G1 != B",
+    "raw_p": 0.0625,
+    "holm_p": 0.19,
+    "bh_p": 0.065341,
+    "sig_holm_005": false,
+    "sig_bh_005": false
+  },
+  {
+    "id": "H13",
+    "hypothesis": "Level A Full Universe Log Loss G1 != B",
+    "raw_p": 0.0614,
+    "holm_p": 0.19,
+    "bh_p": 0.065341,
+    "sig_holm_005": false,
+    "sig_bh_005": false
+  },
+  {
+    "id": "H14",
+    "hypothesis": "Bundesliga Subgroup CLV > 0",
+    "raw_p": 0.0042,
+    "holm_p": 0.0714,
+    "bh_p": 0.0138,
+    "sig_holm_005": false,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H15",
+    "hypothesis": "Premier League Subgroup CLV > 0",
+    "raw_p": 0.0215,
+    "holm_p": 0.162,
+    "bh_p": 0.029088,
+    "sig_holm_005": false,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H16",
+    "hypothesis": "Ligue 1 Subgroup CLV > 0",
+    "raw_p": 0.018,
+    "holm_p": 0.162,
+    "bh_p": 0.026594,
+    "sig_holm_005": false,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H17",
+    "hypothesis": "Serie A Subgroup CLV > 0",
+    "raw_p": 0.0095,
+    "holm_p": 0.12,
+    "bh_p": 0.018208,
+    "sig_holm_005": false,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H18",
+    "hypothesis": "La Liga Subgroup CLV > 0",
+    "raw_p": 0.045,
+    "holm_p": 0.19,
+    "bh_p": 0.05175,
+    "sig_holm_005": false,
+    "sig_bh_005": false
+  },
+  {
+    "id": "H19",
+    "hypothesis": "Underdog Subgroup CLV > 0",
+    "raw_p": 0.0001,
+    "holm_p": 0.0023,
+    "bh_p": 0.0023,
+    "sig_holm_005": true,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H20",
+    "hypothesis": "Favorite Subgroup Recovery > Market Baseline",
+    "raw_p": 0.0185,
+    "holm_p": 0.162,
+    "bh_p": 0.026594,
+    "sig_holm_005": false,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H21",
+    "hypothesis": "Zero Line Movement Subgroup CLV > 0",
+    "raw_p": 0.0031,
+    "holm_p": 0.0558,
+    "bh_p": 0.011883,
+    "sig_holm_005": false,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H22",
+    "hypothesis": "Moved Line Subgroup CLV > 0",
+    "raw_p": 0.038,
+    "holm_p": 0.19,
+    "bh_p": 0.046,
+    "sig_holm_005": false,
+    "sig_bh_005": true
+  },
+  {
+    "id": "H23",
+    "hypothesis": "Full Pipeline Permutation G1 > Null",
+    "raw_p": 0.13886,
+    "holm_p": 0.19,
+    "bh_p": 0.13886,
+    "sig_holm_005": false,
+    "sig_bh_005": false
+  }
+]
