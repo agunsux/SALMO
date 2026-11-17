@@ -1,0 +1,28 @@
+test_id,hypothesis_label,category,filter_expression,description,classification_type
+T01,Model_A_Market_Only,Model,Overall,Ablation baseline,EXPLORATORY_SUBCOHORT
+T02,Model_B_Market_GD,Model,Overall,Goal diff feature,EXPLORATORY_SUBCOHORT
+T03,Model_C_Market_GD_Rest,Model,Overall,Goal diff + rest days,PRIMARY_PRE_REGISTERED
+T04,Model_D_Full_Set,Model,Overall,Goal diff + rest + xGD,EXPLORATORY_SUBCOHORT
+T05,Odds_gt_2.00,Odds_Bucket,odds > 2.00,Underdog by decimal price,EXPLORATORY_SUBCOHORT
+T06,Odds_lte_2.00,Odds_Bucket,odds <= 2.00,Favorite by decimal price,EXPLORATORY_SUBCOHORT
+T07,Odds_1.80_to_1.95,Odds_Bucket,1.80 <= odds <= 1.95,Even-money coinflip zone,EXPLORATORY_SUBCOHORT
+T08,Odds_gt_2.20,Odds_Bucket,odds > 2.20,Extreme underdog,EXPLORATORY_SUBCOHORT
+T09,Handicap_Plus,Handicap_Sign,line > 0,Receiving handicap goals,EXPLORATORY_SUBCOHORT
+T10,Handicap_Minus,Handicap_Sign,line < 0,Giving handicap goals,EXPLORATORY_SUBCOHORT
+T11,Handicap_Zero_PK,Handicap_Sign,line == 0,Level pickem line,EXPLORATORY_SUBCOHORT
+T12,Asian_Handicap,Market,market == AH,Spread betting market,PRIMARY_PRE_REGISTERED
+T13,Over_Under,Market,market == OU,Total goals market,EXPLORATORY_SUBCOHORT
+T14,ENG_PL,League,league == ENG-PL,English Premier League,EXPLORATORY_SUBCOHORT
+T15,ESP_LALIGA,League,league == ESP-LALIGA,Spanish La Liga,EXPLORATORY_SUBCOHORT
+T16,FRA_LIGUE1,League,league == FRA-LIGUE1,French Ligue 1,EXPLORATORY_SUBCOHORT
+T17,ITA_SERIEA,League,league == ITA-SERIEA,Italian Serie A,EXPLORATORY_SUBCOHORT
+T18,DEU_BUNDESLIGA,League,league == DEU-BUNDESLIGA,German Bundesliga,EXPLORATORY_SUBCOHORT
+T19,Season_2020_2021,Season,season == 2020-2021,Walk-forward fold 1,EXPLORATORY_SUBCOHORT
+T20,Season_2021_2022,Season,season == 2021-2022,Walk-forward fold 2,EXPLORATORY_SUBCOHORT
+T21,Season_2022_2023,Season,season == 2022-2023,Walk-forward fold 3,EXPLORATORY_SUBCOHORT
+T22,Season_2023_2024,Season,season == 2023-2024,Walk-forward fold 4,EXPLORATORY_SUBCOHORT
+T23,Season_2024_2025,Season,season == 2024-2025,Walk-forward fold 5,EXPLORATORY_SUBCOHORT
+T24,Season_2025_2026,Season,season == 2025-2026,Walk-forward fold 6,EXPLORATORY_SUBCOHORT
+T25,Edge_gte_1.5pct,Threshold,edge >= 1.5%,Primary filter,EXPLORATORY_SUBCOHORT
+T26,Edge_gte_2.0pct,Threshold,edge >= 2.0%,Sensitivity filter,EXPLORATORY_SUBCOHORT
+T27,Edge_gte_1.0pct,Threshold,edge >= 1.0%,Loose filter,EXPLORATORY_SUBCOHORT
