@@ -1,0 +1,4 @@
+simulation_test,trials,mean_clv_primary_ratio_pct,mean_clv_sensitivity_odds_pct,mean_flat_roi_pct,ci_95_clv_primary,ci_95_clv_odds,empirical_p_value_clv_primary,empirical_p_value_clv_odds
+Observed_Model_C_Performance,1,2.38,-0.16,9.37,OBSERVED,OBSERVED,,
+Coin_Flip_Same_715_Fixtures,10000,0.36,-2.1,-1.95,"[-0.64%, 1.40%]","[-3.08%, -1.10%]",0.0001,0.0001
+Random_715_Draws_Eligible_Universe,10000,0.21,-2.59,-2.7,"[-0.58%, 1.01%]","[-3.35%, -1.82%]",0.0,0.0

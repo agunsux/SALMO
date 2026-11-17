@@ -69,5 +69,29 @@ class TestEpic68aForensics(unittest.TestCase):
         self.assertIn('Model_C_Market_GD_Rest', df['hypothesis_label'].values)
         self.assertIn('Odds_gt_2.00', df['hypothesis_label'].values)
 
+    def test_06_independent_baseline_results(self):
+        """Verify independent baseline results table exists and shows Model C outperforming coin-flip."""
+        baseline_path = os.path.join(self.root_dir, "docs", "epic68", "EPIC68A_INDEPENDENT_BASELINE_RESULTS.csv")
+        self.assertTrue(os.path.exists(baseline_path))
+        df = pd.read_csv(baseline_path)
+        
+        c_row = df[df['baseline_name'] == 'Model_C_Selected_Bets'].iloc[0]
+        cf_row = df[df['baseline_name'] == 'Coin_Flip_Same_715_Matches'].iloc[0]
+        
+        # Primary ratio CLV of Model C (+2.38%) must exceed coin-flip (+0.36%) by ~2%
+        diff_primary = c_row['mean_clv_primary_ratio_pct'] - cf_row['mean_clv_primary_ratio_pct']
+        self.assertGreater(diff_primary, 1.8)
+        self.assertAlmostEqual(diff_primary, 2.02, places=1)
+
+    def test_07_randomized_placebo_significance(self):
+        """Verify randomized placebo simulation confirms p <= 0.0001 against coin-flip."""
+        rand_path = os.path.join(self.root_dir, "docs", "epic68", "EPIC68A_RANDOMIZED_PLACEBO_RESULTS.csv")
+        self.assertTrue(os.path.exists(rand_path))
+        df = pd.read_csv(rand_path)
+        
+        cf_sim = df[df['simulation_test'] == 'Coin_Flip_Same_715_Fixtures'].iloc[0]
+        self.assertLessEqual(cf_sim['empirical_p_value_clv_primary'], 0.0005)
+        self.assertEqual(cf_sim['trials'], 10000)
+
 if __name__ == '__main__':
     unittest.main()

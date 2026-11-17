@@ -1,0 +1,7 @@
+baseline_name,baseline_category,sample_size_n,mean_clv_primary_ratio_pct,mean_clv_sensitivity_odds_pct,beat_close_primary_pct,beat_close_odds_pct,realized_flat_roi_pct,total_profit_units
+Model_C_Selected_Bets,MODEL_SELECTION,715,2.38,-0.16,57.76,44.34,9.37,66.97
+Opposite_Side_Same_Match,DIRECTIONAL_DIAGNOSTIC,715,-1.66,-4.05,41.26,32.31,-13.3,-95.13
+Coin_Flip_Same_715_Matches,INDEPENDENT_MATCHED_BASELINE,715,0.36,-2.1,50.0,35.0,-1.97,-14.08
+Non_Selected_Candidates_Pool,REJECTED_CANDIDATE_POOL,38657,0.17,-2.63,49.3,33.47,-2.94,-1138.28
+All_Candidate_Market_Universe,UNIVERSE_BASELINE,39372,0.21,-2.59,49.45,33.66,-2.72,-1071.31
+All_Handicap_Plus_Universe,UNCONDITIONAL_HEURISTIC,28329,0.0,-2.97,49.07,31.4,-2.98,-844.26
