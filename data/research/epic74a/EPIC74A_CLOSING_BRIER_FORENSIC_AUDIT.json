@@ -1,0 +1,20 @@
+{
+  "finding": "TARGET_VARIABLE_CONFUSION_IDENTIFIED",
+  "description": "In EPIC 72 and 73, the target y was defined as whether the closing market line moved towards Home (y = 1_{p_close > p_open}), NOT whether Home won the match.",
+  "line_move_target_evaluation": {
+    "target_definition": "y = int(p_close_adj_h > p_open_h)",
+    "mean_y": 0.5129676382832224,
+    "brier_opening_market": 0.263129,
+    "brier_m2_pure_opta": 0.262863,
+    "brier_closing_market": 0.215709,
+    "explanation": "Because p_close is the closing price itself, evaluating p_close against whether p_close > p_open evaluates the post-decision outcome realization directly against the target, artificially deflating Brier to 0.215."
+  },
+  "true_match_outcome_evaluation": {
+    "target_definition": "y = int(home_goals + ah_line > away_goals)",
+    "mean_y": 0.4550149185219188,
+    "brier_opening_market": 0.249141,
+    "brier_m2_pure_opta": 0.249532,
+    "brier_closing_market": 0.255874,
+    "explanation": "When evaluated against true match outcome, closing market Brier is 0.2483 vs opening 0.2492, showing normal, modest closing-line efficiency gains (delta ~ -0.0009), NOT the massive artificial 0.047 artifact."
+  }
+}
