@@ -1,10 +1,10 @@
 # EPIC 74 — PRE-REGISTRATION PROTOCOL (PREREG)
 ## Market-Anchored Edge Discovery & Microstructure Execution Audit
 
-**Protocol Version:** 1.1.0 (Statistically Revised Pre-Registration)  
+**Protocol Version:** 1.1.1 (Final Pre-Execution Statistical Protocol)  
 **Registered Date:** 2026-11-19  
 **Repository:** SALMO  
-**Base Commit:** `6d776c5`  
+**Base Commit:** `8d88466`  
 **Execution Branch:** `epic74b/market-anchored-edge-discovery`  
 **Target Milestone:** EPIC 74B / 74C / 74D  
 **Author / Role:** Principal Statistician, Football Market Microstructure  
@@ -112,7 +112,7 @@ Settlement rules:
   - Half-Loss: $-0.5$
 
 #### Settlement Unit Test Protocol
-Before Stage 1 runs, `test_ah_settlement_grid` must verify `getAHReturn` across all integer goal differences $D \in [-6, +6]$ for all standard lines from $-3.0$ to $+3.0$ in steps of $0.25$ (25 lines $\times$ 13 goal differences $\times$ 2 sides = 650 cases).
+`test_ah_settlement_grid` verifies `getAHReturn` across all integer goal differences $D \in [-6, +6]$ for all standard lines from $-3.0$ to $+3.0$ in steps of $0.25$ (25 lines $\times$ 13 goal differences $\times$ 2 sides = 650 cases).
 
 ### 1.3 Effective Sample Size ($n_{\text{effective}}$)
 Pushes and half-ball settlements carry reduced information content. Every evaluation table must report both nominal $n$ and effective sample size $n_{\text{effective}}$:
@@ -131,9 +131,7 @@ $$n_{\text{effective}} = \sum_{i=1}^n w_i, \quad w_i = \begin{cases}
    - All exclusions are logged in `reports/epic74/EXCLUDED_FIXTURES.csv` with match ID, date, teams, and explicit reason (`MISSING_PINNACLE_OPEN`, `MISSING_PINNACLE_CLOSE`). No synthetic imputation or proxy interpolation is permitted.
 4. **Handling of Non-Identical Lines ($\Delta L = L_{\text{close}} - L_{\text{open}} \neq 0$):**
    - For primary scoring on $D$: The goal difference $D = H - A$ is an intrinsic match property independent of any betting line. Both model and market are evaluated on their predicted distribution $P(D)$.
-   - For CLV execution analysis (EPIC 74C):
-     - **Same-Line Cohort:** Restricted to fixtures where $L_{\text{open}} = L_{\text{close}}$ ($62.83\%$ of matches).
-     - **Line-Adjusted CLV:** On fixtures where $L_{\text{open}} \neq L_{\text{close}}$ ($37.17\%$ of matches), the opening line is re-priced against closing probabilities derived from the closing market-implied $D$-distribution. Both same-line and line-adjusted CLV must be reported side by side.
+   - For execution analysis: Line movement statistics (e.g. preliminary estimates of ~63% identical and ~37% moved) must be empirically measured and verified in Stage 0. Same-line execution and line-adjusted execution are evaluated strictly via the expected return settlement framework defined in Section 2.2.
 5. **Zero Lookahead Guarantee:**
    - Invariant: $\max(t_{\text{feature}, i}) < T_{\text{open}, i}$ for $100\%$ of observations.
    - Closing lines, closing odds, and line movement direction indicators are strictly barred from feature sets.
@@ -163,18 +161,33 @@ $$n_{\text{effective}} = \sum_{i=1}^n w_i, \quad w_i = \begin{cases}
    - **$\Delta \text{Score} > 0 \iff$ Market has lower loss than Model (Market Outperforms Model).**
    - The alternative hypotheses $\mathbb{E}[\Delta \text{Score}] < 0$ in $H_3, H_4, H_5$ are therefore mathematically consistent with model outperformance.
 
-### 2.2 Secondary Metric: Closing Line Value (CLV)
-For execution scenarios on identical handicap lines:
-$$\text{CLV}_i = \ln\left( \frac{\text{odds}_{\text{taken}, i}}{\text{odds}_{\text{fair\_close}, i}} \right)$$
-where $\text{odds}_{\text{fair\_close}}$ is de-vigged using the primary Shin method.
+### 2.2 Execution Metrics: Distinguishing Diagnostic Ratio from Net Economic CLV
 
-When lines move ($\Delta L \neq 0$):
-$$\text{CLV}_{\text{adj}, i} = \ln\left( \frac{P_{\text{fair\_close}}( \text{cover } L_{\text{taken}} )}{P_{\text{implied\_taken}}( \text{cover } L_{\text{taken}} )} \right)$$
-derived strictly from the market-implied $D$-distribution at closing.
+In Asian Handicap markets where lines move ($\Delta L \neq 0$), a simple log-ratio of probabilities does not equal financial expected value because it ignores push mass, half-win/half-loss payoffs, and transaction frictions. We formally define and separate these two concepts:
+
+#### 1. Diagnostic Probability Ratio (DPR — Distributional Metric Only)
+$$\text{DPR}_i = \ln\left( \frac{P_{\text{fair\_close}}( \text{cover } L_{\text{taken}} )}{P_{\text{implied\_taken}}( \text{cover } L_{\text{taken}} )} \right)$$
+*Specification:* $\text{DPR}$ is explicitly designated as a **secondary diagnostic metric**. It measures probability drift on the taken line, but is **NOT** a financial return metric and cannot be labeled as Net CLV.
+
+#### 2. Expected Return at Close ($\mathbb{E}_{\text{close}}[\text{Return}_i]$) via Full Settlement Expectation
+For any bet taken at line $L_{\text{taken}}$, side $S_{\text{taken}} \in \{+1, -1\}$, and odds $\text{odds}_{\text{taken}}$, its true expected return evaluated under the closing market-implied goal difference distribution $P_{\text{close}}(D)$ is:
+$$\mathbb{E}_{\text{close}}[\text{Return}_i] = \sum_{k=-6}^6 P_{\text{close}}(D = k) \cdot \text{getAHReturn}(k, L_{\text{taken}, i}, S_{\text{taken}, i}, \text{odds}_{\text{taken}, i})$$
+where `getAHReturn` evaluates the exact payoff:
+- Pushes ($k + L = 0$): $\text{Return} = 0.0$ (stake refunded).
+- Half-wins / Half-losses: $+0.5 \cdot (\text{odds} - 1.0)$ and $-0.50$.
+- Full-wins / Full-losses: $+(\text{odds} - 1.0)$ and $-1.0$.
+
+#### 3. Net Economic CLV ($\text{Net-CLV}_i$)
+$$\text{Net-CLV}_i = \mathbb{E}_{\text{close}}[\text{Return}_i] - c_{\text{trans}, i} - c_{\text{slip}, i}$$
+where:
+- $c_{\text{trans}, i}$ represents bookmaker transaction friction (margin, commission, exchange fees).
+- $c_{\text{slip}, i}$ represents execution slippage and stake-limit penalties.
+- On identical lines ($L_{\text{open}} = L_{\text{close}}$), for half-ball lines without pushes, $\text{Net-CLV}$ converges to $\ln(\text{odds}_{\text{taken}} / \text{odds}_{\text{fair\_close}}) - c_{\text{trans}}$.
+- On moved lines ($\Delta L \neq 0$) or lines with push mass, **$\text{Net-CLV}_i$ derived from the discrete settlement expectation is the sole legally recognized execution metric**.
 
 ---
 
-## 3. Inference Standards, Clustering & Dimensional Power Analysis
+## 3. Inference Standards & Simulation-Based Power Analysis
 
 ### 3.1 Unit of Statistical Independence
 Matches occurring on the same calendar date / game round within the same league share common environmental, scheduling, and market liquidity conditions.
@@ -183,102 +196,124 @@ Matches occurring on the same calendar date / game round within the same league 
 - **Confidence Intervals:** 95% block-bootstrap confidence intervals ($N = 1.000$ resamples; block = weekly cohort).
 - **Hypothesis Testing:** Diebold-Mariano test on paired differentials with Heteroskedasticity and Autocorrelation Consistent (HAC) covariance estimator.
 
-### 3.2 Pre-Registered Hypothesis Family ($K = 8$)
+### 3.2 Pre-Registered Hypothesis Family ($K = 8$) & Tail Directionality
 To control Family-Wise Error Rate (FWER), the family of confirmatory hypotheses is strictly bounded. The denominator for Holm step-down adjustment is fixed at **$K = 8$**.
 
-| ID | Domain | Null Hypothesis $H_0$ | Alternative Hypothesis $H_1$ | Test Statistic |
-| :--- | :--- | :--- | :--- | :--- |
-| **$H_1$** | Market Calibration | Closing market logit calibration slope is perfectly efficient: $\beta = 1.0$ | Systematic closing over/under-confidence: $\beta \neq 1.0$ | Wald $z$-test with date-clustered SE |
-| **$H_2$** | Market Inefficiency | Opening market has zero favorite-longshot bias across AH spread buckets: $\Delta \beta = 0$ | Systematic bias in specific line tiers ($|L| \le 0.25$ vs $|L| \ge 1.25$): $\Delta \beta \neq 0$ | Wald $z$-test with date-clustered SE |
-| **$H_3$** | Model Predictive Alpha | Fundamental Opta residual model does not beat opening market LogScore on $D$: $\mathbb{E}[\Delta \text{LogScore}] \ge 0$ | Fundamental model has higher predictive information on $D$: $\mathbb{E}[\Delta \text{LogScore}] < 0$ | Paired DM test with HAC SE (one-tailed) |
-| **$H_4$** | Model Predictive Alpha | Fundamental Opta residual model does not beat opening market RPS on $D$: $\mathbb{E}[\Delta \text{RPS}] \ge 0$ | Fundamental model has lower ordinal error on $D$: $\mathbb{E}[\Delta \text{RPS}] < 0$ | Paired DM test with HAC SE (one-tailed) |
-| **$H_5$** | Model vs Close Alpha | Fundamental Opta residual model does not beat closing market LogScore on $D$: $\mathbb{E}[\Delta \text{LogScore}_{\text{close}}] \ge 0$ | Fundamental model outperforms closing Pinnacle information: $\mathbb{E}[\Delta \text{LogScore}_{\text{close}}] < 0$ | Paired DM test with HAC SE (one-tailed) |
-| **$H_6$** | Execution Alpha (S2) | Taking Best Available Open Price (Max) yields zero net CLV vs Pinnacle Close: $\mathbb{E}[\text{CLV}_{S2}] \le 0$ | Line-shopping at opening captures positive net CLV: $\mathbb{E}[\text{CLV}_{S2}] > 0$ | Clustered $t$-test / Block-Bootstrap (one-tailed) |
-| **$H_7$** | Execution Alpha (S3) | Taking Soft-Book (Bet365) Open Price yields zero net CLV vs Pinnacle Close: $\mathbb{E}[\text{CLV}_{S3}] \le 0$ | Soft-book pricing latency provides positive net CLV: $\mathbb{E}[\text{CLV}_{S3}] > 0$ | Clustered $t$-test / Block-Bootstrap (one-tailed) |
-| **$H_8$** | Directional Alpha | Information at $T_{\text{open}}$ cannot predict closing line direction: $\mathbb{E}[\text{CLV}_{\text{move}}] \le 0$ | Early information predicts market movement direction yielding positive CLV: $\mathbb{E}[\text{CLV}_{\text{move}}] > 0$ | Clustered $t$-test / Block-Bootstrap (one-tailed) |
+| ID | Domain | Test Type | Null Hypothesis $H_0$ | Alternative Hypothesis $H_1$ | Test Statistic & Significance Boundary |
+| :--- | :--- | :---: | :--- | :--- | :--- |
+| **$H_1$** | Market Calibration | Two-Tailed | Closing market logit calibration slope is perfectly efficient: $\beta = 1.0$ | Systematic closing over/under-confidence: $\beta \neq 1.0$ | Wald $z$-test with date-clustered SE; critical $|z| > z_{1 - \alpha_j/2}$ |
+| **$H_2$** | Market Inefficiency | Two-Tailed | Opening market has zero favorite-longshot bias across AH spread buckets: $\Delta \beta = 0$ | Systematic bias in specific line tiers: $\Delta \beta \neq 0$ | Wald $z$-test with date-clustered SE; critical $|z| > z_{1 - \alpha_j/2}$ |
+| **$H_3$** | Model Predictive Alpha | One-Tailed | Fundamental Opta residual model does not beat opening market LogScore on $D$: $\mathbb{E}[\Delta \text{LogScore}] \ge 0$ | Fundamental model has higher predictive information on $D$: $\mathbb{E}[\Delta \text{LogScore}] < 0$ | Paired DM test with HAC SE; critical $z < -z_{1 - \alpha_j}$ |
+| **$H_4$** | Model Predictive Alpha | One-Tailed | Fundamental Opta residual model does not beat opening market RPS on $D$: $\mathbb{E}[\Delta \text{RPS}] \ge 0$ | Fundamental model has lower ordinal error on $D$: $\mathbb{E}[\Delta \text{RPS}] < 0$ | Paired DM test with HAC SE; critical $z < -z_{1 - \alpha_j}$ |
+| **$H_5$** | Model vs Close Alpha | One-Tailed | Fundamental Opta residual model does not beat closing market LogScore on $D$: $\mathbb{E}[\Delta \text{LogScore}_{\text{close}}] \ge 0$ | Fundamental model outperforms closing Pinnacle information: $\mathbb{E}[\Delta \text{LogScore}_{\text{close}}] < 0$ | Paired DM test with HAC SE; critical $z < -z_{1 - \alpha_j}$ |
+| **$H_6$** | Execution Alpha (S2) | One-Tailed | Taking Best Available Open Price (Max) yields zero net CLV vs Pinnacle Close: $\mathbb{E}[\text{Net-CLV}_{S2}] \le 0$ | Line-shopping at opening captures positive net CLV: $\mathbb{E}[\text{Net-CLV}_{S2}] > 0$ | Clustered $t$-test / Block-Bootstrap; critical $t > t_{1 - \alpha_j}$ |
+| **$H_7$** | Execution Alpha (S3) | One-Tailed | Taking Soft-Book (Bet365) Open Price yields zero net CLV vs Pinnacle Close: $\mathbb{E}[\text{Net-CLV}_{S3}] \le 0$ | Soft-book pricing latency provides positive net CLV: $\mathbb{E}[\text{Net-CLV}_{S3}] > 0$ | Clustered $t$-test / Block-Bootstrap; critical $t > t_{1 - \alpha_j}$ |
+| **$H_8$** | Directional Alpha | One-Tailed | Information at $T_{\text{open}}$ cannot predict closing line direction: $\mathbb{E}[\text{Net-CLV}_{\text{move}}] \le 0$ | Early information predicts market movement direction yielding positive Net-CLV: $\mathbb{E}[\text{Net-CLV}_{\text{move}}] > 0$ | Clustered $t$-test / Block-Bootstrap; critical $t > t_{1 - \alpha_j}$ |
 
-*Multiple Testing Control:* Both raw $p$-values and adjusted $p$-values via the **Holm step-down procedure** will be reported. Any hypothesis not listed above is exploratory and cannot be used to justify a transition to live or paper operations.
+#### Multiple Testing Control Protocol:
+1. Sort raw $p$-values in ascending order: $p_{(1)} \le p_{(2)} \le \dots \le p_{(8)}$.
+2. At step $j \in \{1, \dots, 8\}$, evaluate hypothesis $H_{(j)}$:
+   - If $H_{(j)}$ is Two-Tailed ($H_1, H_2$): adjusted threshold is $\alpha_j = \frac{\alpha}{K - j + 1}$. Reject if $p_{(j)} \le \alpha_j$.
+   - If $H_{(j)}$ is One-Tailed ($H_3 - H_8$): evaluate one-sided $p_{(j)}$ against directional threshold $\alpha_j = \frac{\alpha}{K - j + 1}$. Reject if $p_{(j)} \le \alpha_j$ and effect direction matches $H_1$.
+3. Proceed sequentially; halt at the first non-rejected hypothesis (Holm step-down).
 
-### 3.3 Power Analysis & Minimum Detectable Effect (MDE) Specification
+### 3.3 Simulation-Based Statistical Power Protocol
 
-#### Dimensional Formulation
-$\text{MDE}_{80\%}$ is an **effect size**, not a sample count. It represents the smallest true effect size that can be detected with $80\%$ statistical power ($\beta = 0.20$) at the two-tailed (or adjusted one-tailed) significance level $\alpha / K$:
-$$\text{MDE}_{80\%} = (z_{1 - \alpha / (2K)} + z_{0.80}) \cdot \hat{\sigma}_{\Delta} \cdot \sqrt{\frac{1 + (\bar{m}_{\text{effective}} - 1)\hat{\rho}_{\text{date}}}{n_{\text{effective}}}}$$
-where:
-- $n_{\text{effective}}$ is the effective sample size accounting for pushes and half-ball settlements.
-- $\hat{\sigma}_{\Delta} = \sqrt{\widehat{\text{Var}}(\Delta_i)}$ is the sample standard deviation of the paired differential.
-- $\bar{m}_{\text{effective}}$ is the average effective observations per cluster (`match_date`).
-- $\hat{\rho}_{\text{date}}$ is the intra-cluster correlation across match dates.
-- For $\alpha = 0.05$ and $K = 8$: $z_{1 - \alpha/(2K)} \approx 2.734$, $z_{0.80} \approx 0.842$.
+#### Limitations of Analytical Approximations
+Simple analytical design-effect formulas ($\text{VIF} = 1 + (\bar{m}-1)\hat{\rho}$) assume equal cluster sizes and homogeneous intra-cluster correlations, which do not hold across irregular football fixture schedules. Therefore, **analytical MDE formulas are treated strictly as initial heuristics and cannot be used to declare guaranteed 80% power**.
+
+#### Mandatory Date-Clustered Simulation Protocol
+Before confirmatory testing, statistical power must be empirically verified via block-simulation:
+1. **Cluster Resampling:** Weekly match-date blocks are resampled with replacement, preserving exact scheduling density and cross-match correlation.
+2. **Synthetic Effect Injection:** The pre-registered minimum economically meaningful effect size ($\delta_{\text{econ}}$) is added to the simulated distribution.
+3. **Multi-Testing Execution:** For each simulation run ($M \ge 1.000$ iterations), all $K = 8$ hypotheses are tested simultaneously with the full Holm step-down procedure applied.
+4. **Empirical Power Metric:** Power for hypothesis $H_k$ is the empirical fraction of simulation runs where $H_k$ is rejected at the Holm-adjusted threshold:
+   $$\widehat{\text{Power}}(H_k) = \frac{1}{M} \sum_{m=1}^M \mathbf{1}_{\{p_{k, m} \le \alpha_{\text{Holm}, m}\}}$$
 
 #### Pre-Registered Minimum Economically Meaningful Effect ($\delta_{\text{econ}}$)
-Before observing results, the threshold for what constitutes an economically meaningful effect is formally locked:
-1. **For Net CLV (Hypotheses $H_6, H_7, H_8$):**
-   $$\delta_{\text{econ}} = +0.0050 \quad (+0.50\% \text{ net CLV})$$
-   (An edge smaller than $0.50\%$ is consumed by execution slippage, latency, and bookmaker stake restrictions).
-2. **For Ranked Probability Score (Hypothesis $H_4$):**
-   $$\delta_{\text{econ}} = 0.0020 \quad (\Delta \text{RPS} = -0.0020)$$
-3. **For Discrete LogScore (Hypotheses $H_3, H_5$):**
-   $$\delta_{\text{econ}} = 0.0030 \quad (\Delta \text{LogScore} = -0.0030)$$
+- **Net CLV (Hypotheses $H_6, H_7, H_8$):** $\delta_{\text{econ}} = +0.0050 \quad (+0.50\% \text{ net CLV})$.
+- **Ranked Probability Score (Hypothesis $H_4$):** $\delta_{\text{econ}} = 0.0020 \quad (\Delta \text{RPS} = -0.0020)$.
+- **Discrete LogScore (Hypotheses $H_3, H_5$):** $\delta_{\text{econ}} = 0.0030 \quad (\Delta \text{LogScore} = -0.0030)$.
 
-#### Mandatory Power Decision Rule
-- If $\text{MDE}_{80\%} > \delta_{\text{econ}}$, the test is formally designated as **`UNDERPOWERED`**.
-- An `UNDERPOWERED` test cannot be claimed as proof that no edge exists, nor can it support a claim of edge.
-- If a test is underpowered, the report must state: *"The test had insufficient power to detect an economically meaningful effect of size $\delta_{\text{econ}}$ given the available $n_{\text{effective}}$ and clustering structure."*
+#### Power Classification Rule
+- If $\widehat{\text{Power}}(H_k) \ge 80\%$, the test is classified as **`ADEQUATELY_POWERED`**.
+- If $\widehat{\text{Power}}(H_k) < 80\%$, the test is classified as **`UNDERPOWERED`**.
+- An `UNDERPOWERED` test cannot support a claim of edge, nor can a non-rejection be interpreted as definitive proof of zero edge.
 
 ---
 
-## 4. Chronological Splits & Data Embargo
+## 4. Chronological Partitions & Auditable Historical Access Records
 
-To eliminate all possibility of lookahead bias, temporal overlap, and data leakage, splits are strictly chronological:
+### 4.1 Truthful Partition Classification (No False "Virgin" Labels)
+Seasons 2021/22 through 2025/26 were included in the exploratory walk-forward cohort of EPIC 72/73 (8,714 matches). Therefore, **labeling 2025/26 as "never-touched" or "virgin out-of-sample" is factually invalid and scientifically misleading**.
+
+The dataset partitions are classified based on their **actual historical access records**:
 
 ```
 2019/20               2022/23     2023/24       2024/25     2025/26        2026/27
-[==== TRAIN WINDOW ============] [== EMBARGO ==] [== VAL ==] [== TEST ==] [== HOLDOUT ==]
-     4 seasons (~6,668 matches)     (14 days)    2 seasons    1 season      Strictly Locked
-                                                (~3,476 m)   (~1,740 m)     (0 bytes read)
+[==== TRAIN WINDOW ============] [== EMBARGO ==] [== VAL ==] [== REPLICATION ==] [== PRISTINE HOLDOUT ==]
+     4 seasons (~6,668 matches)     (14 days)    1 season       2 seasons           Strictly Locked
+   Historical Model Development                 (~1,727 m)     (~3,489 matches)      0 bytes read/peeked
+                                                Validation   Quasi-OOS Replication   SOLE PRISTINE HOLDOUT
 ```
 
-1. **Train Window:** Seasons 2019/20 through 2022/23 ($n \approx 6.668$ matches).
-2. **Embargo Gap:** 14-day chronological buffer between training and validation to prevent rolling feature / schedule overlap leakage.
-3. **Validation Window:** Seasons 2023/24 through 2024/25 ($n \approx 3.476$ matches). Used exclusively for hyperparameter tuning, shrinkage weight selection, and bet-selection threshold freezing.
-4. **Never-Touched Test Window:** Season 2025/26 ($n \approx 1.740$ matches). Sealed until hyperparameters and thresholds are committed.
-5. **Holdout Window:** Season 2026/27. Completely excluded and preserved in cold storage.
+1. **Historical Training Partition:** Seasons 2019/20 through 2022/23 ($n \approx 6.668$ matches). Used for base parameter estimation.
+2. **Embargo Buffer:** 14 calendar days between training and validation.
+3. **Validation Partition:** Season 2023/24 ($n \approx 1.727$ matches). Used for hyperparameter tuning, shrinkage weight selection, and bet selection threshold calibration.
+4. **Quasi-Out-of-Sample Replication Partition:** Seasons 2024/25 and 2025/26 ($n \approx 3.489$ matches).
+   - *Classification:* **`RETROSPECTIVE_REPLICATION_BLOCK`**.
+   - *Rule:* This partition was observed in previous aggregate studies. It serves as a rigorous walk-forward replication block, but results on this block must be reported with the explicit caveat that it is not virgin out-of-sample data.
+5. **Sole Pristine Out-of-Sample Holdout:** Season 2026/27 (`data/research/holdout_2026_2027/`).
+   - *Classification:* **`PRISTINE_VIRGIN_HOLDOUT`**.
+   - *Invariant:* Strictly **UNTOUCHED** (0 bytes read). Only unlocked if paper trading is formally authorized by Juragan and Claude.
+
+### 4.2 Cross-Partition Deduplication
+Deterministic match hashes ($\text{date} + \text{home\_team\_id} + \text{away\_team\_id}$) will be cross-checked across partitions. Any fixture appearing in multiple partitions due to rescheduled fixtures is isolated to its actual kickoff date.
 
 ---
 
-## 5. Mandatory Leakage Defense Battery
+## 5. Comprehensive 7-Tier Leakage Defense Battery
 
-Before any model or execution finding is presented in Stage 1 or Stage 2, it must pass all four automated safety barriers:
+Before any model or execution finding is admitted to confirmatory testing, it must clear all seven automated safety barriers:
 
-1. **Shuffle-Label Test:** Target labels $D$ are randomly permuted. The model's score must completely collapse to market-level or worse. Any residual predictive power indicates feature or target leakage.
-2. **Time-Shift Test:** All feature vectors are shifted forward by $+1$ match-day ($t + 1$). The model's performance must substantially degrade.
-3. **Feature Timestamp Audit:** For 100% of rows, the maximum feature timestamp must be strictly prior to the market snapshot timestamp:
-   $$\max(t_{\text{feature}}) < t_{\text{snapshot}}$$
-4. **Circuit Breaker on Anomalous Edge:** Any LogScore improvement over the closing market exceeding **$0.0050$** triggers an automatic freeze and mandatory forensic audit for hidden lookahead before reporting.
+1. **Feature Timestamp Audit:** For 100% of rows, the maximum feature timestamp must precede the market snapshot timestamp:
+   $$\max(t_{\text{feature}, i}) < T_{\text{open}, i}$$
+2. **Rolling-Window Target Leakage:** All rolling form, xG, and defensive metrics must truncate strictly at match $t-1$. No in-progress match statistics or same-day concurrent match results may enter the feature calculation.
+3. **Cross-Partition Duplicate Isolation:** Deterministic fixture hashing guarantees zero record overlap between Training, Validation, and Replication partitions.
+4. **Team Identity Leakage Invariant:** Categorical team variables must not be target-encoded with seasonal point totals, final standings, or end-of-season outcomes.
+5. **Hyperparameter Selection Isolation:** Shrinkage weights, ridge penalties, and EV thresholds are calibrated strictly on Training + Validation. The Replication partition is evaluated in a single forward pass without parameter adjustments.
+6. **Shuffle-Label & Time-Shift Tests:**
+   - Shuffling $D$ labels must collapse model performance to market baseline or worse.
+   - Shifting feature vectors forward by $+1$ match-day ($t+1$) must substantially degrade predictive performance.
+7. **Circuit Breaker on Anomalous Alpha:** Any LogScore improvement over the closing market exceeding **$0.0050$** triggers an automatic freeze and mandatory forensic audit for hidden lookahead before reporting.
 
 ---
 
-## 6. Pre-Registered Kill & Go Criteria
+## 6. Pre-Registered Decision Framework & Kill Criteria
 
-The final decision gates for the research initiative are fixed ex-ante:
+To avoid premature termination from single-metric anomalies while strictly preventing post-hoc hypothesis expansion, we define a coherent, multi-dimensional decision matrix:
 
-### 6.1 Terminal Kill / No-Go Criteria
-The project permanently terminates research on predictive modeling and enters formal pivot if **EITHER** of the following conditions is met:
-1. **Predictive Alpha Failure (EPIC 74B):**
-   The 95% date-clustered confidence interval of paired score differences ($\Delta \text{LogScore}$ or $\Delta \text{RPS}$) between the fundamental model and the opening market includes zero after Holm step-down correction.
-2. **Execution Alpha Failure (EPIC 74C):**
-   The 95% date-clustered confidence interval for net CLV in the most realistic execution scenario (Scenario S3: Soft-book open vs Pinnacle close) includes zero or is negative after accounting for transaction costs and line movement.
+### 6.1 Classification of Outcomes
+Every research milestone will be classified into one of four mutually exclusive states:
+1. **Predictive Superiority Confirmed:** At least one of $\{H_3, H_4\}$ rejects $H_0$ under Holm step-down correction, with no contradictory degradation on the alternate scoring rule, AND simulated power $\ge 80\%$.
+2. **Execution Alpha Confirmed:** At least one of $\{H_6, H_7, H_8\}$ yields $\text{Net-CLV} > 0$ with 95% date-clustered CI strictly excluding zero after transaction frictions, AND simulated power $\ge 80\%$.
+3. **Inconclusive / Underpowered:** Empirical simulated power $< 80\%$ for $\delta_{\text{econ}}$. The test cannot support a Go decision, nor does it prove that no edge exists.
+4. **Definitive Failure / No Edge:** The hypothesis is adequately powered ($\ge 80\%$), but the point estimate is non-positive or the CI crosses zero.
+
+### 6.2 Terminal Kill Criteria (`NO_EDGE_FOUND`)
+Predictive modeling research permanently concludes and pivots if **BOTH** of the following conditions are met:
+1. **Predictive Alpha Failure:** Neither $H_3$ nor $H_4$ rejects the null after Holm step-down correction on the Replication partition; **AND**
+2. **Execution Alpha Failure:** None of $\{H_6, H_7, H_8\}$ achieves $\text{Net-CLV} > 0$ with 95% date-clustered CI excluding zero.
 
 *Mandated Action on Kill:* Deliver final forensic report, formally document `NO_EDGE_FOUND`, and pivot resources toward:
 - (a) Automated line-shopping and latency execution tooling;
 - (b) Data infrastructure and public verification ledger;
 - (c) Immediate cessation of exploratory predictive model fitting.
 
-### 6.2 Conditional Go Criteria (Prerequisite for Paper Trading Proposal)
+### 6.3 Conditional Go Criteria (Prerequisite for Paper Trading Proposal)
 A transition to paper trading design may **ONLY** be proposed if **ALL** of the following conditions are simultaneously satisfied:
-1. **Statistically Significant Net CLV:** Net CLV $> 0$ with 95% date-clustered CI strictly excluding zero on both the Validation window and the never-touched Test window.
-2. **Multi-League Robustness:** Edge is confirmed with positive point estimates in at least two independent league cohorts (e.g., Premier League and La Liga).
-3. **Leakage Battery Clearance:** 100% pass across all 4 automated leakage checks.
+1. **Statistically Significant Net CLV:** $\text{Net-CLV} > 0$ with 95% date-clustered CI strictly excluding zero on the Replication partition after exact settlement expectation and transaction friction.
+2. **Multi-League Robustness:** Edge is confirmed with positive point estimates in at least two independent league cohorts.
+3. **Leakage Battery Clearance:** 100% pass across all 7 automated leakage checks.
 4. **De-Vigging Invariance:** Edge survives with positive point estimates across all three de-vigging models (Proportional, Shin, Power).
-5. **Statistical Power Adequacy:** $\text{MDE}_{80\%} \le \delta_{\text{econ}}$ on the effective sample size $n_{\text{effective}}$, guaranteeing $\ge 80\%$ statistical power to detect the pre-registered minimum economically meaningful effect.
+5. **Simulation-Based Power Adequacy:** Empirical simulated power $\widehat{\text{Power}} \ge 80\%$ under $\delta_{\text{econ}}$ on the effective sample size $n_{\text{effective}}$.
