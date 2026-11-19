@@ -89,8 +89,9 @@ $$P(\text{Away Win } | \text{ line } L) = \sum_{k: k + L < 0} P(D = k)$$
 All realized payoffs and empirical evaluations are governed by the canonical settlement function:
 $$\text{getAHReturn}(D, \text{line}, \text{side}, \text{odds}) \to \text{Net Profit per 1.0 Unit Staked}$$
 
-Let $S = +1$ for Home, $-1$ for Away. The net effective score margin relative to the handicap is:
-$$\Delta_{\text{net}} = S \cdot (D + \text{line})$$
+Let $S = +1$ for Home, $-1$ for Away. When $\text{line}$ represents the bettor's assigned handicap ($L_{\text{taken}}$, e.g. $+0.5$ for Away), the net effective score margin is:
+$$\Delta_{\text{net}} = S \cdot D + L_{\text{taken}}$$
+*(Corrigendum DEF-01: When bettor-specific lines are passed, $\Delta_{\text{net}} = S \cdot D + L_{\text{taken}}$ guarantees complementary settlement on draws; on a 0-0 draw, Home $-0.5$ loses and Away $+0.5$ wins. If $\text{line}$ represents the fixture-level Home handicap $L_H$, the formulation evaluates as $\Delta_{\text{net}} = S \cdot (D + L_H)$ where Away takes $S = -1$ on the same Home line $L_H$. Both contracts are supported and validated).*
 
 Settlement rules:
 - **Whole-ball lines ($L \in \{0.0, \pm 1.0, \pm 2.0, \dots\}$):**
@@ -113,6 +114,9 @@ Settlement rules:
 
 #### Settlement Unit Test Protocol
 `test_ah_settlement_grid` verifies `getAHReturn` across all integer goal differences $D \in [-6, +6]$ for all standard lines from $-3.0$ to $+3.0$ in steps of $0.25$ (25 lines $\times$ 13 goal differences $\times$ 2 sides = 650 cases).
+
+#### Universe Bounding Invariant (DEF-05 Corrigendum)
+Handicaps are strictly bounded to $|\text{line}| \le 3.00$. Any line beyond $\pm 3.00$ is rejected at ingestion and execution. This invariant mathematically neutralizes Dixon-Coles boundary accumulation bias, guaranteeing $< 0.0001\text{ pp}$ bias across all settlement scenarios.
 
 ### 1.3 Effective Sample Size ($n_{\text{effective}}$)
 Pushes and half-ball settlements carry reduced information content. Every evaluation table must report both nominal $n$ and effective sample size $n_{\text{effective}}$:

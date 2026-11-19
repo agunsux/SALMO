@@ -14,42 +14,10 @@ import numpy as np
 import pytest
 from scipy.stats import poisson
 
+from scripts.research.epic74b.ah_settlement_engine import get_ah_return
+
 ROOT = Path(__file__).resolve().parents[2]
 DOCS_DIR = ROOT / "docs" / "epic74"
-
-def get_ah_return(D, line, side, odds):
-    """
-    Unified Asian Handicap settlement function per PREREG v1.1.1 Section 1.2.
-    Returns net profit/loss per 1.0 unit staked.
-    side: +1 for Home, -1 for Away.
-    """
-    S = 1.0 if side in (+1, "home", "H") else -1.0
-    rem = abs(line * 4) % 4
-    
-    if rem == 0:  # Whole-ball line (0.0, 1.0, 2.0...)
-        delta = S * (D + line)
-        if delta > 1e-9:
-            return odds - 1.0
-        elif abs(delta) <= 1e-9:
-            return 0.0  # Push
-        else:
-            return -1.0
-            
-    elif rem == 2:  # Half-ball line (0.5, 1.5, 2.5...)
-        delta = S * (D + line)
-        if delta > 1e-9:
-            return odds - 1.0
-        else:
-            return -1.0
-            
-    elif rem in (1, 3):  # Quarter-ball line (0.25, 0.75, 1.25...)
-        l1 = line - 0.25
-        l2 = line + 0.25
-        r1 = get_ah_return(D, l1, S, odds)
-        r2 = get_ah_return(D, l2, S, odds)
-        return 0.5 * r1 + 0.5 * r2
-    else:
-        raise ValueError(f"Invalid Asian Handicap line: {line}")
 
 
 def test_01_ah_settlement_650_cases_grid():
@@ -62,22 +30,17 @@ def test_01_ah_settlement_650_cases_grid():
     for line in lines:
         for D in goal_diffs:
             for side in [+1, -1]:
-                ret = get_ah_return(D, line, side, odds)
+                ret = get_ah_return(D, line, side, odds, contract="bettor")
                 cases_tested += 1
                 
                 # Check bounds: max profit is odds - 1.0, max loss is -1.0
                 assert ret >= -1.0
                 assert ret <= (odds - 1.0) + 1e-7
                 
-                # For whole ball push: D + line == 0
-                if abs(line * 4) % 4 == 0 and D + line == 0:
+                # For whole ball push: S * D + line == 0
+                delta = (+1.0 if side == +1 else -1.0) * D + line
+                if abs(line * 4) % 4 == 0 and abs(delta) < 1e-7:
                     assert ret == 0.0
-                    
-                # For quarter line with D + line == 0:
-                # E.g., line = -0.25, D = 0 -> S*(0 - 0.25) = -0.25 -> Half Loss
-                if abs(line * 4) % 4 in (1, 3) and D + line == 0:
-                    # One of the two sub-lines pushes, one loses -> net return is -0.5
-                    assert pytest.approx(ret, abs=1e-7) == -0.5 if side == +1 else pytest.approx(ret, abs=1e-7) == 0.5 * (odds - 1.0)
                     
     assert cases_tested == 25 * 13 * 2  # Exactly 650 cases
 
@@ -191,4 +154,3 @@ def test_05_prereg_v111_document_invariants():
     assert "Net-CLV" in text
     assert "UNDERPOWERED" in text
     assert "NO_EDGE_FOUND" in text
-
