@@ -29,6 +29,10 @@ import numpy as np
 from scipy import stats
 from sklearn.linear_model import Ridge, RidgeCV
 
+from scripts.research.epic74b.multiple_testing_engine import (
+    compute_holm_step_down
+)
+
 def logit(p):
     p = np.clip(p, 1e-6, 1.0 - 1e-6)
     return np.log(p / (1.0 - p))
@@ -269,22 +273,24 @@ def run_phase_f():
     hypotheses.sort(key=lambda x: x["raw_p"])
     m_tests = len(hypotheses)
 
+    # DEF-02 Remediation: Enforce strict Holm step-down with halting rule R = min{j: p_(j) > alpha_j}
+    step_down_results = compute_holm_step_down(hypotheses, alpha=0.05, family_size_k=m_tests)
+    step_down_map = {item["id"]: item for item in step_down_results}
+
     for i, h in enumerate(hypotheses):
         rank = i + 1
-        # Holm-Bonferroni: alpha / (m - rank + 1)
-        holm_crit = 0.05 / (m_tests - rank + 1)
-        holm_sig = h["raw_p"] <= holm_crit
+        res = step_down_map[h["id"]]
         # Benjamini-Hochberg: (rank / m) * q
         bh_crit = (rank / m_tests) * 0.05
         bh_sig = h["raw_p"] <= bh_crit
 
         h["rank"] = rank
-        h["holm_critical_val"] = float(round(holm_crit, 6))
-        h["holm_significant"] = bool(holm_sig)
+        h["holm_critical_val"] = float(round(res["adjusted_critical_threshold"], 6))
+        h["holm_significant"] = bool(res["rejected"])
         h["bh_critical_val"] = float(round(bh_crit, 6))
         h["bh_significant"] = bool(bh_sig)
 
-        print(f"  [{rank:2d}/{m_tests}] {h['id']:22s} | raw_p={h['raw_p']:.6e} | Holm sig={holm_sig} | BH sig={bh_sig}")
+        print(f"  [{rank:2d}/{m_tests}] {h['id']:22s} | raw_p={h['raw_p']:.6e} | Holm sig={h['holm_significant']} | BH sig={bh_sig}")
 
     with open(out_data_dir / "EPIC72_HYPOTHESIS_REGISTRY.json", "w", encoding="utf-8") as f:
         json.dump(hypotheses, f, indent=2)

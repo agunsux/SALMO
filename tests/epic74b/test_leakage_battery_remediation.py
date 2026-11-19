@@ -159,3 +159,55 @@ def test_08_defect_injection_layer_7_circuit_breaker():
     ok, msg = check_layer_7_circuit_breaker_alpha(delta_logloss)
     assert ok is False
     assert "Check 7 TRIGGERED (FREEZE)" in msg
+
+
+def test_09_layer_4_fails_closed_on_missing_columns():
+    """LEAK-01: Verify that Layer 4 fails closed when target encoding columns are absent."""
+    df = create_clean_synthetic_fixtures()
+    df_missing = df.drop(columns=["team_strength_encoded", "season_final_points"])
+    
+    # By default (allow_missing=False), missing columns must fail closed
+    ok, msg = check_layer_4_team_identity_target_encoding(df_missing, allow_missing=False)
+    assert ok is False
+    assert "Schema Defect" in msg
+    assert "LEAK-01" in msg
+
+
+def test_10_layer_4_suspicious_alias_rejection():
+    """LEAK-01: Verify that unvalidated suspicious columns trigger failure even if allow_missing=True."""
+    df = create_clean_synthetic_fixtures()
+    df_suspicious = df.drop(columns=["team_strength_encoded", "season_final_points"])
+    df_suspicious["unvalidated_season_points_leak"] = 42.0
+    
+    ok, msg = check_layer_4_team_identity_target_encoding(df_suspicious, allow_missing=True)
+    assert ok is False
+    assert "Unvalidated suspicious target encoding columns" in msg
+
+
+def test_11_layer_1_timezone_awareness_and_normalization():
+    """Verify Layer 1 compares mixed timezone-aware and naive timestamps without error."""
+    df = create_clean_synthetic_fixtures()
+    # Make t_open UTC-aware and max_feature_time naive string
+    df["t_open"] = pd.to_datetime(df["t_open"]).dt.tz_localize("UTC")
+    df["max_feature_time"] = df["max_feature_time"].astype(str)
+    
+    ok, msg = check_layer_1_feature_timestamp(df)
+    assert ok is True
+    assert "100% of 50 rows satisfy max(t_feature) < T_open" in msg
+
+
+def test_12_empty_dataframes_fail_closed_across_checks():
+    """Verify that passing empty dataframes triggers fail-closed response across battery."""
+    empty_df = pd.DataFrame()
+    
+    ok1, msg1 = check_layer_1_feature_timestamp(empty_df)
+    assert ok1 is False
+    assert "fails closed" in msg1
+    
+    ok2, msg2 = check_layer_2_rolling_target_truncation(empty_df)
+    assert ok2 is False
+    assert "fails closed" in msg2
+    
+    ok4, msg4 = check_layer_4_team_identity_target_encoding(empty_df)
+    assert ok4 is False
+    assert "fails closed" in msg4

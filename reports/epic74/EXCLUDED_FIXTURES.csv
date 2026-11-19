@@ -1,0 +1,15 @@
+match_id,match_date,home_team,away_team,ah_opening_line,ah_closing_line,exclusion_reason
+ENG-PL|2019-2020|2019-10-26|manchester-city|aston-villa,2019-10-26,Manchester City,Aston Villa,-3.0,-3.25,CLOSE_AH_EXCEEDS_3.0: -3.25
+ENG-PL|2019-2020|2020-07-26|manchester-city|norwich-city,2020-07-26,Manchester City,Norwich City,-3.0,-3.75,CLOSE_AH_EXCEEDS_3.0: -3.75
+ESP-LALIGA|2016-2017|2016-10-29|fc-barcelona|granada,2016-10-29,FC Barcelona,Granada,-3.5,,OPEN_AH_EXCEEDS_3.0: -3.5
+ESP-LALIGA|2016-2017|2016-11-26|real-madrid|sp-gijon,2016-11-26,Real Madrid,Sp Gijon,-3.25,,OPEN_AH_EXCEEDS_3.0: -3.25
+ESP-LALIGA|2016-2017|2017-04-26|fc-barcelona|ca-osasuna,2017-04-26,FC Barcelona,CA Osasuna,-3.5,,OPEN_AH_EXCEEDS_3.0: -3.5
+ESP-LALIGA|2016-2017|2017-05-21|fc-barcelona|eibar,2017-05-21,FC Barcelona,Eibar,-3.25,,OPEN_AH_EXCEEDS_3.0: -3.25
+ESP-LALIGA|2017-2018|2018-01-07|fc-barcelona|levante,2018-01-07,FC Barcelona,Levante,-3.25,,OPEN_AH_EXCEEDS_3.0: -3.25
+DEU-BUNDESLIGA|2016-2017|2017-05-06|bayern-munich|sv-darmstadt-98,2017-05-06,Bayern Munich,SV Darmstadt 98,-3.25,,OPEN_AH_EXCEEDS_3.0: -3.25
+DEU-BUNDESLIGA|2018-2019|2019-05-04|bayern-munich|hannover,2019-05-04,Bayern Munich,Hannover,-3.5,,OPEN_AH_EXCEEDS_3.0: -3.5
+DEU-BUNDESLIGA|2021-2022|2021-09-18|bayern-munich|vfl-bochum,2021-09-18,Bayern Munich,VfL Bochum,-3.0,-3.25,CLOSE_AH_EXCEEDS_3.0: -3.25
+DEU-BUNDESLIGA|2024-2025|2025-02-01|bayern-munich|holstein-kiel,2025-02-01,Bayern Munich,Holstein Kiel,-3.25,-3.5,OPEN_AH_EXCEEDS_3.0: -3.25; CLOSE_AH_EXCEEDS_3.0: -3.5
+FRA-LIGUE1|2017-2018|2017-11-29|paris-saint-germain|troyes,2017-11-29,Paris Saint-Germain,Troyes,-3.25,,OPEN_AH_EXCEEDS_3.0: -3.25
+FRA-LIGUE1|2020-2021|2020-10-24|paris-saint-germain|dijon,2020-10-24,Paris Saint-Germain,Dijon,-3.25,-2.75,OPEN_AH_EXCEEDS_3.0: -3.25
+FRA-LIGUE1|2022-2023|2022-08-13|paris-saint-germain|montpellier-hsc,2022-08-13,Paris Saint-Germain,Montpellier HSC,-2.75,-3.25,CLOSE_AH_EXCEEDS_3.0: -3.25

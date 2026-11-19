@@ -20,6 +20,15 @@ import numpy as np
 from scipy import stats
 from sklearn.linear_model import Ridge
 
+from scripts.research.epic74b.ah_settlement_engine import (
+    get_ah_return,
+    validate_ah_line,
+    MAX_AH_LINE
+)
+from scripts.research.epic74b.multiple_testing_engine import (
+    compute_holm_step_down
+)
+
 def logit(p):
     p = np.clip(p, 1e-6, 1.0 - 1e-6)
     return np.log(p / (1.0 - p))
@@ -28,18 +37,17 @@ def sigmoid(x):
     return 1.0 / (1.0 + np.exp(-x))
 
 def calculate_ah_settlement(hg, ag, line, pick_side):
-    diff = hg - ag
-    eff_diff = (diff + line) if pick_side == "HOME" else (-diff - line)
-    if eff_diff >= 0.5:
-        return 1.0
-    elif eff_diff == 0.25:
-        return 0.5
-    elif eff_diff == 0.0:
-        return 0.0
-    elif eff_diff == -0.25:
-        return -0.5
-    else:
-        return -1.0
+    """
+    Canonical AH settlement delegating to scripts.research.epic74b.ah_settlement_engine.
+    Enforces universe bounds and dual-contract score margin.
+    """
+    return get_ah_return(
+        D=int(hg - ag),
+        line=line,
+        side=pick_side,
+        odds=2.0,
+        contract="fixture_home"
+    )
 
 def run_pipeline():
     print("=" * 80)
@@ -211,10 +219,17 @@ def run_pipeline():
                 o_open = r["ah_open_home"] if side == "HOME" else r["ah_open_away"]
                 o_close = r["ah_close_home"] if side == "HOME" else r["ah_close_away"]
                 line = r["ah_open_line"]
+                if abs(line) > MAX_AH_LINE:
+                    continue  # DEF-05: Bound enforcement |line| <= 3.00
                 clv = (o_open / o_close) - 1.0
                 bc = int(o_close < o_open)
-                settle = calculate_ah_settlement(r["home_goals"], r["away_goals"], line, side)
-                pnl = settle * (o_open - 1.0) if settle > 0 else (settle if settle < 0 else 0.0)
+                pnl = get_ah_return(
+                    D=int(r["home_goals"] - r["away_goals"]),
+                    line=line,
+                    side=side,
+                    odds=o_open,
+                    contract="fixture_home"
+                )
 
                 sel_b = (p_b - p_mkt >= th)
                 sel_opt = (p_opt - p_mkt >= th)
@@ -565,13 +580,17 @@ def run_pipeline():
     hypo_family.sort(key=lambda x: x["raw_p"])
     m_tot = len(hypo_family)
 
+    # DEF-02 Remediation: Enforce strict Holm step-down with halting rule R = min{j: p_(j) > alpha_j}
+    step_down_results = compute_holm_step_down(hypo_family, alpha=0.05, family_size_k=m_tot)
+    step_down_map = {item["id"]: item for item in step_down_results}
+
     for i, h in enumerate(hypo_family):
         rank = i + 1
-        holm_crit = 0.05 / (m_tot - rank + 1)
+        res = step_down_map[h["id"]]
         bh_crit = (rank / m_tot) * 0.05
         h["rank"] = rank
-        h["holm_crit"] = float(round(holm_crit, 6))
-        h["holm_sig"] = bool(h["raw_p"] <= holm_crit)
+        h["holm_crit"] = float(round(res["adjusted_critical_threshold"], 6))
+        h["holm_sig"] = bool(res["rejected"])
         h["bh_crit"] = float(round(bh_crit, 6))
         h["bh_sig"] = bool(h["raw_p"] <= bh_crit)
         print(f"  [{rank:2d}/{m_tot}] {h['id']:28s} | p={h['raw_p']:.6e} | Holm={h['holm_sig']} | BH={h['bh_sig']}")

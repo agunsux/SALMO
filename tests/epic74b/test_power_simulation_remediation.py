@@ -8,7 +8,13 @@ Verifies:
 """
 
 import pytest
-from scripts.research.epic74b.power_simulation_engine import run_power_simulation, DELTA_ECON
+import numpy as np
+from scripts.research.epic74b.power_simulation_engine import (
+    run_power_simulation,
+    build_hypothesis_covariance_matrix,
+    DEFAULT_CORRELATION_MATRIX,
+    DELTA_ECON
+)
 
 
 def test_01_deterministic_reproducibility():
@@ -44,3 +50,44 @@ def test_03_adequately_powered_when_effect_large():
         assert res[h_id]["empirical_power"] >= 0.80
         assert res[h_id]["classification"] == "ADEQUATELY_POWERED"
         assert res[h_id]["meets_80pct_gate"] is True
+
+
+def test_04_covariance_matrix_properties_and_psd():
+    """STAT-01: Verify that DEFAULT_CORRELATION_MATRIX is symmetric and positive definite."""
+    # Verify key correlation blocks
+    # H3 (index 2) vs H4 (index 3) is 0.88 (> 0.85)
+    assert DEFAULT_CORRELATION_MATRIX[2, 3] >= 0.85
+    # H6 (index 5) vs H7 (index 6) is 0.88 (>= 0.85)
+    assert DEFAULT_CORRELATION_MATRIX[5, 6] >= 0.85
+    # H6 (index 5) vs H8 (index 7) is 0.65 (>= 0.65)
+    assert DEFAULT_CORRELATION_MATRIX[5, 7] >= 0.65
+    
+    # Verify symmetry
+    assert np.allclose(DEFAULT_CORRELATION_MATRIX, DEFAULT_CORRELATION_MATRIX.T)
+    
+    # Verify eigenvalues are strictly positive
+    eigvals = np.linalg.eigvalsh(DEFAULT_CORRELATION_MATRIX)
+    assert np.all(eigvals > 0.05)
+    
+    # Build covariance with standard SEs
+    se_dict = {h_id: 0.01 for h_id in DELTA_ECON}
+    Sigma = build_hypothesis_covariance_matrix(se_dict)
+    assert Sigma.shape == (8, 8)
+    assert np.all(np.linalg.eigvalsh(Sigma) > 0.0)
+
+
+def test_05_non_psd_matrix_rejection():
+    """STAT-01: Verify that non-PSD or asymmetric correlation matrices are strictly rejected."""
+    asym_mat = DEFAULT_CORRELATION_MATRIX.copy()
+    asym_mat[0, 1] = 0.99
+    asym_mat[1, 0] = 0.10  # Asymmetric!
+    
+    se_dict = {h_id: 0.01 for h_id in DELTA_ECON}
+    with pytest.raises(ValueError, match="symmetric"):
+        build_hypothesis_covariance_matrix(se_dict, corr_matrix=asym_mat)
+        
+    non_psd_mat = DEFAULT_CORRELATION_MATRIX.copy()
+    non_psd_mat[0, 1] = 1.05
+    non_psd_mat[1, 0] = 1.05
+    with pytest.raises(ValueError):
+        build_hypothesis_covariance_matrix(se_dict, corr_matrix=non_psd_mat)

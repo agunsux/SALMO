@@ -30,12 +30,22 @@ def check_layer_1_feature_timestamp(
     """
     Check 1: Ensures feature timestamps strictly precede market opening timestamps.
     Invariant: max(t_feature) < T_open for 100% of rows.
+    Fails closed on missing columns, empty dataframes, or invalid timestamps.
     """
-    if feat_time_col not in df.columns or open_time_col not in df.columns:
-        raise ValueError(f"Missing required timestamp columns: {feat_time_col}, {open_time_col}")
+    if len(df) == 0:
+        return False, "Check 1 FAILED: Empty dataframe provided. Battery fails closed."
         
-    t_feat = pd.to_datetime(df[feat_time_col])
-    t_open = pd.to_datetime(df[open_time_col])
+    if feat_time_col not in df.columns or open_time_col not in df.columns:
+        return False, f"Check 1 FAILED (Schema Defect): Missing required timestamp columns: {feat_time_col}, {open_time_col}."
+        
+    try:
+        t_feat = pd.to_datetime(df[feat_time_col], utc=True)
+        t_open = pd.to_datetime(df[open_time_col], utc=True)
+    except Exception as e:
+        return False, f"Check 1 FAILED (Parse Error): Timestamp parsing error: {e}."
+        
+    if t_feat.isna().any() or t_open.isna().any():
+        return False, "Check 1 FAILED: NaN values detected in timestamp columns."
     
     violations = (t_feat >= t_open)
     n_viol = int(violations.sum())
@@ -55,7 +65,15 @@ def check_layer_2_rolling_target_truncation(
 ) -> Tuple[bool, str]:
     """
     Check 2: Verifies rolling stats at match t strictly exclude the target outcome of match t.
+    Fails closed on missing columns, empty data, or window boundary discrepancies.
     """
+    if len(df_matches) == 0:
+        return False, "Check 2 FAILED: Empty dataframe provided. Battery fails closed."
+        
+    for col in [rolling_col, target_col, team_col, date_col]:
+        if col not in df_matches.columns:
+            return False, f"Check 2 FAILED (Schema Defect): Required column '{col}' missing. Battery fails closed."
+            
     df_sorted = df_matches.sort_values([team_col, date_col]).copy()
     
     for team, grp in df_sorted.groupby(team_col):
@@ -85,7 +103,11 @@ def check_layer_3_cross_partition_overlap(
 ) -> Tuple[bool, str]:
     """
     Check 3: Verifies zero fixture hash overlap between partitions.
+    Fails closed if hash sets are empty or overlap.
     """
+    if not train_hashes or not val_hashes or not rep_hashes:
+        return False, "Check 3 FAILED: One or more partition hash sets are empty. Battery fails closed."
+        
     train_val = train_hashes.intersection(val_hashes)
     train_rep = train_hashes.intersection(rep_hashes)
     val_rep = val_hashes.intersection(rep_hashes)
@@ -99,14 +121,40 @@ def check_layer_3_cross_partition_overlap(
 def check_layer_4_team_identity_target_encoding(
     df: pd.DataFrame,
     encoded_col: str = "team_strength_encoded",
-    season_pts_col: str = "season_final_points"
+    season_pts_col: str = "season_final_points",
+    allow_missing: bool = False
 ) -> Tuple[bool, str]:
     """
     Check 4: Verifies categorical team features do not encode end-of-season outcomes.
+    Fails closed if expected columns are missing (LEAK-01) unless explicitly permitted
+    and zero suspicious target encoding aliases are detected.
     """
-    if encoded_col not in df.columns or season_pts_col not in df.columns:
-        return True, "Check 4 PASSED: No categorical target encoding columns present."
+    if len(df) == 0:
+        return False, "Check 4 FAILED: Empty dataframe provided. Battery fails closed."
+
+    has_encoded = encoded_col in df.columns
+    has_season_pts = season_pts_col in df.columns
+
+    if not has_encoded or not has_season_pts:
+        if not allow_missing:
+            missing = []
+            if not has_encoded: missing.append(encoded_col)
+            if not has_season_pts: missing.append(season_pts_col)
+            return False, f"Check 4 FAILED (Schema Defect): Required target encoding verification columns missing: {missing}. Battery fails closed (LEAK-01)."
         
+        # When allow_missing is True, scan for unvalidated suspicious target encoding aliases
+        suspicious_aliases = [
+            col for col in df.columns
+            if any(k in col.lower() for k in ["target_enc", "target_mean", "season_points", "final_points", "future_pts", "leak"])
+        ]
+        if suspicious_aliases:
+            return False, f"Check 4 FAILED: Unvalidated suspicious target encoding columns detected in dataset: {suspicious_aliases}. Battery fails closed."
+            
+        return True, "Check 4 PASSED: No categorical target encoding columns present and zero unvalidated aliases found."
+
+    if len(df) < 5:
+        return False, "Check 4 FAILED: Insufficient rows for correlation estimation."
+
     corr = float(np.corrcoef(df[encoded_col], df[season_pts_col])[0, 1])
     if abs(corr) > 0.95:
         return False, f"Check 4 FAILED: team_strength_encoded is heavily correlated ({corr:.4f}) with future season points."
@@ -119,7 +167,11 @@ def check_layer_5_hyperparameter_isolation(
 ) -> Tuple[bool, str]:
     """
     Check 5: Asserts that hyperparameter optimization grids strictly exclude replication seasons.
+    Fails closed on empty lists or seasonal overlaps.
     """
+    if not tuning_partition_seasons or not rep_partition_seasons:
+        return False, "Check 5 FAILED: Partition season lists cannot be empty. Battery fails closed."
+        
     forbidden_overlap = set(tuning_partition_seasons).intersection(set(rep_partition_seasons))
     if forbidden_overlap:
         return False, f"Check 5 FAILED: Hyperparameters were tuned on replication seasons: {forbidden_overlap}"
@@ -136,7 +188,11 @@ def check_layer_6_shuffle_and_time_shift(
     Check 6:
     - Shuffled labels MUST collapse model performance to baseline or worse.
     - Shifting features forward by +1 day MUST degrade performance.
+    Fails closed on NaN metrics.
     """
+    if any(np.isnan([baseline_logloss, model_logloss, shuffled_logloss, shifted_logloss])):
+        return False, "Check 6 FAILED: Evaluation metrics contain NaN values."
+        
     # 1. Shuffled performance must be worse than or equal to baseline market loss
     if shuffled_logloss < baseline_logloss - 1e-4:
         return False, f"Check 6 FAILED: Shuffled-label model beats market baseline ({shuffled_logloss:.6f} < {baseline_logloss:.6f}). Label leakage present!"
@@ -155,7 +211,11 @@ def check_layer_7_circuit_breaker_alpha(
     """
     Check 7: Circuit breaker on anomalous alpha.
     Any LogScore improvement over closing Pinnacle exceeding 0.0050 triggers an immediate freeze.
+    Fails closed on NaN or anomalous values.
     """
+    if np.isnan(delta_logloss):
+        return False, "Check 7 FAILED: delta_logloss is NaN."
+        
     # Remember: delta_logloss = model_loss - market_loss. Lower is better.
     # An improvement of 0.0050 corresponds to delta_logloss < -0.0050.
     if delta_logloss < -max_tolerated_alpha:
@@ -170,10 +230,12 @@ def run_full_leakage_battery(
     rep_hashes: set,
     tuning_seasons: List[str],
     rep_seasons: List[str],
-    eval_metrics: Dict[str, float]
+    eval_metrics: Dict[str, float],
+    allow_missing_target_encoding: bool = False
 ) -> Dict[str, Any]:
     """
     Runs all 7 checks in sequence. Raises LeakageViolationError on any failure.
+    Fails closed across all layers.
     """
     results = {}
     
@@ -192,8 +254,8 @@ def run_full_leakage_battery(
     results["layer_3_partition_overlap"] = {"pass": ok, "message": msg}
     if not ok: raise LeakageViolationError(msg)
     
-    # 4. Target encoding
-    ok, msg = check_layer_4_team_identity_target_encoding(df_fixtures)
+    # 4. Target encoding (Fails closed on missing columns unless explicitly permitted)
+    ok, msg = check_layer_4_team_identity_target_encoding(df_fixtures, allow_missing=allow_missing_target_encoding)
     results["layer_4_target_encoding"] = {"pass": ok, "message": msg}
     if not ok: raise LeakageViolationError(msg)
     

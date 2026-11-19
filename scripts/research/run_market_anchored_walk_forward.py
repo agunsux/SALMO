@@ -22,8 +22,12 @@ from scipy import stats
 
 sys.path.insert(0, os.path.abspath('.'))
 from scripts.research.market_probability_engine import MarketProbabilityEngine
+from scripts.research.epic74b.ah_settlement_engine import (
+    get_ah_return,
+    validate_ah_line,
+    MAX_AH_LINE
+)
 from tests.epic67.reference_settlement import (
-    reference_settle_ah,
     reference_settle_ou,
     reference_profit
 )
@@ -154,31 +158,51 @@ for idx, row in df.iterrows():
             delta_target_h = logit(p_close_h) - logit(p_open_h)
             delta_target_a = logit(p_close_a) - logit(p_open_a)
             
-        # Home AH
-        outcome_h = reference_settle_ah('HOME', ol, hg, ag) if pd.notna(hg) else 'VOID'
-        profit_h = reference_profit(outcome_h, oh, 1.0)
-        
-        market_records.append({
-            'match_id': m_id, 'league_id': lg, 'season': s, 'match_date': dt,
-            'market': 'AH', 'side': 'HOME', 'line': ol, 'odds': oh,
-            'p_market_open': p_open_h, 'p_close_adj': p_close_h,
-            'delta_target': delta_target_h, 'has_closing': has_close, 'same_line': same_line,
-            'feat_gd': gd_diff, 'feat_tot': 0.0, 'feat_rest': rest_diff, 'feat_xgd': xgd_diff,
-            'outcome': outcome_h, 'profit_units': profit_h
-        })
-        
-        # Away AH
-        outcome_a = reference_settle_ah('AWAY', -ol, hg, ag) if pd.notna(hg) else 'VOID'
-        profit_a = reference_profit(outcome_a, oa, 1.0)
-        
-        market_records.append({
-            'match_id': m_id, 'league_id': lg, 'season': s, 'match_date': dt,
-            'market': 'AH', 'side': 'AWAY', 'line': -ol, 'odds': oa,
-            'p_market_open': p_open_a, 'p_close_adj': p_close_a,
-            'delta_target': delta_target_a, 'has_closing': has_close, 'same_line': same_line,
-            'feat_gd': -gd_diff, 'feat_tot': 0.0, 'feat_rest': -rest_diff, 'feat_xgd': -xgd_diff,
-            'outcome': outcome_a, 'profit_units': profit_a
-        })
+        # Invariant DEF-05: Exclude lines outside [-3.00, +3.00]
+        if abs(ol) <= MAX_AH_LINE:
+            # Home AH
+            if pd.notna(hg) and pd.notna(ag):
+                d_realized = int(hg - ag)
+                profit_h = get_ah_return(D=d_realized, line=ol, side='HOME', odds=oh, contract='bettor')
+                if abs(profit_h - (oh - 1.0)) < 1e-4: outcome_h = 'WIN'
+                elif abs(profit_h - 0.5 * (oh - 1.0)) < 1e-4: outcome_h = 'HALF_WIN'
+                elif abs(profit_h) < 1e-4: outcome_h = 'PUSH'
+                elif abs(profit_h - (-0.5)) < 1e-4: outcome_h = 'HALF_LOSS'
+                else: outcome_h = 'LOSS'
+            else:
+                outcome_h = 'VOID'
+                profit_h = 0.0
+            
+            market_records.append({
+                'match_id': m_id, 'league_id': lg, 'season': s, 'match_date': dt,
+                'market': 'AH', 'side': 'HOME', 'line': ol, 'odds': oh,
+                'p_market_open': p_open_h, 'p_close_adj': p_close_h,
+                'delta_target': delta_target_h, 'has_closing': has_close, 'same_line': same_line,
+                'feat_gd': gd_diff, 'feat_tot': 0.0, 'feat_rest': rest_diff, 'feat_xgd': xgd_diff,
+                'outcome': outcome_h, 'profit_units': profit_h
+            })
+            
+            # Away AH
+            if pd.notna(hg) and pd.notna(ag):
+                d_realized = int(hg - ag)
+                profit_a = get_ah_return(D=d_realized, line=-ol, side='AWAY', odds=oa, contract='bettor')
+                if abs(profit_a - (oa - 1.0)) < 1e-4: outcome_a = 'WIN'
+                elif abs(profit_a - 0.5 * (oa - 1.0)) < 1e-4: outcome_a = 'HALF_WIN'
+                elif abs(profit_a) < 1e-4: outcome_a = 'PUSH'
+                elif abs(profit_a - (-0.5)) < 1e-4: outcome_a = 'HALF_LOSS'
+                else: outcome_a = 'LOSS'
+            else:
+                outcome_a = 'VOID'
+                profit_a = 0.0
+            
+            market_records.append({
+                'match_id': m_id, 'league_id': lg, 'season': s, 'match_date': dt,
+                'market': 'AH', 'side': 'AWAY', 'line': -ol, 'odds': oa,
+                'p_market_open': p_open_a, 'p_close_adj': p_close_a,
+                'delta_target': delta_target_a, 'has_closing': has_close, 'same_line': same_line,
+                'feat_gd': -gd_diff, 'feat_tot': 0.0, 'feat_rest': -rest_diff, 'feat_xgd': -xgd_diff,
+                'outcome': outcome_a, 'profit_units': profit_a
+            })
 
     # B. Over / Under
     oo = row['ou_opening_over_odds']
@@ -356,11 +380,19 @@ for model_name in ABLATION_MODELS.keys():
     if n_bets == 0:
         continue
         
-    # CLV: (odds_open * p_close_adj - 1) * 100%
-    clv_arr = (qualified['odds'] * qualified['p_close_adj'] - 1.0) * 100.0
-    mean_clv = clv_arr.mean()
-    median_clv = clv_arr.median()
-    beat_close_rate = (clv_arr > 0).mean() * 100.0
+    # Net-CLV & DPR Calculation per PREREG v1.1.1 Section 2.2
+    # Deducts costs exactly once (default c_trans=0.0, c_slip=0.0)
+    c_trans = 0.0
+    c_slip = 0.0
+    ev_close = qualified['odds'] * qualified['p_close_adj'] - 1.0
+    net_clv_arr = (ev_close - c_trans - c_slip) * 100.0
+    # Diagnostic Probability Ratio (DPR): purely distributional diagnostic
+    dpr_arr = np.log(np.clip(qualified['odds'] * qualified['p_close_adj'], 1e-6, 100.0))
+    
+    mean_clv = net_clv_arr.mean()
+    median_clv = net_clv_arr.median()
+    mean_dpr = dpr_arr.mean()
+    beat_close_rate = (net_clv_arr > 0).mean() * 100.0
     
     # Non-parametric Block Bootstrap for 95% Confidence Interval (B = 10,000)
     # Match-level clustering
@@ -374,7 +406,8 @@ for model_name in ABLATION_MODELS.keys():
         sample_matches = np.random.choice(matches, size=n_matches, replace=True)
         # sample records
         sample_df = qualified[qualified['match_id'].isin(sample_matches)]
-        s_clv = (sample_df['odds'] * sample_df['p_close_adj'] - 1.0).mean() * 100.0
+        s_ev = sample_df['odds'] * sample_df['p_close_adj'] - 1.0
+        s_clv = (s_ev - c_trans - c_slip).mean() * 100.0
         s_roi = sample_df['profit_units'].mean() * 100.0
         bootstrap_clvs.append(s_clv)
         bootstrap_rois.append(s_roi)
@@ -396,7 +429,8 @@ for model_name in ABLATION_MODELS.keys():
     results_summary.append({
         'model_name': model_name,
         'n_bets': n_bets,
-        'mean_clv_pct': mean_clv,
+        'mean_net_clv_pct': mean_clv,
+        'mean_dpr': mean_dpr,
         'clv_ci_95': f"[{ci_clv_low:.2f}%, {ci_clv_high:.2f}%]",
         'beat_close_rate_pct': beat_close_rate,
         'flat_roi_pct': flat_roi,

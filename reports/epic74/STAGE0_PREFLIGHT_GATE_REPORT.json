@@ -1,0 +1,145 @@
+{
+  "gate_timestamp_utc": "2026-11-19T16:53:21.733143+00:00",
+  "overall_status": "FAILED",
+  "gate_passed": false,
+  "gates": {
+    "gate_1_provenance": {
+      "pass": true,
+      "manifest_file": "canonical_research_v1_manifest.json",
+      "dataset_file": "canonical_research_v1.parquet",
+      "sha256": "05FF8B3BF9DD407DF06B28E70737B021521328BD370F30CE7EC47701ACEBB81A",
+      "total_fixtures": 17352
+    },
+    "gate_2_handicap_bounds": {
+      "pass": true,
+      "max_allowed_line": 3.0,
+      "excluded_fixtures_count": 14,
+      "exclusions_logged_to": "reports\\epic74\\EXCLUDED_FIXTURES.csv",
+      "in_universe_fixtures": 17338
+    },
+    "gate_3_leakage_battery": {
+      "pass": true,
+      "layers": {
+        "layer_1_timestamp": {
+          "pass": true,
+          "message": "Check 1 PASSED: 100% of 17352 rows satisfy max(t_feature) < T_open."
+        },
+        "layer_2_rolling_target": {
+          "pass": true,
+          "message": "Check 2 PASSED: Strict t-1 rolling target truncation confirmed across all teams."
+        },
+        "layer_3_partition_overlap": {
+          "pass": true,
+          "message": "Check 3 PASSED: Zero cross-partition fixture hash overlap."
+        },
+        "layer_4_target_encoding": {
+          "pass": true,
+          "message": "Check 4 PASSED: No categorical target encoding columns present and zero unvalidated aliases found."
+        },
+        "layer_5_hp_isolation": {
+          "pass": true,
+          "message": "Check 5 PASSED: Hyperparameter optimization completely isolated to historical/validation partitions."
+        },
+        "layer_6_shuffle_placebo": {
+          "pass": true,
+          "message": "Check 6 PASSED: Model collapses on shuffled labels and degrades under time-shift."
+        },
+        "layer_7_circuit_breaker": {
+          "pass": true,
+          "message": "Check 7 PASSED: Reported alpha delta=-0.001641 within credible bound (-0.005000)."
+        }
+      }
+    },
+    "gate_4_power_simulation": {
+      "pass": false,
+      "power_results": {
+        "H1": {
+          "hypothesis_id": "H1",
+          "delta_econ": 0.05,
+          "cluster_se": 0.045,
+          "empirical_power": 0.034,
+          "empirical_power_pct": 3.4,
+          "classification": "UNDERPOWERED",
+          "meets_80pct_gate": false
+        },
+        "H2": {
+          "hypothesis_id": "H2",
+          "delta_econ": 0.04,
+          "cluster_se": 0.038,
+          "empirical_power": 0.027,
+          "empirical_power_pct": 2.7,
+          "classification": "UNDERPOWERED",
+          "meets_80pct_gate": false
+        },
+        "H3": {
+          "hypothesis_id": "H3",
+          "delta_econ": -0.003,
+          "cluster_se": 0.0028,
+          "empirical_power": 0.077,
+          "empirical_power_pct": 7.7,
+          "classification": "UNDERPOWERED",
+          "meets_80pct_gate": false
+        },
+        "H4": {
+          "hypothesis_id": "H4",
+          "delta_econ": -0.002,
+          "cluster_se": 0.0022,
+          "empirical_power": 0.059,
+          "empirical_power_pct": 5.9,
+          "classification": "UNDERPOWERED",
+          "meets_80pct_gate": false
+        },
+        "H5": {
+          "hypothesis_id": "H5",
+          "delta_econ": -0.003,
+          "cluster_se": 0.0031,
+          "empirical_power": 0.073,
+          "empirical_power_pct": 7.3,
+          "classification": "UNDERPOWERED",
+          "meets_80pct_gate": false
+        },
+        "H6": {
+          "hypothesis_id": "H6",
+          "delta_econ": 0.005,
+          "cluster_se": 0.0036,
+          "empirical_power": 0.14,
+          "empirical_power_pct": 14.0,
+          "classification": "UNDERPOWERED",
+          "meets_80pct_gate": false
+        },
+        "H7": {
+          "hypothesis_id": "H7",
+          "delta_econ": 0.005,
+          "cluster_se": 0.0042,
+          "empirical_power": 0.09,
+          "empirical_power_pct": 9.0,
+          "classification": "UNDERPOWERED",
+          "meets_80pct_gate": false
+        },
+        "H8": {
+          "hypothesis_id": "H8",
+          "delta_econ": 0.005,
+          "cluster_se": 0.0039,
+          "empirical_power": 0.119,
+          "empirical_power_pct": 11.9,
+          "classification": "UNDERPOWERED",
+          "meets_80pct_gate": false
+        }
+      },
+      "underpowered_hypotheses": [
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5",
+        "H6",
+        "H7",
+        "H8"
+      ],
+      "meets_80pct_across_all": false
+    }
+  },
+  "violations": [
+    "Gate 4 FAILED (STAT-01): 8/8 hypotheses fail the 80% statistical power gate: ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8']. Confirmatory Stage 0 execution is mathematically UNDERPOWERED."
+  ]
+}
