@@ -1,26 +1,26 @@
 # EPIC 74 — PRE-REGISTRATION PROTOCOL (PREREG)
 ## Market-Anchored Edge Discovery & Microstructure Execution Audit
 
-**Protocol Version:** 1.0.0 (Pre-Data Registered)  
+**Protocol Version:** 1.1.0 (Statistically Revised Pre-Registration)  
 **Registered Date:** 2026-11-19  
 **Repository:** SALMO  
-**Base Commit:** `7c9bee9`  
+**Base Commit:** `6d776c5`  
 **Execution Branch:** `epic74b/market-anchored-edge-discovery`  
 **Target Milestone:** EPIC 74B / 74C / 74D  
 **Author / Role:** Principal Statistician, Football Market Microstructure  
-**Governance State:** **PRE-REGISTRATION LOCKED / PRODUCTION LOCKED / MONETIZATION DISABLED**
+**Governance State:** **PRE-REGISTRATION LOCKED / PRODUCTION LOCKED / STAGE 0 ON HOLD / MONETIZATION DISABLED**
 
 ---
 
-## 0. Hard Constraints & Invariants
+## 0. Hard Constraints & Governance Invariants
 
-This pre-registration document establishes a legally binding statistical contract for EPIC 74B, 74C, and 74D. Any violation constitutes an immediate stop condition and documented failure.
+This pre-registration document establishes a legally binding statistical contract for EPIC 74B, 74C, and 74D. Any deviation or violation constitutes an immediate stop condition and documented failure.
 
 1. **Frozen Empirical Baselines:**
    - Opening Asian Handicap Brier: **`0.249141`**
    - Closing Asian Handicap Brier: **`0.249540`**
    - Shifted Proxy Closing Brier on Opening Line: **`0.255874`**
-   - *Invariant:* These baselines are permanently frozen and will never be recalculated, post-processed, or filtered to appear more favorable.
+   - *Invariant:* These baselines are permanently frozen and will never be recalculated, filtered, or altered to look more favorable.
 2. **2026/27 Holdout Dataset:**
    - Path: `data/research/holdout_2026_2027/`
    - *Invariant:* Strictly **UNTOUCHED**. Zero reads, zero peeks, zero sanity checks.
@@ -32,10 +32,10 @@ This pre-registration document establishes a legally binding statistical contrac
    - Configuration Invariant: `MONETIZATION_ENABLED = false`.
 4. **Staged Execution Mandate:**
    - Execution is strictly partitioned into sequential stages:
-     - Stage 0: Data & Capability Audit (Dribble360 Hard Stop: 27 Nov 2026)
-     - Stage 1: EPIC 74B — Predictive Edge vs Market
-     - Stage 2: EPIC 74C — Execution Economics
-     - Stage 3: EPIC 74D — Data Readiness & Final Kill/Go Decision
+     - **Stage 0:** Data & Capability Audit (Dribble360 Hard Stop: 27 Nov 2026) — *Currently on HOLD pending PREREG sign-off*
+     - **Stage 1:** EPIC 74B — Predictive Edge vs Market
+     - **Stage 2:** EPIC 74C — Execution Economics
+     - **Stage 3:** EPIC 74D — Data Readiness & Final Kill/Go Decision
    - *Rule:* Complete exactly one stage, deliver the checkpoint report, **STOP**, and wait for explicit sign-off from Juragan + Claude before proceeding. Executing a subsequent stage without explicit prior sign-off is a fatal governance breach.
 5. **No Data Snooping or Closing Feature Leakage:**
    - Closing odds and closing lines are **NEVER** permitted as model input features. Closing odds serve exclusively as an evaluation benchmark and settlement label for Closing Line Value (CLV).
@@ -48,20 +48,29 @@ This pre-registration document establishes a legally binding statistical contrac
 
 ## 1. Event Definition & Mathematical Mechanics
 
-### 1.1 Full Goal-Difference Distribution $D$
+### 1.1 Full Goal-Difference Distribution $D$ & Tail Mass Handling
 Binary coverage ($H + L > A$) is discarded as the modeling target due to severe loss of information and structural inability to handle fractional Asian Handicap payouts.
 
 The modeling target is the discrete integer Goal-Difference variable:
 $$D = \text{Home Goals} - \text{Away Goals} \in \mathbb{Z}$$
 
-The model produces a discrete probability distribution over the bounded support $k \in \{-6, -5, \dots, -1, 0, 1, \dots, 5, 6\}$, with the boundary bins representing cumulative tail masses:
-$$P(D = k) = \begin{cases}
-\sum_{d=-\infty}^{-6} P(D = d), & k = -6 \\
-P(D = k), & -5 \le k \le 5 \\
-\sum_{d=6}^{\infty} P(D = d), & k = 6
-\end{cases}$$
+The model produces a discrete probability distribution over the bounded support $k \in \{-6, -5, \dots, -1, 0, 1, \dots, 5, 6\}$.
 
-The probability distribution is generated from a single joint bivariate Poisson / Dixon-Coles specification with intensity parameters $\lambda_H, \lambda_A$, low-score correlation parameter $\rho$, and exponential time-decay parameter $\xi$:
+#### Tail Conservation & Normalization Invariant
+To prevent probability mass loss from arbitrary tail truncation, boundary bins represent exact cumulative tail masses:
+$$P(D = -6) = P(D \le -6) = \sum_{d=-\infty}^{-6} P(D = d)$$
+$$P(D = k) = P(D = k), \quad \text{for } -5 \le k \le 5$$
+$$P(D = 6) = P(D \ge 6) = \sum_{d=6}^{\infty} P(D = d)$$
+
+- **Grid Resolution:** The underlying bivariate Dixon-Coles / Poisson joint distribution is evaluated on a full $16 \times 16$ score grid ($g_H \in [0, 15], g_A \in [0, 15]$). For realistic football parameters ($\lambda_H, \lambda_A \le 3.5$), the uncaptured mass above 15 goals is $< 10^{-7}$.
+- **Normalization Invariant:** Across all $13$ bins, the probability distribution strictly sums to $1.0$:
+  $$\left| 1.0 - \sum_{k=-6}^6 P(D = k) \right| < 10^{-12}$$
+- **Tail Mass Telemetry:** The total probability mass residing in the extreme tails ($P(|D| \ge 6)$) must be monitored and reported across all models (empirically $< 0.15\%$ of total probability mass).
+
+#### Bivariate Dixon-Coles Specification
+The joint probability of score $(x, y)$ is given by:
+$$P(X=x, Y=y) = \tau(x, y) \cdot \frac{\lambda_H^x e^{-\lambda_H}}{x!} \cdot \frac{\lambda_A^y e^{-\lambda_A}}{y!}$$
+with correlation adjustment factor $\tau(x, y)$:
 $$\tau(x, y) = \begin{cases}
 1 - \lambda_H \lambda_A \rho, & x = 0, y = 0 \\
 1 + \lambda_A \rho, & x = 1, y = 0 \\
@@ -69,6 +78,7 @@ $$\tau(x, y) = \begin{cases}
 1 - \rho, & x = 1, y = 1 \\
 1, & \text{otherwise}
 \end{cases}$$
+subject to $\tau(x, y) \ge 0$ for all $(x, y)$.
 
 Every Asian Handicap line probability is derived from this single underlying distribution $P(D)$:
 $$P(\text{Home Win } | \text{ line } L) = \sum_{k: k + L > 0} P(D = k)$$
@@ -101,6 +111,9 @@ Settlement rules:
   - Half-Win: $+0.5 \cdot (\text{odds} - 1.0)$
   - Half-Loss: $-0.5$
 
+#### Settlement Unit Test Protocol
+Before Stage 1 runs, `test_ah_settlement_grid` must verify `getAHReturn` across all integer goal differences $D \in [-6, +6]$ for all standard lines from $-3.0$ to $+3.0$ in steps of $0.25$ (25 lines $\times$ 13 goal differences $\times$ 2 sides = 650 cases).
+
 ### 1.3 Effective Sample Size ($n_{\text{effective}}$)
 Pushes and half-ball settlements carry reduced information content. Every evaluation table must report both nominal $n$ and effective sample size $n_{\text{effective}}$:
 $$n_{\text{effective}} = \sum_{i=1}^n w_i, \quad w_i = \begin{cases}
@@ -109,12 +122,28 @@ $$n_{\text{effective}} = \sum_{i=1}^n w_i, \quad w_i = \begin{cases}
 0.0, & \text{Full Push}
 \end{cases}$$
 
+### 1.4 Evaluation Cohort Synchronization & Invariants
+1. **Identical Fixture Cohort:** For all paired tests ($H_3, H_4, H_5$), the model and the benchmark market must be evaluated on the **exact same set of match IDs** with identical observed outcomes $D_i$.
+2. **Snapshot Timestamp Synchronization:** Model inputs are frozen at the exact market snapshot timestamp $T_{\text{open}}$.
+3. **Handling of Missing Odds:**
+   - A fixture is admitted to an evaluation cohort if and only if valid opening and closing quotes exist for the relevant bookmaker.
+   - Any fixture with missing quotes is excluded.
+   - All exclusions are logged in `reports/epic74/EXCLUDED_FIXTURES.csv` with match ID, date, teams, and explicit reason (`MISSING_PINNACLE_OPEN`, `MISSING_PINNACLE_CLOSE`). No synthetic imputation or proxy interpolation is permitted.
+4. **Handling of Non-Identical Lines ($\Delta L = L_{\text{close}} - L_{\text{open}} \neq 0$):**
+   - For primary scoring on $D$: The goal difference $D = H - A$ is an intrinsic match property independent of any betting line. Both model and market are evaluated on their predicted distribution $P(D)$.
+   - For CLV execution analysis (EPIC 74C):
+     - **Same-Line Cohort:** Restricted to fixtures where $L_{\text{open}} = L_{\text{close}}$ ($62.83\%$ of matches).
+     - **Line-Adjusted CLV:** On fixtures where $L_{\text{open}} \neq L_{\text{close}}$ ($37.17\%$ of matches), the opening line is re-priced against closing probabilities derived from the closing market-implied $D$-distribution. Both same-line and line-adjusted CLV must be reported side by side.
+5. **Zero Lookahead Guarantee:**
+   - Invariant: $\max(t_{\text{feature}, i}) < T_{\text{open}, i}$ for $100\%$ of observations.
+   - Closing lines, closing odds, and line movement direction indicators are strictly barred from feature sets.
+
 ---
 
 ## 2. Evaluation Metrics & Statistical Scoring
 
 ### 2.1 Primary Scoring Rules on Goal-Difference Distribution $D$
-1. **Discrete Logarithmic Score (Ignorance Score):**
+1. **Discrete Logarithmic Score (Loss / Penalty Function):**
    $$\text{LogScore}(P, D_{\text{obs}}) = -\log_2 P(D = D_{\text{obs}})$$
 2. **Ranked Probability Score (RPS):**
    $$\text{RPS}(P, D_{\text{obs}}) = \frac{1}{K - 1} \sum_{k=-6}^{5} \left( \sum_{j=-6}^k P(D = j) - \sum_{j=-6}^k \mathbf{1}_{\{D_{\text{obs}} = j\}} \right)^2$$
@@ -125,10 +154,14 @@ $$n_{\text{effective}} = \sum_{i=1}^n w_i, \quad w_i = \begin{cases}
    - (i) Multiplicative (proportional) normalization
    - (ii) Shin (1993) bookmaker-informed insider trading model
    - (iii) Power / logarithmic margin distribution
-4. **Primary Test Statistic:**
-   Per-match paired differential:
+4. **Primary Estimand & Sign Convention:**
+   Because LogScore and RPS are strictly proper loss/penalty functions, **LOWER IS BETTER**.
+   The per-match paired differential is defined as:
    $$\Delta \text{LogScore}_i = \text{LogScore}_{\text{model}, i} - \text{LogScore}_{\text{market}, i}$$
    $$\Delta \text{RPS}_i = \text{RPS}_{\text{model}, i} - \text{RPS}_{\text{market}, i}$$
+   - **$\Delta \text{Score} < 0 \iff$ Model has lower loss than Market (Model Outperforms Market).**
+   - **$\Delta \text{Score} > 0 \iff$ Market has lower loss than Model (Market Outperforms Model).**
+   - The alternative hypotheses $\mathbb{E}[\Delta \text{Score}] < 0$ in $H_3, H_4, H_5$ are therefore mathematically consistent with model outperformance.
 
 ### 2.2 Secondary Metric: Closing Line Value (CLV)
 For execution scenarios on identical handicap lines:
@@ -141,7 +174,7 @@ derived strictly from the market-implied $D$-distribution at closing.
 
 ---
 
-## 3. Inference Standards, Clustering & Power Analysis
+## 3. Inference Standards, Clustering & Dimensional Power Analysis
 
 ### 3.1 Unit of Statistical Independence
 Matches occurring on the same calendar date / game round within the same league share common environmental, scheduling, and market liquidity conditions.
@@ -166,15 +199,32 @@ To control Family-Wise Error Rate (FWER), the family of confirmatory hypotheses 
 
 *Multiple Testing Control:* Both raw $p$-values and adjusted $p$-values via the **Holm step-down procedure** will be reported. Any hypothesis not listed above is exploratory and cannot be used to justify a transition to live or paper operations.
 
-### 3.3 Power Analysis & Minimum Detectable Effect (MDE)
-Before interpreting null results, an empirical power analysis must be computed:
-$$\text{MDE}_{80\%} = (z_{1 - \alpha / (2K)} + z_{0.80}) \cdot \sqrt{\text{Var}(\Delta)} \cdot \sqrt{\frac{1 + (m - 1)\hat{\rho}_{\text{date}}}{n}}$$
-where:
-- $\alpha = 0.05, K = 8 \implies z_{1 - \alpha/(2K)} \approx 2.734$
-- $z_{0.80} \approx 0.842$
-- $m$ is the average matches per match-day, and $\hat{\rho}_{\text{date}}$ is the intra-cluster correlation.
+### 3.3 Power Analysis & Minimum Detectable Effect (MDE) Specification
 
-*Rule:* If the estimated $\text{MDE}_{80\%}$ exceeds the economically plausible edge size (e.g., MDE $> 0.50\%$ CLV or $> 0.0020$ RPS), the test must be explicitly designated as **`UNDERPOWERED`**. An underpowered test cannot be claimed as proof that no edge exists, nor can it support a claim of edge.
+#### Dimensional Formulation
+$\text{MDE}_{80\%}$ is an **effect size**, not a sample count. It represents the smallest true effect size that can be detected with $80\%$ statistical power ($\beta = 0.20$) at the two-tailed (or adjusted one-tailed) significance level $\alpha / K$:
+$$\text{MDE}_{80\%} = (z_{1 - \alpha / (2K)} + z_{0.80}) \cdot \hat{\sigma}_{\Delta} \cdot \sqrt{\frac{1 + (\bar{m}_{\text{effective}} - 1)\hat{\rho}_{\text{date}}}{n_{\text{effective}}}}$$
+where:
+- $n_{\text{effective}}$ is the effective sample size accounting for pushes and half-ball settlements.
+- $\hat{\sigma}_{\Delta} = \sqrt{\widehat{\text{Var}}(\Delta_i)}$ is the sample standard deviation of the paired differential.
+- $\bar{m}_{\text{effective}}$ is the average effective observations per cluster (`match_date`).
+- $\hat{\rho}_{\text{date}}$ is the intra-cluster correlation across match dates.
+- For $\alpha = 0.05$ and $K = 8$: $z_{1 - \alpha/(2K)} \approx 2.734$, $z_{0.80} \approx 0.842$.
+
+#### Pre-Registered Minimum Economically Meaningful Effect ($\delta_{\text{econ}}$)
+Before observing results, the threshold for what constitutes an economically meaningful effect is formally locked:
+1. **For Net CLV (Hypotheses $H_6, H_7, H_8$):**
+   $$\delta_{\text{econ}} = +0.0050 \quad (+0.50\% \text{ net CLV})$$
+   (An edge smaller than $0.50\%$ is consumed by execution slippage, latency, and bookmaker stake restrictions).
+2. **For Ranked Probability Score (Hypothesis $H_4$):**
+   $$\delta_{\text{econ}} = 0.0020 \quad (\Delta \text{RPS} = -0.0020)$$
+3. **For Discrete LogScore (Hypotheses $H_3, H_5$):**
+   $$\delta_{\text{econ}} = 0.0030 \quad (\Delta \text{LogScore} = -0.0030)$$
+
+#### Mandatory Power Decision Rule
+- If $\text{MDE}_{80\%} > \delta_{\text{econ}}$, the test is formally designated as **`UNDERPOWERED`**.
+- An `UNDERPOWERED` test cannot be claimed as proof that no edge exists, nor can it support a claim of edge.
+- If a test is underpowered, the report must state: *"The test had insufficient power to detect an economically meaningful effect of size $\delta_{\text{econ}}$ given the available $n_{\text{effective}}$ and clustering structure."*
 
 ---
 
@@ -203,7 +253,7 @@ Before any model or execution finding is presented in Stage 1 or Stage 2, it mus
 
 1. **Shuffle-Label Test:** Target labels $D$ are randomly permuted. The model's score must completely collapse to market-level or worse. Any residual predictive power indicates feature or target leakage.
 2. **Time-Shift Test:** All feature vectors are shifted forward by $+1$ match-day ($t + 1$). The model's performance must substantially degrade.
-3. **Feature Timestamp Audit:** For 100% of rows, the maximum feature timestamp must be strictly strictly prior to the market snapshot timestamp:
+3. **Feature Timestamp Audit:** For 100% of rows, the maximum feature timestamp must be strictly prior to the market snapshot timestamp:
    $$\max(t_{\text{feature}}) < t_{\text{snapshot}}$$
 4. **Circuit Breaker on Anomalous Edge:** Any LogScore improvement over the closing market exceeding **$0.0050$** triggers an automatic freeze and mandatory forensic audit for hidden lookahead before reporting.
 
@@ -231,4 +281,4 @@ A transition to paper trading design may **ONLY** be proposed if **ALL** of the 
 2. **Multi-League Robustness:** Edge is confirmed with positive point estimates in at least two independent league cohorts (e.g., Premier League and La Liga).
 3. **Leakage Battery Clearance:** 100% pass across all 4 automated leakage checks.
 4. **De-Vigging Invariance:** Edge survives with positive point estimates across all three de-vigging models (Proportional, Shin, Power).
-5. **Statistical Power Adequacy:** Nominal sample size exceeds the pre-registered $\text{MDE}_{80\%}$ requirement.
+5. **Statistical Power Adequacy:** $\text{MDE}_{80\%} \le \delta_{\text{econ}}$ on the effective sample size $n_{\text{effective}}$, guaranteeing $\ge 80\%$ statistical power to detect the pre-registered minimum economically meaningful effect.
