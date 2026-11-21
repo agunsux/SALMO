@@ -99,8 +99,8 @@ def get_ah_return(
         # Split into two adjacent half/whole lines
         l1 = line - 0.25
         l2 = line + 0.25
-        r1 = get_ah_return(D, l1, side, odds, contract=contract, enforce_bounds=False)
-        r2 = get_ah_return(D, l2, side, odds, contract=contract, enforce_bounds=False)
+        r1 = get_ah_return(D, l1, side, odds, contract=contract, enforce_bounds=True)
+        r2 = get_ah_return(D, l2, side, odds, contract=contract, enforce_bounds=True)
         return 0.5 * r1 + 0.5 * r2
     else:
         raise ValueError(f"Invalid Asian Handicap line step: {line}")

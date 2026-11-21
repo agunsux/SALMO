@@ -62,7 +62,7 @@ def compute_expected_return_at_close(
     ev = 0.0
     for idx, D in enumerate(range(GOAL_DIFF_MIN, GOAL_DIFF_MAX + 1)):
         p_k = p_close_norm[idx]
-        ret_k = get_ah_return(D, line_taken, side, odds_taken, contract=contract, enforce_bounds=False)
+        ret_k = get_ah_return(D, line_taken, side, odds_taken, contract=contract, enforce_bounds=True)
         ev += p_k * ret_k
     return float(ev)
 

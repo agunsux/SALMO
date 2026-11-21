@@ -13,22 +13,7 @@ def logit(p):
 def sigmoid(x):
     return 1.0 / (1.0 + np.exp(-x))
 
-def calculate_ah_settlement(hg, ag, line):
-    """
-    Quarter-line settlement decomposition for Asian Handicap.
-    Returns: payout multiplier (e.g. 1.0 = full win, 0.5 = half win push, 0.0 = push, -0.5 = half loss, -1.0 = full loss)
-    """
-    diff = hg - ag + line
-    if diff >= 0.5:
-        return 1.0, 1.0 # win, win_label
-    elif diff == 0.25:
-        return 0.5, 0.75 # half win
-    elif diff == 0.0:
-        return 0.0, 0.5 # push
-    elif diff == -0.25:
-        return -0.5, 0.25 # half loss
-    else:
-        return -1.0, 0.0 # full loss
+from scripts.research.epic74b.ah_settlement_engine import get_ah_return
 
 def clustered_bootstrap_paired(diffs, clusters, n_boot=1000, seed=42):
     rng = np.random.default_rng(seed)
@@ -153,9 +138,13 @@ def run_phase_c():
             ag = scores["away_goals"]
             line_h = r["ah_open_line"]
             line_a = -line_h
+            if abs(line_h) > 3.00:
+                continue
 
-            mult_h, win_h = calculate_ah_settlement(hg, ag, line_h)
-            mult_a, win_a = calculate_ah_settlement(ag, hg, line_a)
+            mult_h = get_ah_return(D=int(hg - ag), line=line_h, side="HOME", odds=2.0, contract="bettor", enforce_bounds=True)
+            win_h = 1.0 if mult_h > 0.75 else (0.75 if mult_h > 0.25 else (0.5 if abs(mult_h) < 1e-4 else (0.25 if mult_h > -0.75 else 0.0)))
+            mult_a = get_ah_return(D=int(hg - ag), line=line_a, side="AWAY", odds=2.0, contract="bettor", enforce_bounds=True)
+            win_a = 1.0 if mult_a > 0.75 else (0.75 if mult_a > 0.25 else (0.5 if abs(mult_a) < 1e-4 else (0.25 if mult_a > -0.75 else 0.0)))
 
             # Record Home evaluation
             common_universe_records.append({

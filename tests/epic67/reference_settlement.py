@@ -5,21 +5,15 @@ for differential testing against TypeScript FourMarketShadowEngine.
 """
 
 def reference_settle_ah(side: str, line: float, h: int, a: int) -> str:
-    is_away = side.upper() == 'AWAY'
-    side_goals = a if is_away else h
-    opp_goals = h if is_away else a
-    diff = (side_goals - opp_goals) + line
-
-    if diff >= 0.5 - 1e-5:
-        return 'WIN'
-    elif abs(diff - 0.25) < 1e-5:
-        return 'HALF_WIN'
-    elif abs(diff) < 1e-5:
-        return 'PUSH'
-    elif abs(diff - (-0.25)) < 1e-5:
-        return 'HALF_LOSS'
-    else:
-        return 'LOSS'
+    """
+    HARD-FAILED per EPIC 75 Stage 1.
+    All research and settlement code must exclusively invoke get_ah_return from
+    scripts.research.epic74b.ah_settlement_engine.
+    """
+    raise RuntimeError(
+        "HARD-FAIL per EPIC 75 Stage 1: reference_settle_ah has been deprecated and disabled. "
+        "Use scripts.research.epic74b.ah_settlement_engine.get_ah_return instead."
+    )
 
 def reference_settle_ou(selection: str, line: float, h: int, a: int) -> str:
     is_over = 'OVER' in selection.upper()

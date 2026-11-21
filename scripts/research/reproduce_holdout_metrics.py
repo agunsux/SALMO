@@ -11,8 +11,8 @@ from sklearn.linear_model import RidgeCV
 
 sys.path.insert(0, os.path.abspath('.'))
 from scripts.research.market_probability_engine import MarketProbabilityEngine
+from scripts.research.epic74b.ah_settlement_engine import get_ah_return
 from tests.epic67.reference_settlement import (
-    reference_settle_ah,
     reference_settle_ou,
     reference_profit
 )
@@ -135,23 +135,24 @@ for idx, r in df_h.iterrows():
     p_ch_adj = np.clip(p_ch_raw + (cl - ol) * 0.26, 0.01, 0.99)
     p_ca_adj = 1.0 - p_ch_adj
     
-    f_h = np.array([gd_diff, 0.0, rest_diff])
-    delta_h = float(ridge.predict(((f_h - m_tr)/s_tr).reshape(1, -1))[0])
-    p_mod_h = float(np.clip(sigmoid(logit(p_oh) + delta_h), p_oh - 0.05, p_oh + 0.05))
-    edge_h = (p_mod_h / p_oh - 1.0) * 100.0
-    if edge_h >= 1.50:
-        out = reference_settle_ah('HOME', ol, hg, ag)
-        prof = reference_profit(out, oh, 1.0)
-        selections.append({'match_id': m_id, 'market': 'AH', 'side': 'HOME', 'edge': edge_h, 'p_open': p_oh, 'p_close': p_ch_adj, 'odds': oh, 'outcome': out, 'profit': prof})
-        
-    f_a = np.array([-gd_diff, 0.0, -rest_diff])
-    delta_a = float(ridge.predict(((f_a - m_tr)/s_tr).reshape(1, -1))[0])
-    p_mod_a = float(np.clip(sigmoid(logit(p_oa) + delta_a), p_oa - 0.05, p_oa + 0.05))
-    edge_a = (p_mod_a / p_oa - 1.0) * 100.0
-    if edge_a >= 1.50:
-        out = reference_settle_ah('AWAY', -ol, hg, ag)
-        prof = reference_profit(out, oa, 1.0)
-        selections.append({'match_id': m_id, 'market': 'AH', 'side': 'AWAY', 'edge': edge_a, 'p_open': p_oa, 'p_close': p_ca_adj, 'odds': oa, 'outcome': out, 'profit': prof})
+    if abs(ol) <= 3.00:
+        f_h = np.array([gd_diff, 0.0, rest_diff])
+        delta_h = float(ridge.predict(((f_h - m_tr)/s_tr).reshape(1, -1))[0])
+        p_mod_h = float(np.clip(sigmoid(logit(p_oh) + delta_h), p_oh - 0.05, p_oh + 0.05))
+        edge_h = (p_mod_h / p_oh - 1.0) * 100.0
+        if edge_h >= 1.50:
+            prof = get_ah_return(int(hg - ag), ol, 'HOME', oh, enforce_bounds=True)
+            out = 'WIN' if abs(prof - (oh - 1.0)) < 1e-4 else ('HALF_WIN' if abs(prof - 0.5 * (oh - 1.0)) < 1e-4 else ('PUSH' if abs(prof) < 1e-4 else ('HALF_LOSS' if abs(prof - (-0.5)) < 1e-4 else 'LOSS')))
+            selections.append({'match_id': m_id, 'market': 'AH', 'side': 'HOME', 'edge': edge_h, 'p_open': p_oh, 'p_close': p_ch_adj, 'odds': oh, 'outcome': out, 'profit': prof})
+            
+        f_a = np.array([-gd_diff, 0.0, -rest_diff])
+        delta_a = float(ridge.predict(((f_a - m_tr)/s_tr).reshape(1, -1))[0])
+        p_mod_a = float(np.clip(sigmoid(logit(p_oa) + delta_a), p_oa - 0.05, p_oa + 0.05))
+        edge_a = (p_mod_a / p_oa - 1.0) * 100.0
+        if edge_a >= 1.50:
+            prof = get_ah_return(int(hg - ag), -ol, 'AWAY', oa, enforce_bounds=True)
+            out = 'WIN' if abs(prof - (oa - 1.0)) < 1e-4 else ('HALF_WIN' if abs(prof - 0.5 * (oa - 1.0)) < 1e-4 else ('PUSH' if abs(prof) < 1e-4 else ('HALF_LOSS' if abs(prof - (-0.5)) < 1e-4 else 'LOSS')))
+            selections.append({'match_id': m_id, 'market': 'AH', 'side': 'AWAY', 'edge': edge_a, 'p_open': p_oa, 'p_close': p_ca_adj, 'odds': oa, 'outcome': out, 'profit': prof})
         
     # OU
     oo, ou = r['ou_opening_over_odds'], r['ou_opening_under_odds']

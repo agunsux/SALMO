@@ -50,29 +50,7 @@ def log_loss(y_true, y_prob):
     y_prob = np.clip(y_prob, eps, 1.0 - eps)
     return float(-np.mean(y_true * np.log(y_prob) + (1.0 - y_true) * np.log(1.0 - y_prob)))
 
-def calculate_ah_settlement(hg, ag, line, pick_side):
-    """
-    Standard Asian Handicap settlement calculation.
-    line: Home handicap line from Home perspective.
-    pick_side: 'HOME' or 'AWAY'
-    Returns net profit factor: +1.0 for full win, -1.0 for full loss, 0.0 for push, +0.5 / -0.5 for half.
-    """
-    diff = hg - ag
-    if pick_side == "HOME":
-        eff_diff = diff + line
-    else:
-        eff_diff = -diff - line
-
-    if eff_diff >= 0.5:
-        return 1.0
-    elif eff_diff == 0.25:
-        return 0.5
-    elif eff_diff == 0.0:
-        return 0.0
-    elif eff_diff == -0.25:
-        return -0.5
-    else:
-        return -1.0
+from scripts.research.epic74b.ah_settlement_engine import get_ah_return
 
 def run_phase_d_and_e():
     print("=" * 80)
@@ -265,8 +243,8 @@ def run_phase_d_and_e():
                 if edge_h >= 0.015:
                     ratio_clv = (row["ah_open_home"] / row["ah_close_home"]) - 1.0
                     beat_close = int(row["ah_close_home"] < row["ah_open_home"])
-                    settle = calculate_ah_settlement(row["home_goals"], row["away_goals"], row["ah_open_line"], "HOME")
-                    pnl = settle * (row["ah_open_home"] - 1.0) if settle > 0 else (settle if settle < 0 else 0.0)
+                    settle = get_ah_return(D=int(row["home_goals"] - row["away_goals"]), line=row["ah_open_line"], side="HOME", odds=2.0, contract="fixture_home")
+                    pnl = get_ah_return(D=int(row["home_goals"] - row["away_goals"]), line=row["ah_open_line"], side="HOME", odds=row["ah_open_home"], contract="fixture_home")
                     selection_records.append({
                         "match_id": m_id,
                         "season": test_s,
@@ -289,8 +267,8 @@ def run_phase_d_and_e():
                 if edge_a >= 0.015:
                     ratio_clv = (row["ah_open_away"] / row["ah_close_away"]) - 1.0
                     beat_close = int(row["ah_close_away"] < row["ah_open_away"])
-                    settle = calculate_ah_settlement(row["home_goals"], row["away_goals"], row["ah_open_line"], "AWAY")
-                    pnl = settle * (row["ah_open_away"] - 1.0) if settle > 0 else (settle if settle < 0 else 0.0)
+                    settle = get_ah_return(D=int(row["home_goals"] - row["away_goals"]), line=row["ah_open_line"], side="AWAY", odds=2.0, contract="fixture_home")
+                    pnl = get_ah_return(D=int(row["home_goals"] - row["away_goals"]), line=row["ah_open_line"], side="AWAY", odds=row["ah_open_away"], contract="fixture_home")
                     selection_records.append({
                         "match_id": m_id,
                         "season": test_s,

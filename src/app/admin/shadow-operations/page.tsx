@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { useAuth } from '@/lib/auth/AuthContext';
 import {
   ShieldCheck,
   AlertTriangle,
@@ -83,7 +84,11 @@ interface ShadowRecord {
 }
 
 export default function ShadowOperationsPage() {
+  const { user, session } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [operatorToken, setOperatorToken] = useState<string>('');
+  const [inputToken, setInputToken] = useState<string>('');
+  const [authError, setAuthError] = useState<string | null>(null);
   const [kpis, setKpis] = useState<KPIState | null>(null);
   const [recordsByProvenance, setRecordsByProvenance] = useState<Record<string, ShadowRecord[]>>({
     LIVE_SHADOW_SIGNAL: [],
@@ -103,17 +108,39 @@ export default function ShadowOperationsPage() {
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [isExecuting, setIsExecuting] = useState(false);
 
+  const getEffectiveToken = (): string => {
+    if (session?.access_token) return session.access_token;
+    if (operatorToken) return operatorToken;
+    return '';
+  };
+
   const fetchOverview = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/admin/shadow-operations');
+      const token = getEffectiveToken();
+      const headers: Record<string, string> = {};
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      const res = await fetch('/api/admin/shadow-operations', { headers });
       const json = await res.json();
+
+      if (res.status === 401 || res.status === 403) {
+        setAuthError(json.error || 'UNAUTHORIZED: Valid administrator or operator credentials required.');
+        setKpis(null);
+        return;
+      }
+
       if (json.success && json.data) {
+        setAuthError(null);
         setKpis(json.data.kpis);
         setRecordsByProvenance(json.data.recordsByProvenance);
         setProviderHealth(json.data.providerHealth);
         setMarketReadiness(json.data.marketReadiness);
         setRunHistory(json.data.runHistory);
+      } else {
+        setActionMessage(`Error: ${json.error || 'Failed to load data'}`);
       }
     } catch (err: any) {
       setActionMessage(`Error loading dashboard data: ${err.message}`);
@@ -124,7 +151,7 @@ export default function ShadowOperationsPage() {
 
   useEffect(() => {
     fetchOverview();
-  }, []);
+  }, [operatorToken, session?.access_token]);
 
   // Filter current active record list
   const currentList = useMemo(() => {
@@ -148,9 +175,13 @@ export default function ShadowOperationsPage() {
     setIsExecuting(true);
     setActionMessage('Executing historical match backfill...');
     try {
+      const token = getEffectiveToken();
       const res = await fetch('/api/admin/shadow-operations', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ action: 'TRIGGER_BACKFILL' }),
       });
       const data = await res.json();
@@ -171,9 +202,13 @@ export default function ShadowOperationsPage() {
     setIsExecuting(true);
     setActionMessage('Testing 5Dollar Provider connection...');
     try {
+      const token = getEffectiveToken();
       const res = await fetch('/api/admin/shadow-operations', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ action: 'TEST_PROVIDER_CONNECTION' }),
       });
       const data = await res.json();
@@ -247,7 +282,38 @@ export default function ShadowOperationsPage() {
           </div>
         )}
 
+        {/* Operator Authentication Gate */}
+        {authError && !kpis && (
+          <div className="max-w-md mx-auto my-12 p-6 rounded-lg bg-[#12151A] border border-rose-500/30 text-center space-y-4">
+            <Lock className="w-10 h-10 text-rose-400 mx-auto" />
+            <h2 className="text-lg font-bold text-white">Operator Authentication Required</h2>
+            <p className="text-xs text-[#8A93A0]">
+              {authError}
+            </p>
+            <div className="space-y-3 pt-2">
+              <input
+                type="password"
+                placeholder="Enter Operator / Admin Secret..."
+                value={inputToken}
+                onChange={(e) => setInputToken(e.target.value)}
+                className="w-full px-3 py-2 rounded bg-[#171B20] border border-[#232830] text-sm text-white font-mono focus:outline-none focus:border-amber-500"
+              />
+              <button
+                onClick={() => {
+                  setOperatorToken(inputToken.trim());
+                  setInputToken('');
+                }}
+                className="w-full py-2 rounded bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs uppercase tracking-wider font-mono transition-colors"
+              >
+                Authenticate Operator
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Top KPI Cards Grid */}
+        {kpis && (
+        <>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {/* Card 1: Today Predictions */}
           <div className="bg-[#111418] border border-[#232830] rounded p-3">
@@ -774,6 +840,8 @@ export default function ShadowOperationsPage() {
               )}
             </div>
           </div>
+        )}
+        </>
         )}
 
       </div>

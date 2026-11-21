@@ -75,31 +75,22 @@ def test_08_zero_residual_shrinkage_math():
     p_pred = sigmoid(logit(p_market) + delta)
     assert abs(p_pred - p_market) < 1e-9
 
-def calculate_ah_settlement(hg, ag, line):
-    diff = hg - ag + line
-    if diff >= 0.5:
-        return 1.0, 1.0
-    elif diff == 0.25:
-        return 0.5, 0.75
-    elif diff == 0.0:
-        return 0.0, 0.5
-    elif diff == -0.25:
-        return -0.5, 0.25
-    else:
-        return -1.0, 0.0
+from scripts.research.epic74b.ah_settlement_engine import get_ah_return
 
 def test_09_ah_quarter_line_settlement():
     # Home gives 0.25 (line = -0.25). Result: 1-1 (draw).
-    # diff = 1 - 1 - 0.25 = -0.25 -> Half loss
-    mult, win = calculate_ah_settlement(1, 1, -0.25)
+    # get_ah_return on 1-1 (D=0), Home line -0.25 -> Half loss (-0.50)
+    mult = get_ah_return(D=0, line=-0.25, side="HOME", odds=2.0, contract="bettor")
+    win = 0.5 * (mult + 1.0)
     assert mult == -0.5
     assert win == 0.25
     
-    # Home gives 0.50 (line = -0.50). Result: 1-0.
-    # diff = 1 - 0 - 0.50 = 0.50 -> Full win
-    mult, win = calculate_ah_settlement(1, 0, -0.50)
-    assert mult == 1.0
-    assert win == 1.0
+    # Home gives 0.50 (line = -0.50). Result: 1-0 (D=1).
+    # get_ah_return on 1-0 (D=1), Home line -0.50 -> Full win (+1.0)
+    mult2 = get_ah_return(D=1, line=-0.50, side="HOME", odds=2.0, contract="bettor")
+    win2 = 0.5 * (mult2 + 1.0)
+    assert mult2 == 1.0
+    assert win2 == 1.0
 
 def test_10_paired_comparison_population_equality():
     comm_p = Path("data/research/epic71b/EPIC71B_COMMON_PROBABILITY_UNIVERSE.parquet")

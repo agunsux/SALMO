@@ -15,6 +15,32 @@ jobs:
     name: Test & Build Verification
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16.4-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgrespassword
+          POSTGRES_DB: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgrespassword
+      LOCAL_POSTGRES_URL: postgresql://postgres:postgrespassword@127.0.0.1:5432/salmo_test
+      DATABASE_URL: postgresql://postgres:postgrespassword@127.0.0.1:5432/salmo_test
+      APP_ENV: development
+      NODE_ENV: test
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -28,8 +54,25 @@ jobs:
       - name: Install Clean Dependencies
         run: npm ci
 
+      - name: Setup Isolated Test Database
+        run: npm run db:test:setup
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgrespassword
+
       - name: Run Test Suite
         run: npm test
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgrespassword
+          LOCAL_POSTGRES_URL: postgresql://postgres:postgrespassword@127.0.0.1:5432/salmo_test
+          DATABASE_URL: postgresql://postgres:postgrespassword@127.0.0.1:5432/salmo_test
+          APP_ENV: development
+          NODE_ENV: test
 
       - name: Verify Production Build
         run: npm run build

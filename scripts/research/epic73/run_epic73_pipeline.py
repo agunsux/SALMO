@@ -36,19 +36,6 @@ def logit(p):
 def sigmoid(x):
     return 1.0 / (1.0 + np.exp(-x))
 
-def calculate_ah_settlement(hg, ag, line, pick_side):
-    """
-    Canonical AH settlement delegating to scripts.research.epic74b.ah_settlement_engine.
-    Enforces universe bounds and dual-contract score margin.
-    """
-    return get_ah_return(
-        D=int(hg - ag),
-        line=line,
-        side=pick_side,
-        odds=2.0,
-        contract="fixture_home"
-    )
-
 def run_pipeline():
     print("=" * 80)
     print("EPIC 73: STARTING INCREMENTAL EDGE PROOF & FAIR MODEL COMPARISON")

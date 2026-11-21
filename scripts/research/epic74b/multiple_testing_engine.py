@@ -114,6 +114,7 @@ def compute_holm_step_down(
         res.update({
             "rank": rank,
             "holm_critical_alpha": round(crit_alpha, 8),
+            "adjusted_critical_threshold": round(crit_alpha, 8),
             "holm_adjusted_p": round(p_adj, 8),
             "direction_valid": direction_valid,
             "rejected": rejected,

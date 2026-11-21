@@ -15,8 +15,8 @@ from scipy import stats
 
 sys.path.insert(0, os.path.abspath('.'))
 from scripts.research.market_probability_engine import MarketProbabilityEngine
+from scripts.research.epic74b.ah_settlement_engine import get_ah_return
 from tests.epic67.reference_settlement import (
-    reference_settle_ah,
     reference_settle_ou,
     reference_profit
 )
@@ -79,7 +79,7 @@ for idx, row in df_canon.iterrows():
         ca = row['pinnacle_ah_closing_away']
         cl = row['ah_closing_line']
         
-        if pd.notna(oh) and pd.notna(oa) and oh > 1.0 and oa > 1.0 and pd.notna(ol):
+        if pd.notna(oh) and pd.notna(oa) and oh > 1.0 and oa > 1.0 and pd.notna(ol) and abs(ol) <= 3.00:
             p_open_h, p_open_a, _ = MarketProbabilityEngine.devig_shin_2way(oh, oa)
             if pd.notna(ch) and pd.notna(ca) and ch > 1.0 and ca > 1.0:
                 p_close_raw_h, p_close_raw_a, _ = MarketProbabilityEngine.devig_shin_2way(ch, ca)
@@ -208,7 +208,7 @@ for idx, row in df_holdout.iterrows():
     ch = row['ah_closing_home_odds']
     ca = row['ah_closing_away_odds']
     
-    if pd.notna(oh) and pd.notna(oa) and oh > 1.0 and oa > 1.0 and pd.notna(ol):
+    if pd.notna(oh) and pd.notna(oa) and oh > 1.0 and oa > 1.0 and pd.notna(ol) and abs(ol) <= 3.00:
         p_open_h, p_open_a, z_open = MarketProbabilityEngine.devig_shin_2way(oh, oa)
         has_close = pd.notna(ch) and pd.notna(ca) and ch > 1.0 and ca > 1.0
         
@@ -240,12 +240,12 @@ for idx, row in df_holdout.iterrows():
             edge_a = (p_model_a / p_open_a - 1.0) * 100.0
             
             # Settle Home AH
-            out_h = reference_settle_ah('HOME', ol, hg, ag) if (pd.notna(hg) and pd.notna(ag)) else 'VOID'
-            prof_h = reference_profit(out_h, oh, 1.0)
+            prof_h = get_ah_return(int(hg - ag), ol, 'HOME', oh, enforce_bounds=True) if (pd.notna(hg) and pd.notna(ag)) else 0.0
+            out_h = 'WIN' if abs(prof_h - (oh - 1.0)) < 1e-4 else ('HALF_WIN' if abs(prof_h - 0.5 * (oh - 1.0)) < 1e-4 else ('PUSH' if abs(prof_h) < 1e-4 else ('HALF_LOSS' if abs(prof_h - (-0.5)) < 1e-4 else 'LOSS'))) if (pd.notna(hg) and pd.notna(ag)) else 'VOID'
             
             # Settle Away AH
-            out_a = reference_settle_ah('AWAY', -ol, hg, ag) if (pd.notna(hg) and pd.notna(ag)) else 'VOID'
-            prof_a = reference_profit(out_a, oa, 1.0)
+            prof_a = get_ah_return(int(hg - ag), -ol, 'AWAY', oa, enforce_bounds=True) if (pd.notna(hg) and pd.notna(ag)) else 0.0
+            out_a = 'WIN' if abs(prof_a - (oa - 1.0)) < 1e-4 else ('HALF_WIN' if abs(prof_a - 0.5 * (oa - 1.0)) < 1e-4 else ('PUSH' if abs(prof_a) < 1e-4 else ('HALF_LOSS' if abs(prof_a - (-0.5)) < 1e-4 else 'LOSS'))) if (pd.notna(hg) and pd.notna(ag)) else 'VOID'
             
             # Home Record
             holdout_candidates.append({

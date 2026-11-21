@@ -5,15 +5,27 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { ShadowOperationsService } from '@/services/shadow/shadowOperationsService';
-import { HistoricalBackfillService } from '@/services/shadow/historicalBackfillService';
 import { FiveDollarFreeProvider } from '@/services/providers/fiveDollarFreeProvider';
+import { verifyAdminRequest } from '@/lib/auth/adminAuth';
 
 export async function GET(request: NextRequest) {
   try {
+    const authResult = await verifyAdminRequest(request);
+    if (!authResult.authorized) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: authResult.reason || 'UNAUTHORIZED_ADMIN_ACCESS',
+        },
+        { status: authResult.statusCode }
+      );
+    }
+
     const data = ShadowOperationsService.getDashboardOverview();
     return NextResponse.json({
       success: true,
       timestamp: new Date().toISOString(),
+      operator: authResult.identity,
       data,
     });
   } catch (error: any) {
@@ -29,20 +41,14 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const authHeader = request.headers.get('Authorization');
-    const cronSecret = process.env.CRON_SECRET || 'dev_shadow_secret_local';
-
-    // Verify operator authorization (Bearer secret or development mode bypass)
-    const isDev = process.env.NODE_ENV === 'development';
-    const isAuthorized =
-      authHeader === `Bearer ${cronSecret}` ||
-      authHeader === `Bearer dev_shadow_secret_local` ||
-      isDev;
-
-    if (!isAuthorized) {
+    const authResult = await verifyAdminRequest(request);
+    if (!authResult.authorized) {
       return NextResponse.json(
-        { success: false, error: 'UNAUTHORIZED_OPERATOR_ACCESS' },
-        { status: 401 }
+        {
+          success: false,
+          error: authResult.reason || 'UNAUTHORIZED_OPERATOR_ACCESS',
+        },
+        { status: authResult.statusCode }
       );
     }
 
