@@ -1,0 +1,9 @@
+{
+  "month": "2026-11",
+  "monthly_calls_used": 6,
+  "monthly_limit": 250,
+  "daily_calls_used": 6,
+  "daily_limit": 50,
+  "circuit_breaker_tripped": false,
+  "tripped_reason": null
+}

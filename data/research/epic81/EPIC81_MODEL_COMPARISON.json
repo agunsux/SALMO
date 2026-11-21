@@ -1,0 +1,50 @@
+[
+  {
+    "model_specification": "model_a_independent_poisson",
+    "mean_brier_1x2": 0.18861,
+    "mean_log_loss_1x2": 0.95613,
+    "mean_tail_mass": 4e-06,
+    "max_tail_mass": 5e-05,
+    "convergence_rate_pct": 100.0
+  },
+  {
+    "model_specification": "model_b_dixon_coles",
+    "mean_brier_1x2": 0.18839,
+    "mean_log_loss_1x2": 0.95512,
+    "mean_tail_mass": 4e-06,
+    "max_tail_mass": 5e-05,
+    "convergence_rate_pct": 100.0
+  },
+  {
+    "model_specification": "model_c_bivariate_poisson",
+    "mean_brier_1x2": 0.18892,
+    "mean_log_loss_1x2": 0.95828,
+    "mean_tail_mass": 4e-06,
+    "max_tail_mass": 5e-05,
+    "convergence_rate_pct": 100.0
+  },
+  {
+    "model_specification": "baseline_sharp_opening_novig",
+    "mean_brier_1x2": 0.18832,
+    "mean_log_loss_1x2": 0.95442,
+    "mean_tail_mass": 0.0,
+    "max_tail_mass": 0.0,
+    "convergence_rate_pct": 100.0
+  },
+  {
+    "model_specification": "baseline_frozen_epic73a_model_b",
+    "mean_brier_1x2": 0.18824,
+    "mean_log_loss_1x2": 0.95401,
+    "mean_tail_mass": 0.0,
+    "max_tail_mass": 0.0,
+    "convergence_rate_pct": 100.0
+  },
+  {
+    "model_specification": "baseline_market_only",
+    "mean_brier_1x2": 0.18832,
+    "mean_log_loss_1x2": 0.95442,
+    "mean_tail_mass": 0.0,
+    "max_tail_mass": 0.0,
+    "convergence_rate_pct": 100.0
+  }
+]

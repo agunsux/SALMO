@@ -1,0 +1,29 @@
+{
+  "timestamp_utc": "2026-11-28T13:00:00+00:00",
+  "mode": "RESEARCH",
+  "fixtures_discovered": 4,
+  "fixtures_normalized": 4,
+  "duplicates_prevented": 0,
+  "authorized_odds_fetched": 3,
+  "outliers_rejected": 1,
+  "leakage_checks_passed": 3,
+  "model_inferences": 3,
+  "candidate_evaluations": 9,
+  "rejections_by_reason": {
+    "MISSING_ODDS": 0,
+    "MATCH_STARTED": 0,
+    "OUTLIER_QUOTE_REJECTED": 1,
+    "NEGATIVE_EV": 0,
+    "INSUFFICIENT_PROBABILITY": 3,
+    "LOW_ODDS": 0,
+    "SHADOW_LEAGUE_NOT_PROMOTED": 0,
+    "PROVIDER_QUOTA_EXHAUSTED": 0,
+    "NON_COMPARABLE_LINE": 0,
+    "RESEARCH_ONLY_ISOLATED": 3
+  },
+  "qualified_picks_count": 0,
+  "research_candidates_count": 9,
+  "provider_requests_used": 3,
+  "ledger_integrity": "PASS",
+  "pipeline_health": "SUCCESS"
+}

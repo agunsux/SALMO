@@ -35,6 +35,7 @@ import { resolveTeamRating, normalizeTeamKey } from '../features/teamRatings';
 import { ValueEngine, ValueEvaluationResult } from '../decision/valueEngine';
 import { FixtureIntegrityGuard } from '../../lib/fixtureIntegrity';
 import { OddsPapiQuotaGuard } from '../../lib/quota/oddsPapiQuotaGuard';
+import { FeedOutlierGuard } from './feedOutlierGuard';
 import { Logger } from '../../lib/logger';
 import { FixtureInput } from './productionPredictionEngine';
 import { OpenFootballProvider } from '../../services/providers/openFootballProvider';
@@ -56,7 +57,9 @@ export type MachineReadableRejectionReason =
   | 'DUPLICATE_PREDICTION'
   | 'MISSING_PROVENANCE'
   | 'SHADOW_LEAGUE_NOT_PROMOTED'
-  | 'OVERROUND_OUT_OF_BOUNDS';
+  | 'OVERROUND_OUT_OF_BOUNDS'
+  | 'OUTLIER_QUOTE_REJECTED'
+  | 'NON_COMPARABLE_LINE';
 
 export interface DailyRefreshOptions {
   /** Execution mode: AUDIT_ONLY | RESEARCH | SHADOW | PRODUCTION (default: RESEARCH) */
@@ -243,6 +246,8 @@ export class DailyPredictionRefreshService {
       MISSING_PROVENANCE: 0,
       SHADOW_LEAGUE_NOT_PROMOTED: 0,
       OVERROUND_OUT_OF_BOUNDS: 0,
+      OUTLIER_QUOTE_REJECTED: 0,
+      NON_COMPARABLE_LINE: 0,
     };
     const rejectionDetails: RejectionDetail[] = [];
     let duplicatesPrevented = 0;
