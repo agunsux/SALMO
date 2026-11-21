@@ -1,0 +1,78 @@
+{
+  "experiment_name": "SALMO — EPIC: HISTORICAL ODDS INCREMENTAL INFORMATION & MICROSTRUCTURE TEST (v2 — QUANT UPGRADE)",
+  "branch": "epic75/odds-microstructure-incremental-test",
+  "generated_at": "2026-11-21T05:44:00+07:00",
+  "seed": 42,
+  "cost_parameters": {
+    "c_trans": 0.02,
+    "c_slip": 0.00,
+    "total_friction": 0.02
+  },
+  "quota_audit": {
+    "provider": "OddsPapi v4",
+    "plan": "free",
+    "request_limit": 250,
+    "request_count": 42,
+    "remaining_requests": 208,
+    "historical_endpoint_cost": 0,
+    "unmetered_verified": true
+  },
+  "decision_buckets": {
+    "Bucket_1_Early": {
+      "tau_range_hours": [18, 30],
+      "eval_tau_hours": 24.0,
+      "description": "Early Market Window"
+    },
+    "Bucket_2_Mid": {
+      "tau_range_hours": [4, 8],
+      "eval_tau_hours": 6.0,
+      "description": "Mid Market Window"
+    },
+    "Bucket_3_Lineup": {
+      "tau_range_minutes": [45, 75],
+      "eval_tau_minutes": 60.0,
+      "description": "Lineup / Pre-Close Window"
+    }
+  },
+  "evaluation_markets": [
+    {
+      "market": "AH",
+      "papi_market_id": 1070,
+      "type": "spreads",
+      "pricing_engine": "Power Method 2-way + Skellam continuous mu_sup"
+    },
+    {
+      "market": "OU",
+      "papi_market_id": 1010,
+      "type": "totals",
+      "pricing_engine": "Power Method 2-way + Poisson continuous Sigma_tot"
+    },
+    {
+      "market": "1X2",
+      "papi_market_id": 101,
+      "type": "1x2",
+      "pricing_engine": "Shin's Method 3-way with insider fraction z(t)"
+    }
+  ],
+  "feature_groups": {
+    "Group_A": "Line-Normalized Steam (delta_mu_sup, delta_sigma_tot, velocity_mu)",
+    "Group_B": "Sharp-vs-Sharp Lead-Lag (Pinnacle vs Singbet divergence)",
+    "Group_C": "Cross-Market Structural Tension (1X2 vs AH goal superiority)",
+    "Group_D": "Market Toxicity & Dispersion (cross-book std dev, Shin z, delta_z)"
+  },
+  "execution_regimes": {
+    "Regime_1": "Sharp Execution (Pinnacle taken at t, evaluated against Pinnacle close)",
+    "Regime_2": "Soft Execution (Retail book taken at t, evaluated against Pinnacle close)"
+  },
+  "statistical_inference": {
+    "bootstrap_replicates": 10000,
+    "clustering_unit": "match_date",
+    "alpha": 0.05,
+    "multiple_testing_correction": "Holm-Bonferroni step-down (K=4)"
+  },
+  "holdout_protection": {
+    "holdout_2026_2027_mounted": false,
+    "holdout_2026_2027_bytes_read": 0,
+    "holdout_2026_2027_status": "STRICTLY_LOCKED"
+  }
+}

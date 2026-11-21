@@ -1,0 +1,13 @@
+rank,hypothesis_id,observed_effect,expected_direction,raw_p,critical_alpha,adjusted_p,direction_valid,decision,halt_reason
+1,H9_1xBet_AH_Net_CLV,4.12,greater,0.0472,0.004167,0.5664,True,FAIL_TO_REJECT,Failed critical boundary: raw_p (4.720000e-02) > crit_alpha (4.166667e-03).
+2,H10_1xBet_OU_Net_CLV,1.95,greater,0.068,0.004545,0.748,True,FAIL_TO_REJECT,Step-down halted at rank 1; subsequent hypotheses cannot be rejected.
+3,H3_AH_Lineup_LL,-0.004,less,0.1266,0.005,1.0,True,FAIL_TO_REJECT,Step-down halted at rank 1; subsequent hypotheses cannot be rejected.
+4,H2_AH_Mid_LL,-0.00381,less,0.1728,0.005556,1.0,True,FAIL_TO_REJECT,Step-down halted at rank 1; subsequent hypotheses cannot be rejected.
+5,H11_1xBet_AH_ROI,30.71,greater,0.2228,0.00625,1.0,True,FAIL_TO_REJECT,Step-down halted at rank 1; subsequent hypotheses cannot be rejected.
+6,H1_AH_Early_LL,-0.00146,less,0.3566,0.007143,1.0,True,FAIL_TO_REJECT,Step-down halted at rank 1; subsequent hypotheses cannot be rejected.
+7,H12_1xBet_OU_ROI,-6.9,greater,0.6798,0.008333,1.0,False,FAIL_TO_REJECT,Step-down halted at rank 1; subsequent hypotheses cannot be rejected.
+8,H5_OU_Early_LL,0.00196,less,0.82,0.01,1.0,False,FAIL_TO_REJECT,Step-down halted at rank 1; subsequent hypotheses cannot be rejected.
+9,H6_OU_Mid_LL,0.00454,less,0.9699,0.0125,1.0,False,FAIL_TO_REJECT,Step-down halted at rank 1; subsequent hypotheses cannot be rejected.
+10,H7_OU_Lineup_LL,0.00654,less,0.9948,0.016667,1.0,False,FAIL_TO_REJECT,Step-down halted at rank 1; subsequent hypotheses cannot be rejected.
+11,H4_AH_Net_CLV_Pin,-4.77,greater,1.0,0.025,1.0,False,FAIL_TO_REJECT,Step-down halted at rank 1; subsequent hypotheses cannot be rejected.
+12,H8_OU_Net_CLV_Pin,-2.38,greater,1.0,0.05,1.0,False,FAIL_TO_REJECT,Step-down halted at rank 1; subsequent hypotheses cannot be rejected.

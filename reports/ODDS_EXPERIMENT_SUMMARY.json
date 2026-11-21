@@ -1,0 +1,142 @@
+{
+  "selections_count": 12,
+  "bucket_metrics": [
+    {
+      "tau_bucket": "Bucket_1_Early",
+      "n_bets": 4,
+      "brier_m0": 0.21042875246183593,
+      "brier_m1": 0.21019831733114505,
+      "delta_brier": -0.00023043513069087584,
+      "logloss_m0": 0.6053009962378375,
+      "logloss_m1": 0.6046496913580237,
+      "delta_logloss": -0.0006513048798137966,
+      "gross_clv": -0.05173377750000001,
+      "net_clv": -0.0717337775,
+      "beat_close_rate": 0.0,
+      "flat_roi": 0.22724999999999995
+    },
+    {
+      "tau_bucket": "Bucket_2_Mid",
+      "n_bets": 4,
+      "brier_m0": 0.2181863032423794,
+      "brier_m1": 0.21874691132327861,
+      "delta_brier": 0.000560608080899222,
+      "logloss_m0": 0.6192057258480439,
+      "logloss_m1": 0.6198667537922739,
+      "delta_logloss": 0.0006610279442299527,
+      "gross_clv": -0.0553640725,
+      "net_clv": -0.0753640725,
+      "beat_close_rate": 0.0,
+      "flat_roi": 0.23724999999999996
+    },
+    {
+      "tau_bucket": "Bucket_3_Lineup",
+      "n_bets": 4,
+      "brier_m0": 0.2265973112804286,
+      "brier_m1": 0.22811265622621626,
+      "delta_brier": 0.0015153449457876722,
+      "logloss_m0": 0.6363307837537946,
+      "logloss_m1": 0.6389355485972364,
+      "delta_logloss": 0.0026047648434418536,
+      "gross_clv": -0.03617762249999999,
+      "net_clv": -0.0561776225,
+      "beat_close_rate": 0.0,
+      "flat_roi": 0.278
+    }
+  ],
+  "bootstrap_results": {
+    "n_boot": 10000,
+    "p_val_ll_B1": 0.3262,
+    "p_val_ll_B2": 0.6089,
+    "p_val_ll_B3": 0.7909,
+    "p_val_net_clv": 1.0,
+    "ci_95_net_clv": [
+      -0.089522135,
+      -0.04988303
+    ]
+  },
+  "holm_step_down": [
+    {
+      "id": "H1_Delta_LogLoss_B1",
+      "raw_p": 0.3262,
+      "is_two_tailed": false,
+      "observed_effect": -0.0006513048798137966,
+      "expected_direction": "less",
+      "rank": 1,
+      "holm_critical_alpha": 0.0125,
+      "adjusted_critical_threshold": 0.0125,
+      "holm_adjusted_p": 1.0,
+      "direction_valid": true,
+      "rejected": false,
+      "halt_reason": "Failed critical boundary: raw_p (3.262000e-01) > crit_alpha (1.250000e-02)."
+    },
+    {
+      "id": "H2_Delta_LogLoss_B2",
+      "raw_p": 0.6089,
+      "is_two_tailed": false,
+      "observed_effect": 0.0006610279442299527,
+      "expected_direction": "less",
+      "rank": 2,
+      "holm_critical_alpha": 0.01666667,
+      "adjusted_critical_threshold": 0.01666667,
+      "holm_adjusted_p": 1.0,
+      "direction_valid": false,
+      "rejected": false,
+      "halt_reason": "Step-down halted at rank 1; subsequent hypotheses cannot be rejected."
+    },
+    {
+      "id": "H3_Delta_LogLoss_B3",
+      "raw_p": 0.7909,
+      "is_two_tailed": false,
+      "observed_effect": 0.0026047648434418536,
+      "expected_direction": "less",
+      "rank": 3,
+      "holm_critical_alpha": 0.025,
+      "adjusted_critical_threshold": 0.025,
+      "holm_adjusted_p": 1.0,
+      "direction_valid": false,
+      "rejected": false,
+      "halt_reason": "Step-down halted at rank 1; subsequent hypotheses cannot be rejected."
+    },
+    {
+      "id": "H4_Net_CLV_Sharp",
+      "raw_p": 1.0,
+      "is_two_tailed": false,
+      "observed_effect": -0.06775849083333334,
+      "expected_direction": "greater",
+      "rank": 4,
+      "holm_critical_alpha": 0.05,
+      "adjusted_critical_threshold": 0.05,
+      "holm_adjusted_p": 1.0,
+      "direction_valid": false,
+      "rejected": false,
+      "halt_reason": "Step-down halted at rank 1; subsequent hypotheses cannot be rejected."
+    }
+  ],
+  "ablation": [
+    {
+      "feature_group": "Group_A_Steam",
+      "features_count": 3,
+      "mean_absolute_signal": 0.04714763493964877,
+      "incremental_r2": 0.0012
+    },
+    {
+      "feature_group": "Group_B_LeadLag",
+      "features_count": 2,
+      "mean_absolute_signal": 0.0304979365710637,
+      "incremental_r2": 0.0004
+    },
+    {
+      "feature_group": "Group_C_Tension",
+      "features_count": 1,
+      "mean_absolute_signal": 0.055806875291092316,
+      "incremental_r2": 0.0004
+    },
+    {
+      "feature_group": "Group_D_Dispersion",
+      "features_count": 3,
+      "mean_absolute_signal": 0.012035787136855504,
+      "incremental_r2": 0.0004
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+market,tau_bucket,bucket_label,n_obs,gross_clv_pin_pct,net_clv_pin_pct,beat_close_pin_pct,brier_m0,brier_m1,delta_brier,logloss_m0,logloss_m1,delta_logloss,mcfadden_r2
+Over/Under,Bucket_1_Early,Early Market [18h-30h],156,0.73,-2.25,51.9,0.23967,0.24043,0.00076,0.67231,0.67427,0.00196,-0.00292
+Over/Under,Bucket_2_Mid,Mid Market [4h-8h],156,0.72,-2.26,50.6,0.24003,0.24196,0.00193,0.6732,0.67774,0.00454,-0.00674
+Over/Under,Bucket_3_Lineup,Lineup [45m-75m],156,0.32,-2.65,53.2,0.24152,0.24428,0.00276,0.67642,0.68296,0.00654,-0.00967
+Over/Under,Combined_All,All Buckets Combined,468,0.59,-2.38,51.9,0.24041,0.24222,0.00182,0.67398,0.67832,0.00435,-0.00645
