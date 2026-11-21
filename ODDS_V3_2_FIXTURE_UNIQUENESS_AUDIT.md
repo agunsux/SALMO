@@ -24,14 +24,20 @@ A critical vulnerability identified during the post-V3 forensic review was wheth
 
 ## 2. Forensic Breakdown of the 75 Bet Rows
 
-| Dimension | Asian Handicap (AH) | Over/Under (OU) | Total Portfolio |
+| Dimension / Granularity Metric | Asian Handicap (AH) | Over/Under (OU) | Total Combined Portfolio |
 | :--- | :---: | :---: | :---: |
 | **Total Bet Rows (V3 Ledger)** | **8** | **67** | **75** |
-| **Unique Fixture IDs** | **5** | **38** | **41** |
+| **Unique Fixture IDs** | **5** | **38** | **41** *(2 fixtures overlap AH & OU)* |
+| **Unique Fixture-Market-Side Combinations** | **5** | **38** | **43** *(5 AH sides + 38 OU sides)* |
+| **Unique Fixture-Market-Horizon Combinations** | **8** | **67** | **75** |
+| **Intra-Snapshot Duplicate Timestamps** | **0** | **0** | **0** *(Zero same-time duplicates)* |
+| **Cross-Horizon Duplicate Bet Rows** | **3** *(37.5%)* | **29** *(43.3%)* | **32** *(42.7%)* |
 | **Fixtures Bet Exactly 1 Time** | 3 (60.0%) | 17 (44.7%) | 18 (43.9%) |
 | **Fixtures Bet Exactly 2 Times** | 1 (20.0%) | 13 (34.2%) | 14 (34.1%) |
 | **Fixtures Bet Exactly 3 Times** | 1 (20.0%) | 8 (21.1%) | 9 (22.0%) |
+| **Unique Date Clusters** | **4** | **22** | **24** |
 | **Duplication Ratio (Rows / Unique Fixtures)** | **1.60x** | **1.76x** | **1.83x** |
+| **Effective Independent Sample Size ($N_{\text{eff}}$)** | **5** | **38** | **41** |
 
 ---
 
@@ -43,18 +49,19 @@ Every single qualifying Asian Handicap bet row from `ODDS_V3_REGIME2_1XBET_BETS.
 
 | Fixture ID | Match | Date | Market | Line | Side | Tau Bucket | 1xBet Odds | Pin Close | Net-CLV | PnL | Status |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `id1000000861624568` | Atletico Madrid vs Athletic Bilbao | 2024-04-27 | AH | -0.25 | Away | `Bucket_1_Early` | 1.949 | 2.11 | +8.24% | +0.949u | **Win (Repeat 1)** |
-| `id1000000861624568` | Atletico Madrid vs Athletic Bilbao | 2024-04-27 | AH | -0.25 | Away | `Bucket_2_Mid` | 1.970 | 2.11 | +9.28% | +0.970u | **Win (Repeat 2)** |
-| `id1000000861624568` | Atletico Madrid vs Athletic Bilbao | 2024-04-27 | AH | -0.25 | Away | `Bucket_3_Lineup` | 1.959 | 2.11 | +8.73% | +0.959u | **Win (Repeat 3)** |
-| `id1000000861624560` | Real Betis vs Real Madrid | 2024-12-09 | AH | -0.75 | Away | `Bucket_2_Mid` | 2.100 | 2.18 | +4.16% | -0.500u | Half-Loss (Repeat 1) |
-| `id1000000861624560` | Real Betis vs Real Madrid | 2024-12-09 | AH | -0.75 | Away | `Bucket_3_Lineup` | 2.050 | 2.18 | +2.06% | -0.500u | Half-Loss (Repeat 2) |
-| `id1000000861624470` | Villarreal CF vs Elche CF | 2024-09-01 | AH | -0.25 | Home | `Bucket_3_Lineup` | 1.720 | 1.73 | +0.81% | +0.360u | Half-Win (Single) |
-| `id1000000861624566` | Rayo Vallecano vs Real Sociedad | 2024-08-18 | AH | -0.25 | Away | `Bucket_3_Lineup` | 1.750 | 1.76 | +0.89% | -0.500u | Half-Loss (Single) |
-| `id1000000861624572` | Villarreal CF vs RC Celta de Vigo | 2024-08-26 | AH | -0.50 | Home | `Bucket_2_Mid` | 1.719 | 1.70 | -1.19% | +0.719u | Win (Single) |
+| `id1000000861624568` | Atletico Madrid vs Athletic Bilbao | 2026-04-25 | AH | -0.25 | Home | `Bucket_1_Early` | 1.949 | 1.704 | +8.24% | +0.949u | **Win (Repeat 1)** |
+| `id1000000861624568` | Atletico Madrid vs Athletic Bilbao | 2026-04-25 | AH | -0.25 | Home | `Bucket_2_Mid` | 1.970 | 1.704 | +9.28% | +0.970u | **Win (Repeat 2)** |
+| `id1000000861624568` | Atletico Madrid vs Athletic Bilbao | 2026-04-25 | AH | -0.25 | Home | `Bucket_3_Lineup` | 1.959 | 1.704 | +8.73% | +0.959u | **Win (Repeat 3)** |
+| `id1000000861624560` | Real Betis Seville vs Real Madrid | 2026-04-24 | AH | -0.25 | Home | `Bucket_2_Mid` | 3.710 | 3.260 | +4.16% | -0.500u | Half-Loss (Repeat 1) |
+| `id1000000861624560` | Real Betis Seville vs Real Madrid | 2026-04-24 | AH | -0.25 | Home | `Bucket_3_Lineup` | 3.625 | 3.260 | +2.06% | -0.500u | Half-Loss (Repeat 2) |
+| `id1000000861624470` | Villarreal CF vs Elche CF | 2026-03-08 | AH | -0.25 | Home | `Bucket_3_Lineup` | 1.360 | 1.307 | +0.81% | +0.360u | Half-Win (Single) |
+| `id1000000861624566` | Rayo Vallecano vs Real Sociedad | 2026-04-26 | AH | -0.25 | Home | `Bucket_3_Lineup` | 2.488 | 2.320 | +0.89% | -0.500u | Half-Loss (Single) |
+| `id1000000861624572` | Villarreal CF vs RC Celta de Vigo | 2026-04-26 | AH | -0.25 | Home | `Bucket_2_Mid` | 1.719 | 1.671 | -1.19% | +0.719u | Win (Single) |
 
 #### Quantitative Diagnosis:
-- **The Atletico Match Illusion:** Because *Athletic Bilbao* won, the pipeline logged three separate winning bets for this single match. In reality, a bettor can either hold one bet or increase exposure, but mathematically these are **perfectly collinear trials**.
-- The raw $+30.71\%$ ROI in V3 was driven almost entirely by logging three bets on Athletic Bilbao.
+- **The Atletico Match Illusion:** Because *Atletico Madrid* won (3-1), the pipeline logged three separate winning bets for this single match. In reality, a bettor can either hold one bet or increase exposure, but mathematically these are **perfectly collinear trials**.
+- The raw $+30.71\%$ ROI in V3 was driven almost entirely by logging three bets on this single fixture (PnL $+2.878\text{u}$ vs $+2.459\text{u}$ total portfolio profit).
+- When deduplicated, AH profit drops to $+1.03\text{u}$ ($+20.56\%$ ROI across 5 bets).
 
 ### 3.2 Over/Under Repeated Fixtures ($N=67$)
 

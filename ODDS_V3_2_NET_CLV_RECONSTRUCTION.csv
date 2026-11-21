@@ -1,76 +1,76 @@
-fixture_id,match,match_date,kickoff,tau_bucket,market,line,side,bookmaker_taken,odds_taken,odds_close_pinnacle,odds_close_pinnacle_novig,p_model_m1,ev_pct,gross_clv_pct,net_clv_pct,pnl_units,beat_pinnacle_close
-id1000000861624470,Villarreal CF vs Elche CF,2026-03-08,2026-03-08T13:00:00.000Z,Bucket_3_Lineup,AH,-0.25,Home,1xbet,1.36,1.307,1.307,0.7553,2.73,4.06,0.81,0.36,1
-id1000000861624560,Real Betis Seville vs Real Madrid,2026-04-24,2026-04-24T19:00:00.000Z,Bucket_3_Lineup,AH,-0.25,Home,1xbet,3.625,3.26,3.26,0.2857,3.56,11.2,2.06,-0.5,1
-id1000000861624560,Real Betis Seville vs Real Madrid,2026-04-24,2026-04-24T19:00:00.000Z,Bucket_2_Mid,AH,-0.25,Home,1xbet,3.71,3.26,3.26,0.2805,4.06,13.8,4.16,-0.5,1
-id1000000861624568,Atletico Madrid vs Athletic Bilbao,2026-04-25,2026-04-25T19:00:00.000Z,Bucket_1_Early,AH,-0.25,Home,1xbet,1.949,1.704,1.704,0.5516,7.51,14.38,8.24,0.949,1
-id1000000861624568,Atletico Madrid vs Athletic Bilbao,2026-04-25,2026-04-25T19:00:00.000Z,Bucket_2_Mid,AH,-0.25,Home,1xbet,1.97,1.704,1.704,0.5507,8.48,15.61,9.28,0.97,1
-id1000000861624568,Atletico Madrid vs Athletic Bilbao,2026-04-25,2026-04-25T19:00:00.000Z,Bucket_3_Lineup,AH,-0.25,Home,1xbet,1.959,1.704,1.704,0.5673,11.14,14.96,8.73,0.959,1
-id1000000861624566,Rayo Vallecano vs Real Sociedad San Sebastian,2026-04-26,2026-04-26T12:00:00.000Z,Bucket_3_Lineup,AH,-0.25,Home,1xbet,2.488,2.32,2.32,0.4464,11.07,7.24,0.89,-0.5,1
-id1000000861624572,Villarreal CF vs RC Celta de Vigo,2026-04-26,2026-04-26T19:00:00.000Z,Bucket_2_Mid,AH,-0.25,Home,1xbet,1.719,1.671,1.671,0.5905,1.51,2.87,-1.19,0.719,1
-id1000001761301051,Nottingham Forest vs Liverpool FC,2026-02-22,2026-02-22T14:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.757,1.694,1.694,0.5981,5.09,3.72,1.2,-1.0,1
-id1000001761301051,Nottingham Forest vs Liverpool FC,2026-02-22,2026-02-22T14:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.78,1.694,1.694,0.5763,2.59,5.08,2.53,-1.0,1
-id1000001761301055,Tottenham Hotspur vs Arsenal FC,2026-02-22,2026-02-22T16:30:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.959,1.9,1.9,0.5222,2.3,3.11,0.56,0.959,1
-id1000001761301055,Tottenham Hotspur vs Arsenal FC,2026-02-22,2026-02-22T16:30:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.877,1.9,1.9,0.5546,4.11,-1.21,-3.65,0.877,0
-id1000000861624428,RC Celta de Vigo vs RCD Mallorca,2026-02-22,2026-02-22T17:30:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,2.167,2.16,2.16,0.47,1.84,0.32,-3.56,-1.0,1
-id1000001761301077,Wolverhampton Wanderers vs Aston Villa,2026-02-27,2026-02-27T20:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.95,1.952,1.952,0.5384,4.99,-0.1,-2.5,-1.0,0
-id1000001761301077,Wolverhampton Wanderers vs Aston Villa,2026-02-27,2026-02-27T20:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.915,1.952,1.952,0.5487,5.08,-1.9,-4.25,-1.0,0
-id1000001761301065,Burnley FC vs Brentford FC,2026-02-28,2026-02-28T15:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.877,1.775,1.775,0.5576,4.66,5.75,2.8,0.877,1
-id1000001761301065,Burnley FC vs Brentford FC,2026-02-28,2026-02-28T15:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.845,1.775,1.775,0.5829,7.54,3.94,1.05,0.845,1
-id1000001761301065,Burnley FC vs Brentford FC,2026-02-28,2026-02-28T15:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.91,1.775,1.775,0.5344,2.07,7.61,4.61,0.91,1
-id1000000861624450,Real Oviedo vs Atletico Madrid,2026-02-28,2026-02-28T20:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,2.161,2.0,2.0,0.5016,8.4,8.05,5.45,-1.0,1
-id1000000861624450,Real Oviedo vs Atletico Madrid,2026-02-28,2026-02-28T20:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,2.194,2.0,2.0,0.494,8.38,9.7,7.06,-1.0,1
-id1000000861624450,Real Oviedo vs Atletico Madrid,2026-02-28,2026-02-28T20:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,2.161,2.0,2.0,0.5176,11.86,8.05,5.45,-1.0,1
-id1000001761301073,Manchester United vs Crystal Palace,2026-03-01,2026-03-01T14:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.707,1.729,1.729,0.606,3.44,-1.27,-3.92,0.707,0
-id1000001761301061,Arsenal FC vs Chelsea FC,2026-03-01,2026-03-01T16:30:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.762,1.714,1.714,0.5792,2.06,2.8,0.0,0.762,1
-id1000001761301061,Arsenal FC vs Chelsea FC,2026-03-01,2026-03-01T16:30:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.743,1.714,1.714,0.5918,3.15,1.69,-1.07,0.743,1
-id1000000861624452,Girona FC vs RC Celta de Vigo,2026-03-01,2026-03-01T20:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.97,2.2,2.2,0.5164,1.74,-10.45,-13.68,0.97,0
-id1000001761301093,Wolverhampton Wanderers vs Liverpool FC,2026-03-03,2026-03-03T20:15:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.633,1.625,1.625,0.6229,1.73,0.49,-2.41,0.633,1
-id1000001761301085,Fulham FC vs West Ham United,2026-03-04,2026-03-04T19:30:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.712,1.662,1.662,0.612,4.78,3.01,0.29,-1.0,1
-id1000001761301085,Fulham FC vs West Ham United,2026-03-04,2026-03-04T19:30:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.773,1.662,1.662,0.5827,3.31,6.68,3.86,-1.0,1
-id1000001761301081,Brighton & Hove Albion vs Arsenal FC,2026-03-04,2026-03-04T19:30:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.97,1.952,1.952,0.516,1.64,0.92,-1.5,-1.0,1
-id1000001761301085,Fulham FC vs West Ham United,2026-03-04,2026-03-04T19:30:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.717,1.662,1.662,0.6104,4.8,3.31,0.58,-1.0,1
-id1000000861624472,Levante UD vs Girona FC,2026-03-07,2026-03-07T15:15:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.877,1.943,1.943,0.5491,3.06,-3.4,-5.7,-1.0,0
-id1000000861624460,Atletico Madrid vs Real Sociedad San Sebastian,2026-03-07,2026-03-07T17:30:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.81,1.751,1.751,0.5642,2.13,3.37,0.44,0.81,1
-id1000000861624470,Villarreal CF vs Elche CF,2026-03-08,2026-03-08T13:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.712,1.632,1.632,0.6212,6.34,4.9,1.92,0.712,1
-id1000000861624470,Villarreal CF vs Elche CF,2026-03-08,2026-03-08T13:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.64,1.632,1.632,0.6231,2.19,0.49,-2.37,0.64,1
-id1000000861624470,Villarreal CF vs Elche CF,2026-03-08,2026-03-08T13:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.64,1.632,1.632,0.622,2.02,0.49,-2.37,0.64,1
-id1000000861624478,Deportivo Alaves vs Villarreal CF,2026-03-13,2026-03-13T20:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,2.028,1.934,1.934,0.5021,1.83,4.86,2.37,-1.0,1
-id1000001761301103,Burnley FC vs AFC Bournemouth,2026-03-14,2026-03-14T15:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.773,1.588,1.588,0.5835,3.45,11.65,8.52,-1.0,1
-id1000001761301103,Burnley FC vs AFC Bournemouth,2026-03-14,2026-03-14T15:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.773,1.588,1.588,0.584,3.55,11.65,8.52,-1.0,1
-id1000001761301103,Burnley FC vs AFC Bournemouth,2026-03-14,2026-03-14T15:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.712,1.588,1.588,0.6038,3.36,7.81,4.78,-1.0,1
-id1000001761301099,Arsenal FC vs Everton FC,2026-03-14,2026-03-14T17:30:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.965,1.892,1.892,0.5211,2.4,3.86,1.31,-1.0,1
-id1000001761301111,Manchester United vs Aston Villa,2026-03-15,2026-03-15T14:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.718,1.641,1.641,0.5908,1.5,4.69,1.67,0.718,1
-id1000001761301111,Manchester United vs Aston Villa,2026-03-15,2026-03-15T14:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.718,1.641,1.641,0.5932,1.91,4.69,1.67,0.718,1
-id1000001761301127,Fulham FC vs Burnley FC,2026-03-21,2026-03-21T15:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.836,1.689,1.689,0.5645,3.64,8.7,5.93,0.836,1
-id1000001761301127,Fulham FC vs Burnley FC,2026-03-21,2026-03-21T15:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.68,1.689,1.689,0.6293,5.72,-0.53,-3.07,0.68,0
-id1000001761301127,Fulham FC vs Burnley FC,2026-03-21,2026-03-21T15:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.734,1.689,1.689,0.5963,3.4,2.66,0.04,0.734,1
-id1000001761301135,Newcastle United vs Sunderland AFC,2026-03-22,2026-03-22T12:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.793,1.714,1.714,0.5865,5.16,4.61,1.93,0.793,1
-id1000001761301121,Aston Villa vs West Ham United,2026-03-22,2026-03-22T14:15:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.793,1.781,1.781,0.5735,2.83,0.67,-2.17,-1.0,1
-id1000000861624534,Rayo Vallecano vs Elche CF,2026-04-03,2026-04-03T19:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.877,1.862,1.862,0.5539,3.97,0.81,-1.47,-1.0,1
-id1000000861624534,Rayo Vallecano vs Elche CF,2026-04-03,2026-04-03T19:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.877,1.862,1.862,0.5561,4.38,0.81,-1.47,-1.0,1
-id1000000861624536,Real Sociedad San Sebastian vs Levante UD,2026-04-04,2026-04-04T12:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.712,1.581,1.581,0.6002,2.75,8.29,5.93,-1.0,1
-id1000000861624536,Real Sociedad San Sebastian vs Levante UD,2026-04-04,2026-04-04T12:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.68,1.581,1.581,0.6191,4.01,6.26,3.95,-1.0,1
-id1000000861624526,RCD Mallorca vs Real Madrid,2026-04-04,2026-04-04T14:15:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.73,1.54,1.54,0.5881,1.74,12.34,9.77,0.73,1
-id1000000861624526,RCD Mallorca vs Real Madrid,2026-04-04,2026-04-04T14:15:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.68,1.54,1.54,0.6127,2.93,9.09,6.6,0.68,1
-id1000001761301141,Arsenal FC vs AFC Bournemouth,2026-04-11,2026-04-11T11:30:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.689,1.602,1.602,0.6011,1.53,5.43,2.19,0.689,1
-id1000001761301141,Arsenal FC vs AFC Bournemouth,2026-04-11,2026-04-11T11:30:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.689,1.602,1.602,0.6058,2.32,5.43,2.19,0.689,1
-id1000001761301145,Burnley FC vs Brighton & Hove Albion,2026-04-11,2026-04-11T14:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.712,1.746,1.746,0.6073,3.96,-1.95,-4.67,-1.0,0
-id1000001761301145,Burnley FC vs Brighton & Hove Albion,2026-04-11,2026-04-11T14:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.68,1.746,1.746,0.6196,4.09,-3.78,-6.45,-1.0,0
-id1000000861624544,Elche CF vs Valencia CF,2026-04-11,2026-04-11T14:15:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.877,1.806,1.806,0.5576,4.66,3.93,1.43,-1.0,1
-id1000001761301153,Manchester United vs Leeds United,2026-04-13,2026-04-13T19:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.761,1.666,1.666,0.5774,1.67,5.7,3.17,0.761,1
-id1000001761301171,Leeds United vs Wolverhampton Wanderers,2026-04-18,2026-04-18T14:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.97,1.826,1.826,0.5217,2.78,7.89,4.72,0.97,1
-id1000001761301179,Tottenham Hotspur vs Brighton & Hove Albion,2026-04-18,2026-04-18T16:30:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.712,1.653,1.653,0.5944,1.77,3.57,1.04,0.712,1
-id1000001761301169,Everton FC vs Liverpool FC,2026-04-19,2026-04-19T13:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.886,1.862,1.862,0.5421,2.24,1.29,-1.0,0.886,1
-id1000001761301177,Nottingham Forest vs Burnley FC,2026-04-19,2026-04-19T13:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.785,1.735,1.735,0.571,1.93,2.88,-0.07,0.785,1
-id1000001761301177,Nottingham Forest vs Burnley FC,2026-04-19,2026-04-19T13:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.814,1.735,1.735,0.561,1.76,4.55,1.55,0.814,1
-id1000001761301177,Nottingham Forest vs Burnley FC,2026-04-19,2026-04-19T13:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.765,1.735,1.735,0.5813,2.6,1.73,-1.19,0.765,1
-id1000001761301187,Burnley FC vs Manchester City,2026-04-22,2026-04-22T19:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.99,1.349,1.349,0.7883,56.87,47.52,43.72,-1.0,1
-id1000001761301187,Burnley FC vs Manchester City,2026-04-22,2026-04-22T19:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.969,1.349,1.349,0.7787,53.33,45.96,42.2,-1.0,1
-id1000001761301199,Wolverhampton Wanderers vs Tottenham Hotspur,2026-04-25,2026-04-25T14:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.742,1.699,1.699,0.6019,4.85,2.53,-0.31,-1.0,1
-id1000001761301199,Wolverhampton Wanderers vs Tottenham Hotspur,2026-04-25,2026-04-25T14:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.69,1.699,1.699,0.6287,6.25,-0.53,-3.29,-1.0,0
-id1000001761301199,Wolverhampton Wanderers vs Tottenham Hotspur,2026-04-25,2026-04-25T14:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.753,1.699,1.699,0.5995,5.1,3.18,0.32,-1.0,1
-id1000001761301183,Arsenal FC vs Newcastle United,2026-04-25,2026-04-25T16:30:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.665,1.714,1.714,0.6109,1.71,-2.86,-5.5,-1.0,0
-id1000000861624568,Atletico Madrid vs Athletic Bilbao,2026-04-25,2026-04-25T19:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.949,1.775,1.775,0.5276,2.82,9.8,6.74,0.949,1
-id1000000861624568,Atletico Madrid vs Athletic Bilbao,2026-04-25,2026-04-25T19:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.92,1.775,1.775,0.5531,6.19,8.17,5.15,0.92,1
-id1000001761301213,Leeds United vs Burnley FC,2026-05-01,2026-05-01T19:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.723,1.746,1.746,0.5933,2.23,-1.32,-4.06,0.723,0
-id1000001761301213,Leeds United vs Burnley FC,2026-05-01,2026-05-01T19:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.742,1.746,1.746,0.5832,1.59,-0.23,-3.0,0.742,0
+fixture_id,match,match_date,kickoff,tau_bucket,market,line,side,bookmaker_taken,odds_taken,odds_close_pinnacle,pinnacle_close_novig_prob,odds_close_pinnacle_novig,devig_method,p_model_m1,ev_pct,gross_clv_pct,net_clv_pct,execution_friction_buffer_pct,settlement_status,pnl_units,beat_pinnacle_close,is_ou_35_subset,is_corrupted_tick_candidate
+id1000000861624470,Villarreal CF vs Elche CF,2026-03-08,2026-03-08T13:00:00.000Z,Bucket_3_Lineup,AH,-0.25,Home,1xbet,1.36,1.307,0.7651,1.307,Power 2-Way,0.7553,2.73,4.06,0.81,1.5,Half-Win,0.36,1,False,False
+id1000000861624560,Real Betis Seville vs Real Madrid,2026-04-24,2026-04-24T19:00:00.000Z,Bucket_3_Lineup,AH,-0.25,Home,1xbet,3.625,3.26,0.3067,3.261,Power 2-Way,0.2857,3.56,11.2,2.06,1.5,Half-Loss,-0.5,1,False,False
+id1000000861624560,Real Betis Seville vs Real Madrid,2026-04-24,2026-04-24T19:00:00.000Z,Bucket_2_Mid,AH,-0.25,Home,1xbet,3.71,3.26,0.3067,3.261,Power 2-Way,0.2805,4.06,13.8,4.16,1.5,Half-Loss,-0.5,1,False,False
+id1000000861624568,Atletico Madrid vs Athletic Bilbao,2026-04-25,2026-04-25T19:00:00.000Z,Bucket_1_Early,AH,-0.25,Home,1xbet,1.949,1.704,0.5869,1.704,Power 2-Way,0.5516,7.51,14.38,8.24,1.5,Win,0.949,1,False,False
+id1000000861624568,Atletico Madrid vs Athletic Bilbao,2026-04-25,2026-04-25T19:00:00.000Z,Bucket_2_Mid,AH,-0.25,Home,1xbet,1.97,1.704,0.5869,1.704,Power 2-Way,0.5507,8.48,15.61,9.28,1.5,Win,0.97,1,False,False
+id1000000861624568,Atletico Madrid vs Athletic Bilbao,2026-04-25,2026-04-25T19:00:00.000Z,Bucket_3_Lineup,AH,-0.25,Home,1xbet,1.959,1.704,0.5869,1.704,Power 2-Way,0.5673,11.14,14.96,8.73,1.5,Win,0.959,1,False,False
+id1000000861624566,Rayo Vallecano vs Real Sociedad San Sebastian,2026-04-26,2026-04-26T12:00:00.000Z,Bucket_3_Lineup,AH,-0.25,Home,1xbet,2.488,2.32,0.431,2.32,Power 2-Way,0.4464,11.07,7.24,0.89,1.5,Half-Loss,-0.5,1,False,False
+id1000000861624572,Villarreal CF vs RC Celta de Vigo,2026-04-26,2026-04-26T19:00:00.000Z,Bucket_2_Mid,AH,-0.25,Home,1xbet,1.719,1.671,0.5984,1.671,Power 2-Way,0.5905,1.51,2.87,-1.19,1.5,Win,0.719,1,False,False
+id1000001761301051,Nottingham Forest vs Liverpool FC,2026-02-22,2026-02-22T14:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.757,1.694,0.5903,1.694,Poisson Total Distribution,0.5981,5.09,3.72,1.2,1.5,Loss,-1.0,1,True,False
+id1000001761301051,Nottingham Forest vs Liverpool FC,2026-02-22,2026-02-22T14:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.78,1.694,0.5903,1.694,Poisson Total Distribution,0.5763,2.59,5.08,2.53,1.5,Loss,-1.0,1,False,False
+id1000001761301055,Tottenham Hotspur vs Arsenal FC,2026-02-22,2026-02-22T16:30:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.959,1.9,0.5263,1.9,Poisson Total Distribution,0.5222,2.3,3.11,0.56,1.5,Win,0.959,1,False,False
+id1000001761301055,Tottenham Hotspur vs Arsenal FC,2026-02-22,2026-02-22T16:30:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.877,1.9,0.5263,1.9,Poisson Total Distribution,0.5546,4.11,-1.21,-3.65,1.5,Win,0.877,0,True,False
+id1000000861624428,RC Celta de Vigo vs RCD Mallorca,2026-02-22,2026-02-22T17:30:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,2.167,2.16,0.463,2.16,Poisson Total Distribution,0.47,1.84,0.32,-3.56,1.5,Loss,-1.0,1,False,False
+id1000001761301077,Wolverhampton Wanderers vs Aston Villa,2026-02-27,2026-02-27T20:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.95,1.952,0.5123,1.952,Poisson Total Distribution,0.5384,4.99,-0.1,-2.5,1.5,Loss,-1.0,0,True,False
+id1000001761301077,Wolverhampton Wanderers vs Aston Villa,2026-02-27,2026-02-27T20:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.915,1.952,0.5123,1.952,Poisson Total Distribution,0.5487,5.08,-1.9,-4.25,1.5,Loss,-1.0,0,True,False
+id1000001761301065,Burnley FC vs Brentford FC,2026-02-28,2026-02-28T15:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.877,1.775,0.5634,1.775,Poisson Total Distribution,0.5576,4.66,5.75,2.8,1.5,Win,0.877,1,True,False
+id1000001761301065,Burnley FC vs Brentford FC,2026-02-28,2026-02-28T15:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.845,1.775,0.5634,1.775,Poisson Total Distribution,0.5829,7.54,3.94,1.05,1.5,Win,0.845,1,True,False
+id1000001761301065,Burnley FC vs Brentford FC,2026-02-28,2026-02-28T15:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.91,1.775,0.5634,1.775,Poisson Total Distribution,0.5344,2.07,7.61,4.61,1.5,Win,0.91,1,False,False
+id1000000861624450,Real Oviedo vs Atletico Madrid,2026-02-28,2026-02-28T20:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,2.161,2.0,0.5,2.0,Poisson Total Distribution,0.5016,8.4,8.05,5.45,1.5,Loss,-1.0,1,True,False
+id1000000861624450,Real Oviedo vs Atletico Madrid,2026-02-28,2026-02-28T20:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,2.194,2.0,0.5,2.0,Poisson Total Distribution,0.494,8.38,9.7,7.06,1.5,Loss,-1.0,1,True,False
+id1000000861624450,Real Oviedo vs Atletico Madrid,2026-02-28,2026-02-28T20:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,2.161,2.0,0.5,2.0,Poisson Total Distribution,0.5176,11.86,8.05,5.45,1.5,Loss,-1.0,1,True,False
+id1000001761301073,Manchester United vs Crystal Palace,2026-03-01,2026-03-01T14:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.707,1.729,0.5784,1.729,Poisson Total Distribution,0.606,3.44,-1.27,-3.92,1.5,Win,0.707,0,True,False
+id1000001761301061,Arsenal FC vs Chelsea FC,2026-03-01,2026-03-01T16:30:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.762,1.714,0.5834,1.714,Poisson Total Distribution,0.5792,2.06,2.8,0.0,1.5,Win,0.762,1,False,False
+id1000001761301061,Arsenal FC vs Chelsea FC,2026-03-01,2026-03-01T16:30:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.743,1.714,0.5834,1.714,Poisson Total Distribution,0.5918,3.15,1.69,-1.07,1.5,Win,0.743,1,True,False
+id1000000861624452,Girona FC vs RC Celta de Vigo,2026-03-01,2026-03-01T20:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.97,2.2,0.4545,2.2,Poisson Total Distribution,0.5164,1.74,-10.45,-13.68,1.5,Win,0.97,0,False,False
+id1000001761301093,Wolverhampton Wanderers vs Liverpool FC,2026-03-03,2026-03-03T20:15:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.633,1.625,0.6154,1.625,Poisson Total Distribution,0.6229,1.73,0.49,-2.41,1.5,Win,0.633,1,False,False
+id1000001761301085,Fulham FC vs West Ham United,2026-03-04,2026-03-04T19:30:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.712,1.662,0.6017,1.662,Poisson Total Distribution,0.612,4.78,3.01,0.29,1.5,Loss,-1.0,1,True,False
+id1000001761301085,Fulham FC vs West Ham United,2026-03-04,2026-03-04T19:30:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.773,1.662,0.6017,1.662,Poisson Total Distribution,0.5827,3.31,6.68,3.86,1.5,Loss,-1.0,1,True,False
+id1000001761301081,Brighton & Hove Albion vs Arsenal FC,2026-03-04,2026-03-04T19:30:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.97,1.952,0.5123,1.952,Poisson Total Distribution,0.516,1.64,0.92,-1.5,1.5,Loss,-1.0,1,False,False
+id1000001761301085,Fulham FC vs West Ham United,2026-03-04,2026-03-04T19:30:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.717,1.662,0.6017,1.662,Poisson Total Distribution,0.6104,4.8,3.31,0.58,1.5,Loss,-1.0,1,True,False
+id1000000861624472,Levante UD vs Girona FC,2026-03-07,2026-03-07T15:15:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.877,1.943,0.5147,1.943,Poisson Total Distribution,0.5491,3.06,-3.4,-5.7,1.5,Loss,-1.0,0,True,False
+id1000000861624460,Atletico Madrid vs Real Sociedad San Sebastian,2026-03-07,2026-03-07T17:30:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.81,1.751,0.5711,1.751,Poisson Total Distribution,0.5642,2.13,3.37,0.44,1.5,Win,0.81,1,False,False
+id1000000861624470,Villarreal CF vs Elche CF,2026-03-08,2026-03-08T13:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.712,1.632,0.6127,1.632,Poisson Total Distribution,0.6212,6.34,4.9,1.92,1.5,Win,0.712,1,True,False
+id1000000861624470,Villarreal CF vs Elche CF,2026-03-08,2026-03-08T13:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.64,1.632,0.6127,1.632,Poisson Total Distribution,0.6231,2.19,0.49,-2.37,1.5,Win,0.64,1,False,False
+id1000000861624470,Villarreal CF vs Elche CF,2026-03-08,2026-03-08T13:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.64,1.632,0.6127,1.632,Poisson Total Distribution,0.622,2.02,0.49,-2.37,1.5,Win,0.64,1,False,False
+id1000000861624478,Deportivo Alaves vs Villarreal CF,2026-03-13,2026-03-13T20:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,2.028,1.934,0.5171,1.934,Poisson Total Distribution,0.5021,1.83,4.86,2.37,1.5,Loss,-1.0,1,False,False
+id1000001761301103,Burnley FC vs AFC Bournemouth,2026-03-14,2026-03-14T15:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.773,1.588,0.6297,1.588,Poisson Total Distribution,0.5835,3.45,11.65,8.52,1.5,Loss,-1.0,1,True,False
+id1000001761301103,Burnley FC vs AFC Bournemouth,2026-03-14,2026-03-14T15:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.773,1.588,0.6297,1.588,Poisson Total Distribution,0.584,3.55,11.65,8.52,1.5,Loss,-1.0,1,True,False
+id1000001761301103,Burnley FC vs AFC Bournemouth,2026-03-14,2026-03-14T15:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.712,1.588,0.6297,1.588,Poisson Total Distribution,0.6038,3.36,7.81,4.78,1.5,Loss,-1.0,1,True,False
+id1000001761301099,Arsenal FC vs Everton FC,2026-03-14,2026-03-14T17:30:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.965,1.892,0.5285,1.892,Poisson Total Distribution,0.5211,2.4,3.86,1.31,1.5,Loss,-1.0,1,False,False
+id1000001761301111,Manchester United vs Aston Villa,2026-03-15,2026-03-15T14:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.718,1.641,0.6094,1.641,Poisson Total Distribution,0.5908,1.5,4.69,1.67,1.5,Win,0.718,1,False,False
+id1000001761301111,Manchester United vs Aston Villa,2026-03-15,2026-03-15T14:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.718,1.641,0.6094,1.641,Poisson Total Distribution,0.5932,1.91,4.69,1.67,1.5,Win,0.718,1,False,False
+id1000001761301127,Fulham FC vs Burnley FC,2026-03-21,2026-03-21T15:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.836,1.689,0.5921,1.689,Poisson Total Distribution,0.5645,3.64,8.7,5.93,1.5,Win,0.836,1,True,False
+id1000001761301127,Fulham FC vs Burnley FC,2026-03-21,2026-03-21T15:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.68,1.689,0.5921,1.689,Poisson Total Distribution,0.6293,5.72,-0.53,-3.07,1.5,Win,0.68,0,True,False
+id1000001761301127,Fulham FC vs Burnley FC,2026-03-21,2026-03-21T15:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.734,1.689,0.5921,1.689,Poisson Total Distribution,0.5963,3.4,2.66,0.04,1.5,Win,0.734,1,True,False
+id1000001761301135,Newcastle United vs Sunderland AFC,2026-03-22,2026-03-22T12:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.793,1.714,0.5834,1.714,Poisson Total Distribution,0.5865,5.16,4.61,1.93,1.5,Win,0.793,1,True,False
+id1000001761301121,Aston Villa vs West Ham United,2026-03-22,2026-03-22T14:15:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.793,1.781,0.5615,1.781,Poisson Total Distribution,0.5735,2.83,0.67,-2.17,1.5,Loss,-1.0,1,False,False
+id1000000861624534,Rayo Vallecano vs Elche CF,2026-04-03,2026-04-03T19:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.877,1.862,0.5371,1.862,Poisson Total Distribution,0.5539,3.97,0.81,-1.47,1.5,Loss,-1.0,1,True,False
+id1000000861624534,Rayo Vallecano vs Elche CF,2026-04-03,2026-04-03T19:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.877,1.862,0.5371,1.862,Poisson Total Distribution,0.5561,4.38,0.81,-1.47,1.5,Loss,-1.0,1,True,False
+id1000000861624536,Real Sociedad San Sebastian vs Levante UD,2026-04-04,2026-04-04T12:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.712,1.581,0.6325,1.581,Poisson Total Distribution,0.6002,2.75,8.29,5.93,1.5,Loss,-1.0,1,False,False
+id1000000861624536,Real Sociedad San Sebastian vs Levante UD,2026-04-04,2026-04-04T12:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.68,1.581,0.6325,1.581,Poisson Total Distribution,0.6191,4.01,6.26,3.95,1.5,Loss,-1.0,1,True,False
+id1000000861624526,RCD Mallorca vs Real Madrid,2026-04-04,2026-04-04T14:15:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.73,1.54,0.6494,1.54,Poisson Total Distribution,0.5881,1.74,12.34,9.77,1.5,Win,0.73,1,False,False
+id1000000861624526,RCD Mallorca vs Real Madrid,2026-04-04,2026-04-04T14:15:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.68,1.54,0.6494,1.54,Poisson Total Distribution,0.6127,2.93,9.09,6.6,1.5,Win,0.68,1,False,False
+id1000001761301141,Arsenal FC vs AFC Bournemouth,2026-04-11,2026-04-11T11:30:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.689,1.602,0.6242,1.602,Poisson Total Distribution,0.6011,1.53,5.43,2.19,1.5,Win,0.689,1,False,False
+id1000001761301141,Arsenal FC vs AFC Bournemouth,2026-04-11,2026-04-11T11:30:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.689,1.602,0.6242,1.602,Poisson Total Distribution,0.6058,2.32,5.43,2.19,1.5,Win,0.689,1,False,False
+id1000001761301145,Burnley FC vs Brighton & Hove Albion,2026-04-11,2026-04-11T14:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.712,1.746,0.5727,1.746,Poisson Total Distribution,0.6073,3.96,-1.95,-4.67,1.5,Loss,-1.0,0,True,False
+id1000001761301145,Burnley FC vs Brighton & Hove Albion,2026-04-11,2026-04-11T14:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.68,1.746,0.5727,1.746,Poisson Total Distribution,0.6196,4.09,-3.78,-6.45,1.5,Loss,-1.0,0,True,False
+id1000000861624544,Elche CF vs Valencia CF,2026-04-11,2026-04-11T14:15:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.877,1.806,0.5537,1.806,Poisson Total Distribution,0.5576,4.66,3.93,1.43,1.5,Loss,-1.0,1,True,False
+id1000001761301153,Manchester United vs Leeds United,2026-04-13,2026-04-13T19:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.761,1.666,0.6002,1.666,Poisson Total Distribution,0.5774,1.67,5.7,3.17,1.5,Win,0.761,1,False,False
+id1000001761301171,Leeds United vs Wolverhampton Wanderers,2026-04-18,2026-04-18T14:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.97,1.826,0.5476,1.826,Poisson Total Distribution,0.5217,2.78,7.89,4.72,1.5,Win,0.97,1,False,False
+id1000001761301179,Tottenham Hotspur vs Brighton & Hove Albion,2026-04-18,2026-04-18T16:30:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.712,1.653,0.605,1.653,Poisson Total Distribution,0.5944,1.77,3.57,1.04,1.5,Win,0.712,1,False,False
+id1000001761301169,Everton FC vs Liverpool FC,2026-04-19,2026-04-19T13:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.886,1.862,0.5371,1.862,Poisson Total Distribution,0.5421,2.24,1.29,-1.0,1.5,Win,0.886,1,False,False
+id1000001761301177,Nottingham Forest vs Burnley FC,2026-04-19,2026-04-19T13:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.785,1.735,0.5764,1.735,Poisson Total Distribution,0.571,1.93,2.88,-0.07,1.5,Win,0.785,1,False,False
+id1000001761301177,Nottingham Forest vs Burnley FC,2026-04-19,2026-04-19T13:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.814,1.735,0.5764,1.735,Poisson Total Distribution,0.561,1.76,4.55,1.55,1.5,Win,0.814,1,False,False
+id1000001761301177,Nottingham Forest vs Burnley FC,2026-04-19,2026-04-19T13:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.765,1.735,0.5764,1.735,Poisson Total Distribution,0.5813,2.6,1.73,-1.19,1.5,Win,0.765,1,False,False
+id1000001761301187,Burnley FC vs Manchester City,2026-04-22,2026-04-22T19:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.99,1.349,0.7413,1.349,Poisson Total Distribution,0.7883,56.87,47.52,43.72,1.5,Loss,-1.0,1,True,True
+id1000001761301187,Burnley FC vs Manchester City,2026-04-22,2026-04-22T19:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.969,1.349,0.7413,1.349,Poisson Total Distribution,0.7787,53.33,45.96,42.2,1.5,Loss,-1.0,1,True,True
+id1000001761301199,Wolverhampton Wanderers vs Tottenham Hotspur,2026-04-25,2026-04-25T14:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.742,1.699,0.5886,1.699,Poisson Total Distribution,0.6019,4.85,2.53,-0.31,1.5,Loss,-1.0,1,True,False
+id1000001761301199,Wolverhampton Wanderers vs Tottenham Hotspur,2026-04-25,2026-04-25T14:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.69,1.699,0.5886,1.699,Poisson Total Distribution,0.6287,6.25,-0.53,-3.29,1.5,Loss,-1.0,0,True,False
+id1000001761301199,Wolverhampton Wanderers vs Tottenham Hotspur,2026-04-25,2026-04-25T14:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.753,1.699,0.5886,1.699,Poisson Total Distribution,0.5995,5.1,3.18,0.32,1.5,Loss,-1.0,1,True,False
+id1000001761301183,Arsenal FC vs Newcastle United,2026-04-25,2026-04-25T16:30:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.665,1.714,0.5834,1.714,Poisson Total Distribution,0.6109,1.71,-2.86,-5.5,1.5,Loss,-1.0,0,False,False
+id1000000861624568,Atletico Madrid vs Athletic Bilbao,2026-04-25,2026-04-25T19:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.949,1.775,0.5634,1.775,Poisson Total Distribution,0.5276,2.82,9.8,6.74,1.5,Win,0.949,1,False,False
+id1000000861624568,Atletico Madrid vs Athletic Bilbao,2026-04-25,2026-04-25T19:00:00.000Z,Bucket_3_Lineup,OU,2.5,Over,1xbet,1.92,1.775,0.5634,1.775,Poisson Total Distribution,0.5531,6.19,8.17,5.15,1.5,Win,0.92,1,True,False
+id1000001761301213,Leeds United vs Burnley FC,2026-05-01,2026-05-01T19:00:00.000Z,Bucket_1_Early,OU,2.5,Over,1xbet,1.723,1.746,0.5727,1.746,Poisson Total Distribution,0.5933,2.23,-1.32,-4.06,1.5,Win,0.723,0,False,False
+id1000001761301213,Leeds United vs Burnley FC,2026-05-01,2026-05-01T19:00:00.000Z,Bucket_2_Mid,OU,2.5,Over,1xbet,1.742,1.746,0.5727,1.746,Poisson Total Distribution,0.5832,1.59,-0.23,-3.0,1.5,Win,0.742,0,False,False

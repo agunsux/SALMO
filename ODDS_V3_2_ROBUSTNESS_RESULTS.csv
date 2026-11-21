@@ -1,10 +1,31 @@
-policy,market,n_bets,unique_fixtures,mean_net_clv_pct,std_err_clv,bootstrap_p_val,beat_close_rate_pct,realized_roi_pct,total_pnl_units,wins,losses,pushes,win_rate_pct
-Original (Snapshot / Row Level),AH,8,5,4.12,1.46,0.0184,100.0,30.71,2.46,5,3,0,62.5
-Original (Snapshot / Row Level),OU,67,38,1.95,1.02,0.0646,80.6,-6.9,-4.62,35,32,0,52.2
-Original (Snapshot / Row Level),ALL,75,41,2.18,0.92,0.0248,82.7,-2.89,-2.16,40,35,0,53.3
-Predeclared Policy A (Earliest Horizon: Early -> Mid -> Lineup),AH,5,5,2.58,1.65,0.0196,100.0,20.56,1.03,3,2,0,60.0
-Predeclared Policy A (Earliest Horizon: Early -> Mid -> Lineup),OU,38,38,1.52,1.33,0.1262,78.9,-5.55,-2.11,20,18,0,52.6
-Predeclared Policy A (Earliest Horizon: Early -> Mid -> Lineup),ALL,43,41,1.64,1.18,0.0668,81.4,-2.52,-1.08,23,20,0,53.5
-Predeclared Policy B (Latest Horizon: Lineup -> Mid -> Early),AH,5,5,2.26,1.7,0.0154,100.0,20.76,1.04,3,2,0,60.0
-Predeclared Policy B (Latest Horizon: Lineup -> Mid -> Early),OU,38,38,1.05,1.31,0.216,81.6,-5.92,-2.25,20,18,0,52.6
-Predeclared Policy B (Latest Horizon: Lineup -> Mid -> Early),ALL,43,41,1.19,1.17,0.1548,83.7,-2.82,-1.21,23,20,0,53.5
+dimension,market,subgroup,n_bets,unique_fixtures,unique_date_clusters,mean_net_clv_pct,net_clv_ci_95_lower,net_clv_ci_95_upper,brier_score,log_loss,calibration_slope,calibration_intercept,realized_roi_pct,max_drawdown_units,max_drawdown_pct,beat_close_rate_pct,bootstrap_p_val
+Deduplication Policy,AH,Original (Row-Level Snapshot),8,5,4,4.12,1.27,6.98,0.0998,0.5779,1.72,-0.18,30.71,1.0,12.5,100.0,0.0218
+Deduplication Policy,OU,Original (Row-Level Snapshot),67,38,22,1.95,-0.05,3.94,0.2566,0.7096,-0.21,0.64,-6.9,8.24,12.3,80.6,0.0612
+Deduplication Policy,ALL,Original (Row-Level Snapshot),75,41,24,2.18,0.37,3.99,0.2398,0.6955,0.46,0.28,-2.89,8.24,10.98,82.7,0.024
+Deduplication Policy,AH,Policy A (Earliest Horizon: Early->Mid->Lineup),5,5,4,2.58,-0.66,5.82,0.0817,0.5788,1.49,-0.13,20.56,1.0,20.0,100.0,0.02
+Deduplication Policy,OU,Policy A (Earliest Horizon: Early->Mid->Lineup),38,38,22,1.52,-1.08,4.12,0.2517,0.699,0.42,0.29,-5.55,5.71,15.04,78.9,0.1238
+Deduplication Policy,ALL,Policy A (Earliest Horizon: Early->Mid->Lineup),43,41,24,1.64,-0.68,3.97,0.2319,0.685,0.87,0.05,-2.52,5.27,12.26,81.4,0.0672
+Deduplication Policy,AH,Policy B (Latest Horizon: Lineup->Mid->Early),5,5,4,2.26,-1.07,5.59,0.079,0.5733,1.53,-0.16,20.76,1.0,20.0,100.0,0.0204
+Deduplication Policy,OU,Policy B (Latest Horizon: Lineup->Mid->Early),38,38,22,1.05,-1.52,3.62,0.2529,0.702,0.31,0.35,-5.92,5.79,15.25,81.6,0.2272
+Deduplication Policy,ALL,Policy B (Latest Horizon: Lineup->Mid->Early),43,41,24,1.19,-1.11,3.49,0.2327,0.6871,0.82,0.07,-2.82,5.32,12.37,83.7,0.1486
+Decision Horizon,AH,Bucket_1_Early,1,1,1,8.24,8.24,8.24,0.2011,0.5949,1.0,0.0,94.9,0.0,0.0,100.0,1.0
+Decision Horizon,OU,Bucket_1_Early,18,18,15,2.25,0.19,4.31,0.2241,0.641,-0.24,0.86,29.17,2.0,11.11,83.3,0.009
+Decision Horizon,ALL,Bucket_1_Early,19,18,15,2.57,0.52,4.61,0.2229,0.6385,-0.51,1.03,32.63,2.0,10.53,84.2,0.0038
+Decision Horizon,AH,Bucket_2_Mid,3,3,3,4.08,-1.84,10.01,0.1235,0.5627,1.0,0.0,39.63,0.0,0.0,100.0,0.0324
+Decision Horizon,OU,Bucket_2_Mid,24,24,19,1.6,-2.36,5.55,0.2691,0.7359,-0.36,0.67,-18.77,5.81,24.22,70.8,0.2272
+Decision Horizon,ALL,Bucket_2_Mid,27,27,21,1.87,-1.69,5.44,0.253,0.7166,0.21,0.37,-12.28,5.81,21.53,74.1,0.1434
+Decision Horizon,AH,Bucket_3_Lineup,4,4,4,3.12,-0.58,6.83,0.0568,0.585,1.37,-0.14,7.97,0.5,12.5,100.0,0.0
+Decision Horizon,OU,Bucket_3_Lineup,25,25,17,2.07,-1.51,5.64,0.2678,0.7338,0.28,0.28,-21.47,5.29,21.15,88.0,0.1034
+Decision Horizon,ALL,Bucket_3_Lineup,29,27,19,2.21,-0.9,5.32,0.2387,0.7133,0.72,0.04,-17.41,6.79,23.4,89.7,0.0416
+Chronological Window,OU,Window 1 (Feb 2026),13,6,3,1.29,-0.8,3.37,0.2522,0.6977,3.7,-1.61,-27.17,3.37,25.91,76.9,0.291
+Chronological Window,ALL,Window 1 (Feb 2026),13,6,3,1.29,-0.8,3.37,0.2522,0.6977,3.7,-1.61,-27.17,3.37,25.91,76.9,0.2888
+Chronological Window,AH,Window 2 (Mar 2026),1,1,1,0.81,0.81,0.81,0.0,0.5624,1.0,0.0,36.0,0.0,0.0,100.0,1.0
+Chronological Window,OU,Window 2 (Mar 2026),26,16,10,0.21,-1.52,1.95,0.2323,0.6572,5.21,-2.46,0.37,7.2,27.68,84.6,0.4314
+Chronological Window,ALL,Window 2 (Mar 2026),27,16,10,0.24,-1.43,1.9,0.2237,0.6537,3.24,-1.32,1.69,7.2,26.66,85.2,0.414
+Chronological Window,AH,Window 3 (Apr-May 2026),7,4,3,4.6,1.48,7.71,0.1141,0.5801,2.72,-0.59,29.96,0.5,7.14,100.0,0.0368
+Chronological Window,OU,Window 3 (Apr-May 2026),28,16,9,3.86,-0.48,8.21,0.2811,0.7638,-3.68,2.73,-4.23,6.0,21.43,78.6,0.0726
+Chronological Window,ALL,Window 3 (Apr-May 2026),35,19,11,4.01,0.49,7.53,0.2477,0.7271,-0.55,0.88,2.61,6.0,17.14,82.9,0.0184
+Feature Group Ablation,AH,Full Model (+Group B Lead-Lag),8,5,4,4.12,1.26,6.98,0.2206,0.6305,0.98,0.02,30.71,0.5,6.25,100.0,0.0184
+Feature Group Ablation,AH,Ablation Baseline (Minus Group B),8,5,4,3.75,0.85,6.65,0.2214,0.6344,0.94,0.04,24.5,0.5,6.25,100.0,0.035
+Feature Group Ablation,OU,Full Model (+Group B Lead-Lag),67,38,22,1.95,-0.05,3.95,0.2422,0.6783,0.88,0.06,-6.9,8.5,12.69,80.6,0.0646
+Feature Group Ablation,OU,Ablation Baseline (Minus Group B),67,38,22,2.1,0.12,4.08,0.2418,0.6775,0.89,0.05,-4.2,7.8,11.64,82.1,0.048
