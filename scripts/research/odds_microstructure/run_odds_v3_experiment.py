@@ -577,12 +577,40 @@ class ScaledOddsExperimentV3:
         return pd.DataFrame(rows)
 
     def extract_regime2_1xbet_bets(self, df_eval: pd.DataFrame, market_name: str) -> pd.DataFrame:
-        """Filters bets where 1xBet odds yield positive EV against M1: EV = (P_M1 * Odds_1x) - 1 >= 1.5%."""
+        """Filters bets where 1xBet odds yield positive EV against M1: EV = (P_M1 * Odds_1x) - 1 >= 1.5%.
+        Enforces automated sanity filter (DEF-V3.1): Rejects corrupted/stale feed ticks where
+        |ln(O_soft / O_sharp)| > 0.35 or |1/O_soft - 1/O_sharp| > 0.25.
+        """
         soft_rows = []
         for _, r in df_eval.iterrows():
             o_1x = r["odds_taken_1x"]
             if pd.isna(o_1x) or o_1x <= 1.0:
                 continue
+
+            # Pre-evaluation sanity filter (causal, non-outcome based)
+            o_pin_dec = r.get("odds_taken_pin", 0.0)
+            o_pin_close = r.get("odds_close_pin", 0.0)
+            
+            is_corrupt = False
+            reject_reason = ""
+            if o_pin_dec and o_pin_dec > 1.0:
+                ln_dec = abs(np.log(o_1x / o_pin_dec))
+                pj_dec = abs((1.0 / o_1x) - (1.0 / o_pin_dec))
+                if ln_dec > 0.35 or pj_dec > 0.25:
+                    is_corrupt = True
+                    reject_reason = f"decision_sharp_mismatch: ln={ln_dec:.3f}, p_jump={pj_dec:.3f}"
+                    
+            if not is_corrupt and o_pin_close and o_pin_close > 1.0:
+                ln_close = abs(np.log(o_1x / o_pin_close))
+                pj_close = abs((1.0 / o_1x) - (1.0 / o_pin_close))
+                if ln_close > 0.35 or pj_close > 0.25:
+                    is_corrupt = True
+                    reject_reason = f"closing_sharp_mismatch: ln={ln_close:.3f}, p_jump={pj_close:.3f}"
+
+            if is_corrupt:
+                print(f"[SANITY_FILTER_REJECTED] {r['match']} ({r['fixture_id']}) {market_name} {r['line']} {r['side']} {r['tau_bucket']}: 1x={o_1x}, PinClose={o_pin_close} | Reason: {reject_reason}")
+                continue
+
             p_m1 = r["p_m1"]
             ev = (p_m1 * o_1x) - 1.0
             if ev >= 0.015:  # Filter for EV >= 1.5%
