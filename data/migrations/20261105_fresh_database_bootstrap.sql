@@ -353,6 +353,11 @@ END $$;
 
 -- Reconcile columns on prediction_ledger
 ALTER TABLE public.prediction_ledger
+  ADD COLUMN IF NOT EXISTS prediction_id VARCHAR(255),
+  ADD COLUMN IF NOT EXISTS fixture_id VARCHAR(255),
+  ADD COLUMN IF NOT EXISTS model_version VARCHAR(50),
+  ADD COLUMN IF NOT EXISTS feature_version VARCHAR(50),
+  ADD COLUMN IF NOT EXISTS odds_timestamp TIMESTAMPTZ,
   ADD COLUMN IF NOT EXISTS doi_id VARCHAR(255),
   ADD COLUMN IF NOT EXISTS decision_id UUID REFERENCES public.decisions(id) ON DELETE RESTRICT,
   ADD COLUMN IF NOT EXISTS match_id UUID REFERENCES public.matches(id) ON DELETE RESTRICT,

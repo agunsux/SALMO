@@ -1006,7 +1006,7 @@ test('P0 Atomic Quota - Scenario 20: Multi-process PostgreSQL TCP staging harnes
     `Refusing to run SQL migration harness against non-local host: ${parsed.hostname}`
   );
   assert.ok(
-    parsed.pathname === '/salmo_test',
+    parsed.pathname === '/salmo_test' || parsed.pathname === '/salmo_staging_test',
     `Refusing to run SQL migration harness against non-test database: ${parsed.pathname}`
   );
 
@@ -1016,7 +1016,10 @@ test('P0 Atomic Quota - Scenario 20: Multi-process PostgreSQL TCP staging harnes
 
   const verRes = await adminClient.query('SELECT version() AS v, current_database() AS db');
   assert.match(verRes.rows[0].v, /PostgreSQL 16\./, 'Must execute on real PostgreSQL 16 engine');
-  assert.strictEqual(verRes.rows[0].db, 'salmo_test', 'Must execute against salmo_test');
+  assert.ok(
+    verRes.rows[0].db === 'salmo_test' || verRes.rows[0].db === 'salmo_staging_test',
+    'Must execute against salmo_test or salmo_staging_test'
+  );
 
   try {
     // 1. Provision standard Supabase roles and execute forward migration
