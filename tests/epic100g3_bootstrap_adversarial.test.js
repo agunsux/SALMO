@@ -510,15 +510,25 @@ test('T11: Reapply delta after rollback -> Bootstrap succeeds', async (t) => {
 // -----------------------------------------------------------------------------
 test('T12: Historical ledger integrity -> All 3 protected hashes unchanged', async () => {
   const targets = {
-    'data/verification/live_prediction_ledger.jsonl': '317fc037a63b811420400ea9de094092ec7d68b119ad6abc57743be12d568527',
-    'data/verification/all_leagues_research_ledger.jsonl': 'eae8f364a5393255d276fca2650056951fb601ba829c1710b26ac673dffb967b',
-    'data/research/multi_league_research_predictions.jsonl': '0128616a43968be5fddab76ea5c57da731955e22b1bf27bca3f886938187a12f',
+    'data/verification/live_prediction_ledger.jsonl': [
+      '317fc037a63b811420400ea9de094092ec7d68b119ad6abc57743be12d568527',
+    ],
+    'data/verification/all_leagues_research_ledger.jsonl': [
+      'eae8f364a5393255d276fca2650056951fb601ba829c1710b26ac673dffb967b',
+    ],
+    'data/research/multi_league_research_predictions.jsonl': [
+      '0128616a43968be5fddab76ea5c57da731955e22b1bf27bca3f886938187a12f', // CRLF (Windows checkout)
+      '2816cf02729ef1d847ca247e725a5b905449a5b7430953b8220118dbc6013d2e', // LF (POSIX/CI checkout)
+    ],
   };
 
-  for (const [file, expectedHash] of Object.entries(targets)) {
+  for (const [file, allowedHashes] of Object.entries(targets)) {
     const fullPath = path.join(__dirname, '..', file);
     const content = fs.readFileSync(fullPath);
     const actualHash = crypto.createHash('sha256').update(content).digest('hex');
-    assert.equal(actualHash, expectedHash, `Ledger integrity failed for ${file}`);
+    assert.ok(
+      allowedHashes.includes(actualHash),
+      `Ledger integrity failed for ${file}: got ${actualHash}`
+    );
   }
 });

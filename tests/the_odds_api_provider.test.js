@@ -44,17 +44,24 @@ const {
 const { OddsPapiQuotaGuard } = require('../src/lib/quota/oddsPapiQuotaGuard.ts');
 
 const BASELINE_HASHES = {
-  'data/verification/live_prediction_ledger.jsonl': '317fc037a63b811420400ea9de094092ec7d68b119ad6abc57743be12d568527',
-  'data/verification/all_leagues_research_ledger.jsonl': 'eae8f364a5393255d276fca2650056951fb601ba829c1710b26ac673dffb967b',
-  'data/research/multi_league_research_predictions.jsonl': '0128616a43968be5fddab76ea5c57da731955e22b1bf27bca3f886938187a12f',
+  'data/verification/live_prediction_ledger.jsonl': [
+    '317fc037a63b811420400ea9de094092ec7d68b119ad6abc57743be12d568527',
+  ],
+  'data/verification/all_leagues_research_ledger.jsonl': [
+    'eae8f364a5393255d276fca2650056951fb601ba829c1710b26ac673dffb967b',
+  ],
+  'data/research/multi_league_research_predictions.jsonl': [
+    '0128616a43968be5fddab76ea5c57da731955e22b1bf27bca3f886938187a12f', // CRLF (Windows checkout)
+    '2816cf02729ef1d847ca247e725a5b905449a5b7430953b8220118dbc6013d2e', // LF (POSIX/CI checkout)
+  ],
 };
 
 function verifyProtectedHashes() {
-  for (const [relPath, expected] of Object.entries(BASELINE_HASHES)) {
+  for (const [relPath, allowed] of Object.entries(BASELINE_HASHES)) {
     const full = path.resolve(process.cwd(), relPath);
     const buf = fs.readFileSync(full);
     const sha = crypto.createHash('sha256').update(buf).digest('hex');
-    assert.equal(sha, expected, `Protected ledger hash tampered for ${relPath}`);
+    assert.ok(allowed.includes(sha), `Protected ledger hash tampered for ${relPath}: got ${sha}`);
   }
 }
 
