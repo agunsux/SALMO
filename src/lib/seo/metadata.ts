@@ -2,7 +2,28 @@ import type { Metadata } from 'next';
 import { APP_LOCALES, LOCALE_META, type AppLocale, type EditorialDictionary } from '@/i18n/locales';
 import type { CountryPricingProfile } from '@/lib/pricing/pppEngine';
 
-export const SITE_ORIGIN = 'https://salmo.dev';
+export function resolveSiteOrigin(): string {
+  const candidates = [
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : undefined,
+  ];
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const trimmed = raw.trim().replace(/\/+$/, '');
+    if (
+      /^https?:\/\//i.test(trimmed) &&
+      !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(trimmed)
+    ) {
+      return trimmed;
+    }
+  }
+  return 'https://salmo.dev';
+}
+
+export const SITE_ORIGIN = resolveSiteOrigin();
 
 export function buildHreflangMap(pathSuffix: string): Record<string, string> {
   const cleanSuffix = pathSuffix === '/' ? '' : pathSuffix.startsWith('/') ? pathSuffix : `/${pathSuffix}`;

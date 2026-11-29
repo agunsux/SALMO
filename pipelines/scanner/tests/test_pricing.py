@@ -19,7 +19,14 @@ from pipelines.scanner.pricing import (
     shin_devig_3way,
 )
 from pipelines.scanner.probe_oddspapi import resolve_bookmaker_roster
-from pipelines.scanner.run_7day_scan import MARKETS, parse_boards, prices_for_fixture, read_policy
+from pipelines.scanner.run_7day_scan import (
+    MARKETS,
+    correlated_side_group,
+    evaluate,
+    parse_boards,
+    prices_for_fixture,
+    read_policy,
+)
 from pipelines.scanner.seal import digest
 from pipelines.scanner.settle_picks import extract_closing_sharp_prob
 
@@ -190,3 +197,138 @@ def test_roster_resolution_and_zero_quota_clv():
     expected = power([1.90, 2.00])[0]
     assert p_close == pytest.approx(expected, abs=1e-6)
     assert len(MARKETS) == 68 and MARKETS[10182] == ("OU", 4.25) and MARKETS[1066] == ("AH", -0.75)
+
+
+def test_correlated_side_bankroll_guardrail():
+    assert correlated_side_group("ML", "HOME") == "SIDE_HOME"
+    assert correlated_side_group("AH", "HOME") == "SIDE_HOME"
+    assert correlated_side_group("ML", "AWAY") == "SIDE_AWAY"
+    assert correlated_side_group("AH", "AWAY") == "SIDE_AWAY"
+    assert correlated_side_group("OU", "OVER") == "TOTAL"
+    assert correlated_side_group("BTTS", "YES") == "BTTS"
+
+    pockets, weights = read_policy()
+    grid = dixon_coles_matrix(1.45, 1.10)
+    metrics = Counter()
+
+    # Correlated HOME exposure: ML HOME (~7.2% EV) AND AH HOME +0.5 (~4.7% EV) on same match,
+    # PLUS orthogonal Asian O/U 2.25 OVER (~6.2% EV) and BTTS YES (SHADOW).
+    # Guardrail must keep only single highest-EV pick on SIDE_HOME (ML HOME) while keeping OU and BTTS!
+    boards = {
+        ("ML", None): {"pinnacle": [2.05, 3.50, 4.00], "22bet": [2.25, 3.20, 3.60]},
+        ("AH", 0.5): {"pinnacle": [1.58, 2.50], "22bet": [1.70, 2.20]},
+        ("OU", 2.25): {"pinnacle": [1.95, 1.95], "22bet": [2.10, 1.78]},
+        ("BTTS", None): {"pinnacle": [1.90, 2.00], "betway": [2.05, 1.85]},
+    }
+    selected = prices_for_fixture(boards, grid, "I1", "MID_SEASON", pockets, weights, metrics)
+    selected_by_mkt = {r["market"]: r for r in selected}
+
+    assert "ML" in selected_by_mkt and selected_by_mkt["ML"]["side"] == "HOME"
+    assert "AH" not in selected_by_mkt
+    assert "OU" in selected_by_mkt
+    assert "BTTS" in selected_by_mkt
+    assert metrics["correlated_side_pruned"] >= 1
+
+    # Reverse dominance check: AH AWAY -0.25 (HIGH_CONFIDENCE) beats ML AWAY (STANDARD_VALUE)
+    metrics2 = Counter()
+    boards_away = {
+        ("ML", None): {"pinnacle": [2.05, 3.50, 4.00], "22bet": [1.95, 3.30, 4.25]},
+        ("AH", 0.25): {"pinnacle": [1.90, 1.98], "22bet": [1.80, 2.15]},
+    }
+    selected_away = prices_for_fixture(boards_away, grid, "I1", "MID_SEASON", pockets, weights, metrics2)
+    assert len(selected_away) == 1
+    assert selected_away[0]["market"] == "AH"
+    assert selected_away[0]["side"] == "AWAY"
+    assert metrics2["correlated_side_pruned"] == 1
+
+    # Repeat-scan DB cross-check in evaluate(): if ML HOME is already sealed in DB,
+    # a subsequent scan proposing AH HOME +0.5 on the same fixture is skipped!
+    now = datetime.now(timezone.utc)
+    ko_iso = (now + timedelta(hours=12)).isoformat().replace("+00:00", "Z")
+    ts_iso = (now - timedelta(minutes=10)).isoformat().replace("+00:00", "Z")
+    page = [
+        {
+            "fixtureId": "fix-corr-1",
+            "tournamentId": 23,
+            "sportId": 10,
+            "statusId": 0,
+            "startTime": ko_iso,
+            "participant1Name": "AC Milan",
+            "participant2Name": "Juventus",
+            "bookmakerOdds": {
+                "pinnacle": {
+                    "bookmakerIsActive": True,
+                    "suspended": False,
+                    "markets": {
+                        "101": {
+                            "marketActive": True,
+                            "outcomes": {
+                                "101": {"players": {"0": {"price": 2.10, "active": True, "changedAt": ts_iso}}},
+                                "102": {"players": {"0": {"price": 3.50, "active": True, "changedAt": ts_iso}}},
+                                "103": {"players": {"0": {"price": 3.60, "active": True, "changedAt": ts_iso}}},
+                            },
+                        },
+                        "1010": {  # OU 2.5
+                            "marketActive": True,
+                            "outcomes": {
+                                "1010": {"players": {"0": {"price": 1.95, "active": True, "changedAt": ts_iso}}},
+                                "1011": {"players": {"0": {"price": 1.95, "active": True, "changedAt": ts_iso}}},
+                            },
+                        },
+                        "1060": {  # AH -1.5
+                            "marketActive": True,
+                            "outcomes": {
+                                "1060": {"players": {"0": {"price": 1.95, "active": True, "changedAt": ts_iso}}},
+                                "1061": {"players": {"0": {"price": 1.95, "active": True, "changedAt": ts_iso}}},
+                            },
+                        },
+                        "10170": {  # OU 2.25
+                            "marketActive": True,
+                            "outcomes": {
+                                "10170": {"players": {"0": {"price": 1.95, "active": True, "changedAt": ts_iso}}},
+                                "10171": {"players": {"0": {"price": 1.95, "active": True, "changedAt": ts_iso}}},
+                            },
+                        },
+                    },
+                },
+                "22bet": {
+                    "bookmakerIsActive": True,
+                    "suspended": False,
+                    "markets": {
+                        "1060": {
+                            "marketActive": True,
+                            "outcomes": {
+                                "1060": {"players": {"0": {"price": 2.12, "active": True, "changedAt": ts_iso}}},
+                                "1061": {"players": {"0": {"price": 1.78, "active": True, "changedAt": ts_iso}}},
+                            },
+                        },
+                        "10170": {
+                            "marketActive": True,
+                            "outcomes": {
+                                "10170": {"players": {"0": {"price": 2.10, "active": True, "changedAt": ts_iso}}},
+                                "10171": {"players": {"0": {"price": 1.78, "active": True, "changedAt": ts_iso}}},
+                            },
+                        },
+                    },
+                },
+            },
+        }
+    ]
+    assert MARKETS[1060] == ("AH", -1.5)
+
+    class _StubEvalConn:
+        def execute(self, sql, params=None):
+            if "FROM public.salmo_picks_ledger" in sql:
+                return [("oddspapi:fix-corr-1", "ML", "HOME")]
+            return []
+
+    ev_res = evaluate(
+        _StubEvalConn(),
+        [page],
+        ["I1"],
+        now,
+        now + timedelta(days=7),
+        publish=False,
+    )
+    assert ev_res["counts"].get("correlated_side_db_skipped") == 1
+    assert [p["market"] for p in ev_res["preview_high_confidence"]] == ["OU"]

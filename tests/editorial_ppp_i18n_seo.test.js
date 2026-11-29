@@ -83,6 +83,7 @@ const {
 
 const {
   SITE_ORIGIN,
+  resolveSiteOrigin,
   buildHreflangMap,
   buildLocalizedMetadata,
   buildOrganizationJsonLd,
@@ -297,6 +298,28 @@ test('buildHreflangMap generates all 10 hreflang codes plus x-default', () => {
   assert.equal(meta.alternates.canonical, `${SITE_ORIGIN}/pt-br/ledger`);
   assert.equal(meta.alternates.languages['pt-BR'], `${SITE_ORIGIN}/pt-br/ledger`);
   assert.equal(meta.alternates.languages['x-default'], `${SITE_ORIGIN}/en/ledger`);
+});
+
+test('resolveSiteOrigin reads NEXT_PUBLIC_SITE_URL and rejects localhost origins', () => {
+  const prevSite = process.env.NEXT_PUBLIC_SITE_URL;
+  const prevApp = process.env.NEXT_PUBLIC_APP_URL;
+  const prevVercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  try {
+    process.env.NEXT_PUBLIC_SITE_URL = 'https://www.salmo.dev/';
+    assert.equal(resolveSiteOrigin(), 'https://www.salmo.dev');
+
+    process.env.NEXT_PUBLIC_SITE_URL = 'http://localhost:3000';
+    process.env.NEXT_PUBLIC_APP_URL = 'http://127.0.0.1:3000';
+    delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    assert.equal(resolveSiteOrigin(), 'https://salmo.dev');
+  } finally {
+    if (prevSite === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = prevSite;
+    if (prevApp === undefined) delete process.env.NEXT_PUBLIC_APP_URL;
+    else process.env.NEXT_PUBLIC_APP_URL = prevApp;
+    if (prevVercel === undefined) delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    else process.env.VERCEL_PROJECT_PRODUCTION_URL = prevVercel;
+  }
 });
 
 test('Schema.org JSON-LD builders emit valid Organization, SoftwareApplication (PPP), Dataset, and FAQPage payloads', () => {

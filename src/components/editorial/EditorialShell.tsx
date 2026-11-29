@@ -52,15 +52,15 @@ export function EditorialShell({
       {/* Architectural Sticky Navbar */}
       <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/92 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-7">
-            <Link href={`/${locale}`} className="group flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-5 xl:gap-7">
+            <Link href={`/${locale}`} className="group flex shrink-0 items-center gap-2 whitespace-nowrap">
               <span className="font-display text-xl font-extrabold tracking-tight text-[var(--text-primary)]">
                 SALMO
               </span>
               <span className="h-2 w-2 rounded-full bg-[var(--accent-terracotta)] transition-transform group-hover:scale-125" />
             </Link>
 
-            <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
+            <nav className="hidden items-center gap-0.5 lg:flex xl:gap-1" aria-label="Primary navigation">
               {navItems.map((item) => {
                 const isActive = item.exact
                   ? pathname === item.href
@@ -69,7 +69,7 @@ export function EditorialShell({
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                    className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors xl:px-3 ${
                       isActive
                         ? 'bg-[var(--accent-terracotta-soft)] text-[var(--accent-terracotta)]'
                         : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
@@ -83,7 +83,7 @@ export function EditorialShell({
           </div>
 
           {/* Right Global Controls: Odds Format, 10-Locale Switcher, Theme, Primary CTA */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {/* Odds Format Switcher */}
             <select
               aria-label="Odds format"
@@ -127,7 +127,7 @@ export function EditorialShell({
 
             <Link
               href={`/${locale}/picks`}
-              className="hidden rounded-full bg-[var(--accent-terracotta)] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-terracotta-hover)] md:inline-flex"
+              className="hidden shrink-0 whitespace-nowrap rounded-full bg-[var(--accent-terracotta)] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-terracotta-hover)] md:inline-flex"
             >
               {dict.nav.cta}
             </Link>

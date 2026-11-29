@@ -16,11 +16,11 @@ test('Environment - Schema Validation & Secret Protection', async (t) => {
   assert.ok(content.includes('HANDICAPLAB_ADAPTER='), 'Must define HANDICAPLAB_ADAPTER');
   assert.ok(content.includes('HANDICAPLAB_API_URL='), 'Must define HANDICAPLAB_API_URL');
   assert.ok(content.includes('DATABASE_URL='), 'Must define DATABASE_URL');
-  assert.ok(content.includes('API_FOOTBALL_KEY='), 'Must define API_FOOTBALL_KEY');
+  assert.ok(content.includes('THE_ODDS_API_KEY='), 'Must define THE_ODDS_API_KEY');
   assert.ok(content.includes('ODDS_PAPI_KEY='), 'Must define ODDS_PAPI_KEY');
 
   // Verify no real secrets are committed in .env.example
-  assert.ok(!content.match(/API_FOOTBALL_KEY=[a-zA-Z0-9_-]{10,}/), 'No live API keys in .env.example');
+  assert.ok(!content.match(/THE_ODDS_API_KEY=[a-zA-Z0-9_-]{10,}/), 'No live The Odds API keys in .env.example');
   assert.ok(!content.match(/ODDS_PAPI_KEY=[a-zA-Z0-9_-]{10,}/), 'No live OddsPapi keys in .env.example');
 });
 

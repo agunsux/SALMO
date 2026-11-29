@@ -52,8 +52,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // 3. Research & published blog routes
+  // 3. Canonical legacy SEO routes (research, faq, daily-picks & published blog routes)
   entries.push(
+    {
+      url: `${SITE_ORIGIN}/daily-picks`,
+      lastModified: now,
+      changeFrequency: 'hourly',
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_ORIGIN}/faq`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.85,
+    },
     {
       url: `${SITE_ORIGIN}/research`,
       lastModified: now,

@@ -230,18 +230,37 @@ def _sharp_grid_fallback(boards: dict) -> Optional[Any]:
     return score_matrix_from_sharp_odds(ml_probs=ml_probs, ou25_over_prob=ou25_over)
 
 
+def correlated_side_group(market: str, selection: str) -> str:
+    """
+    Partition markets into orthogonal bankroll risk buckets per fixture:
+    - Same-team match result & Asian Handicap share exposure (`SIDE_HOME` / `SIDE_AWAY`)
+      so a fixture never seals both e.g. ML HOME and AH HOME +0.5 simultaneously.
+    - `SIDE_DRAW`, `TOTAL` (Asian O/U), and `BTTS` remain orthogonal groups.
+    """
+    m = market.upper()
+    s = selection.upper()
+    if m in ("ML", "AH"):
+        return f"SIDE_{s}"
+    if m == "OU":
+        return "TOTAL"
+    if m == "BTTS":
+        return "BTTS"
+    return f"{m}_{s}"
+
+
 def prices_for_fixture(boards, grid, code: str, regime: str, pockets, weights, metrics: Counter):
     """
     Evaluate ALL available markets (ML, AH quarter/half/integer, Asian Totals 0.75..4.25, BTTS)
     against Sharp Anchor (Pinnacle primary, Singbet/SBOBET fallback) or >=4-book consensus,
-    selecting the single highest-+EV dynamic line per (fixture, market_family).
+    selecting at most one highest-+EV pick per (fixture, market) and per (fixture, correlated_side_group).
     """
     effective_grid = grid if grid is not None else _sharp_grid_fallback(boards)
     is_popular = LEAGUES[code].group == POPULAR
     hc_floor = 3.5 if is_popular else 3.0
     std_floor = 2.0 if is_popular else 2.5
 
-    best: Dict[str, dict] = {}
+    best_by_market: Dict[str, dict] = {}
+    tier_priority = {"HIGH_CONFIDENCE": 2, "STANDARD_VALUE": 1, "SHADOW": 0}
     for (market, line), books in boards.items():
         candidates = [b for b in SOFT_SLUGS if b in books]
         if not candidates:
@@ -362,15 +381,30 @@ def prices_for_fixture(boards, grid, code: str, regime: str, pockets, weights, m
                 )
 
                 # Dynamic Line Selector: 1 optimal line per (fixture, market_family)
-                prev = best.get(market)
-                tier_priority = {"HIGH_CONFIDENCE": 2, "STANDARD_VALUE": 1, "SHADOW": 0}
+                prev = best_by_market.get(market)
                 if prev is None or (tier_priority[row["tier"]], row["ev"]) > (
                     tier_priority[prev["tier"]],
                     prev["ev"],
                 ):
-                    best[market] = row
+                    best_by_market[market] = row
 
-    return list(best.values())
+    # Correlated Side Bankroll Guardrail: keep only single highest-(tier, EV) pick per
+    # (fixture_key, correlated_side_group), preventing simultaneous 2-Unit exposure on
+    # correlated ML HOME + AH HOME (or ML AWAY + AH AWAY) while keeping orthogonal OU/BTTS.
+    best_by_group: Dict[str, dict] = {}
+    ranked_candidates = sorted(
+        best_by_market.values(),
+        key=lambda r: (tier_priority[r["tier"]], r["ev"]),
+        reverse=True,
+    )
+    for row in ranked_candidates:
+        grp = correlated_side_group(row["market"], row["side"])
+        if grp in best_by_group:
+            metrics["correlated_side_pruned"] += 1
+            continue
+        best_by_group[grp] = row
+
+    return list(best_by_group.values())
 
 
 def evaluate(
@@ -435,6 +469,21 @@ def evaluate(
     ):
         aliases[code].append((name, team))
 
+    # Preload already-sealed correlated side groups from public.salmo_picks_ledger so repeat
+    # 7-day scans cannot stack correlated 1U exposure across ML and AH on the same fixture.
+    sealed_groups_by_fixture: Dict[str, set[str]] = defaultdict(set)
+    if fixtures:
+        fkeys = [f"oddspapi:{fid}" for fid in fixtures.keys()]
+        for fkey, ex_mkt, ex_sel in conn.execute(
+            """
+            SELECT fixture_key, market, selection
+            FROM public.salmo_picks_ledger
+            WHERE fixture_key = ANY(%s)
+            """,
+            (fkeys,),
+        ):
+            sealed_groups_by_fixture[str(fkey)].add(correlated_side_group(str(ex_mkt), str(ex_sel)))
+
     inserted: List[dict] = []
     preview_picks: List[dict] = []
     league_counts: Counter = Counter()
@@ -443,13 +492,18 @@ def evaluate(
         league_counts[code] += 1
         if not quotes:
             continue
+        fkey = "oddspapi:" + fid
         grid, regime = archive_anchor(histories[code], aliases[code], code, kickoff, (home, away), now)
         for row in prices_for_fixture(quotes, grid, code, regime, pockets, weights, counts):
+            side_grp = correlated_side_group(row["market"], row["side"])
+            if side_grp in sealed_groups_by_fixture[fkey]:
+                counts["correlated_side_db_skipped"] += 1
+                continue
             counts["selected_" + row["tier"]] += 1
             lg = LEAGUES[code]
             enriched = {
                 **row,
-                "fixture_key": "oddspapi:" + fid,
+                "fixture_key": fkey,
                 "provider_id": fid,
                 "result_id": None,
                 "league_code": code,
@@ -482,6 +536,7 @@ def evaluate(
             if should_persist:
                 saved = insert_pick(conn, enriched)
                 if saved:
+                    sealed_groups_by_fixture[fkey].add(side_grp)
                     inserted.append(
                         {
                             "pick_id": str(saved[0]),

@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
     "/[locale]/ledger": ["./docs/research/artifacts/salmo_walkforward_edge_audit_2021_2027.json"],
     "/ledger": ["./docs/research/artifacts/salmo_walkforward_edge_audit_2021_2027.json"],
   },
+  async rewrites() {
+    return [
+      {
+        source: "/favicon.ico",
+        destination: "/icon.svg",
+      },
+    ];
+  },
   async headers() {
     return [
       {

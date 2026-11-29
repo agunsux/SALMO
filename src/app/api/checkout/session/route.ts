@@ -28,15 +28,23 @@ const VALID_PLANS: ReadonlySet<PlanId> = new Set([
  * 4. Respects `MONETIZATION_ENABLED` operational lock (never initiates live charges when disabled).
  */
 export async function POST(request: NextRequest) {
-  let body: Record<string, unknown>;
+  let rawBody: unknown;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    rawBody = await request.json();
   } catch {
     return NextResponse.json(
       { ok: false, error: 'Invalid JSON request payload.' },
       { status: 400 }
     );
   }
+
+  if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+    return NextResponse.json(
+      { ok: false, error: 'Request body must be a JSON object.' },
+      { status: 400 }
+    );
+  }
+  const body = rawBody as Record<string, unknown>;
 
   const rawPlan = String(body.plan ?? 'pro_pass_30d') as PlanId;
   if (!VALID_PLANS.has(rawPlan)) {

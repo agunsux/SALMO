@@ -4,6 +4,7 @@ import './globals.css';
 import { ThemeProvider } from '@/theme/context';
 import { I18nProvider } from '@/i18n/context';
 import { AuthProvider } from '@/lib/auth/AuthContext';
+import { SITE_ORIGIN } from '@/lib/seo/metadata';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -27,7 +28,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://salmo.dev'),
+  metadataBase: new URL(SITE_ORIGIN),
   title: {
     default: 'SALMO — Quantitative Football Intelligence & Verified +EV Ledger',
     template: '%s | SALMO',

@@ -74,9 +74,19 @@ jobs:
           APP_ENV: development
           NODE_ENV: test
 
+      - name: Setup Python 3.12 & Verify Quant/Scanner Suite
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Python Quant & Scanner Tests
+        run: |
+          pip install -r pipelines/archive/requirements.txt -r pipelines/scanner/requirements.txt pytest
+          pytest pipelines/archive/tests pipelines/quant/tests pipelines/scanner/tests -v
+
       - name: Verify Production Build
         run: npm run build
         env:
           NODE_ENV: production
+          NEXT_PUBLIC_SITE_URL: https://salmo.dev
           NEXT_PUBLIC_APP_URL: https://salmo.dev
 
