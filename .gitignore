@@ -39,6 +39,7 @@ scratch/
 /research/
 /data/external/football-data/
 /data/external/archive_cache/
+/data/external/oddspapi_tournaments_cache.json
 /data/sync/
 /data/quota/
 data/dribble360_archive/
