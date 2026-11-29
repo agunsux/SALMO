@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/v1/research": ["./data/verification/**/*"],
     "/research": ["./data/verification/**/*"],
+    "/[locale]": ["./docs/research/artifacts/salmo_walkforward_edge_audit_2021_2027.json"],
+    "/[locale]/ledger": ["./docs/research/artifacts/salmo_walkforward_edge_audit_2021_2027.json"],
+    "/ledger": ["./docs/research/artifacts/salmo_walkforward_edge_audit_2021_2027.json"],
   },
   async headers() {
     return [
@@ -25,7 +28,7 @@ const nextConfig: NextConfig = {
         source: "/api/(.*)",
         headers: [
           { key: "Access-Control-Allow-Origin", value: "*" },
-          { key: "Access-Control-Allow-Methods", value: "GET, OPTIONS" },
+          { key: "Access-Control-Allow-Methods", value: "GET, POST, OPTIONS" },
           { key: "Access-Control-Allow-Headers", value: "Content-Type, Authorization, x-request-id" },
         ],
       },

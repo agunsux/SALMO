@@ -1,0 +1,101 @@
+/* SALMO — Nordic Editorial Athletics x Terracotta Quant Design Tokens */
+
+:root,
+[data-salmo-theme='light'] {
+  --bg-canvas: #f6f3ec;
+  --bg-surface: #ffffff;
+  --bg-subtle: #efece4;
+  --bg-elevated: #faf8f3;
+  --border-hairline: #e5dfd3;
+  --border-strong: #d4cbb9;
+  --text-primary: #161513;
+  --text-secondary: #696259;
+  --text-tertiary: #8f867b;
+
+  --accent-terracotta: #c85a32;
+  --accent-terracotta-hover: #a84622;
+  --accent-terracotta-soft: rgba(200, 90, 50, 0.1);
+  --accent-terracotta-border: rgba(200, 90, 50, 0.28);
+
+  --quant-positive: #1d6f4e;
+  --quant-positive-soft: #e6f3ed;
+  --quant-warning: #b87a1e;
+  --quant-warning-soft: #fbf2e3;
+  --quant-negative: #b83b3b;
+  --quant-negative-soft: #fbeaea;
+
+  --shadow-bento: 0 1px 2px rgba(22, 21, 19, 0.04), 0 8px 24px rgba(22, 21, 19, 0.04);
+  --shadow-elevated: 0 12px 36px rgba(22, 21, 19, 0.09);
+}
+
+[data-salmo-theme='dark'] {
+  --bg-canvas: #121110;
+  --bg-surface: #1b1917;
+  --bg-subtle: #24211e;
+  --bg-elevated: #211f1c;
+  --border-hairline: rgba(246, 243, 236, 0.09);
+  --border-strong: rgba(246, 243, 236, 0.17);
+  --text-primary: #f5f2eb;
+  --text-secondary: #a39c92;
+  --text-tertiary: #787168;
+
+  --accent-terracotta: #da6b43;
+  --accent-terracotta-hover: #e67c56;
+  --accent-terracotta-soft: rgba(218, 107, 67, 0.14);
+  --accent-terracotta-border: rgba(218, 107, 67, 0.34);
+
+  --quant-positive: #34b382;
+  --quant-positive-soft: rgba(52, 179, 130, 0.13);
+  --quant-warning: #e0a43b;
+  --quant-warning-soft: rgba(224, 164, 59, 0.13);
+  --quant-negative: #e25b5b;
+  --quant-negative-soft: rgba(226, 91, 91, 0.13);
+
+  --shadow-bento: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.25);
+  --shadow-elevated: 0 16px 44px rgba(0, 0, 0, 0.45);
+}
+
+.salmo-editorial-root {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.font-display {
+  font-family: var(--font-jakarta), var(--font-inter), sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.font-quant {
+  font-family: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.bento-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  box-shadow: var(--shadow-bento);
+}
+
+.bento-subtle {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+}
+
+@keyframes salmoFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.salmo-reveal {
+  animation: salmoFadeUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}

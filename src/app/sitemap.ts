@@ -1,88 +1,82 @@
 import { MetadataRoute } from 'next';
 import { BLOG_POSTS, isBlogPostPublished, getBlogPostPublishTimestamp } from '@/data/blogPosts';
-import { MONETIZATION_ENABLED } from '@/config/entitlements';
+import { APP_LOCALES } from '@/i18n/locales';
+import { ACTIVE_10_LEAGUES } from '@/lib/leagues/leagueCatalog';
+import { buildHreflangMap, SITE_ORIGIN } from '@/lib/seo/metadata';
 
 export const revalidate = 3600;
 
+const CORE_LOCALIZED_PATHS: ReadonlyArray<{
+  suffix: string;
+  changeFrequency: 'hourly' | 'daily' | 'weekly' | 'monthly';
+  priority: number;
+}> = [
+  { suffix: '/', changeFrequency: 'daily', priority: 1.0 },
+  { suffix: '/picks', changeFrequency: 'hourly', priority: 0.95 },
+  { suffix: '/ledger', changeFrequency: 'hourly', priority: 0.95 },
+  { suffix: '/pricing', changeFrequency: 'weekly', priority: 0.85 },
+  { suffix: '/tools', changeFrequency: 'weekly', priority: 0.85 },
+];
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://salmo.dev';
+  const now = new Date();
+  const entries: MetadataRoute.Sitemap = [];
 
-  // Core static routes
-  const staticRoutes: MetadataRoute.Sitemap = [
+  // 1. All 10 locales × 5 core editorial routes (50 URLs with full hreflang + x-default)
+  for (const route of CORE_LOCALIZED_PATHS) {
+    const cleanSuffix = route.suffix === '/' ? '' : route.suffix;
+    const languages = buildHreflangMap(route.suffix);
+    for (const locale of APP_LOCALES) {
+      entries.push({
+        url: `${SITE_ORIGIN}/${locale}${cleanSuffix}`,
+        lastModified: now,
+        changeFrequency: route.changeFrequency,
+        priority: route.priority,
+        alternates: { languages },
+      });
+    }
+  }
+
+  // 2. All 10 locales × 10 active European league hubs (100 URLs with full hreflang + x-default)
+  for (const league of ACTIVE_10_LEAGUES) {
+    const suffix = `/leagues/${league.slug}`;
+    const languages = buildHreflangMap(suffix);
+    for (const locale of APP_LOCALES) {
+      entries.push({
+        url: `${SITE_ORIGIN}/${locale}${suffix}`,
+        lastModified: now,
+        changeFrequency: 'daily',
+        priority: league.group === 'HIGH_DISPARITY' ? 0.9 : 0.85,
+        alternates: { languages },
+      });
+    }
+  }
+
+  // 3. Research & published blog routes
+  entries.push(
     {
-      url: `${baseUrl}`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/daily-picks`,
-      lastModified: new Date(),
-      changeFrequency: 'hourly',
-      priority: 0.95,
-    },
-    {
-      url: `${baseUrl}/asian-handicap`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/over-under`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/btts`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/matches`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/research`,
-      lastModified: new Date(),
+      url: `${SITE_ORIGIN}/research`,
+      lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
-    ...(MONETIZATION_ENABLED
-      ? [
-          {
-            url: `${baseUrl}/pricing`,
-            lastModified: new Date(),
-            changeFrequency: 'monthly' as const,
-            priority: 0.7,
-          },
-        ]
-      : []),
     {
-      url: `${baseUrl}/faq`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
+      url: `${SITE_ORIGIN}/blog`,
+      lastModified: now,
+      changeFrequency: 'daily',
       priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/blog`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-  ];
+    }
+  );
 
-  // Blog routes: only include published blog posts in the public sitemap (Section 6)
   const publishedPosts = BLOG_POSTS.filter((post) => isBlogPostPublished(post.publishDate));
-  const blogRoutes: MetadataRoute.Sitemap = publishedPosts.map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: new Date(getBlogPostPublishTimestamp(post.publishDate)),
-    changeFrequency: 'weekly',
-    priority: post.slug === 'salmo-faq' ? 0.85 : 0.8,
-  }));
+  for (const post of publishedPosts) {
+    entries.push({
+      url: `${SITE_ORIGIN}/blog/${post.slug}`,
+      lastModified: new Date(getBlogPostPublishTimestamp(post.publishDate)),
+      changeFrequency: 'weekly',
+      priority: post.slug === 'salmo-faq' ? 0.85 : 0.8,
+    });
+  }
 
-  return [...staticRoutes, ...blogRoutes];
+  return entries;
 }

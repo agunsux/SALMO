@@ -1,0 +1,68 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ShieldCheck } from 'lucide-react';
+import { getDictionary, normalizeLocale } from '@/i18n/locales';
+import { getSafeUpcomingPicks } from '@/lib/ledger/safeLedgerData';
+import { buildLocalizedMetadata } from '@/lib/seo/metadata';
+import { EditorialPicksView } from '@/components/editorial/EditorialPicksView';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: rawLocale } = await params;
+  const locale = normalizeLocale(rawLocale);
+  const dict = getDictionary(locale);
+  return buildLocalizedMetadata({
+    locale,
+    pathSuffix: '/picks',
+    title: `${dict.picks.title} — SALMO`,
+    description: dict.picks.subtitle,
+  });
+}
+
+export default async function LocalizedPicksPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: rawLocale } = await params;
+  const locale = normalizeLocale(rawLocale);
+  const dict = getDictionary(locale);
+  const upcomingPicks = await getSafeUpcomingPicks();
+  const hcCount = upcomingPicks.filter((p) => p.confidence_tier === 'HIGH_CONFIDENCE').length;
+
+  return (
+    <div className="space-y-8">
+      <header className="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-6 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-3xl">
+          <p className="font-quant text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-terracotta)]">
+            {dict.picks.eyebrow}
+          </p>
+          <h1 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            {dict.picks.title}
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+            {dict.picks.subtitle}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1.5 font-quant text-xs font-medium text-[var(--text-primary)]">
+            <ShieldCheck className="h-3.5 w-3.5 text-[var(--semantic-edge)]" />
+            {hcCount} HC · {upcomingPicks.length} Total Sealed
+          </span>
+          <Link
+            href={`/${locale}/ledger`}
+            className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-1.5 font-quant text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta)]"
+          >
+            {dict.nav.ledger} →
+          </Link>
+        </div>
+      </header>
+
+      <EditorialPicksView locale={locale} dict={dict} picks={upcomingPicks} />
+    </div>
+  );
+}

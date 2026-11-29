@@ -1,0 +1,34 @@
+import { headers } from 'next/headers';
+import { notFound } from 'next/navigation';
+import { getDictionary, isAppLocale, type AppLocale } from '@/i18n/locales';
+import { detectCountryFromHeaders } from '@/lib/pricing/pppEngine';
+import { EditorialProvider } from '@/components/editorial/EditorialContext';
+import { EditorialShell } from '@/components/editorial/EditorialShell';
+
+export const dynamic = 'force-dynamic';
+
+export default async function LocalizedEditorialLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: rawLocale } = await params;
+  const normalized = rawLocale.toLowerCase();
+  if (!isAppLocale(normalized)) {
+    notFound();
+  }
+  const locale: AppLocale = normalized;
+  const dict = getDictionary(locale);
+  const hdrs = await headers();
+  const initialCountryCode = detectCountryFromHeaders((name) => hdrs.get(name), locale);
+
+  return (
+    <EditorialProvider locale={locale} initialCountryCode={initialCountryCode}>
+      <EditorialShell locale={locale} dict={dict}>
+        {children}
+      </EditorialShell>
+    </EditorialProvider>
+  );
+}
