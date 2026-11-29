@@ -38,8 +38,20 @@ scratch/
 /research/raw_dribble/
 /research/
 /data/external/football-data/
+/data/external/archive_cache/
+/data/external/oddspapi_tournaments_cache.json
 /data/sync/
 /data/quota/
+data/dribble360_archive/
+/data/dribble360_archive/
+__pycache__/
+*.pyc
 
 .vercel
 .env*
+.venv/
+
+# Dribble360 raw and normalized large binary/JSONL datasets (backed up locally and to Drive D:)
+/data/providers/dribble360/raw/
+/data/providers/dribble360/normalized/
+

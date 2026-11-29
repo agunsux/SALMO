@@ -1,0 +1,43 @@
+endpoint,field_name,data_type,coverage_tier,in_canonical_v1,research_utility,notes
+/matches,match_id,string,P1,True,High,Primary fixture identifier in Dribble360
+/matches,season_id,string,P1,False,Medium,Internal Dribble360 opaque season UUID
+/matches,competition_id,string,P1,False,Medium,Internal competition UUID
+/matches,match_date,timestamp,P1,True,High,Kickoff timestamp (UTC)
+/matches,status,string,P1,True,High,Match status (PLAYED, FIXTURE, CANCELLED)
+/matches,home_team_id,string,P1,False,Medium,Home team internal ID
+/matches,away_team_id,string,P1,False,Medium,Away team internal ID
+/matches,home_score,integer,P1,True,High,Full-time home goals
+/matches,away_score,integer,P1,True,High,Full-time away goals
+/matches,referee_id,string,P1,False,Low,Match referee identifier
+/team_matches,team_match_id,string,P0,False,Medium,Internal team-match row ID
+/team_matches,match_id,string,P0,True,High,Foreign key to match
+/team_matches,team_id,string,P0,True,High,Foreign key to team
+/team_matches,side,string,P0,True,High,Home or Away designation
+/team_matches,goals,integer,P0,True,High,Goals scored by team
+/team_matches,xg,float,P0,False,Critical,Opta Expected Goals (xG) for match
+/team_matches,xga,float,P0,False,Critical,Opta Expected Goals Against (xGA)
+/team_matches,total_scoring_att,integer,P0,False,High,Total shot attempts
+/team_matches,ontarget_scoring_att,integer,P0,False,High,Shots on target
+/team_matches,blocked_scoring_att,integer,P0,False,Medium,Shots blocked by defender
+/team_matches,touches_in_box,integer,P0,False,High,Touches inside opposition penalty box
+/team_matches,won_corners,integer,P0,False,Medium,Corner kicks won
+/team_matches,total_pass,integer,P0,False,Medium,Total passes attempted
+/team_matches,accurate_pass,integer,P0,False,Medium,Successful passes completed
+/team_matches,possession_pct,float,P0,False,High,Possession percentage
+/team_matches,won_tackle,integer,P0,False,Medium,Tackles won
+/team_matches,clean_sheet,integer,P0,False,Medium,Binary clean sheet flag
+/team_matches,fouls_conceded,integer,P0,False,Low,Fouls committed
+/team_matches,yellow_card,integer,P0,False,Low,Yellow cards
+/team_matches,red_card,integer,P0,False,Low,Red cards
+/competitions,competition_id,string,P1,False,Medium,Competition master UUID
+/competitions,name,string,P1,True,High,Competition name (e.g. Premier League)
+/competitions,code,string,P1,True,High,Standard code (e.g. ENG-PL)
+/teams,team_id,string,P1,False,Medium,Team master UUID
+/teams,name,string,P1,True,High,Team full canonical name
+/player_matches,player_match_id,string,P3,False,Low,Player match performance ID
+/player_matches,minutes_played,integer,P3,False,Low,Minutes on pitch
+/player_matches,goals,integer,P3,False,Low,Individual player goals
+/player_matches,assists,integer,P3,False,Low,Individual player assists
+/player_matches,xg,float,P3,False,Low,Individual player xG
+/player_matches,xa,float,P3,False,Low,Individual player Expected Assists (xA)
+/odds,*,none,N/A,False,None,NOT AVAILABLE: Dribble360 provides 0 odds endpoints

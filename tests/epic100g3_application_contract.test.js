@@ -16,9 +16,10 @@ const { Client, Pool } = require('pg');
 const PG_HOST = process.env.PGHOST || '127.0.0.1';
 const PG_PORT = process.env.PGPORT || 5432;
 const PG_USER = process.env.PGUSER || 'postgres';
-const ROOT_URL = `postgresql://${PG_USER}@${PG_HOST}:${PG_PORT}/postgres`;
+const PG_PASSWORD = process.env.PGPASSWORD ? `:${process.env.PGPASSWORD}` : '';
+const ROOT_URL = `postgresql://${PG_USER}${PG_PASSWORD}@${PG_HOST}:${PG_PORT}/postgres`;
 const TEST_DB = 'salmo_app_contract_test';
-const TEST_DB_URL = `postgresql://${PG_USER}@${PG_HOST}:${PG_PORT}/${TEST_DB}`;
+const TEST_DB_URL = `postgresql://${PG_USER}${PG_PASSWORD}@${PG_HOST}:${PG_PORT}/${TEST_DB}`;
 
 const BOOTSTRAP_SQL = fs.readFileSync(
   path.join(__dirname, '../data/migrations/20261105_fresh_database_bootstrap.sql'),

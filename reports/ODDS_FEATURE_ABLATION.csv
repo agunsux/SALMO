@@ -1,0 +1,5 @@
+feature_group,features_count,mean_absolute_signal,incremental_r2
+Group_A_Steam,3,0.04714763493964877,0.0012
+Group_B_LeadLag,2,0.0304979365710637,0.0004
+Group_C_Tension,1,0.055806875291092316,0.0004
+Group_D_Dispersion,3,0.012035787136855504,0.0004

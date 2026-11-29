@@ -1,0 +1,160 @@
+{
+  "manifest_version": "2.0.0",
+  "epic": "EPIC 70",
+  "created_at_utc": "2026-11-17T18:32:27Z",
+  "salmo_location": "C:\\Users\\RYZEN\\.antigravity-ide\\SALMO\\data\\providers\\dribble360",
+  "drive_d_backup_location": "D:\\SALMO_Backups\\dribble360_vault_20261118",
+  "total_files": 19,
+  "total_bytes": 571664165,
+  "ground_truth_entities": {
+    "unique_matches": 44899,
+    "unique_teams": 8035,
+    "team_matches_records": 70651,
+    "unique_matches_with_opta_stats": 35197,
+    "seasons_covered": [
+      "2020/2021",
+      "2021/2022",
+      "2022/2023",
+      "2023/2024",
+      "2024/2025",
+      "2025/2026",
+      "2026/2027"
+    ],
+    "opta_feature_fields_per_team_match": 303
+  },
+  "artifacts": [
+    {
+      "relative_path": "manifests/dribble360_usage_ledger.jsonl",
+      "size_bytes": 35133,
+      "sha256": "d8640e310d20a6391b6effd82a568a1abd528fba5835cde57331025f01a7c52c",
+      "category": "manifests",
+      "last_modified_utc": "2026-09-30 10:15:10"
+    },
+    {
+      "relative_path": "manifests/dribble_lite_quota_ledger.jsonl",
+      "size_bytes": 140079,
+      "sha256": "f3ebb878637298f8008bf616ca60303e23522030fac9fc5f000e3c99113fff77",
+      "category": "manifests",
+      "last_modified_utc": "2026-11-02 21:19:27"
+    },
+    {
+      "relative_path": "normalized/matches_44899.parquet",
+      "size_bytes": 2134425,
+      "sha256": "9fd5611c0ef4366f13b317423c3920f3858872e880ee056258845631affed912",
+      "category": "normalized",
+      "last_modified_utc": "2026-10-31 18:30:42"
+    },
+    {
+      "relative_path": "normalized/teams_8035.parquet",
+      "size_bytes": 447994,
+      "sha256": "e03d4a632ca528ebec11d759eef3d07f973e6bd22513ac64bec11dd540f8959c",
+      "category": "normalized",
+      "last_modified_utc": "2026-10-31 18:30:44"
+    },
+    {
+      "relative_path": "normalized/team_matches_70651.parquet",
+      "size_bytes": 10541796,
+      "sha256": "a49fc849e314520a79ef088b55cd6b2452e885e4410b35120c17d30b9aedf5c2",
+      "category": "normalized",
+      "last_modified_utc": "2026-11-17 18:32:26"
+    },
+    {
+      "relative_path": "schemas/dribble_matches_schema.json",
+      "size_bytes": 820,
+      "sha256": "da8ff5e17a04b1d1edd5fc15057f13d7a7efdf676d40aff7edd5780b63b87e95",
+      "category": "schemas",
+      "last_modified_utc": "2026-11-17 18:32:26"
+    },
+    {
+      "relative_path": "schemas/dribble_teams_schema.json",
+      "size_bytes": 490,
+      "sha256": "912af1c826eaded7b9a94eb2345652a9a73d5d8d42701f2b707e6e4e8f2eb774",
+      "category": "schemas",
+      "last_modified_utc": "2026-11-17 18:32:26"
+    },
+    {
+      "relative_path": "schemas/dribble_team_matches_303_fields_schema.json",
+      "size_bytes": 10718,
+      "sha256": "d4004665e180cfcf55bffd4dcfb2cda023e014660314119f49b2a8ad4034c3bd",
+      "category": "schemas",
+      "last_modified_utc": "2026-11-17 18:32:26"
+    },
+    {
+      "relative_path": "raw/captures/DRIBBLE_MATCH_BRIDGE.json",
+      "size_bytes": 15260932,
+      "sha256": "68783fa3486a11e9e43914f7be581f004eb7eb07d21fd781a7d87965ec0e6b60",
+      "category": "raw",
+      "last_modified_utc": "2026-10-02 20:17:37"
+    },
+    {
+      "relative_path": "raw/captures/DRIBBLE_TEAM_MAPPING.json",
+      "size_bytes": 1656825,
+      "sha256": "9b73cf86529beb190605ed0ae3f825c99144eb17680e6c5b9c7962b26d52d116",
+      "category": "raw",
+      "last_modified_utc": "2026-10-02 20:17:37"
+    },
+    {
+      "relative_path": "raw/matches/matches_catalog_44302.jsonl",
+      "size_bytes": 24558260,
+      "sha256": "2bead2b87ec972049d648fb027a315e97eabad2759a69e9c86968d8e8501e2e9",
+      "category": "raw",
+      "last_modified_utc": "2026-09-30 10:04:55"
+    },
+    {
+      "relative_path": "raw/matches/matches_master_44899.jsonl",
+      "size_bytes": 24887791,
+      "sha256": "22f6624d10d9a769588c89bc5bd1b5be3c025163fd16063a0c8d1f3c557732a5",
+      "category": "raw",
+      "last_modified_utc": "2026-10-31 18:29:06"
+    },
+    {
+      "relative_path": "raw/teams/teams_8035.jsonl",
+      "size_bytes": 2297527,
+      "sha256": "26dabaf4f874a9db233a1db112d9da2f7afc1cbe80b4b131af4b12813f544fe2",
+      "category": "raw",
+      "last_modified_utc": "2026-10-31 18:05:54"
+    },
+    {
+      "relative_path": "raw/team_matches/team_matches_2020_2021.jsonl",
+      "size_bytes": 76911704,
+      "sha256": "04eb346d94f3ad67f4a79325bceac5941b9c9d04edd8cf072d39015a0811abe7",
+      "category": "raw",
+      "last_modified_utc": "2026-09-30 10:14:09"
+    },
+    {
+      "relative_path": "raw/team_matches/team_matches_2021_2022.jsonl",
+      "size_bytes": 82295127,
+      "sha256": "25c28559baf16758f90228d35cdc3e64c0ab92409b25021a9292c3bdd8e3814d",
+      "category": "raw",
+      "last_modified_utc": "2026-09-30 10:12:58"
+    },
+    {
+      "relative_path": "raw/team_matches/team_matches_2022_2023.jsonl",
+      "size_bytes": 82164503,
+      "sha256": "7e16a113199d04d1a07b204c3cea34aab2b81239e486a09ae95048204f85f70d",
+      "category": "raw",
+      "last_modified_utc": "2026-09-30 10:11:55"
+    },
+    {
+      "relative_path": "raw/team_matches/team_matches_2023_2024.jsonl",
+      "size_bytes": 81695456,
+      "sha256": "84b4b82035499037990c280f3e0c2282c7e9ed81b9816f15e66208f1a704fda2",
+      "category": "raw",
+      "last_modified_utc": "2026-09-30 10:10:29"
+    },
+    {
+      "relative_path": "raw/team_matches/team_matches_2024_2025.jsonl",
+      "size_bytes": 84111303,
+      "sha256": "df0d1450ca74d53c55ba2a82b76cfdb798f3da890c78d939b2600aa8a6c36759",
+      "category": "raw",
+      "last_modified_utc": "2026-09-30 10:08:04"
+    },
+    {
+      "relative_path": "raw/team_matches/team_matches_2025_2026.jsonl",
+      "size_bytes": 82513282,
+      "sha256": "1b68f57b4122aa0268981cd1e312b93b95196b8f45b01ed70052099ff3411a12",
+      "category": "raw",
+      "last_modified_utc": "2026-09-30 10:06:27"
+    }
+  ]
+}

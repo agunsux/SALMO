@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "db:test:setup": "node scripts/db/setup_ci_test_db.js",
     "test": "node --test tests/**/*.test.js"
   },
   "dependencies": {

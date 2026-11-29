@@ -1,0 +1,157 @@
+canonical_team_name,dribble_team_id,dribble_name,dribble_slug,dribble_official_slug,dribble_code,dribble_match_records,mapping_method,status
+1. FC Heidenheim,3xcg7xikgrn2x8oa65sopb2is,Heidenheim,heidenheim,1-fc-heidenheim-1846,FCH,122,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+1. FC Union Berlin,a8d2gb2nag8fy0itbuxmcibh2,Union Berlin,union-berlin,1-fc-union-berlin,FCU,246,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+AC Milan,9dntj5dioj5ex52yrgwzxrq9l,Milan,milan,ac-milan,MIL,302,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+AC Monza,67z1gqyiuzpmmb15q5fy7ntc4,Monza,monza,ac-monza,MON,126,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+ACF Fiorentina,4raiad4l2j5lkfaz92pk4osb,Fiorentina,fiorentina,acf-fiorentina,FIO,309,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+AJ Auxerre,9bxav814mkuhueiyivyive82d,Auxerre,auxerre,association-jeunesse-auxerroise,AJA,119,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+AS Monaco,4t4hod56fsj7utpjdor8so5q6,Monaco,monaco,as-monaco-fc,ASM,279,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+AS Roma,2tk2l9sgktwc9jhzqdd4mpdtb,Roma,roma,as-roma,ROM,318,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+AS Saint-Etienne,2sc9xfhu6tbru9hhlhr4a89zn,Saint-Étienne,saint-etienne,as-saint-etienne,ASS,121,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Ajaccio,6xjy1q2m55iiwe8g1r1yffbc9,Ajaccio,ajaccio,ac-ajaccio,ACA,46,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Almeria,cobffe32r7g4skka9m19qib63,Almería,almeria,ud-almeria,ALM,93,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Angers SCO,75qj99fhg5c0ztj2tva5u4uii,Angers,angers,angers-sporting-club-de-louest,SCO,199,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Arsenal,4dsgumo7d4zupm2ugsvm4zm4d,Arsenal,arsenal,arsenal-fc,ARS,325,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Aston Villa,b496gs285it6bheuikox6z9mj,Aston Villa,aston-villa,aston-villa-fc,AVL,296,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Atalanta BC,e75syeuawg3ql8nwpi3vr2btz,Atalanta,atalanta,atalanta-bergamasca-calcio,ATA,305,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Athletic Bilbao,3czravw89omgc9o4s0w3l1bg5,Athletic Club,athletic-club,athletic-club,ATH,289,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Atletico Madrid,4ku8o6uf87yd8iecdalipo6wd,Atlético de Madrid,atletico-de-madrid,club-atletico-de-madrid,ATM,318,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Bayer Leverkusen,7ad69ngbpjuyzv96drf8d9sn2,Bayer 04 Leverkusen,bayer-04-leverkusen,bayer-04-leverkusen,B04,292,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Bayern Munich,apoawtpvac4zqlancmvw4nk4o,Bayern München,bayern-munchen,fc-bayern-munchen,FCB,299,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Benevento,4cq1gkb2yelnvz4z7jdo6q81,Benevento,benevento,benevento-calcio,BEN,42,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Bielefeld,bdlavlqj0dshxnepyfanzwu47,Arminia Bielefeld,arminia-bielefeld,dsc-arminia-bielefeld,DSC,83,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Bologna FC,ej5er0oyngdw138yuumwqbyqt,Bologna,bologna,bologna-fc-1909,BOL,269,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Bordeaux,98dr7jscv8adc8zgi2u403oij,Bordeaux,bordeaux,fc-girondins-de-bordeaux,GIR,92,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Borussia Dortmund,dt4pinj0vw0t0cvz7za6mhmzy,Borussia Dortmund,borussia-dortmund,bv-borussia-09-dortmund,BVB,290,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Borussia Monchengladbach,go76xxm0xyfgqt1h6tcrtimm,Borussia M'gladbach,borussia-mgladbach,borussia-vfl-monchengladbach,BMG,230,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Bournemouth,1pse9ta7a45pi2w2grjim70ge,Bournemouth,bournemouth,afc-bournemouth,BOU,180,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Brentford,7yx5dqhhphyvfisohikodajhv,Brentford,brentford,brentford-fc,BRE,227,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Brighton & Hove Albion,e5p0ehyguld7egzhiedpdnc3w,Brighton & Hove Albion,brighton-hove-albion,brighton-hove-albion-fc,BHA,274,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Burnley,64bxxwu2mv2qqlv0monbkj1om,Burnley,burnley,burnley-fc,BUR,182,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+CA Osasuna,2l0ldgiwsgb8d6y3z0sfgjzyj,Osasuna,osasuna,ca-osasuna,OSA,257,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+CD Leganes,3krm0f4yr1l80j1sd7823f9xn,Leganés,leganes,cd-leganes,LEG,54,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Cadiz,82q9159y2u7mkfn3z6hy75r4o,Cádiz,cadiz,cadiz-cf,CAD,167,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Cagliari Calcio,5rwlg5cfv1hu7yf0ek1zxpzy3,Cagliari,cagliari,cagliari-calcio,CAG,207,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Celta Vigo,6f27yvbqcngegwsg2ozxxdj4,Celta de Vigo,celta-de-vigo,real-club-celta-de-vigo,CEL,262,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Chelsea,9q0arba2kbnywth8bkxlhgmdr,Chelsea,chelsea,chelsea-fc,CHE,339,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Clermont Foot,17o35s8assv3kamxowzz77k4r,Clermont,clermont,clermont-foot-63,CLE,120,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Como 1907,6uzfw7ahyxg4wrrfxo5u7qt0n,Como,como,calcio-como-1907,COM,86,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Cremonese,af91jdcs6x0bqkmdb78rokod2,Cremonese,cremonese,us-cremonese,CRE,91,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Crotone,1v6yzccpl159wy8jsz2pk62y0,Crotone,crotone,fc-crotone,CRO,42,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Crystal Palace,1c8m2ko0wxq1asfkuykurdr0y,Crystal Palace,crystal-palace,crystal-palace-fc,CRY,275,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Deportivo Alaves,4dtdjgnpdq9uw4sdutti0vaar,Alavés,alaves,deportivo-alaves,ALA,210,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Dijon,79dc2mv3x269nhix3mkhc5wfu,Dijon,dijon,dijon-fco,DIJ,48,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Eibar,bjltc68ihd23uu3svnq0o3qrs,Eibar,eibar,sd-eibar,EIB,53,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Ein Frankfurt,c5hderjlkcoaze51e5wgvptk,Eintracht Frankfurt,eintracht-frankfurt,eintracht-frankfurt,SGE,273,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Elche,4yg9ttzw0m51048doksv8uq5r,Elche,elche,elche-cf,ELC,173,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Empoli FC,8le3orkfz6iix3jns6g9ojqjg,Empoli,empoli,empoli-fc,EMP,169,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Espanyol,c8llrezkm3b3op4afrou6b487,Espanyol,espanyol,reial-club-deportiu-espanyol-de-barcelona,ESP,170,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Everton,ehd2iemqmschhj2ec0vayztzz,Everton,everton,everton-fc,EVE,258,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+FC Augsburg,ex3psl8e3ajeypwjy4xfltpx6,Augsburg,augsburg,fc-augsburg,FCA,217,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+FC Barcelona,agh9ifb2mw3ivjusgedj7c3fe,Barcelona,barcelona,fc-barcelona,BAR,330,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+FC Koln,8q1ul09cygzswb7tb456bmifv,Köln,koln,1-fc-koln,KOE,193,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+FC Lorient,70nn27vgkt6l48lvv5e66q7ww,Lorient,lorient,fc-lorient,FCL,197,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+FC Metz,2khen2a38l2hkx33s73pehl6o,Metz,metz,fc-metz,MET,157,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+FC Nantes,750ustvk4jfqmo8q4gnrcxy7z,Nantes,nantes,fc-nantes,NAN,244,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+FC Schalke 04,cz4a6wmzx2obyisadhgaccx7b,Schalke 04,schalke-04,fc-schalke-04,S04,81,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+FC St. Pauli,85jtaw5dcxxx1yp8te6axh3p8,St. Pauli,st-pauli,fc-st-pauli,STP,85,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+FSV Mainz 05,1c7qokc1j5z50cjj4tcu32haa,Mainz 05,mainz-05,1-fsv-mainz-05,M05,230,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Frosinone Calcio,5khizzei8z0qbb7exz622wxw3,Frosinone,frosinone,frosinone-calcio,FRO,48,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Fulham,hzqh7z0mdl3v7gwete66syxp,Fulham,fulham,fulham-fc,FUL,227,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Genoa CFC,4kumqzwifv478caxed8zywlh3,Genoa,genoa,genoa-cfc,GEN,207,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Getafe,1n1j0wsl763lq7ee1k0c11c02,Getafe,getafe,getafe-cf,GET,247,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Girona,7h7eg7q7dbwvzww78h9d5eh0h,Girona,girona,girona-fc,GIR,179,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Granada,26fes5ubaeq0fk1nay2pj2ob2,Granada,granada,granada-cf,GRA,145,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Greuther Furth,9dlxuym0eab00j9ggrdr87soj,Greuther Fürth,greuther-furth,spvgg-greuther-furth,SGF,45,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Hamburg,75xi6hloabmnjn2kzgj1g8h1s,Hamburger SV,hamburger-sv,hamburger-sv,HSV,50,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Hellas Verona,ap6blbxhq9elm62vw6tutzlwg,Hellas Verona,hellas-verona,hellas-verona-fc,VER,239,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Hertha BSC,f0w62l8zql3tukxsy8fqwp72x,Hertha BSC,hertha-bsc,hertha-bsc,BSC,118,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Holstein Kiel,6zwg0wxjie31da2i4wwh2h4ho,Holstein Kiel,holstein-kiel,kieler-sv-holstein-1900,KSV,50,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Huesca,egfc4v1d08dgbhkw8gxz85bzr,Huesca,huesca,sd-huesca,HUE,52,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Inter Milan,3vo5mpj7catp66nrwwqiuhuup,Internazionale,internazionale,fc-internazionale-milano,INT,319,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Ipswich Town,8b523ujgl21tbc01me65q0aoh,Ipswich Town,ipswich-town,ipswich-town-fc,IPS,76,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Juventus,bqbbqm98ud8obe45ds9ohgyrd,Juventus,juventus,juventus-fc,JUV,304,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+LOSC Lille,be2k34rut1lz79jxenabttqlc,Lille,lille,lille-osc,LIL,287,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Las Palmas,1ae3awgwm3i1jds5tfct5441j,Las Palmas,las-palmas,ud-las-palmas,LPM,89,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Le Havre AC,23pqcgxu1tip265hbe01kszbt,Le Havre,le-havre,le-havre-ac,HAC,111,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Leeds United,48gk2hpqtsl6p9sx9kjhaydq4,Leeds United,leeds-united,leeds-united-fc,LEE,179,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Leicester City,avxknfz4f6ob0rv9dbnxdzde0,Leicester City,leicester-city,leicester-city-fc,LEI,209,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Levante,4grc9qgcvusllap8h5j6gc5h5,Levante,levante,levante-ud,LEV,133,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Liverpool,c8h9bw1l82s06h77xxrelzhur,Liverpool,liverpool,liverpool-fc,LIV,340,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Luton Town,aksa492u5hf93giwcn2zt1nzz,Luton Town,luton-town,luton-town-fc,LUT,71,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Manchester City,a3nyxabgsqlnqfkeg41m6tnpp,Manchester City,manchester-city,manchester-city-fc,MCI,354,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Manchester United,6eqit8ye8aomdsrrq0hk3v7gh,Manchester United,manchester-united,manchester-united-fc,MUN,327,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Montpellier HSC,2cjpmotqo8phcqfpgo9xf4gel,Montpellier,montpellier,montpellier-hsc,MON,200,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Newcastle United,7vn2i2kd35zuetw6b38gw9jsz,Newcastle United,newcastle-united,newcastle-united-fc,NEW,286,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Nimes,ackp3k0zn4tukl6ejvn3ajnjz,Nîmes,nimes,nimes-olympique,NIM,48,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Norwich City,suz80crpy3anixyzccmu6jzp,Norwich City,norwich-city,norwich-city-fc,NOR,63,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Nottingham Forest,1qtaiy11gswx327s0vkibf70n,Nottingham Forest,nottingham-forest,nottingham-forest-fc,NFO,197,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+OGC Nice,bx0cdmzr2gwr70ez72dorx82p,Nice,nice,ogc-nice-cote-dazur,NIC,274,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Olympique Lyon,121le8unjfzug3iu9pgkqa1c7,Olympique Lyonnais,olympique-lyonnais,lyon,OL,270,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Olympique Marseille,27xvwccz8kpmqsefjv2b2sc0o,Olympique Marseille,olympique-marseille,olympique-de-marseille,OM,286,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Oviedo,clo928vcczjp0mczavs5o7p5k,Real Oviedo,real-oviedo,real-oviedo,OVI,48,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Paris FC,8v00fx2zwhiwm05tqqkt122p5,Paris FC,paris-fc,paris-fc,PAR,52,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Paris Saint-Germain,2b3mar72yy8d6uvat1ka6tn3r,Paris Saint-Germain,paris-saint-germain,paris-saint-germain-fc,PSG,323,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Parma Calcio,5aosfavi55p40c65lkriqnqnl,Parma,parma,parma-calcio-1913,PAR,128,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Pisa,bfztlrr6176xsdt2bmp0u1d2d,Pisa,pisa,pisa-sporting-club,PIS,47,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+RB Leipzig,9gefq4dz9b2hl8rqrxwrlrzmp,RB Leipzig,rb-leipzig,rasenballsport-leipzig,RBL,281,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+RC Lens,3xedluek08t2ka7oypwuullcn,Lens,lens,racing-club-de-lens,RCL,243,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+RC Strasbourg,71ajatxnuhc5cnm3xvgdky49w,Strasbourg,strasbourg,rc-strasbourg-alsace,STR,246,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+RCD Mallorca,50x1m4u58lffhq6v6ga1hbxmy,Mallorca,mallorca,real-club-deportivo-mallorca,MLL,214,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Rayo Vallecano,3budh3j9xivsid3ptm8ptpy4k,Rayo Vallecano,rayo-vallecano,rayo-vallecano-de-madrid,RAY,231,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Real Betis,ah8dala7suqqkj04n2l8xz4zd,Real Betis,real-betis,real-betis-balompie,BET,311,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Real Madrid,3kq9cckrnlogidldtdie2fkbl,Real Madrid,real-madrid,real-madrid-cf,RMA,339,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Real Sociedad,63f5h8t5e9qm1fqmvfkb23ghh,Real Sociedad,real-sociedad,real-sociedad-de-futbol,RSO,307,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Real Valladolid,4jelr92fsge73q39is6qvhxb3,Real Valladolid,real-valladolid,real-valladolid-cf,VLL,130,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+SC Freiburg,6k5zscdm9ufw0tguvzyjlp5hq,Freiburg,freiburg,sc-freiburg,SCF,260,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+SS Lazio,btcy9nra9ak4m22ovr2ia6m5v,Lazio,lazio,ss-lazio,LAZ,292,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+SSC Napoli,gi0l1habji5hpgar77dl5jqe,Napoli,napoli,ssc-napoli,NAP,287,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+SV Darmstadt 98,1y7e48j8swyafegsucvewse5a,Darmstadt 98,darmstadt-98,sv-darmstadt-1898,D98,48,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Sampdoria,4plikfte18rv8v4l89z803d4y,Sampdoria,sampdoria,uc-sampdoria,SAM,128,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Sevilla FC,10eyb18v5puw4ez03ocaug09m,Sevilla,sevilla,sevilla-fc,SEV,296,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Sheffield United,bws31egwjda253q9lvykgnivo,Sheffield United,sheffield-united,sheffield-united-fc,SHU,100,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Southampton,d5ydtvt96bv7fq04yqm2w2632,Southampton,southampton,southampton-fc,SOU,193,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Spezia,4klvxyeh3xcus4ongu7c00mgc,Spezia,spezia,spezia-calcio,SPE,129,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Stade Brestois 29,3adj8hkws0z1al232bg2h6tk0,Brest,brest,stade-brestois-29,BRE,241,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Stade Rennais,z1wbqtd0fz5t5eezjvrbld3h,Rennes,rennes,stade-rennais-fc,REN,263,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Stade de Reims,3c3jcs7vc1t6vz5lev162jyv7,Reims,reims,stade-de-reims,SR,205,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Sunderland,1r3545b2dzan8yqa80gtmcjch,Sunderland,sunderland,sunderland-afc,SUN,70,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+TSG Hoffenheim,4l9mrqzmajz5crzlz50mtbt6x,Hoffenheim,hoffenheim,tsg-1899-hoffenheim,TSG,235,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Torino FC,7gnly6999wao1xarwct4p8fe9,Torino,torino,torino-fc,TOR,245,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Tottenham Hotspur,22doj4sgsocqpxw45h607udje,Tottenham Hotspur,tottenham-hotspur,tottenham-hotspur-fc,TOT,316,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Toulouse FC,4aghw9tyi8ba3ju1ne83gmf9w,Toulouse,toulouse,toulouse-fc,TFC,175,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Troyes,3unkqo2g6ag99gd5ynz1j7vse,Troyes,troyes,esperance-sportive-troyes-aube-champagne,TRO,90,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+US Lecce,bi1fxjrncd0ram0oi7ja1jyuo,Lecce,lecce,us-lecce,LEC,164,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+US Salernitana,49rkyo4do8uwj06geomw0xr4i,Salernitana,salernitana,us-salernitana-1919,SAL,124,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+US Sassuolo,6tuibxq39fdryu8ou06wcm0q3,Sassuolo,sassuolo,us-sassuolo-calcio,SAS,202,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+Udinese Calcio,dxq76zcvnokq07cszdx0i6kve,Udinese,udinese,udinese-calcio,UDI,243,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Valencia CF,ba5e91hjacvma2sjvixn00pjo,Valencia,valencia,valencia-cf,VAL,258,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Venezia FC,565sm63rjm2y7xeae0dcdbtnu,Venezia,venezia,venezia-fc,VEN,87,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+VfB Stuttgart,3dwlvz6cl4lcavvrg0y2dycrt,Stuttgart,stuttgart,vfb-stuttgart-1893,VFB,252,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+VfL Bochum,eq1oq6y61xnzq88zu0cnw131z,Bochum,bochum,vfl-bochum-1848,BOC,151,EXPLICIT_ALIAS_RULE,RECONCILED_VERIFIED
+VfL Wolfsburg,a8l3w3n0j99qjlsxj3jnmgkz1,Wolfsburg,wolfsburg,vfl-wolfsburg,WOB,230,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Villarreal CF,74mcjsm72vr3l9pw2i4qfjchj,Villarreal,villarreal,villarreal-cf,VIL,302,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Watford,4t83rqbdbekinxl5fz2ygsyta,Watford,watford,watford-fc,WAT,56,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Werder Bremen,cu0eztmjcsbydyp53aleznorw,Werder Bremen,werder-bremen,sv-werder-bremen,SVW,184,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+West Bromwich Albion,d1lhefp805y0rcbjqkpu4fq0n,West Bromwich Albion,west-bromwich-albion,west-bromwich-albion-fc,WBA,56,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+West Ham United,4txjdaqveermfryvbfrr4taf7,West Ham United,west-ham-united,west-ham-united-fc,WHU,294,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Wolverhampton Wanderers,b9si1jn1lfxfund69e9ogcu2n,Wolverhampton Wanderers,wolverhampton-wanderers,wolverhampton-wanderers-fc,WOL,260,NORMALIZED_SLUG_MATCH,RECONCILED_VERIFIED
+Amiens,5191cnvhmuct5kn7yvr0nvd9d,Amiens,amiens,amiens-sc,AMI,22,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Bastia,6l07ga27xfsr7485fuc1ilkkc,Bastia,bastia,sc-bastia,SCB,19,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Caen,ab80vest6tgco121qtfyphq7c,Caen,caen,stade-malherbe-caen,CAE,12,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Cardiff City,3ash57c0q2tgok6gvzbsta93,Cardiff City,cardiff-city,cardiff-city-fc,CAR,28,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Chievo,4mxe5plwgr0m363hvpm56wd4c,Chievo,chievo,ac-chievoverona,CHI,1,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Fortuna Dusseldorf,8cf22o379ziez932kkzoi1d8q,Fortuna Düsseldorf,fortuna-dusseldorf,dusseldorfer-tus-fortuna-1895,F95,15,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Guingamp,e9mmk1w7cem6r4wysgassacef,Guingamp,guingamp,en-avant-guingamp,EAG,18,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Hannover,5lidfwkteyu9dj9ysmdq2v4tk,Hannover 96,hannover-96,hannoverscher-sportverein-1896,H96,11,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Huddersfield Town,5n5baro467i8s8efkra3nhgux,Huddersfield Town,huddersfield-town,huddersfield-town-fc,HUD,28,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Hull City,f0figafm2v9h8ofo6slajj7xf,Hull City,hull-city,hull-city-afc,HUL,23,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Ingolstadt,auoply899efk4rs1a0ew6v9jq,Ingolstadt,ingolstadt,fc-ingolstadt-04,FCI,5,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Malaga,7012hpp3p5vg4fzyn3h0yvf09,Málaga,malaga,malaga-cf,MAL,13,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Middlesbrough,cq0jd5ztepqjjeikk5trb15vr,Middlesbrough,middlesbrough,middlesbrough-fc,MID,23,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Nancy,69b9aoly33h1gpicvxtfteoug,Nancy,nancy,as-nancy-lorraine,NAC,13,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Nurnberg,c8rdmlwqz77xe8yzv3r881dz3,Nürnberg,nurnberg,1-fc-nurnberg,FCN,13,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Palermo,2ungwfinfq61qrc6py1skd7ds,Palermo,palermo,palermo-fc,PAL,7,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Pescara,13x31xf866impd8gbjf6a05g3,Pescara,pescara,delfino-pescara-1936,PES,5,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Stoke City,4qioq44vcv619vnyy2rpovk4e,Stoke City,stoke-city,stoke-city-fc,STO,31,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE
+Swansea City,410jti6axb01yhvbc0axsp8li,Swansea City,swansea-city,swansea-city-afc,SWA,23,PRE_OPTA_ERA_AUTOMATIC,PRE_OPTA_ERA_ACTIVE

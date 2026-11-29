@@ -1,0 +1,26 @@
+{
+  "dataset_version": "holdout_2026_2027_v1",
+  "season": "2026-2027",
+  "state": "FROZEN_HOLDOUT",
+  "immutable": true,
+  "total_fixtures": 500,
+  "date_range": {
+    "min_date": "2026-08-15",
+    "max_date": "2026-11-08"
+  },
+  "parquet_file": "holdout_2026_2027.parquet",
+  "parquet_sha256": "168DA83B794B0BA7F748748A44E8CCC0392C30D3E7206F056916A0FC8BB325F4",
+  "csv_file": "holdout_2026_2027.csv",
+  "csv_sha256": "34EA1392AC0D442182595CF3B08C2C692512C7202DF425BD53F737DF1162221A",
+  "leagues": {
+    "ESP-LALIGA": 119,
+    "ITA-SERIEA": 110,
+    "ENG-PL": 100,
+    "FRA-LIGUE1": 90,
+    "DEU-BUNDESLIGA": 81
+  },
+  "ah_coverage_pct": 100.0,
+  "ou_coverage_pct": 100.0,
+  "xg_coverage_pct": 100.0,
+  "generated_at_utc": "2026-11-17T16:53:28.640833+00:00"
+}

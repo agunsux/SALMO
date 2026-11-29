@@ -10,6 +10,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        editorial: {
+          canvas: "var(--bg-canvas)",
+          surface: "var(--bg-surface)",
+          subtle: "var(--bg-subtle)",
+          hairline: "var(--border-hairline)",
+          ink: "var(--text-primary)",
+          clay: "var(--text-secondary)",
+          terracotta: "var(--accent-terracotta)",
+          terracottaHover: "var(--accent-terracotta-hover)",
+          sage: "var(--quant-positive)",
+          ochre: "var(--quant-warning)",
+          brick: "var(--quant-negative)",
+        },
         terminal: {
           canvas: "var(--terminal-canvas)",
           card: "var(--terminal-card)",

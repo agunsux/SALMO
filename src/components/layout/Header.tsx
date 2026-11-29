@@ -55,7 +55,7 @@ export const Header: React.FC = () => {
             </Link>
 
             <Link
-              href="/performance"
+              href="/ledger"
               className="hover:text-[#14110F] transition-colors flex items-center gap-1"
             >
               <span className="text-[#9E968D]">04</span>
@@ -197,7 +197,7 @@ export const Header: React.FC = () => {
             03 Matches
           </Link>
           <Link
-            href="/performance"
+            href="/ledger"
             onClick={() => setMobileMenuOpen(false)}
             className="block py-1 text-[#14110F] hover:text-[#3B1515]"
           >

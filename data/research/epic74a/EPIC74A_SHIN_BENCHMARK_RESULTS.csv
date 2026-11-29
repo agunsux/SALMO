@@ -1,0 +1,5 @@
+test_case,odds_h,odds_d,odds_a,overround_pct,shin_p_h,shin_p_d,shin_p_a,shin_z_insider,sum_p
+Balanced Fair,2.85,3.25,2.85,0.94,0.347694,0.304611,0.347694,0.004723,1.0
+Heavy Favorite,1.25,6.5,13.0,3.08,0.786285,0.144938,0.068776,0.015775,1.0
+Moderate Favorite,1.8,3.6,4.8,4.17,0.539535,0.26458,0.195885,0.020924,1.0
+Longshot Heavy,8.5,5.0,1.4,3.19,0.108828,0.190442,0.700731,0.016178,1.0

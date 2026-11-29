@@ -1,0 +1,19 @@
+{
+  "gate1_canonical_uniqueness": {
+    "status": "PASS",
+    "unique_matches": 10734
+  },
+  "gate2_score_alignment": {
+    "status": "PASS",
+    "alignment_pct": 99.97
+  },
+  "gate3_zero_proxy_invariant": {
+    "status": "PASS",
+    "proxy_pollutions_detected": 0
+  },
+  "gate4_zero_future_leakage": {
+    "status": "PASS",
+    "strictly_lagged": true
+  },
+  "overall_data_quality_verdict": "ALL_GATES_PASSED"
+}

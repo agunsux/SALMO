@@ -1,0 +1,9 @@
+feature_group,features_count,mean_absolute_signal,marginal_delta_logloss,empirical_mcfadden_r2,market
+Group_A_Steam,3,0.046602,0.000684,-0.001079,AH
+Group_B_LeadLag,2,0.041306,-0.003867,0.006104,AH
+Group_C_Tension,1,0.081705,-0.002269,0.003581,AH
+Group_D_Dispersion,3,0.012056,-0.000237,0.000374,AH
+Group_A_Steam,3,0.046602,0.000752,-0.001116,OU
+Group_B_LeadLag,2,0.041306,0.000788,-0.001169,OU
+Group_C_Tension,1,0.081705,0.000392,-0.000582,OU
+Group_D_Dispersion,3,0.012056,0.002397,-0.003557,OU

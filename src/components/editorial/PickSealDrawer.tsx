@@ -1,0 +1,278 @@
+'use client';
+
+import { useState } from 'react';
+import { Check, Copy, Lock, ShieldCheck, X } from 'lucide-react';
+import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
+import type { EditorialDictionary } from '@/i18n/locales';
+import { useEditorial } from './EditorialContext';
+import { formatOdds } from '@/lib/odds/formatOdds';
+import { settle, type Market } from '@/lib/ledger/settlement';
+
+function formatLineLabel(market: string, line: number | null): string {
+  if (line === null || line === undefined) return '';
+  const n = Number(line);
+  const txt = n.toFixed(2).replace(/\.00$/, '.0').replace(/(\.\d)0$/, '$1');
+  if (market === 'AH' && n > 0) return `+${txt}`;
+  return txt;
+}
+
+function buildSettlementExamples(pick: LedgerPick) {
+  const m = pick.market as Market;
+  const odds = Number(pick.best_odds);
+  const line = pick.line == null ? null : Number(pick.line);
+  const side = pick.selection;
+
+  if (m === 'OU' && line !== null) {
+    const center = Math.max(0, Math.round(line));
+    const totals = Array.from(new Set([Math.max(0, center - 2), Math.max(0, center - 1), center, center + 1, center + 2])).sort(
+      (a, b) => a - b
+    );
+    return totals.map((g) => {
+      const r = settle(g, 0, 'OU', line, side, odds);
+      return { scenario: `${g} total goal${g === 1 ? '' : 's'}`, status: r.status, pnl: r.pnl };
+    });
+  }
+
+  if (m === 'AH' && line !== null) {
+    const diffs = [-2, -1, 0, 1, 2];
+    return diffs.map((d) => {
+      const hg = d >= 0 ? d + 1 : 1;
+      const ag = d < 0 ? 1 - d : 1;
+      const r = settle(hg, ag, 'AH', line, side, odds);
+      const label = d > 0 ? `Home wins by ${d} (${hg}–${ag})` : d < 0 ? `Away wins by ${-d} (${hg}–${ag})` : `Draw (${hg}–${ag})`;
+      return { scenario: label, status: r.status, pnl: r.pnl };
+    });
+  }
+
+  if (m === 'ML') {
+    const cases: Array<[string, number, number]> = [
+      ['Home Win (2–1)', 2, 1],
+      ['Draw (1–1)', 1, 1],
+      ['Away Win (0–2)', 0, 2],
+    ];
+    return cases.map(([scenario, hg, ag]) => {
+      const r = settle(hg, ag, 'ML', null, side, odds);
+      return { scenario, status: r.status, pnl: r.pnl };
+    });
+  }
+
+  const bttsCases: Array<[string, number, number]> = [
+    ['Both Teams Score (1–1)', 1, 1],
+    ['Clean Sheet (2–0)', 2, 0],
+  ];
+  return bttsCases.map(([scenario, hg, ag]) => {
+    const r = settle(hg, ag, 'BTTS', null, side, odds);
+    return { scenario, status: r.status, pnl: r.pnl };
+  });
+}
+
+export function PickSealDrawer({
+  pick,
+  dict,
+  onClose,
+}: {
+  pick: LedgerPick | null;
+  dict: EditorialDictionary;
+  onClose: () => void;
+}) {
+  const { oddsFormat } = useEditorial();
+  const [verifyState, setVerifyState] = useState<'idle' | 'ok' | 'fail'>('idle');
+  const [copied, setCopied] = useState(false);
+
+  if (!pick) return null;
+
+  const scenarios = buildSettlementExamples(pick);
+  const fairProbPct = (Number(pick.sharp_fair_prob) * 100).toFixed(2);
+  const softImpliedPct = (100 / Number(pick.best_odds)).toFixed(2);
+  const marketDisplay = pick.market === 'OU' ? 'Asian O/U' : pick.market === 'AH' ? 'Asian Hcp' : pick.market;
+
+  async function verifySha256() {
+    if (!pick) return;
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pick.seal_payload));
+      const hex = Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+      const beforeKo = Date.parse(pick.sealed_at) < Date.parse(pick.kickoff_utc);
+      setVerifyState(hex === pick.seal_hash && beforeKo ? 'ok' : 'fail');
+    } catch {
+      setVerifyState('fail');
+    }
+  }
+
+  async function copyHash() {
+    if (!pick) return;
+    try {
+      await navigator.clipboard.writeText(pick.seal_hash);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-[2px]" onClick={onClose}>
+      <aside
+        className="relative flex h-full w-full max-w-lg flex-col overflow-y-auto border-l border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+        aria-label={dict.picks.drawerTitle}
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
+          <div>
+            <p className="font-quant text-[11px] uppercase tracking-[0.18em] text-[var(--accent-terracotta)]">
+              {pick.league_code} · {pick.league_name}
+            </p>
+            <h2 className="font-display mt-1 text-xl font-bold text-[var(--text-primary)]">
+              {pick.home_team} vs {pick.away_team}
+            </h2>
+            <p className="font-quant mt-1 text-xs text-[var(--text-secondary)]">
+              {new Intl.DateTimeFormat('en-GB', {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+                timeZone: 'Asia/Jakarta',
+              }).format(new Date(pick.kickoff_utc))}{' '}
+              WIB · {pick.regime.replaceAll('_', ' ')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close drawer"
+            className="rounded-lg border border-[var(--border-hairline)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Core Quant Breakdown */}
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <div className="bento-subtle p-3.5">
+            <p className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+              {marketDisplay}
+            </p>
+            <p className="font-display mt-1 text-base font-bold text-[var(--text-primary)]">
+              {pick.selection} {formatLineLabel(pick.market, pick.line)}
+            </p>
+            <p className="font-quant mt-0.5 text-[11px] text-[var(--text-secondary)]">Flat Stake: 1.00 U</p>
+          </div>
+
+          <div className="rounded-[10px] border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] p-3.5">
+            <p className="font-quant text-[10px] uppercase tracking-wider text-[var(--accent-terracotta)]">
+              {dict.picks.colEv}
+            </p>
+            <p className="font-quant mt-1 text-xl font-semibold text-[var(--quant-positive)]">
+              +{Number(pick.ev_pct).toFixed(2)}%
+            </p>
+            <p className="font-quant mt-0.5 text-[11px] text-[var(--text-secondary)]">
+              {pick.strategy_tag.replaceAll('_', ' ')}
+            </p>
+          </div>
+
+          <div className="bento-subtle p-3.5">
+            <p className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+              {dict.picks.colSharpFair} ({pick.sharp_source})
+            </p>
+            <p className="font-quant mt-1 text-lg font-semibold text-[var(--text-primary)]">
+              {formatOdds(pick.sharp_fair_odds, oddsFormat)}
+            </p>
+            <p className="font-quant text-[11px] text-[var(--text-secondary)]">Fair Prob {fairProbPct}%</p>
+          </div>
+
+          <div className="bento-subtle p-3.5">
+            <p className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+              {dict.picks.colBestSoft} ({pick.best_bookmaker})
+            </p>
+            <p className="font-quant mt-1 text-lg font-semibold text-[var(--accent-terracotta)]">
+              {formatOdds(pick.best_odds, oddsFormat)}
+            </p>
+            <p className="font-quant text-[11px] text-[var(--text-secondary)]">Implied {softImpliedPct}%</p>
+          </div>
+        </div>
+
+        {/* 5-Outcome Settlement Matrix */}
+        <div className="mt-6">
+          <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
+            {dict.picks.drawerOutcomes}
+          </h3>
+          <div className="mt-2.5 overflow-hidden rounded-xl border border-[var(--border-hairline)]">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[var(--bg-subtle)] font-quant text-[10px] uppercase text-[var(--text-secondary)]">
+                <tr>
+                  <th className="px-3 py-2">Scenario</th>
+                  <th className="px-3 py-2">Outcome</th>
+                  <th className="px-3 py-2 text-right">1U Net PnL</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-hairline)]">
+                {scenarios.map((row) => {
+                  const pos = row.pnl > 0;
+                  const neg = row.pnl < 0;
+                  return (
+                    <tr key={row.scenario}>
+                      <td className="px-3 py-2 text-[var(--text-primary)]">{row.scenario}</td>
+                      <td className="px-3 py-2 font-quant text-[11px] text-[var(--text-secondary)]">
+                        {row.status.replaceAll('_', ' ')}
+                      </td>
+                      <td
+                        className="px-3 py-2 text-right font-quant font-semibold"
+                        style={{
+                          color: pos
+                            ? 'var(--quant-positive)'
+                            : neg
+                            ? 'var(--quant-negative)'
+                            : 'var(--quant-warning)',
+                        }}
+                      >
+                        {pos ? '+' : ''}
+                        {row.pnl.toFixed(2)} U
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Cryptographic Pre-Kickoff Seal Verification */}
+        <div className="mt-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+            <Lock className="h-3.5 w-3.5 text-[var(--accent-terracotta)]" />
+            <span>SHA-256 Pre-Kickoff Seal</span>
+          </div>
+          <p className="font-quant mt-2 break-all text-[11px] text-[var(--text-primary)]">{pick.seal_hash}</p>
+          <p className="font-quant mt-2 break-all text-[10px] text-[var(--text-secondary)]">
+            {pick.seal_payload}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={verifySha256}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-terracotta)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-terracotta-hover)]"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {dict.picks.drawerVerify}
+            </button>
+            <button
+              type="button"
+              onClick={copyHash}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+            >
+              {copied ? <Check className="h-3.5 w-3.5 text-[var(--quant-positive)]" /> : <Copy className="h-3.5 w-3.5" />}
+              {dict.picks.drawerCopy}
+            </button>
+          </div>
+          {verifyState === 'ok' && (
+            <p className="font-quant mt-2.5 text-[11px] font-medium text-[var(--quant-positive)]">
+              ✓ {dict.picks.drawerVerifiedOk}
+            </p>
+          )}
+          {verifyState === 'fail' && (
+            <p className="font-quant mt-2.5 text-[11px] font-medium text-[var(--quant-negative)]">
+              Hash verification failed or WebCrypto unavailable.
+            </p>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+}

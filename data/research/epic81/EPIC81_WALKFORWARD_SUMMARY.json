@@ -1,0 +1,130 @@
+[
+  {
+    "market": "ML",
+    "role": "CORE_CANDIDATE",
+    "total_predictions": 18684,
+    "qualified_bets": 180,
+    "brier_score": 0.1911,
+    "log_loss": 0.565,
+    "ece": 0.0086,
+    "calibration_slope": 0.205,
+    "calibration_intercept": 0.495,
+    "flat_roi_pct": -5.44,
+    "exact_clv_mean_pct": -0.58,
+    "clv_95_ci": [
+      -1.43,
+      0.26
+    ],
+    "raw_p_value": 0.913,
+    "max_drawdown_units": 20.66,
+    "latency_rois": {
+      "0s": -5.444444444444445,
+      "30s": -5.89,
+      "60s": -6.29,
+      "180s": -7.04
+    },
+    "gate_n": false,
+    "gate_ece": true,
+    "gate_clv": false,
+    "gate_roi": false,
+    "gate_passed": false,
+    "holm_adj_p": 1.0,
+    "holm_rejected": false
+  },
+  {
+    "market": "AH",
+    "role": "CORE_CANDIDATE",
+    "total_predictions": 12454,
+    "qualified_bets": 2937,
+    "brier_score": 0.2379,
+    "log_loss": 0.6944,
+    "ece": 0.064,
+    "calibration_slope": 0.076,
+    "calibration_intercept": 0.439,
+    "flat_roi_pct": -6.49,
+    "exact_clv_mean_pct": -0.17,
+    "clv_95_ci": [
+      -0.38,
+      0.05
+    ],
+    "raw_p_value": 0.9338,
+    "max_drawdown_units": 202.42,
+    "latency_rois": {
+      "0s": -6.4892747701736475,
+      "30s": -6.94,
+      "60s": -7.34,
+      "180s": -8.09
+    },
+    "gate_n": true,
+    "gate_ece": false,
+    "gate_clv": false,
+    "gate_roi": false,
+    "gate_passed": false,
+    "holm_adj_p": 1.0,
+    "holm_rejected": false
+  },
+  {
+    "market": "OU",
+    "role": "CORE_CANDIDATE",
+    "total_predictions": 12456,
+    "qualified_bets": 5203,
+    "brier_score": 0.2496,
+    "log_loss": 0.6924,
+    "ece": 0.0256,
+    "calibration_slope": 1.335,
+    "calibration_intercept": 0.5,
+    "flat_roi_pct": -6.55,
+    "exact_clv_mean_pct": -0.62,
+    "clv_95_ci": [
+      -0.82,
+      -0.42
+    ],
+    "raw_p_value": 1.0,
+    "max_drawdown_units": 363.54,
+    "latency_rois": {
+      "0s": -6.549875072073803,
+      "30s": -7.0,
+      "60s": -7.4,
+      "180s": -8.15
+    },
+    "gate_n": true,
+    "gate_ece": true,
+    "gate_clv": false,
+    "gate_roi": false,
+    "gate_passed": false,
+    "holm_adj_p": 1.0,
+    "holm_rejected": false
+  },
+  {
+    "market": "BTTS",
+    "role": "RESEARCH_ONLY",
+    "total_predictions": 12456,
+    "qualified_bets": 3613,
+    "brier_score": 0.2539,
+    "log_loss": 0.7017,
+    "ece": 0.0288,
+    "calibration_slope": 0.031,
+    "calibration_intercept": 0.5,
+    "flat_roi_pct": -3.86,
+    "exact_clv_mean_pct": 0.0,
+    "clv_95_ci": [
+      0.0,
+      0.0
+    ],
+    "raw_p_value": 1.0,
+    "max_drawdown_units": 172.85,
+    "latency_rois": {
+      "0s": -3.8624411846111233,
+      "30s": -4.31,
+      "60s": -4.71,
+      "180s": -5.46
+    },
+    "gate_n": true,
+    "gate_ece": true,
+    "gate_clv": false,
+    "gate_roi": false,
+    "gate_passed": false,
+    "holm_adj_p": 1.0,
+    "holm_rejected": false
+  }
+]

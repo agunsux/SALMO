@@ -1,0 +1,410 @@
+{
+  "Model A (Market Only)": {
+    "total_selections": 8907,
+    "ratio_clv_mean": 0.7031,
+    "ratio_clv_ci_lower": 0.5651,
+    "ratio_clv_ci_upper": 0.8452,
+    "ratio_clv_se": 0.0737,
+    "ratio_clv_pval": 0.0,
+    "odds_clv_mean": 0.4178,
+    "underdogs": {
+      "count": 3262,
+      "ratio_clv_mean": 5.6328,
+      "beat_close_pct": 80.56
+    },
+    "favorites": {
+      "count": 5645,
+      "ratio_clv_mean": -2.1456,
+      "beat_close_pct": 34.72
+    },
+    "league_breakdown": {
+      "DEU-BUNDESLIGA": {
+        "count": 1530,
+        "mean_ratio_clv": 0.8046,
+        "beat_close_pct": 51.9
+      },
+      "ENG-PL": {
+        "count": 1900,
+        "mean_ratio_clv": 0.5409,
+        "beat_close_pct": 49.74
+      },
+      "ESP-LALIGA": {
+        "count": 1900,
+        "mean_ratio_clv": 0.9599,
+        "beat_close_pct": 54.37
+      },
+      "FRA-LIGUE1": {
+        "count": 1678,
+        "mean_ratio_clv": 0.4635,
+        "beat_close_pct": 49.7
+      },
+      "ITA-SERIEA": {
+        "count": 1899,
+        "mean_ratio_clv": 0.7382,
+        "beat_close_pct": 51.71
+      }
+    }
+  },
+  "Model B (Baseline 67B)": {
+    "total_selections": 238,
+    "ratio_clv_mean": 1.1284,
+    "ratio_clv_ci_lower": 0.3203,
+    "ratio_clv_ci_upper": 1.8749,
+    "ratio_clv_se": 0.4003,
+    "ratio_clv_pval": 0.004816,
+    "odds_clv_mean": 0.9269,
+    "underdogs": {
+      "count": 91,
+      "ratio_clv_mean": 5.8269,
+      "beat_close_pct": 84.62
+    },
+    "favorites": {
+      "count": 147,
+      "ratio_clv_mean": -1.7802,
+      "beat_close_pct": 38.1
+    },
+    "league_breakdown": {
+      "DEU-BUNDESLIGA": {
+        "count": 58,
+        "mean_ratio_clv": 1.4966,
+        "beat_close_pct": 55.17
+      },
+      "ENG-PL": {
+        "count": 60,
+        "mean_ratio_clv": -0.2505,
+        "beat_close_pct": 53.33
+      },
+      "ESP-LALIGA": {
+        "count": 34,
+        "mean_ratio_clv": 0.9324,
+        "beat_close_pct": 55.88
+      },
+      "FRA-LIGUE1": {
+        "count": 51,
+        "mean_ratio_clv": 1.9132,
+        "beat_close_pct": 56.86
+      },
+      "ITA-SERIEA": {
+        "count": 35,
+        "mean_ratio_clv": 1.929,
+        "beat_close_pct": 60.0
+      }
+    }
+  },
+  "Model C (Baseline + Opta xG)": {
+    "total_selections": 255,
+    "ratio_clv_mean": 1.2964,
+    "ratio_clv_ci_lower": 0.5955,
+    "ratio_clv_ci_upper": 2.088,
+    "ratio_clv_se": 0.3966,
+    "ratio_clv_pval": 0.001079,
+    "odds_clv_mean": 1.0881,
+    "underdogs": {
+      "count": 108,
+      "ratio_clv_mean": 5.8029,
+      "beat_close_pct": 86.11
+    },
+    "favorites": {
+      "count": 147,
+      "ratio_clv_mean": -2.0145,
+      "beat_close_pct": 36.73
+    },
+    "league_breakdown": {
+      "DEU-BUNDESLIGA": {
+        "count": 68,
+        "mean_ratio_clv": 1.5596,
+        "beat_close_pct": 58.82
+      },
+      "ENG-PL": {
+        "count": 68,
+        "mean_ratio_clv": 0.3746,
+        "beat_close_pct": 54.41
+      },
+      "ESP-LALIGA": {
+        "count": 29,
+        "mean_ratio_clv": 1.5762,
+        "beat_close_pct": 58.62
+      },
+      "FRA-LIGUE1": {
+        "count": 52,
+        "mean_ratio_clv": 1.8556,
+        "beat_close_pct": 57.69
+      },
+      "ITA-SERIEA": {
+        "count": 38,
+        "mean_ratio_clv": 1.4961,
+        "beat_close_pct": 60.53
+      }
+    }
+  },
+  "Model D (Baseline + xG + SOT)": {
+    "total_selections": 224,
+    "ratio_clv_mean": 1.1121,
+    "ratio_clv_ci_lower": 0.2924,
+    "ratio_clv_ci_upper": 1.9504,
+    "ratio_clv_se": 0.4225,
+    "ratio_clv_pval": 0.008493,
+    "odds_clv_mean": 0.8977,
+    "underdogs": {
+      "count": 90,
+      "ratio_clv_mean": 5.7217,
+      "beat_close_pct": 85.56
+    },
+    "favorites": {
+      "count": 134,
+      "ratio_clv_mean": -1.984,
+      "beat_close_pct": 38.06
+    },
+    "league_breakdown": {
+      "DEU-BUNDESLIGA": {
+        "count": 64,
+        "mean_ratio_clv": 1.3814,
+        "beat_close_pct": 57.81
+      },
+      "ENG-PL": {
+        "count": 54,
+        "mean_ratio_clv": -0.2473,
+        "beat_close_pct": 53.7
+      },
+      "ESP-LALIGA": {
+        "count": 25,
+        "mean_ratio_clv": 1.3811,
+        "beat_close_pct": 60.0
+      },
+      "FRA-LIGUE1": {
+        "count": 49,
+        "mean_ratio_clv": 1.6755,
+        "beat_close_pct": 55.1
+      },
+      "ITA-SERIEA": {
+        "count": 32,
+        "mean_ratio_clv": 1.7944,
+        "beat_close_pct": 62.5
+      }
+    }
+  },
+  "Model E (Baseline + xG + Attacks/Def)": {
+    "total_selections": 236,
+    "ratio_clv_mean": 0.9794,
+    "ratio_clv_ci_lower": 0.1568,
+    "ratio_clv_ci_upper": 1.6809,
+    "ratio_clv_se": 0.39,
+    "ratio_clv_pval": 0.012028,
+    "odds_clv_mean": 0.7708,
+    "underdogs": {
+      "count": 97,
+      "ratio_clv_mean": 5.4002,
+      "beat_close_pct": 84.54
+    },
+    "favorites": {
+      "count": 139,
+      "ratio_clv_mean": -2.1057,
+      "beat_close_pct": 35.25
+    },
+    "league_breakdown": {
+      "DEU-BUNDESLIGA": {
+        "count": 57,
+        "mean_ratio_clv": 1.4004,
+        "beat_close_pct": 57.89
+      },
+      "ENG-PL": {
+        "count": 67,
+        "mean_ratio_clv": -0.3407,
+        "beat_close_pct": 50.75
+      },
+      "ESP-LALIGA": {
+        "count": 28,
+        "mean_ratio_clv": 0.675,
+        "beat_close_pct": 53.57
+      },
+      "FRA-LIGUE1": {
+        "count": 52,
+        "mean_ratio_clv": 2.0318,
+        "beat_close_pct": 57.69
+      },
+      "ITA-SERIEA": {
+        "count": 32,
+        "mean_ratio_clv": 1.5494,
+        "beat_close_pct": 59.38
+      }
+    }
+  },
+  "Model F (Full Regularized Opta)": {
+    "total_selections": 224,
+    "ratio_clv_mean": 1.3068,
+    "ratio_clv_ci_lower": 0.4549,
+    "ratio_clv_ci_upper": 2.1536,
+    "ratio_clv_se": 0.4372,
+    "ratio_clv_pval": 0.002796,
+    "odds_clv_mean": 1.1003,
+    "underdogs": {
+      "count": 95,
+      "ratio_clv_mean": 5.615,
+      "beat_close_pct": 84.21
+    },
+    "favorites": {
+      "count": 129,
+      "ratio_clv_mean": -1.8659,
+      "beat_close_pct": 38.76
+    },
+    "league_breakdown": {
+      "DEU-BUNDESLIGA": {
+        "count": 55,
+        "mean_ratio_clv": 2.0553,
+        "beat_close_pct": 63.64
+      },
+      "ENG-PL": {
+        "count": 60,
+        "mean_ratio_clv": -0.1724,
+        "beat_close_pct": 53.33
+      },
+      "ESP-LALIGA": {
+        "count": 29,
+        "mean_ratio_clv": 1.2834,
+        "beat_close_pct": 55.17
+      },
+      "FRA-LIGUE1": {
+        "count": 50,
+        "mean_ratio_clv": 1.8221,
+        "beat_close_pct": 56.0
+      },
+      "ITA-SERIEA": {
+        "count": 30,
+        "mean_ratio_clv": 2.0568,
+        "beat_close_pct": 63.33
+      }
+    }
+  },
+  "Model G1 (Opta xG Only)": {
+    "total_selections": 118,
+    "ratio_clv_mean": 1.7367,
+    "ratio_clv_ci_lower": 0.6442,
+    "ratio_clv_ci_upper": 2.8409,
+    "ratio_clv_se": 0.5533,
+    "ratio_clv_pval": 0.001697,
+    "odds_clv_mean": 1.5607,
+    "underdogs": {
+      "count": 50,
+      "ratio_clv_mean": 5.6948,
+      "beat_close_pct": 92.0
+    },
+    "favorites": {
+      "count": 68,
+      "ratio_clv_mean": -1.1737,
+      "beat_close_pct": 41.18
+    },
+    "league_breakdown": {
+      "DEU-BUNDESLIGA": {
+        "count": 31,
+        "mean_ratio_clv": 2.0635,
+        "beat_close_pct": 70.97
+      },
+      "ENG-PL": {
+        "count": 33,
+        "mean_ratio_clv": 1.2494,
+        "beat_close_pct": 63.64
+      },
+      "ESP-LALIGA": {
+        "count": 4,
+        "mean_ratio_clv": 2.0818,
+        "beat_close_pct": 100.0
+      },
+      "FRA-LIGUE1": {
+        "count": 31,
+        "mean_ratio_clv": 1.5673,
+        "beat_close_pct": 51.61
+      },
+      "ITA-SERIEA": {
+        "count": 19,
+        "mean_ratio_clv": 2.2537,
+        "beat_close_pct": 57.89
+      }
+    }
+  },
+  "Model G2 (Opta SOT Only)": {
+    "total_selections": 254,
+    "ratio_clv_mean": 1.2784,
+    "ratio_clv_ci_lower": 0.4697,
+    "ratio_clv_ci_upper": 2.0384,
+    "ratio_clv_se": 0.4015,
+    "ratio_clv_pval": 0.001453,
+    "odds_clv_mean": 1.0686,
+    "underdogs": {
+      "count": 96,
+      "ratio_clv_mean": 6.2342,
+      "beat_close_pct": 85.42
+    },
+    "favorites": {
+      "count": 158,
+      "ratio_clv_mean": -1.7328,
+      "beat_close_pct": 38.61
+    },
+    "league_breakdown": {
+      "DEU-BUNDESLIGA": {
+        "count": 62,
+        "mean_ratio_clv": 1.6257,
+        "beat_close_pct": 58.06
+      },
+      "ENG-PL": {
+        "count": 71,
+        "mean_ratio_clv": 0.711,
+        "beat_close_pct": 56.34
+      },
+      "ESP-LALIGA": {
+        "count": 31,
+        "mean_ratio_clv": 0.8095,
+        "beat_close_pct": 54.84
+      },
+      "FRA-LIGUE1": {
+        "count": 52,
+        "mean_ratio_clv": 1.687,
+        "beat_close_pct": 53.85
+      },
+      "ITA-SERIEA": {
+        "count": 38,
+        "mean_ratio_clv": 1.5951,
+        "beat_close_pct": 57.89
+      }
+    }
+  },
+  "Model G3 (Opta Box Only)": {
+    "total_selections": 0,
+    "ratio_clv_mean": 0.0,
+    "ratio_clv_ci_lower": 0.0,
+    "ratio_clv_ci_upper": 0.0,
+    "ratio_clv_se": 0.0,
+    "ratio_clv_pval": 1.0,
+    "odds_clv_mean": 0.0,
+    "underdogs": {
+      "count": 0,
+      "ratio_clv_mean": 0.0,
+      "beat_close_pct": 50.0
+    },
+    "favorites": {
+      "count": 0,
+      "ratio_clv_mean": 0.0,
+      "beat_close_pct": 50.0
+    },
+    "league_breakdown": {}
+  },
+  "Model G4 (Opta Def Only)": {
+    "total_selections": 0,
+    "ratio_clv_mean": 0.0,
+    "ratio_clv_ci_lower": 0.0,
+    "ratio_clv_ci_upper": 0.0,
+    "ratio_clv_se": 0.0,
+    "ratio_clv_pval": 1.0,
+    "odds_clv_mean": 0.0,
+    "underdogs": {
+      "count": 0,
+      "ratio_clv_mean": 0.0,
+      "beat_close_pct": 50.0
+    },
+    "favorites": {
+      "count": 0,
+      "ratio_clv_mean": 0.0,
+      "beat_close_pct": 50.0
+    },
+    "league_breakdown": {}
+  }
+}

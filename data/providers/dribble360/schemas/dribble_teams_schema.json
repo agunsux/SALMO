@@ -1,0 +1,19 @@
+{
+  "dataset": "dribble360_teams",
+  "total_records": 8035,
+  "fields_count": 11,
+  "fields": {
+    "id": "str",
+    "name": "str",
+    "short_name": "str",
+    "official_name": "NoneType",
+    "code": "NoneType",
+    "country_id": "NoneType",
+    "last_updated": "str",
+    "slug": "str",
+    "short_slug": "str",
+    "official_slug": "NoneType",
+    "api_football_id": "NoneType"
+  },
+  "description": "Global teams catalog with team names, codes, countries, and IDs."
+}

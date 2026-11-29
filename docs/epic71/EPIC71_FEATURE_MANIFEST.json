@@ -1,0 +1,147 @@
+{
+  "manifest_version": "1.0.0",
+  "epic": "EPIC-71",
+  "project": "SALMO / HandicapLab",
+  "branch": "epic71/opta-feature-intelligence",
+  "generated_at_utc": "2026-11-17T18:52:00Z",
+  "temporal_lag_policy": "STRICT_T_MINUS_1_ROLLING",
+  "lookback_window": 5,
+  "market_target": "PINNACLE_ASIAN_HANDICAP_CLOSING_PROBABILITY_SHIN_DEVIGGED",
+  "line_movement_adjustment": "p_close_adj = clip(p_close + delta_line * 0.26, 0.01, 0.99)",
+  "features": [
+    {
+      "feature_id": "feat_gd",
+      "feature_name": "Rolling Goal Difference",
+      "family": "BASELINE_SCORELINE",
+      "source_provider": "SALMO Canonical v1",
+      "source_columns": ["home_goals", "away_goals"],
+      "transformation": "Mean(goals_for - goals_against, window=5, lag=1, per_team)",
+      "differential_formula": "home_gd_roll5 - away_gd_roll5",
+      "dtype": "float64",
+      "unit": "goals/match",
+      "temporal_boundary": "t-1 prior matches only"
+    },
+    {
+      "feature_id": "feat_rest",
+      "feature_name": "Rest Days Differential",
+      "family": "BASELINE_CALENDAR",
+      "source_provider": "SALMO Canonical v1",
+      "source_columns": ["match_date"],
+      "transformation": "min(30.0, (match_date - prior_match_date).days)",
+      "differential_formula": "home_rest_days - away_rest_days",
+      "dtype": "float64",
+      "unit": "days",
+      "temporal_boundary": "t-1 prior match date only"
+    },
+    {
+      "feature_id": "feat_xg",
+      "feature_name": "Opta Rolling Expected Goals Difference",
+      "family": "OPTA_QUALITY",
+      "source_provider": "Dribble360 / Opta Normalized",
+      "source_columns": ["expected_goals"],
+      "transformation": "Mean(xg_for - xg_against, window=5, lag=1, per_team)",
+      "differential_formula": "home_xg_roll5 - away_xg_roll5",
+      "dtype": "float64",
+      "unit": "xG/match",
+      "temporal_boundary": "t-1 prior matches only"
+    },
+    {
+      "feature_id": "feat_sot",
+      "feature_name": "Opta Rolling Shots on Target Difference",
+      "family": "OPTA_QUALITY",
+      "source_provider": "Dribble360 / Opta Normalized",
+      "source_columns": ["shots_on_target"],
+      "transformation": "Mean(sot_for - sot_against, window=5, lag=1, per_team)",
+      "differential_formula": "home_sot_roll5 - away_sot_roll5",
+      "dtype": "float64",
+      "unit": "shots/match",
+      "temporal_boundary": "t-1 prior matches only"
+    },
+    {
+      "feature_id": "feat_box",
+      "feature_name": "Opta Rolling Touches in Opposition Box Difference",
+      "family": "OPTA_TERRITORIAL",
+      "source_provider": "Dribble360 / Opta Normalized",
+      "source_columns": ["touches_in_opp_box"],
+      "transformation": "Mean(box_for - box_against, window=5, lag=1, per_team)",
+      "differential_formula": "home_box_roll5 - away_box_roll5",
+      "dtype": "float64",
+      "unit": "touches/match",
+      "temporal_boundary": "t-1 prior matches only"
+    },
+    {
+      "feature_id": "feat_def",
+      "feature_name": "Opta Rolling Defensive Actions Difference",
+      "family": "OPTA_DEFENSIVE",
+      "source_provider": "Dribble360 / Opta Normalized",
+      "source_columns": ["tackles", "interceptions"],
+      "transformation": "Mean(tackles + interceptions, window=5, lag=1, per_team)",
+      "differential_formula": "home_def_roll5 - away_def_roll5",
+      "dtype": "float64",
+      "unit": "actions/match",
+      "temporal_boundary": "t-1 prior matches only"
+    }
+  ],
+  "models": {
+    "Model A": {
+      "name": "Market Only (Placebo)",
+      "features": [],
+      "regularization": "None",
+      "purpose": "Market-drift baseline reference"
+    },
+    "Model B": {
+      "name": "Baseline 67B",
+      "features": ["feat_gd", "feat_rest"],
+      "regularization": "RidgeCV",
+      "purpose": "Legacy non-Opta baseline"
+    },
+    "Model C": {
+      "name": "Baseline + Opta xG",
+      "features": ["feat_gd", "feat_rest", "feat_xg"],
+      "regularization": "RidgeCV",
+      "purpose": "Evaluate incremental xG value over scoreline"
+    },
+    "Model D": {
+      "name": "Baseline + xG + SOT",
+      "features": ["feat_gd", "feat_rest", "feat_xg", "feat_sot"],
+      "regularization": "RidgeCV",
+      "purpose": "Evaluate combined shot quality and volume"
+    },
+    "Model E": {
+      "name": "Baseline + xG + Attacks/Def",
+      "features": ["feat_gd", "feat_rest", "feat_xg", "feat_box", "feat_def"],
+      "regularization": "RidgeCV",
+      "purpose": "Evaluate territorial and defensive activity"
+    },
+    "Model F": {
+      "name": "Full Regularized Opta",
+      "features": ["feat_gd", "feat_rest", "feat_xg", "feat_sot", "feat_box", "feat_def"],
+      "regularization": "RidgeCV(alphas=[10.0, 50.0, 100.0, 500.0, 1000.0, 5000.0])",
+      "purpose": "Full multi-attribute model with L2 shrinkage"
+    },
+    "Model G1": {
+      "name": "Opta xG Only",
+      "features": ["feat_xg"],
+      "regularization": "RidgeCV",
+      "purpose": "Isolated xG predictive power probe"
+    },
+    "Model G2": {
+      "name": "Opta SOT Only",
+      "features": ["feat_sot"],
+      "regularization": "RidgeCV",
+      "purpose": "Isolated Shots on Target predictive power probe"
+    },
+    "Model G3": {
+      "name": "Opta Box Only",
+      "features": ["feat_box"],
+      "regularization": "RidgeCV",
+      "purpose": "Isolated Box Touches predictive power probe"
+    },
+    "Model G4": {
+      "name": "Opta Def Only",
+      "features": ["feat_def"],
+      "regularization": "RidgeCV",
+      "purpose": "Isolated Defensive Actions predictive power probe"
+    }
+  }
+}

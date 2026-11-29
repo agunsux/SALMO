@@ -1,0 +1,19 @@
+{
+  "epic": "EPIC 72",
+  "phase": "Phase C - Pure Opta Feature Rebuild",
+  "timestampUtc": "2026-11-17T20:02:24.559683+00:00",
+  "zeroProxyInvariantEnforced": true,
+  "goalDifferenceProxyCount": 0,
+  "totalEvaluatedMatches": 10732,
+  "pureOptaMatches": 10285,
+  "pureOptaCoveragePct": 95.83,
+  "features": {
+    "feat_gd": "Traditional 5-match rolling goal difference Home - Away (Model B non-Opta baseline)",
+    "feat_rest": "Rest days differential Home - Away capped at 30 days (Model B baseline)",
+    "feat_pure_xg": "Pure 5-match rolling Opta xG differential Home - Away (ZERO goal proxy fallback)",
+    "feat_pure_npxg": "Pure 5-match rolling Opta non-penalty xG differential Home - Away",
+    "feat_pure_box": "Pure 5-match rolling Opta opponent box touches differential Home - Away",
+    "feat_pure_def": "Pure 5-match rolling Opta defensive actions (tackles + interceptions) diff"
+  },
+  "lagPolicy": "Strict t-1 point-in-time: kickoff < match_date. Zero future leakage."
+}

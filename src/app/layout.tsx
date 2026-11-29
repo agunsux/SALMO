@@ -1,17 +1,44 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/theme/context';
 import { I18nProvider } from '@/i18n/context';
 import { AuthProvider } from '@/lib/auth/AuthContext';
 import { OddsFormatProvider } from '@/components/terminal/OddsFormatContext';
+import { SITE_ORIGIN } from '@/lib/seo/metadata';
 
-const inter = Inter({ subsets: ['latin'], display: 'swap' });
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['600', '700', '800'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-jetbrains',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
-  title: 'SALMO — Pre-Match Football Analytics Terminal',
-  description: 'High-signal pre-match football analytics terminal focused on Asian Handicap, Over/Under, and Moneyline. Institutional pricing & market intelligence.',
+  metadataBase: new URL(SITE_ORIGIN),
+  title: {
+    default: 'SALMO — Quantitative Football Intelligence & Verified +EV Ledger',
+    template: '%s | SALMO',
+  },
+  description:
+    'Mathematical prematch football edge verified before kickoff with SHA-256 cryptographic seals, full Asian Goal Lines (0.75–4.25), quarter-line Asian Handicap, and a 100% public 1-Unit ledger.',
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('salmo_editorial_theme');var mode=(t==='dark'||t==='light')?t:'light';document.documentElement.setAttribute('data-salmo-theme',mode);}catch(e){document.documentElement.setAttribute('data-salmo-theme','light');}})();`;
 
 export default function RootLayout({
   children,
@@ -19,32 +46,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html
+      lang="en"
+      data-salmo-theme="light"
+      className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                var theme = localStorage.getItem('salmo_theme') || 'dark';
-                if (theme === 'light') {
-                  document.documentElement.classList.add('light');
-                  document.documentElement.classList.remove('dark');
-                } else {
-                  document.documentElement.classList.add('dark');
-                  document.documentElement.classList.remove('light');
-                }
-              } catch (e) {}
-            `,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className={`${inter.className} bg-terminal-canvas text-terminal-textPrimary antialiased transition-colors duration-150`}>
+      <body className={`${inter.className} antialiased`}>
         <ThemeProvider>
           <I18nProvider>
             <AuthProvider>
-              <OddsFormatProvider>
-                {children}
-              </OddsFormatProvider>
+              <OddsFormatProvider>{children}</OddsFormatProvider>
             </AuthProvider>
           </I18nProvider>
         </ThemeProvider>

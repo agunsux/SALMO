@@ -1,0 +1,45 @@
+name: SALMO Prematch Scan & Auto-Settlement
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Run mode (scan | settle | both)'
+        required: false
+        default: 'both'
+  schedule:
+    # Pre-kickoff matchday scans (Tue/Fri/Sat/Sun 07:15 UTC = 14:15 WIB) -> ~17 scans/mo x 12 = ~204/250 (< 230 monthly cap)
+    - cron: '15 07 * * 2,5,6,0'
+    # Daily auto-settlement (23:00 UTC = 06:00 WIB) -> 3-Tier Zero-Cost Score Resolver + zero-quota Pinnacle CLV
+    - cron: '0 23 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: salmo-forward-production
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    if: vars.SALMO_FORWARD_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+      THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install scanner & archive dependencies
+        run: pip install -r pipelines/archive/requirements.txt -r pipelines/scanner/requirements.txt
+      - name: Run quota-guarded 7-day prematch scan (max 12 calls)
+        if: github.event.schedule == '15 07 * * 2,5,6,0' || inputs.mode == 'scan' || inputs.mode == 'both'
+        run: python pipelines/scanner/run_7day_scan.py --days 7 --max-calls 12
+      - name: Run daily auto-settlement & zero-quota Pinnacle CLV sync
+        if: github.event.schedule == '0 23 * * *' || inputs.mode == 'settle' || inputs.mode == 'both'
+        run: python pipelines/scanner/settle_picks.py

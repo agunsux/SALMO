@@ -1,0 +1,77 @@
+import type { Metadata } from 'next';
+import { ShieldCheck } from 'lucide-react';
+import { getDictionary, normalizeLocale } from '@/i18n/locales';
+import { getSafeLedgerBundle } from '@/lib/ledger/safeLedgerData';
+import { buildLedgerDatasetJsonLd, buildLocalizedMetadata } from '@/lib/seo/metadata';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { EditorialLedgerView } from '@/components/editorial/EditorialLedgerView';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: rawLocale } = await params;
+  const locale = normalizeLocale(rawLocale);
+  const dict = getDictionary(locale);
+  return buildLocalizedMetadata({
+    locale,
+    pathSuffix: '/ledger',
+    title: `${dict.ledger.title} — SALMO`,
+    description: dict.ledger.subtitle,
+  });
+}
+
+export default async function LocalizedLedgerPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: rawLocale } = await params;
+  const locale = normalizeLocale(rawLocale);
+  const dict = getDictionary(locale);
+  const bundle = await getSafeLedgerBundle();
+
+  return (
+    <div className="space-y-8">
+      <JsonLd
+        data={buildLedgerDatasetJsonLd(
+          locale,
+          bundle.overall.total_settled_bets,
+          bundle.auditPreview?.totalOosMatches ?? 13446
+        )}
+      />
+
+      <header className="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-6 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-3xl">
+          <p className="font-quant text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-terracotta)]">
+            {dict.ledger.eyebrow}
+          </p>
+          <h1 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            {dict.ledger.title}
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+            {dict.ledger.subtitle}
+          </p>
+        </div>
+
+        <div className="inline-flex items-center gap-2 self-start rounded-full border border-[var(--semantic-edge)]/25 bg-[var(--semantic-edge-soft)] px-3.5 py-1.5 font-quant text-xs font-semibold text-[var(--semantic-edge)] md:self-auto">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          100% Unlocked · SHA-256 Trigger Guarded
+        </div>
+      </header>
+
+      <EditorialLedgerView
+        locale={locale}
+        dict={dict}
+        overall={bundle.overall}
+        byMarket={bundle.byMarket}
+        byLeague={bundle.byLeague}
+        curve={bundle.curve}
+        settledRows={bundle.settledRows}
+        pendingRows={bundle.upcomingPicks}
+        auditPreview={bundle.auditPreview}
+      />
+    </div>
+  );
+}

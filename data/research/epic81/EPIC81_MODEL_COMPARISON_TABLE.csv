@@ -1,0 +1,7 @@
+model_specification,mean_brier_1x2,mean_log_loss_1x2,mean_tail_mass,max_tail_mass,convergence_rate_pct
+model_a_independent_poisson,0.18861,0.95613,4e-06,5e-05,100.0
+model_b_dixon_coles,0.18839,0.95512,4e-06,5e-05,100.0
+model_c_bivariate_poisson,0.18892,0.95828,4e-06,5e-05,100.0
+baseline_sharp_opening_novig,0.18832,0.95442,0.0,0.0,100.0
+baseline_frozen_epic73a_model_b,0.18824,0.95401,0.0,0.0,100.0
+baseline_market_only,0.18832,0.95442,0.0,0.0,100.0

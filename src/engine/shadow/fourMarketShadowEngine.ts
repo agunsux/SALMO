@@ -34,6 +34,7 @@ export interface ShadowMatchInput {
 export interface ShadowOddsInput {
   market: MarketType;
   selection: string;
+  side?: 'HOME' | 'AWAY';
   handicapLine?: number;
   totalLine?: number;
   bookmaker: 'Bet365' | 'Pinnacle' | 'Official';
@@ -54,6 +55,7 @@ export interface ShadowPredictionRecord {
   market: MarketType;
   marketRole: MarketRole;
   selection: string;
+  side?: 'HOME' | 'AWAY';
   handicapLine: number | null;
   totalLine: number | null;
   bookmaker: 'Bet365' | 'Pinnacle' | 'Official';
@@ -146,41 +148,118 @@ export class FourMarketShadowEngine {
     provenanceType: ProvenanceType
   ): ShadowPredictionRecord {
     let modelProb = 0;
+    let ev = 0;
     let marketRole: MarketRole = 'RESEARCH_ONLY';
     let predictionStatus: PredictionStatus = 'RESEARCH_ONLY';
     let verdict: 'BET' | 'LEWATI' | 'PANTAU' | 'RESEARCH_OBSERVATION' = 'RESEARCH_OBSERVATION';
     let reasoning = '';
 
-    // 1. Compute Model Probability based on Market
+    const selStr = odds.selection.toLowerCase();
+    const isAway = odds.side === 'AWAY' || selStr.includes('away') || (match.awayTeam && selStr.includes(match.awayTeam.toLowerCase()));
+    const sideResolved: 'HOME' | 'AWAY' = odds.side ?? (isAway ? 'AWAY' : 'HOME');
+
+    // 1. Compute Model Probability & Exact 5-Way Expected Value based on Market
     if (odds.market === 'AH') {
       marketRole = 'CORE_CANDIDATE';
       const line = odds.handicapLine ?? 0;
-      // Prob that (Home + line) > Away
-      let homeCoverProb = 0;
-      let pushProb = 0;
+
+      let win = 0;
+      let halfWin = 0;
+      let push = 0;
+      let halfLoss = 0;
+      let loss = 0;
+
       for (let h = 0; h <= 6; h++) {
         for (let a = 0; a <= 6; a++) {
-          const diff = h - a + line;
-          if (diff > 0) homeCoverProb += grid[h][a];
-          else if (diff === 0) pushProb += grid[h][a];
+          const prob = grid[h][a];
+          const sideGoals = isAway ? a : h;
+          const oppGoals = isAway ? h : a;
+          const diff = (sideGoals - oppGoals) + line;
+
+          if (diff >= 0.5 - 1e-5) {
+            win += prob;
+          } else if (Math.abs(diff - 0.25) < 1e-5) {
+            halfWin += prob;
+          } else if (Math.abs(diff) < 1e-5) {
+            push += prob;
+          } else if (Math.abs(diff - (-0.25)) < 1e-5) {
+            halfLoss += prob;
+          } else {
+            loss += prob;
+          }
         }
       }
-      // Quarter line adjustment
-      modelProb = (homeCoverProb + 0.5 * pushProb) * 100;
+
+      const sum = win + halfWin + push + halfLoss + loss;
+      if (sum > 0 && Math.abs(sum - 1.0) > 1e-6) {
+        win /= sum;
+        halfWin /= sum;
+        push /= sum;
+        halfLoss /= sum;
+        loss /= sum;
+      }
+
+      // Coverage probability for display: win + 0.5 * halfWin
+      modelProb = Number(((win + 0.5 * halfWin) * 100).toFixed(2));
+
+      // Exact 5-way Expected Profit on 1 unit stake:
+      const expectedProfit =
+        win * (odds.odds - 1.0) +
+        halfWin * ((odds.odds - 1.0) / 2.0) +
+        push * 0.0 +
+        halfLoss * (-0.5) +
+        loss * (-1.0);
+      ev = Number((expectedProfit * 100).toFixed(2));
     } else if (odds.market === 'OU') {
       marketRole = 'CORE_CANDIDATE';
       const line = odds.totalLine ?? 2.5;
       const isOver = odds.selection.toUpperCase().includes('OVER');
-      let overProb = 0;
-      let pushProb = 0;
+
+      let win = 0;
+      let halfWin = 0;
+      let push = 0;
+      let halfLoss = 0;
+      let loss = 0;
+
       for (let h = 0; h <= 6; h++) {
         for (let a = 0; a <= 6; a++) {
+          const prob = grid[h][a];
           const tot = h + a;
-          if (tot > line) overProb += grid[h][a];
-          else if (tot === line) pushProb += grid[h][a];
+          const diff = isOver ? (tot - line) : (line - tot);
+
+          if (diff >= 0.5 - 1e-5) {
+            win += prob;
+          } else if (Math.abs(diff - 0.25) < 1e-5) {
+            halfWin += prob;
+          } else if (Math.abs(diff) < 1e-5) {
+            push += prob;
+          } else if (Math.abs(diff - (-0.25)) < 1e-5) {
+            halfLoss += prob;
+          } else {
+            loss += prob;
+          }
         }
       }
-      modelProb = isOver ? (overProb + 0.5 * pushProb) * 100 : (1 - overProb - 0.5 * pushProb) * 100;
+
+      const sum = win + halfWin + push + halfLoss + loss;
+      if (sum > 0 && Math.abs(sum - 1.0) > 1e-6) {
+        win /= sum;
+        halfWin /= sum;
+        push /= sum;
+        halfLoss /= sum;
+        loss /= sum;
+      }
+
+      modelProb = Number(((win + 0.5 * halfWin) * 100).toFixed(2));
+
+      // Exact 5-way Expected Profit:
+      const expectedProfit =
+        win * (odds.odds - 1.0) +
+        halfWin * ((odds.odds - 1.0) / 2.0) +
+        push * 0.0 +
+        halfLoss * (-0.5) +
+        loss * (-1.0);
+      ev = Number((expectedProfit * 100).toFixed(2));
     } else if (odds.market === '1X2') {
       marketRole = 'VALIDATION_PENDING'; // Prioritas 2: Needs independent validation
       let homeProb = 0;
@@ -197,6 +276,9 @@ export class FourMarketShadowEngine {
       if (sel === 'HOME') modelProb = homeProb * 100;
       else if (sel === 'DRAW') modelProb = drawProb * 100;
       else modelProb = awayProb * 100;
+
+      modelProb = Number(modelProb.toFixed(2));
+      ev = Number((((modelProb / 100) * odds.odds - 1) * 100).toFixed(2));
     } else if (odds.market === 'BTTS') {
       marketRole = 'RESEARCH_ONLY'; // Prioritas 4: Strictly research only
       let bttsYesProb = 0;
@@ -207,9 +289,11 @@ export class FourMarketShadowEngine {
       }
       const isYes = odds.selection.toUpperCase().includes('YES');
       modelProb = isYes ? bttsYesProb * 100 : (1 - bttsYesProb) * 100;
+
+      modelProb = Number(modelProb.toFixed(2));
+      ev = Number((((modelProb / 100) * odds.odds - 1) * 100).toFixed(2));
     }
 
-    modelProb = Number(modelProb.toFixed(2));
     const fairOdds = modelProb > 0 ? Number((100 / modelProb).toFixed(3)) : 999.0;
     const impliedProb = Number(((1 / odds.odds) * 100).toFixed(2));
 
@@ -228,8 +312,7 @@ export class FourMarketShadowEngine {
       if (sum > 0) devigProb = Number(((invH / sum) * 100).toFixed(2));
     }
 
-    // 3. Expected Value: EV = (modelProb / 100 * odds) - 1
-    const ev = Number((((modelProb / 100) * odds.odds - 1) * 100).toFixed(2));
+    // 3. Expected Value: (already calculated with exact 5-way formula above)
 
     // 4. Confidence heuristic (sample size, agreement, market efficiency)
     let confidence = 50;
@@ -278,6 +361,7 @@ export class FourMarketShadowEngine {
       market: odds.market,
       marketRole,
       selection: odds.selection,
+      side: sideResolved,
       handicapLine: odds.handicapLine ?? null,
       totalLine: odds.totalLine ?? null,
       bookmaker: odds.bookmaker,
@@ -334,15 +418,15 @@ export class FourMarketShadowEngine {
 
     if (record.market === 'AH') {
       const line = record.handicapLine ?? 0;
-      const isAway = record.selection.toLowerCase().includes('away');
+      const isAway = record.side === 'AWAY' || record.selection.toLowerCase().includes('away');
       const sideGoals = isAway ? a : h;
       const oppGoals = isAway ? h : a;
       const effectiveDiff = sideGoals - oppGoals + line;
 
-      if (effectiveDiff > 0.25) outcome = 'WIN';
-      else if (effectiveDiff === 0.25) outcome = 'HALF_WIN';
-      else if (effectiveDiff === 0) outcome = 'PUSH';
-      else if (effectiveDiff === -0.25) outcome = 'HALF_LOSS';
+      if (effectiveDiff >= 0.5 - 1e-5) outcome = 'WIN';
+      else if (Math.abs(effectiveDiff - 0.25) < 1e-5) outcome = 'HALF_WIN';
+      else if (Math.abs(effectiveDiff) < 1e-5) outcome = 'PUSH';
+      else if (Math.abs(effectiveDiff - (-0.25)) < 1e-5) outcome = 'HALF_LOSS';
       else outcome = 'LOSS';
     } else if (record.market === 'OU') {
       const line = record.totalLine ?? 2.5;
@@ -350,10 +434,10 @@ export class FourMarketShadowEngine {
       const tot = h + a;
       const diff = isOver ? tot - line : line - tot;
 
-      if (diff > 0.25) outcome = 'WIN';
-      else if (diff === 0.25) outcome = 'HALF_WIN';
-      else if (diff === 0) outcome = 'PUSH';
-      else if (diff === -0.25) outcome = 'HALF_LOSS';
+      if (diff >= 0.5 - 1e-5) outcome = 'WIN';
+      else if (Math.abs(diff - 0.25) < 1e-5) outcome = 'HALF_WIN';
+      else if (Math.abs(diff) < 1e-5) outcome = 'PUSH';
+      else if (Math.abs(diff - (-0.25)) < 1e-5) outcome = 'HALF_LOSS';
       else outcome = 'LOSS';
     } else if (record.market === '1X2') {
       const sel = record.selection.toUpperCase();

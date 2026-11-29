@@ -1,0 +1,14 @@
+{
+  "status": "REPRODUCED_BIT_PERFECT",
+  "canonical_matches_total": 10734,
+  "mapped_matches": 10732,
+  "score_verified_matches": 10731,
+  "pure_opta_universe": 10285,
+  "walk_forward_predictions": 8714,
+  "selections": {
+    "M1_ModelB": 3,
+    "M2_PureOpta": 739,
+    "M3_Ensemble": 796
+  },
+  "max_delta": 0.0
+}

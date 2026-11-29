@@ -1,6 +1,7 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+@import '../styles/tokens.css';
 
 :root {
   /* Dark Default Palette (Institutional Deep Slate/Navy) */
