@@ -10,7 +10,7 @@ on:
   schedule:
     # Twice weekly on matchdays (Tue & Fri 07:15 UTC) -> ~8-9 scans/mo x 12 calls = ~108/250 free quota
     - cron: '15 07 * * 2,5'
-    # Daily auto-settlement (03:30 UTC) -> 0 OddsPapi billable calls (API-Football + zero-quota /historical-odds CLV)
+    # Daily auto-settlement (03:30 UTC) -> 3-Tier Score Resolver (The Odds API -> Archive -> OddsPapi fallback + zero-quota CLV)
     - cron: '30 03 * * *'
 
 permissions:
@@ -29,7 +29,7 @@ jobs:
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       ODDS_PAPI_KEY: ${{ secrets.ODDS_PAPI_KEY }}
-      API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+      THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

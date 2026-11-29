@@ -107,7 +107,6 @@ def probe(conn, run, cap: int = 12, ensure_tournament_cache: bool = True) -> dic
         "tournaments_fetched_now": tournaments_fetched_now,
         "tournaments_registry": verified_tournaments,
         "the_odds_api_configured": bool(os.getenv("THE_ODDS_API_KEY")),
-        "api_football_configured": bool(os.getenv("API_FOOTBALL_KEY")),
     }
 
 
