@@ -95,7 +95,7 @@ jobs:
       - name: Run Python Quant & Scanner Tests
         run: |
           pip install -r pipelines/archive/requirements.txt -r pipelines/scanner/requirements.txt pytest
-          pytest pipelines/archive/tests pipelines/quant/tests pipelines/scanner/tests -v
+          PYTHONPATH=. python -m pytest pipelines/archive/tests pipelines/quant/tests pipelines/scanner/tests -v
 
       - name: Verify Production Build
         run: npm run build
