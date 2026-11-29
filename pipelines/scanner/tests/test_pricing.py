@@ -14,6 +14,8 @@ from pipelines.scanner.pricing import (
     score_matrix_from_sharp_odds,
     settle_asian_handicap,
     settle_asian_total,
+    settle_btts,
+    settle_moneyline,
     shin_devig_3way,
 )
 from pipelines.scanner.probe_oddspapi import resolve_bookmaker_roster
@@ -25,7 +27,6 @@ from pipelines.scanner.settle_picks import extract_closing_sharp_prob
 @pytest.mark.parametrize(
     "line,goals,over,under",
     [
-        (0.75, 0, "LOSS", "WIN"),
         (0.75, 1, "HALF_WIN", "HALF_LOSS"),
         (1.0, 1, "PUSH", "PUSH"),
         (1.25, 1, "HALF_LOSS", "HALF_WIN"),
@@ -37,125 +38,155 @@ from pipelines.scanner.settle_picks import extract_closing_sharp_prob
         (2.75, 3, "HALF_WIN", "HALF_LOSS"),
         (3.0, 3, "PUSH", "PUSH"),
         (3.25, 3, "HALF_LOSS", "HALF_WIN"),
+        (3.5, 3, "LOSS", "WIN"),
         (3.75, 4, "HALF_WIN", "HALF_LOSS"),
         (4.0, 4, "PUSH", "PUSH"),
         (4.25, 4, "HALF_LOSS", "HALF_WIN"),
         (4.5, 5, "WIN", "LOSS"),
     ],
 )
-def test_asian_totals_all_quarter_and_integer_lines(line, goals, over, under):
-    s_over, p_over = settle_asian_total(goals, 0, line, "OVER", 2.0)
-    s_under, p_under = settle_asian_total(0, goals, line, "UNDER", 2.0)
-    assert s_over == over
-    assert s_under == under
-    if over == "HALF_WIN":
-        assert p_over == Decimal("0.5")
-    elif over == "PUSH":
-        assert p_over == Decimal("0")
-    elif over == "HALF_LOSS":
-        assert p_over == Decimal("-0.5")
+def test_asian_totals_all_lines_settlement(line, goals, over, under):
+    s_o, p_o = settle_asian_total(goals, 0, line, "OVER", "1.96")
+    s_u, p_u = settle_asian_total(0, goals, line, "UNDER", "1.96")
+    assert s_o == over
+    assert s_u == under
+    expected_pnl = {
+        "WIN": Decimal("0.96"),
+        "HALF_WIN": Decimal("0.48"),
+        "PUSH": Decimal("0"),
+        "HALF_LOSS": Decimal("-0.5"),
+        "LOSS": Decimal("-1"),
+    }
+    assert p_o == expected_pnl[over]
+    assert p_u == expected_pnl[under]
 
 
-def test_handicap_and_canonical_hash():
+def test_handicap_ml_btts_and_canonical_hash():
     assert settle_asian_handicap(1, 0, -0.75, "HOME", "1.88") == ("HALF_WIN", Decimal("0.44"))
     assert settle_asian_handicap(1, 0, 0.75, "AWAY", "1.88") == ("HALF_LOSS", Decimal("-0.5"))
     assert settle_asian_handicap(1, 1, 0.0, "HOME", "1.95") == ("PUSH", Decimal("0"))
+    assert settle_moneyline(2, 1, "HOME", "2.10") == ("WIN", Decimal("1.10"))
+    assert settle_btts(2, 1, "YES", "1.80") == ("WIN", Decimal("0.80"))
     assert digest("abc") == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 
 
-@pytest.mark.parametrize("line", [0.75, 1.0, 1.75, 2.0, 2.25, 2.75, 3.0, 3.25, 4.0])
-def test_split_ev_and_zero_ev_fair_anchor(line):
-    dist = distribution(dixon_coles_matrix(1.35, 1.15), "OU", line, "OVER")
+@pytest.mark.parametrize("line", [0.75, 1.25, 1.75, 2.0, 2.25, 2.75, 3.0, 3.25, 4.0])
+def test_split_line_exact_ev_zero_at_fair_odds(line):
+    dist = distribution(dixon_coles_matrix(1.4, 1.15), "OU", line, "OVER")
     assert sum(dist.values()) == pytest.approx(1.0)
     fair, _ = power([1.94, 1.95])
     settled = anchor(dist, fair)
     assert sum(settled.values()) == pytest.approx(1.0)
     assert exact_ev(settled, 1.0 / fair) == pytest.approx(0.0, abs=1e-9)
-    expected = (fair * 2.2 - 1.0) * (1.0 - dist["PUSH"] - 0.5 * (dist["HALF_LOSS"] + dist["HALF_WIN"]))
-    assert exact_ev(settled, 2.2) == pytest.approx(expected, abs=1e-9)
+    risk = 1.0 - dist["PUSH"] - 0.5 * (dist["HALF_LOSS"] + dist["HALF_WIN"])
+    assert exact_ev(settled, 2.20) == pytest.approx((fair * 2.20 - 1.0) * risk, abs=1e-9)
 
 
-def test_shin_devig_and_sharp_matrix_fallback():
-    probs = shin_devig_3way([1.85, 3.60, 4.40])
+def test_shin_3way_and_sharp_matrix_fallback():
+    probs = shin_devig_3way([1.85, 3.60, 4.50])
     assert sum(probs) == pytest.approx(1.0)
-    assert probs[0] > probs[1] > probs[2]
-    mat = score_matrix_from_sharp_odds(probs, 0.52)
-    assert mat is not None and mat.shape == (11, 11) and float(mat.sum()) == pytest.approx(1.0)
+    assert probs[0] > probs[1] > probs[2] > 0
+    assert devig_market("ML", [1.85, 3.60, 4.50]) == pytest.approx(probs)
+    grid = score_matrix_from_sharp_odds(ml_probs=probs, ou25_over_prob=0.52)
+    assert grid.shape == (11, 11)
+    assert float(grid.sum()) == pytest.approx(1.0)
 
 
-def test_roster_resolution_pinnacle_and_5_non_clone_soft_books():
-    entitled = {"pinnacle", "22bet", "unibet", "bet365", "betano", "betway", "betsson", "singbet"}
-    sharp, soft = resolve_bookmaker_roster(entitled)
-    assert sharp == "pinnacle"
-    assert soft == ["22bet", "unibet", "bet365", "betano", "betway"]
-
-    # Delayed pinnacle+30 fallback + betsson fallback when betway absent
-    sharp2, soft2 = resolve_bookmaker_roster({"pinnacle+30", "22bet", "unibet", "bet365", "betano", "betsson"})
-    assert sharp2 == "pinnacle+30"
-    assert soft2 == ["22bet", "unibet", "bet365", "betano", "betsson"]
-
-
-def test_dynamic_line_selection_tiers_outlier_guard_and_stale_filter():
-    pockets, weights = read_policy()
-    grid = dixon_coles_matrix(1.4, 1.1)
-    metrics = Counter()
-    # Two Asian Total lines: OU 2.25 (+5.1% EV) vs OU 2.5 (+3.2% EV, below 4.0% OU 2.5 floor!),
-    # plus ML outlier >15% EV (must be rejected by FeedOutlierGuard), plus BTTS (must stay SHADOW).
-    boards = {
-        ("OU", 2.25): {"pinnacle": [1.95, 1.95], "22bet": [2.12, 1.75]},
-        ("OU", 2.5): {"pinnacle": [1.95, 1.95], "22bet": [2.03, 1.80]},
-        ("ML", None): {"pinnacle": [2.00, 3.40, 3.80], "22bet": [2.60, 3.10, 3.20]},  # >15% EV outlier on Home
-        ("BTTS", None): {"pinnacle": [1.85, 2.02], "22bet": [2.05, 1.75]},
-    }
-    picks = {r["market"]: r for r in prices_for_fixture(boards, grid, "I1", "MID_SEASON", pockets, weights, metrics)}
-    assert "OU" in picks
-    assert picks["OU"]["line"] == 2.25
-    assert picks["OU"]["tier"] == "HIGH_CONFIDENCE"
-    assert picks["OU"]["published"] is True
-    assert "ML" not in picks  # FeedOutlierGuard rejected >15% EV
-    assert metrics["outlier_rejections"] >= 1
-    assert picks["BTTS"]["tier"] == "SHADOW" and picks["BTTS"]["published"] is False
-
-    # Stale-odds filter check: suspended=True or active=False MUST be ignored
-    now = datetime.now(timezone.utc)
-    ko = now + timedelta(hours=6)
-    ts = (now - timedelta(minutes=10)).isoformat().replace("+00:00", "Z")
+def test_stale_odds_filter_and_dynamic_line_selection():
+    now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
+    ko = now + timedelta(days=2)
+    ts_ok = (now - timedelta(hours=2)).isoformat().replace("+00:00", "Z")
     item = {
         "bookmakerOdds": {
             "pinnacle": {
                 "bookmakerIsActive": True,
-                "suspended": True,  # MUST be ignored
-                "markets": {"101": {"marketActive": True, "outcomes": {"101": {"players": {"0": {"active": True, "price": 2.0, "changedAt": ts}}}, "102": {"players": {"0": {"active": True, "price": 3.2, "changedAt": ts}}}, "103": {"players": {"0": {"active": True, "price": 3.8, "changedAt": ts}}}}}},
-            }
+                "suspended": False,
+                "markets": {
+                    "101": {
+                        "marketActive": True,
+                        "outcomes": {
+                            "101": {"players": {"0": {"price": 2.00, "active": True, "changedAt": ts_ok}}},
+                            "102": {"players": {"0": {"price": 3.50, "active": True, "changedAt": ts_ok}}},
+                            "103": {"players": {"0": {"price": 3.90, "active": True, "changedAt": ts_ok}}},
+                        },
+                    }
+                },
+            },
+            "22bet": {
+                "bookmakerIsActive": True,
+                "suspended": True,  # MUST be ignored!
+                "markets": {
+                    "101": {
+                        "marketActive": True,
+                        "outcomes": {
+                            "101": {"players": {"0": {"price": 2.30, "active": True, "changedAt": ts_ok}}},
+                            "102": {"players": {"0": {"price": 3.50, "active": True, "changedAt": ts_ok}}},
+                            "103": {"players": {"0": {"price": 3.90, "active": True, "changedAt": ts_ok}}},
+                        },
+                    }
+                },
+            },
         }
     }
-    assert list(parse_boards(item, now, ko)) == []
+    parsed = list(parse_boards(item, now, ko))
+    assert len(parsed) == 1
+    assert parsed[0][1] == "pinnacle"
+
+    # Dynamic line selection & guards:
+    # - OU 2.5 at +3.2% EV rejected (< 4.0% strict floor)
+    # - OU 2.25 at +4.5% EV promoted as HIGH_CONFIDENCE
+    # - OU 2.75 at +18% EV rejected by FeedOutlierGuard (> 15%)
+    # - ML odds < 1.50 rejected
+    # - BTTS quarantined as SHADOW
+    boards = {
+        ("OU", 2.5): {"pinnacle": [1.95, 1.95], "22bet": [2.01, 1.85]},       # ~3.08% EV -> filtered (<4%)
+        ("OU", 2.25): {"pinnacle": [1.95, 1.95], "22bet": [2.10, 1.78]},      # ~6.2% split EV -> HIGH_CONFIDENCE
+        ("OU", 2.75): {"pinnacle": [1.95, 1.95], "betano": [2.55, 1.55]},     # >15% EV -> FeedOutlierGuard
+        ("ML", None): {"pinnacle": [1.30, 5.50, 10.0], "22bet": [1.45, 5.0, 9.0]},  # odds < 1.50 -> rejected
+        ("BTTS", None): {"pinnacle": [1.90, 2.00], "betway": [2.05, 1.85]},   # BTTS -> SHADOW
+    }
+    pockets, weights = read_policy()
+    metrics = Counter()
+    grid = dixon_coles_matrix(1.35, 1.15)
+    selected = {r["market"]: r for r in prices_for_fixture(boards, grid, "I1", "MID_SEASON", pockets, weights, metrics)}
+    assert "ML" not in selected
+    assert selected["OU"]["line"] == 2.25
+    assert selected["OU"]["tier"] == "HIGH_CONFIDENCE"
+    assert selected["OU"]["published"] is True
+    assert selected["BTTS"]["tier"] == "SHADOW"
+    assert selected["BTTS"]["published"] is False
+    assert metrics["outlier_rejections"] >= 1
+    assert metrics["ou25_strict_filtered"] >= 1
 
 
-def test_zero_quota_historical_clv_extraction():
-    ko = datetime(2026, 12, 1, 19, 0, tzinfo=timezone.utc)
-    payload = {
-        "fixtureId": "id123",
+def test_roster_resolution_and_zero_quota_clv():
+    roster = resolve_bookmaker_roster({"pinnacle+30", "22bet", "unibet", "bet365", "betano", "betsson"})
+    assert roster["sharp_slug"] == "pinnacle+30"
+    assert roster["soft_slugs"] == ["22bet", "unibet", "bet365", "betano", "betsson"]
+
+    ko = datetime(2026, 12, 1, 19, 45, tzinfo=timezone.utc)
+    hist = {
         "bookmakers": {
             "pinnacle": {
                 "markets": {
                     "10170": {  # OU 2.25
                         "outcomes": {
                             "10170": {"players": {"0": [
-                                {"createdAt": "2026-12-01T18:55:00Z", "price": 1.90, "active": True},
-                                {"createdAt": "2026-12-01T19:01:00Z", "price": 1.40, "active": True},  # post-kickoff ignored
+                                {"createdAt": "2026-12-01T19:40:00Z", "price": 1.90, "active": True},
+                                {"createdAt": "2026-12-01T19:46:00Z", "price": 2.40, "active": True},  # post-ko ignored!
                             ]}},
                             "10171": {"players": {"0": [
-                                {"createdAt": "2026-12-01T18:55:00Z", "price": 2.02, "active": True},
-                                {"createdAt": "2026-12-01T18:59:00Z", "price": 2.50, "active": False},  # inactive ignored
+                                {"createdAt": "2026-12-01T19:40:00Z", "price": 2.00, "active": True},
+                                {"createdAt": "2026-12-01T19:44:00Z", "price": 1.98, "active": False},  # inactive ignored!
                             ]}},
                         }
                     }
                 }
             }
-        },
+        }
     }
-    p_close = extract_closing_sharp_prob(payload, ko, "OU", 2.25, "OVER")
+    p_close = extract_closing_sharp_prob(hist, "OU", 2.25, "OVER", ko)
     assert p_close is not None
-    assert p_close == pytest.approx(devig_market("OU", [1.90, 2.02])[0], abs=1e-9)
+    expected = power([1.90, 2.00])[0]
+    assert p_close == pytest.approx(expected, abs=1e-6)
     assert len(MARKETS) == 68 and MARKETS[10182] == ("OU", 4.25) and MARKETS[1066] == ("AH", -0.75)

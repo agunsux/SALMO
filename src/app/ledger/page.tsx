@@ -1,6 +1,6 @@
 import { ForwardLayout, desk } from '@/components/ledger/ForwardLayout';
-import { LedgerDashboard } from '@/components/ledger/LedgerDashboard';
-import { loadWalkForwardAudit, settled, summary } from '@/lib/ledger/ledgerQueries';
+import { VerifiedLedgerBoard } from '@/components/ledger/VerifiedLedgerBoard';
+import { loadHistoricalAuditPreview, settled, summary } from '@/lib/ledger/ledgerQueries';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,34 +10,34 @@ export default async function PublicLedgerPage({
   searchParams: Promise<{ page?: string }>;
 }) {
   const raw = Number((await searchParams).page ?? 1);
-  const page = Number.isSafeInteger(raw) && raw > 0 && raw <= 100000 ? raw - 1 : 0;
+  const page = Number.isSafeInteger(raw) && raw > 0 && raw <= 100_000 ? raw - 1 : 0;
 
-  const data = await Promise.all([summary(), settled(page)]).catch(() => null);
-  const audit = loadWalkForwardAudit();
+  const [data, auditPreview] = await Promise.all([
+    Promise.all([summary(), settled(page)]).catch(() => null),
+    Promise.resolve(loadHistoricalAuditPreview()),
+  ]);
 
   return (
     <ForwardLayout
-      activeRoute="ledger"
-      label="02 / Public Track Record · Flat 1.00-Unit Stake · Immutable SHA-256 Ledger"
-      title="Verified 1-Unit Public Ledger"
-      subtitle="Append-only pre-kickoff prediction ledger with PostgreSQL immutability triggers, exact 5-outcome quarter-line Asian settlement, and zero-quota Pinnacle closing CLV verification."
+      active="ledger"
+      label="02 / CRYPTOGRAPHIC AUDIT TRAIL · 1.00 U FLAT STAKE · APPEND-ONLY"
+      title="Public Verified 1-Unit Ledger"
+      subtitle="Every prediction is sealed with SHA-256 prior to kickoff and protected by PostgreSQL post-kickoff immutability triggers. Settled with exact 5-outcome quarter/integer Asian math and zero-quota Pinnacle closing CLV."
     >
       {!data ? (
-        <div className={desk}>
-          <p className="text-sm text-rose-300">
-            The public Supabase ledger is temporarily unavailable. Please verify Supabase environment
-            configuration.
-          </p>
+        <div className={`${desk} text-sm text-rose-300`}>
+          The public verified ledger is temporarily unavailable. Check Supabase connectivity.
         </div>
       ) : (
-        <LedgerDashboard
+        <VerifiedLedgerBoard
           overall={data[0].overall}
-          kpis={data[0].kpis}
+          byMarket={data[0].byMarket}
+          byLeague={data[0].byLeague}
           curve={data[0].curve}
           settledRows={data[1].rows}
-          settledTotalCount={data[1].count}
+          settledTotal={data[1].count}
           page={page}
-          audit={audit}
+          auditPreview={auditPreview}
         />
       )}
     </ForwardLayout>

@@ -1,55 +1,45 @@
-"""OddsPapi Free Account capability probe & permanent tournament ID cache validator."""
+"""OddsPapi v4 Free Account Capability Probe & Permanent Tournament Cache Guard."""
 from __future__ import annotations
 
 import json
 import os
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 from uuid import uuid4
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from pipelines.scanner.league_registry import (
-    LEAGUES,
-    TOURNAMENTS_CACHE_PATH,
-    load_cached_tournaments,
-)
+from pipelines.scanner.league_registry import LEAGUES, TOURNAMENTS_CACHE_PATH, load_cached_tournaments
 from pipelines.scanner.providers import configure, connect, odds_key, request
 
-# Addendum #2 exact 6-bookmaker roster (1 sharp anchor + 5 non-clone independent soft feeds)
-SHARP_SLUGS_PRIORITY: Tuple[str, ...] = ("pinnacle", "pinnacle+30", "singbet", "sbobet")
-SOFT_SLUGS_PRIMARY: Tuple[str, ...] = ("22bet", "unibet", "bet365", "betano", "betway")
-SOFT_SLUGS_FALLBACK: Tuple[str, ...] = ("betsson", "williamhill", "bwin", "netbet")
+SHARP_PRIORITY = ("pinnacle", "pinnacle+30", "singbet", "sbobet")
+SOFT_ROSTER_PRIMARY = ("22bet", "unibet", "bet365", "betano", "betway")
+SOFT_ROSTER_FALLBACKS = ("betsson", "williamhill", "bwin", "netbet")
 
 
-def resolve_bookmaker_roster(entitled: set[str]) -> Tuple[Optional[str], List[str]]:
-    """Select exact sharp anchor slug and up to 5 non-clone soft execution bookmakers."""
-    sharp = next((slug for slug in SHARP_SLUGS_PRIORITY if slug in entitled), None)
-    soft: List[str] = []
-    for slug in SOFT_SLUGS_PRIMARY:
-        if slug in entitled and slug not in soft:
-            soft.append(slug)
-    for slug in SOFT_SLUGS_FALLBACK:
-        if len(soft) >= 5:
+def resolve_bookmaker_roster(entitled: set[str]) -> dict:
+    """Resolve exact 1 Sharp Anchor + 5 Non-Clone Soft Execution Books from active slugs."""
+    sharp_slug = next((b for b in SHARP_PRIORITY if b in entitled), None)
+    sharp_backups = [b for b in ("singbet", "sbobet", "betfair-ex", "matchbook") if b in entitled and b != sharp_slug]
+
+    soft_slugs: list[str] = []
+    for b in (*SOFT_ROSTER_PRIMARY, *SOFT_ROSTER_FALLBACKS):
+        if b in entitled and b not in soft_slugs and b != sharp_slug:
+            soft_slugs.append(b)
+        if len(soft_slugs) == 5:
             break
-        if slug in entitled and slug not in soft:
-            soft.append(slug)
-    return sharp, soft[:5]
+
+    return {
+        "sharp_slug": sharp_slug,
+        "sharp_backups": sharp_backups,
+        "soft_slugs": soft_slugs,
+        "all_scan_slugs": ([sharp_slug] if sharp_slug else []) + soft_slugs,
+    }
 
 
-def ensure_tournaments_cache(conn, run, cap: int) -> Dict[int, dict]:
-    cached = load_cached_tournaments(TOURNAMENTS_CACHE_PATH)
-    if cached is not None:
-        return cached
-    data, _ = request(conn, "oddspapi", "/tournaments", run, cap, {"sportId": 10}, odds_key())
-    TOURNAMENTS_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    TOURNAMENTS_CACHE_PATH.write_text(json.dumps(data, indent=2), encoding="utf-8")
-    return {int(t["tournamentId"]): t for t in data if isinstance(t, dict) and "tournamentId" in t}
-
-
-def probe(conn, run, cap: int = 12, ensure_cache: bool = False) -> dict:
+def probe(conn, run, cap: int = 12, ensure_tournament_cache: bool = True) -> dict:
+    """Unmetered GET /v4/account probe (0 billable quota) + optional cached tournament check."""
     data, row = request(conn, "oddspapi", "/account", run, cap, {}, odds_key())
     current = data.get("current_subscription_id")
     subscriptions = [
@@ -59,6 +49,7 @@ def probe(conn, run, cap: int = 12, ensure_cache: bool = False) -> dict:
     ]
     if len(subscriptions) != 1:
         raise RuntimeError("No unambiguous active OddsPapi subscription")
+
     sub = subscriptions[0]
     used, limit = sub.get("request_count"), sub.get("request_limit")
     if type(used) is not int or type(limit) is not int or used < 0 or limit <= 0:
@@ -82,21 +73,39 @@ def probe(conn, run, cap: int = 12, ensure_cache: bool = False) -> dict:
         enabled = sorted(books)
 
     entitled_set = set(enabled)
-    sharp_slug, soft_slugs = resolve_bookmaker_roster(entitled_set)
-    cached_tournaments = ensure_tournaments_cache(conn, run, cap) if ensure_cache else load_cached_tournaments()
+    roster = resolve_bookmaker_roster(entitled_set)
+
+    # Ensure permanent tournament metadata cache exists (never re-fetch once cached!)
+    cached_tournaments = load_cached_tournaments()
+    tournaments_fetched_now = False
+    if ensure_tournament_cache and not cached_tournaments:
+        tdata, _ = request(conn, "oddspapi", "/tournaments", run, cap, {"sportId": 10}, odds_key())
+        TOURNAMENTS_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        TOURNAMENTS_CACHE_PATH.write_text(json.dumps(tdata, indent=2), encoding="utf-8")
+        cached_tournaments = load_cached_tournaments()
+        tournaments_fetched_now = True
+
+    verified_tournaments = {}
+    for code, lg in LEAGUES.items():
+        meta = cached_tournaments.get(lg.tournament)
+        verified_tournaments[code] = {
+            "tournament_id": lg.tournament,
+            "name": meta.get("tournamentName") if meta else lg.name,
+            "verified_in_cache": meta is not None,
+        }
 
     return {
         "plan": sub.get("plan"),
         "used": used,
         "limit": limit,
-        "remaining": limit - used,
+        "remaining": max(0, limit - used),
         "total_bookmakers": len(enabled),
-        "sharp_anchor": sharp_slug,
-        "sharp_availability": {s: (s in entitled_set) for s in ("pinnacle", "pinnacle+30", "betfair-ex", "singbet", "sbobet", "matchbook")},
-        "soft_roster": soft_slugs,
         "bookmakers": enabled,
-        "tournaments_cached": cached_tournaments is not None,
-        "tournaments_registry": {code: lg.tournament for code, lg in LEAGUES.items()},
+        "roster": roster,
+        "pinnacle_active": roster["sharp_slug"] in ("pinnacle", "pinnacle+30"),
+        "tournaments_cache_path": str(TOURNAMENTS_CACHE_PATH),
+        "tournaments_fetched_now": tournaments_fetched_now,
+        "tournaments_registry": verified_tournaments,
         "the_odds_api_configured": bool(os.getenv("THE_ODDS_API_KEY")),
         "api_football_configured": bool(os.getenv("API_FOOTBALL_KEY")),
     }
@@ -105,8 +114,7 @@ def probe(conn, run, cap: int = 12, ensure_cache: bool = False) -> dict:
 if __name__ == "__main__":
     configure()
     with connect() as conn:
-        info = probe(conn, uuid4(), 12, ensure_cache=False)
-        # Print concise summary without dumping all 348 bookmakers twice
+        info = probe(conn, uuid4(), cap=12, ensure_tournament_cache=True)
         summary = {k: v for k, v in info.items() if k != "bookmakers"}
-        summary["sample_bookmakers"] = info["bookmakers"][:25]
+        summary["sample_bookmakers_count"] = len(info["bookmakers"])
         print(json.dumps(summary, indent=2, ensure_ascii=True))

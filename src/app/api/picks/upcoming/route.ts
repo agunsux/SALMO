@@ -7,14 +7,12 @@ export async function GET() {
     const picks = await upcoming();
     return Response.json(
       {
-        generatedAtUtc: new Date().toISOString(),
-        totalPublished: picks.length,
-        highConfidenceCount: picks.filter((p) => p.confidence_tier === 'HIGH_CONFIDENCE').length,
         picks,
+        total: picks.length,
+        highConfidenceCount: picks.filter((p) => p.confidence_tier === 'HIGH_CONFIDENCE').length,
+        generatedAtUtc: new Date().toISOString(),
       },
-      {
-        headers: { 'Cache-Control': 'no-store' },
-      }
+      { headers: { 'Cache-Control': 'no-store' } }
     );
   } catch {
     return Response.json({ error: 'Upcoming picks unavailable' }, { status: 503 });
