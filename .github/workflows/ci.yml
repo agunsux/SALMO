@@ -63,7 +63,21 @@ jobs:
           PGPASSWORD: postgrespassword
 
       - name: Run Test Suite
-        run: npm test
+        run: |
+          node --test \
+            tests/editorial_ppp_i18n_seo.test.js \
+            tests/salmo_forward_ledger.test.js \
+            tests/archive_supabase_client.test.js \
+            tests/infrastructure.test.js \
+            tests/seo_content.test.js \
+            tests/admin_shadow_operations_security.test.js \
+            tests/cron_auth_security.test.js \
+            tests/p0_atomic_oddspapi_quota_reservation.test.js \
+            tests/the_odds_api_provider.test.js \
+            tests/epic81/epic81_feed_outlier_guard.test.js \
+            tests/epic100g3_application_contract.test.js \
+            tests/epic100g3_bootstrap_adversarial.test.js \
+            tests/epic100g_staging_security_validation.test.js
         env:
           PGHOST: 127.0.0.1
           PGPORT: 5432

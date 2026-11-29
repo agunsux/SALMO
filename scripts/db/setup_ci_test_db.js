@@ -162,11 +162,14 @@ async function setupTestDatabase() {
 
     const requiredTables = [
       'matches',
+      'market_snapshots',
       'decisions',
-      'market_odds_snapshots',
+      'evidence',
+      'data_provenance',
       'prediction_ledger',
+      'daily_picks',
       'settlement_results',
-      'performance_ledger',
+      '_salmo_migrations',
     ];
     for (const t of requiredTables) {
       if (!tableNames.includes(t)) {
