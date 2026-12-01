@@ -8,6 +8,8 @@ import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
 import { formatOdds } from '@/lib/odds/formatOdds';
 import { useEditorial } from './EditorialContext';
 import { PickSealDrawer } from './PickSealDrawer';
+import { ExecutionStrip, MyBookmakers, useBookmakerPreferences } from './LineShopping';
+import { ForwardTrackRecord } from './ForwardTrackRecord';
 
 type TierMode = 'HIGH_CONFIDENCE' | 'ALL';
 type MarketTab = 'ALL' | 'ML' | 'AH' | 'OU' | 'BTTS';
@@ -43,11 +45,13 @@ export function EditorialPicksView({
   locale,
   dict,
   picks,
+  settledByLeague = {},
   previewMode = false,
 }: {
   locale: AppLocale;
   dict: EditorialDictionary;
   picks: LedgerPick[];
+  settledByLeague?: Record<string, number>;
   previewMode?: boolean;
 }) {
   const { oddsFormat, pricing } = useEditorial();
@@ -56,6 +60,7 @@ export function EditorialPicksView({
   const [group, setGroup] = useState<GroupTab>('ALL');
   const [sortBy, setSortBy] = useState<'KICKOFF' | 'EV'>('KICKOFF');
   const [activePick, setActivePick] = useState<LedgerPick | null>(null);
+  const bookmakers = useBookmakerPreferences(picks, !previewMode);
 
   const hcCount = useMemo(
     () => picks.filter((p) => p.confidence_tier === 'HIGH_CONFIDENCE').length,
@@ -82,6 +87,7 @@ export function EditorialPicksView({
 
   return (
     <div className="space-y-5">
+      {!previewMode && <MyBookmakers locale={locale} {...bookmakers} />}
       {/* Filter Bar (Hidden in compact Home Preview mode) */}
       {!previewMode && (
         <div className="bento-card flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
@@ -174,31 +180,32 @@ export function EditorialPicksView({
       ) : (
         <div className="bento-card overflow-hidden">
           {/* Desktop Header */}
-          <div className="hidden grid-cols-12 items-center gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-3 font-quant text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] md:grid">
+          {previewMode && <div className="hidden grid-cols-12 items-center gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-3 font-quant text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] md:grid">
             <div className="col-span-4">{dict.picks.colMatch}</div>
             <div className="col-span-2">{dict.picks.colMarket}</div>
             <div className="col-span-2 text-right">{dict.picks.colSharpFair}</div>
             <div className="col-span-2 text-right">{dict.picks.colBestSoft}</div>
             <div className="col-span-1 text-right">{dict.picks.colEv}</div>
             <div className="col-span-1 text-right">{dict.picks.colSeal}</div>
-          </div>
+          </div>}
 
           <div className="divide-y divide-[var(--border-hairline)]">
             {unlockedRows.map((p) => {
               const isHc = p.confidence_tier === 'HIGH_CONFIDENCE';
               return (
+                <div key={p.pick_id}>
                 <button
-                  key={p.pick_id}
                   type="button"
                   onClick={() => setActivePick(p)}
                   className="grid w-full grid-cols-1 gap-3 px-5 py-4 text-left transition-colors hover:bg-[var(--bg-subtle)]/70 md:grid-cols-12 md:items-center"
                 >
                   {/* Match & Kickoff */}
-                  <div className="md:col-span-4">
+                  <div className={previewMode ? 'md:col-span-4' : 'md:col-span-8'}>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-quant text-[10px] font-semibold text-[var(--text-primary)]">
                         {p.league_code}
                       </span>
+                      {!previewMode && <ForwardTrackRecord locale={locale} settled={settledByLeague[p.league_code]} />}
                       <span className="font-quant text-[11px] text-[var(--text-secondary)]">
                         {fmtKickoff(p.kickoff_utc)}
                       </span>
@@ -226,7 +233,7 @@ export function EditorialPicksView({
                   </div>
 
                   {/* Sharp Fair */}
-                  <div className="flex items-center justify-between md:col-span-2 md:block md:text-right">
+                  {previewMode && <div className="flex items-center justify-between md:col-span-2 md:block md:text-right">
                     <span className="text-[11px] text-[var(--text-secondary)] md:hidden">
                       {dict.picks.colSharpFair}
                     </span>
@@ -238,10 +245,10 @@ export function EditorialPicksView({
                         {p.sharp_source}
                       </span>
                     </div>
-                  </div>
+                  </div>}
 
                   {/* Best Soft */}
-                  <div className="flex items-center justify-between md:col-span-2 md:block md:text-right">
+                  {previewMode && <div className="flex items-center justify-between md:col-span-2 md:block md:text-right">
                     <span className="text-[11px] text-[var(--text-secondary)] md:hidden">
                       {dict.picks.colBestSoft}
                     </span>
@@ -253,20 +260,20 @@ export function EditorialPicksView({
                         {p.best_bookmaker}
                       </span>
                     </div>
-                  </div>
+                  </div>}
 
                   {/* +EV Pill */}
-                  <div className="flex items-center justify-between md:col-span-1 md:justify-end">
+                  {previewMode && <div className="flex items-center justify-between md:col-span-1 md:justify-end">
                     <span className="text-[11px] text-[var(--text-secondary)] md:hidden">
                       {dict.picks.colEv}
                     </span>
                     <span className="inline-flex rounded-full bg-[var(--quant-positive-soft)] px-2.5 py-1 font-quant text-xs font-semibold text-[var(--quant-positive)]">
                       +{Number(p.ev_pct).toFixed(1)}%
                     </span>
-                  </div>
+                  </div>}
 
                   {/* SHA-256 Seal */}
-                  <div className="flex items-center justify-between md:col-span-1 md:justify-end">
+                  <div className={`flex items-center justify-between md:justify-end ${previewMode ? 'md:col-span-1' : 'md:col-span-2'}`}>
                     <span className="text-[11px] text-[var(--text-secondary)] md:hidden">1.00 U Flat</span>
                     <span className="inline-flex items-center gap-1 font-quant text-[10px] text-[var(--text-secondary)]">
                       <Lock className="h-3 w-3 text-[var(--accent-terracotta)]" />
@@ -274,6 +281,8 @@ export function EditorialPicksView({
                     </span>
                   </div>
                 </button>
+                {!previewMode && <ExecutionStrip pick={p} locale={locale} selected={bookmakers.selected} now={bookmakers.now} />}
+                </div>
               );
             })}
           </div>
