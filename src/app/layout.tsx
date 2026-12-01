@@ -33,8 +33,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F6F3EC' },
-    { media: '(prefers-color-scheme: dark)', color: '#2C3228' },
+    { media: '(prefers-color-scheme: light)', color: '#F4F3EE' },
+    { media: '(prefers-color-scheme: dark)', color: '#131712' },
   ],
 };
 
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   },
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('salmo_editorial_theme');var mode=(t==='dark'||t==='light')?t:'dark';document.documentElement.setAttribute('data-salmo-theme',mode);}catch(e){document.documentElement.setAttribute('data-salmo-theme','dark');}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('salmo_editorial_theme');var mode=(t==='dark'||t==='light')?t:'dark';var r=document.documentElement;r.setAttribute('data-salmo-theme',mode);r.setAttribute('data-theme',mode);r.classList.toggle('light',mode==='light');r.classList.toggle('dark',mode==='dark');}catch(e){var r=document.documentElement;r.setAttribute('data-salmo-theme','dark');r.setAttribute('data-theme','dark');r.classList.add('dark');r.classList.remove('light');}})();`;
 
 export default function RootLayout({
   children,

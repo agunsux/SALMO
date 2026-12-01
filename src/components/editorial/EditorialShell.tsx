@@ -68,9 +68,9 @@ export function EditorialShell({
 
   const authPill = member ? (
     <form action={`/api/auth/logout?locale=${locale}`} method="post">
-      <button className="min-h-9 whitespace-nowrap rounded-full border border-[var(--border-strong)] px-3 text-xs font-semibold">{dict.member.signOut}</button>
+      <button className="min-h-9 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta)]">{dict.member.signOut}</button>
     </form>
-  ) : <Link href={`/${locale}/login`} onClick={() => setMobileOpen(false)} className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full border border-[var(--accent-terracotta-border)] px-3 text-xs font-semibold text-[var(--accent-terracotta)]">{dict.member.signIn}</Link>;
+  ) : <Link href={`/${locale}/login`} onClick={() => setMobileOpen(false)} className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-3.5 text-xs font-semibold text-[var(--accent-terracotta)] transition-colors hover:bg-[var(--accent-terracotta)] hover:text-white">{dict.member.signIn}</Link>;
 
   // Strictly 6 primary destinations in the calm desktop Left Sidebar
   const primaryNav = [
@@ -293,10 +293,10 @@ export function EditorialShell({
                 aria-label="Odds format"
                 value={oddsFormat}
                 onChange={(e) => setOddsFormat(e.target.value as OddsFormat)}
-                className="hidden rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-quant text-[11px] font-medium text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--border-strong)] sm:block"
+                className="hidden rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-quant text-[11px] font-medium text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--accent-terracotta)] sm:block"
               >
                 {ODDS_FORMATS.map((f) => (
-                  <option key={f.id} value={f.id}>
+                  <option key={f.id} value={f.id} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
                     {f.shortLabel}
                   </option>
                 ))}
@@ -308,10 +308,10 @@ export function EditorialShell({
                   aria-label="Language"
                   value={locale}
                   onChange={(e) => switchLocale(e.target.value as AppLocale)}
-                  className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-1.5 pl-7 pr-2.5 font-quant text-[11px] font-medium text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--border-strong)]"
+                  className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] py-1.5 pl-7 pr-2.5 font-quant text-[11px] font-medium text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--accent-terracotta)]"
                 >
                   {APP_LOCALES.map((loc) => (
-                    <option key={loc} value={loc}>
+                    <option key={loc} value={loc} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
                       {LOCALE_META[loc].label}
                     </option>
                   ))}
@@ -322,7 +322,7 @@ export function EditorialShell({
                 type="button"
                 onClick={toggleTheme}
                 aria-label="Toggle color theme"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--text-primary)]"
               >
                 {theme === 'light' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
               </button>

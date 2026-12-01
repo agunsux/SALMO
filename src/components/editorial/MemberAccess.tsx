@@ -10,7 +10,7 @@ import { EditorialPicksView } from './EditorialPicksView';
 type Localized = { locale: AppLocale; dict: EditorialDictionary };
 
 export function TelegramLink({ dict }: Pick<Localized, 'dict'>) {
-  return <a className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)] hover:underline"
+  return <a className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] hover:underline"
     href={telegramUrl} target="_blank" rel="noopener noreferrer">
     <Send className="size-3.5" aria-hidden="true" />{dict.member.telegram} ({telegramHandle})
   </a>;
@@ -39,7 +39,7 @@ export function MemberSlate({ locale, dict, picks, member, settledByLeague }: Lo
       <ul className="grid gap-3 sm:grid-cols-2">
         {locked.map(p => <li key={p.pick_id} className="bento-card p-4">
           <p className="text-xs text-[var(--text-secondary)]">{p.league_name} · {new Date(p.kickoff_utc).toLocaleString(locale, { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' })} UTC</p>
-          <Link href={`/${locale}/match/${buildMatchSlug(p)}`} className="mt-1 block font-semibold hover:underline">{p.home_team} vs {p.away_team}</Link>
+          <Link href={`/${locale}/match/${buildMatchSlug(p)}`} className="mt-1 block font-semibold text-[var(--text-primary)] hover:text-[var(--accent-terracotta)] hover:underline">{p.home_team} vs {p.away_team}</Link>
           <span className="font-quant text-xs text-[var(--quant-positive)]">{Number(p.ev_pct) >= 0 ? '+' : ''}{Number(p.ev_pct).toFixed(2)}% EV</span>
         </li>)}
       </ul>

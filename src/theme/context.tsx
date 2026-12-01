@@ -18,7 +18,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('salmo_theme') as ThemeMode;
+      const editorialSaved = localStorage.getItem('salmo_editorial_theme') as ThemeMode | null;
+      const saved = (editorialSaved === 'light' || editorialSaved === 'dark')
+        ? editorialSaved
+        : (localStorage.getItem('salmo_theme') as ThemeMode | null);
       if (saved === 'light' || saved === 'dark') {
         setThemeState(saved);
         applyTheme(saved);
@@ -33,6 +36,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const applyTheme = (t: ThemeMode) => {
     const root = document.documentElement;
+    root.setAttribute('data-salmo-theme', t);
+    root.setAttribute('data-theme', t);
     if (t === 'dark') {
       root.classList.add('dark');
       root.classList.remove('light');
@@ -47,6 +52,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     applyTheme(t);
     try {
       localStorage.setItem('salmo_theme', t);
+      localStorage.setItem('salmo_editorial_theme', t);
     } catch {
       // Ignore in private browsing
     }

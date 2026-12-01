@@ -1,2 +1,2 @@
-// Browser-side facade: credentials and PKCE storage stay on the server.
-export { requestMagicLink } from './requestMagicLink';
+// Browser-side facade: dispatches to server-side POST /api/auth/magic-link (Purelymail SMTP).
+export { requestMagicLink, type MagicLinkClientResult } from './requestMagicLink';

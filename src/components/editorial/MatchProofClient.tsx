@@ -369,7 +369,7 @@ export function MatchProofClient({
               </span>
             )}
             {verifyState === 'fail' && (
-              <span className="font-quant text-xs font-semibold text-rose-400">
+              <span className="font-quant text-xs font-semibold text-[var(--quant-negative)]">
                 {dict.matchPage.verifiedFail}
               </span>
             )}

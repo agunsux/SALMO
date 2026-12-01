@@ -1,35 +1,91 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { isAppLocale } from '@/i18n/locales';
 import { supabaseServer } from '@/lib/auth/supabaseServer';
+import {
+  extractLocaleFromPath,
+  normalizeEmailOtpType,
+  resolvePublicOrigin,
+  sanitizeNextPath,
+} from '@/lib/auth/magicLink';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   const query = request.nextUrl.searchParams;
-  const match = /^\/([a-z-]+)\/picks$/.exec(query.get('next') ?? '');
-  const locale = match && isAppLocale(match[1]) ? match[1] : 'en';
-  const redirect = (path: string) => NextResponse.redirect(new URL(path, request.url), {
-    headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' },
+  const origin = resolvePublicOrigin({
+    siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
+    forwardedHost: request.headers.get('x-forwarded-host'),
+    forwardedProto: request.headers.get('x-forwarded-proto'),
+    host: request.headers.get('host'),
+    nodeEnv: process.env.NODE_ENV,
   });
-  const failed = () => redirect(`/${locale}/login?error=link`);
+
+  const rawNext = query.get('next');
+  const locale = extractLocaleFromPath(rawNext, 'en');
+  const safeNext = sanitizeNextPath(rawNext, locale);
+
+  const redirect = (path: string) =>
+    NextResponse.redirect(new URL(path, origin), {
+      headers: {
+        'Cache-Control': 'private, no-store',
+        'Referrer-Policy': 'no-referrer',
+      },
+    });
+
+  const failed = () => redirect(`/${locale}/login?error=link_expired`);
+
   const client = await supabaseServer();
-  const code = query.get('code');
-  const tokenHash = query.get('token_hash');
+  const code = query.get('code')?.trim() || null;
+  const tokenHash = query.get('token_hash')?.trim() || null;
   if (!client || (!code && !tokenHash)) return failed();
-  const { data, error } = code ? await client.auth.exchangeCodeForSession(code)
-    : await client.auth.verifyOtp({ token_hash: tokenHash!, type: 'email' });
-  const email = data.user?.email?.trim().toLowerCase();
-  if (error || !email || !data.user?.email_confirmed_at) return failed();
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (url && key) {
-    try {
-      const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-      // Do not re-subscribe opted-out users or overwrite an existing waitlist intent.
-      const result = await db.from('salmo_subscribers').upsert({
-        email, locale, intent: 'weekly_digest', is_active: true, source_path: '/auth/callback',
-      }, { onConflict: 'email', ignoreDuplicates: true });
-      if (result.error) console.error('[auth] digest enrollment failed', result.error.code);
-    } catch { console.error('[auth] digest enrollment unavailable'); }
+
+  let userEmail: string | undefined;
+  let emailConfirmedAt: string | undefined | null;
+  let authError: unknown = null;
+
+  if (tokenHash) {
+    const otpType = normalizeEmailOtpType(query.get('type'));
+    const { data, error } = await client.auth.verifyOtp({
+      token_hash: tokenHash,
+      type: otpType,
+    });
+    authError = error;
+    userEmail = data.user?.email?.trim().toLowerCase();
+    emailConfirmedAt = data.user?.email_confirmed_at;
+  } else if (code) {
+    const { data, error } = await client.auth.exchangeCodeForSession(code);
+    authError = error;
+    userEmail = data.user?.email?.trim().toLowerCase();
+    emailConfirmedAt = data.user?.email_confirmed_at;
   }
-  return redirect(`/${locale}/picks`);
+
+  if (authError || !userEmail || !emailConfirmedAt) {
+    return failed();
+  }
+
+  const supabaseUrl = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL)?.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (supabaseUrl && serviceKey) {
+    try {
+      const db = createClient(supabaseUrl, serviceKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      // Idempotent enrollment: never re-subscribe opted-out users or overwrite an existing waitlist intent.
+      const result = await db.from('salmo_subscribers').upsert(
+        {
+          email: userEmail,
+          locale,
+          intent: 'weekly_digest',
+          is_active: true,
+          source_path: '/auth/callback',
+        },
+        { onConflict: 'email', ignoreDuplicates: true }
+      );
+      if (result.error) console.error('[auth] digest enrollment failed', result.error.code);
+    } catch {
+      console.error('[auth] digest enrollment unavailable');
+    }
+  }
+
+  return redirect(safeNext);
 }

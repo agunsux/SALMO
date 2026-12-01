@@ -1,19 +1,42 @@
-'use server';
+export interface MagicLinkClientResult {
+  ok: boolean;
+  error?: string;
+}
 
-import { isAppLocale } from '@/i18n/locales';
-import { SITE_ORIGIN } from '@/lib/seo/metadata';
-import { supabaseServer } from './supabaseServer';
+export async function requestMagicLink(
+  locale: string,
+  rawEmail: string,
+  options?: { next?: string; website?: string }
+): Promise<MagicLinkClientResult> {
+  const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
+  if (!email || email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return { ok: false, error: 'Please enter a valid email address.' };
+  }
 
-export async function requestMagicLink(locale: string, rawEmail: string): Promise<boolean> {
-  if (!isAppLocale(locale) || typeof rawEmail !== 'string') return false;
-  const email = rawEmail.trim().toLowerCase();
-  if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return false;
   try {
-    const client = await supabaseServer();
-    if (!client) return false;
-    const { error } = await client.auth.signInWithOtp({
-      email, options: { emailRedirectTo: `${SITE_ORIGIN}/auth/callback?next=/${locale}/picks` },
+    const response = await fetch('/api/auth/magic-link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email,
+        locale,
+        next: options?.next,
+        website: options?.website ?? '',
+      }),
     });
-    return !error;
-  } catch { return false; }
+
+    const payload = (await response.json().catch(() => null)) as
+      | { ok?: boolean; error?: string }
+      | null;
+
+    if (response.ok && payload?.ok) {
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      error: typeof payload?.error === 'string' ? payload.error : undefined,
+    };
+  } catch {
+    return { ok: false };
+  }
 }

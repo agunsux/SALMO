@@ -1,37 +1,10 @@
-/* SALMO — Nordic Editorial Athletics x Terracotta Quant Design Tokens */
+/* SALMO — Kambaba Dark Default & Mineral Paper Light Mode Design Tokens */
 
-[data-salmo-theme='light'] {
-  --bg-canvas: #f6f3ec;
-  --bg-surface: #ffffff;
-  --bg-subtle: #efece4;
-  --bg-elevated: #faf8f3;
-  --border-hairline: #e5dfd3;
-  --border-strong: #d4cbb9;
-  --text-primary: #161513;
-  --text-secondary: #696259;
-  --text-tertiary: #8f867b;
+:root:not([data-salmo-theme='light']):not([data-theme='light']),
+[data-salmo-theme='dark'],
+[data-theme='dark'] {
+  color-scheme: dark;
 
-  --accent-terracotta: #c85a32;
-  --accent-terracotta-hover: #a84622;
-  --accent-terracotta-soft: rgba(200, 90, 50, 0.1);
-  --accent-terracotta-border: rgba(200, 90, 50, 0.28);
-
-  --quant-positive: #1d6f4e;
-  --quant-positive-soft: #e6f3ed;
-  --semantic-edge: #1d6f4e;
-  --semantic-edge-soft: #e6f3ed;
-  --text-muted: #8f867b;
-  --quant-warning: #b87a1e;
-  --quant-warning-soft: #fbf2e3;
-  --quant-negative: #b83b3b;
-  --quant-negative-soft: #fbeaea;
-
-  --shadow-bento: 0 1px 2px rgba(22, 21, 19, 0.04), 0 8px 24px rgba(22, 21, 19, 0.04);
-  --shadow-elevated: 0 12px 36px rgba(22, 21, 19, 0.09);
-}
-
-:root:not([data-salmo-theme='light']),
-[data-salmo-theme='dark'] {
   --bg-canvas: #131712;
   --bg-surface: #1B2019;
   --bg-subtle: #2C3228;
@@ -41,6 +14,7 @@
   --text-primary: #F2F4EE;
   --text-secondary: #9EA899;
   --text-tertiary: #727C6E;
+  --text-muted: #727C6E;
 
   --accent-terracotta: #D9683F;
   --accent-terracotta-hover: #E37850;
@@ -49,16 +23,59 @@
 
   --quant-positive: #3CC48D;
   --quant-positive-soft: rgba(52, 179, 130, 0.13);
+  --quant-positive-border: rgba(60, 196, 141, 0.32);
   --semantic-edge: #3CC48D;
   --semantic-edge-soft: rgba(52, 179, 130, 0.13);
-  --text-muted: #727C6E;
   --quant-warning: #E5A93C;
   --quant-warning-soft: rgba(224, 164, 59, 0.13);
+  --quant-warning-border: rgba(229, 169, 60, 0.32);
   --quant-negative: #e25b5b;
   --quant-negative-soft: rgba(226, 91, 91, 0.13);
+  --quant-negative-border: rgba(226, 91, 91, 0.34);
 
   --shadow-bento: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.25);
   --shadow-elevated: 0 16px 44px rgba(0, 0, 0, 0.45);
+}
+
+/* Mineral Paper & Deep Kambaba Ink — WCAG AA/AAA High-Contrast Light Mode */
+:root[data-salmo-theme='light'],
+html[data-salmo-theme='light'],
+:root[data-theme='light'],
+html[data-theme='light'],
+html.light:not([data-salmo-theme='dark']),
+.light:not([data-salmo-theme='dark']) {
+  color-scheme: light;
+
+  --bg-canvas: #F4F3EE;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EAECE5;
+  --bg-elevated: #EAECE5;
+  --border-hairline: #D5DAD0;
+  --border-strong: #B6BFB0;
+  --text-primary: #151B13;
+  --text-secondary: #3E483B;
+  --text-tertiary: #5B6658;
+  --text-muted: #5B6658;
+
+  --accent-terracotta: #C24E25;
+  --accent-terracotta-hover: #A43E1A;
+  --accent-terracotta-soft: rgba(194, 78, 37, 0.10);
+  --accent-terracotta-border: rgba(194, 78, 37, 0.30);
+
+  --quant-positive: #136F46;
+  --quant-positive-soft: #E4F4EC;
+  --quant-positive-border: rgba(19, 111, 70, 0.28);
+  --semantic-edge: #136F46;
+  --semantic-edge-soft: #E4F4EC;
+  --quant-warning: #996000;
+  --quant-warning-soft: #FCF1DA;
+  --quant-warning-border: rgba(153, 96, 0, 0.28);
+  --quant-negative: #B4232C;
+  --quant-negative-soft: #FDEBEB;
+  --quant-negative-border: rgba(180, 35, 44, 0.28);
+
+  --shadow-bento: 0 1px 3px rgba(20, 26, 18, 0.06), 0 8px 24px rgba(20, 26, 18, 0.04);
+  --shadow-elevated: 0 12px 36px rgba(20, 26, 18, 0.10);
 }
 
 .salmo-editorial-root {
@@ -66,6 +83,11 @@
   color: var(--text-primary);
   font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
   transition: background-color 180ms ease, color 180ms ease;
+}
+
+.salmo-editorial-root select option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
 }
 
 .font-display {

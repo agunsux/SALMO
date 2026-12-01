@@ -33,12 +33,20 @@ export function EditorialProvider({
   const [oddsFormat, setOddsFormatState] = useState<OddsFormat>(() => defaultOddsFormatForLocale(locale));
   const [countryCode, setCountryCodeState] = useState<string>(initialCountryCode);
 
+  const applyDocumentTheme = (mode: EditorialTheme) => {
+    const root = document.documentElement;
+    root.setAttribute('data-salmo-theme', mode);
+    root.setAttribute('data-theme', mode);
+    root.classList.toggle('light', mode === 'light');
+    root.classList.toggle('dark', mode === 'dark');
+  };
+
   useEffect(() => {
     try {
       const savedTheme = localStorage.getItem('salmo_editorial_theme');
       const resolved: EditorialTheme = savedTheme === 'light' ? 'light' : 'dark';
       setTheme(resolved);
-      document.documentElement.setAttribute('data-salmo-theme', resolved);
+      applyDocumentTheme(resolved);
 
       const savedOdds = localStorage.getItem('salmo_odds_format') as OddsFormat | null;
       if (savedOdds && ['decimal', 'hk', 'indo', 'malay', 'american'].includes(savedOdds)) {
@@ -58,9 +66,10 @@ export function EditorialProvider({
   const toggleTheme = () => {
     setTheme((prev) => {
       const next: EditorialTheme = prev === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-salmo-theme', next);
+      applyDocumentTheme(next);
       try {
         localStorage.setItem('salmo_editorial_theme', next);
+        localStorage.setItem('salmo_theme', next);
       } catch {
         // Ignore
       }

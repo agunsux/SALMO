@@ -142,14 +142,14 @@ function LeadCaptureForm({
           role={status === 'error' ? 'alert' : 'status'}
           className={`flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
             status === 'success'
-              ? 'border-[var(--semantic-edge)]/30 bg-[var(--semantic-edge-soft)] text-[var(--text-primary)]'
-              : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+              ? 'border-[var(--quant-positive-border)] bg-[var(--semantic-edge-soft)] text-[var(--text-primary)]'
+              : 'border-[var(--quant-negative-border)] bg-[var(--quant-negative-soft)] text-[var(--quant-negative)]'
           }`}
         >
           {status === 'success' ? (
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--semantic-edge)]" />
           ) : (
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--quant-negative)]" />
           )}
           <span>{feedback}</span>
         </div>

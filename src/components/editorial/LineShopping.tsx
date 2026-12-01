@@ -49,9 +49,9 @@ export function MyBookmakers({ locale, books, selected, select }: {
         </summary>
         <fieldset className="mt-3 flex max-h-40 flex-wrap items-center gap-2 overflow-y-auto" aria-label={l.myBooks}>
           <button type="button" aria-pressed={!selected.length} onClick={() => select([])}
-            className="rounded-full border border-[var(--border-strong)] px-3 py-1 text-xs font-semibold">{l.allBooks}</button>
+            className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-terracotta)]">{l.allBooks}</button>
           {Array.from(new Map([...selected.map(key => [key, key] as const), ...books])).map(([key, label]) => (
-            <label key={key} className="flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--bg-subtle)] px-3 py-1 text-xs">
+            <label key={key} className="flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--bg-subtle)] px-3 py-1 text-xs text-[var(--text-primary)]">
               <input type="checkbox" checked={selected.includes(key)} onChange={e =>
                 select(e.target.checked ? [...selected, key] : selected.filter(k => k !== key))} />
               {label}
@@ -64,8 +64,10 @@ export function MyBookmakers({ locale, books, selected, select }: {
 }
 
 const badgeStyles = {
-  PLAYABLE: 'bg-emerald-100 text-emerald-900', MARGINAL: 'bg-amber-100 text-amber-900',
-  SKIP: 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]', OUTLIER_REJECTED: 'bg-rose-100 text-rose-900',
+  PLAYABLE: 'bg-[var(--quant-positive-soft)] text-[var(--quant-positive)] font-semibold',
+  MARGINAL: 'bg-[var(--quant-warning-soft)] text-[var(--quant-warning)] font-semibold',
+  SKIP: 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]',
+  OUTLIER_REJECTED: 'bg-[var(--quant-negative-soft)] text-[var(--quant-negative)] font-semibold',
 };
 
 export function ExecutionStrip({ pick, locale, selected, now }: {
@@ -96,7 +98,7 @@ export function ExecutionStrip({ pick, locale, selected, now }: {
         <div className="rounded-full border border-[var(--border-hairline)] px-2 py-0.5 font-quant">
           <dt className="sr-only">{l.coverage}</dt><dd>{pick.playable_books_count}/{pick.total_books_quoted} {l.coverage}</dd>
         </div>
-        {best && updated && <div className={stale ? 'rounded bg-amber-100 px-2 py-0.5 text-amber-900' : 'text-[var(--text-secondary)]'}>
+        {best && updated && <div className={stale ? 'rounded bg-[var(--quant-warning-soft)] px-2 py-0.5 font-medium text-[var(--quant-warning)]' : 'text-[var(--text-secondary)]'}>
           <dt className="inline">{l.quoted} </dt><dd className="inline"><time dateTime={best.quoted_at}>
             {new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }).format(updated)} UTC
           </time>{stale ? ` · ${l.stale}` : ''}</dd>
