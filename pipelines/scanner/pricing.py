@@ -201,6 +201,8 @@ def score_matrix_from_sharp_odds(
     ml_probs: Optional[Sequence[float]] = None,
     ou25_over_prob: Optional[float] = None,
     rho: float = -0.05,
+    lam_3: float = 0.0,
+    metadata: Optional[dict] = None,
 ) -> np.ndarray:
     """
     Zero-leakage analytical Dixon-Coles 11x11 score-matrix inversion from prematch sharp odds.
@@ -222,11 +224,13 @@ def score_matrix_from_sharp_odds(
         target_diff = float(ml_probs[0]) - float(ml_probs[2])
 
         def share_err(s: float) -> float:
-            m = dixon_coles_matrix(mu * s, mu * (1.0 - s), rho=rho)
+            m = dixon_coles_matrix(mu * s, mu * (1.0 - s), rho=rho, lam_3=lam_3)
             return ((float(m[_HOME_WIN_MASK].sum()) - float(m[_AWAY_WIN_MASK].sum())) - target_diff) ** 2
 
         share = float(minimize_scalar(share_err, bounds=(0.15, 0.85), method="bounded").x)
     else:
         share = 0.54
 
-    return dixon_coles_matrix(mu * share, mu * (1.0 - share), rho=rho)
+    if metadata is not None:
+        metadata.update(mu=mu, model_source="sharp_odds_fallback")
+    return dixon_coles_matrix(mu * share, mu * (1.0 - share), rho=rho, lam_3=lam_3)

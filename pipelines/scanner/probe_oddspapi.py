@@ -11,7 +11,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from pipelines.scanner.league_registry import LEAGUES, TOURNAMENTS_CACHE_PATH, load_cached_tournaments
-from pipelines.scanner.providers import configure, connect, odds_key, request
+from pipelines.scanner.providers import OddsPapiQuotaStop, configure, connect, odds_key, odds_papi_quota_alert, request
 
 SHARP_PRIORITY = ("pinnacle", "pinnacle+30", "singbet", "sbobet")
 SOFT_ROSTER_PRIMARY = ("22bet", "unibet", "bet365", "betano", "betway")
@@ -60,6 +60,10 @@ def probe(conn, run, cap: int = 12, ensure_tournament_cache: bool = True) -> dic
             "UPDATE public.api_quota_ledger SET reported_count=%s, reported_limit=%s WHERE id=%s",
             (used, limit, row),
         )
+
+    odds_papi_quota_alert(used, limit)
+    if used >= min(230, limit - 20) and ensure_tournament_cache:
+        raise OddsPapiQuotaStop("OddsPapi monthly safety cap reached", used, limit)
 
     books = sub.get("bookmakers") or {}
     if isinstance(books, dict):

@@ -1,10 +1,10 @@
 """
 SALMO / HandicapLab — Quota-Guarded 7-Day Live Prematch +EV Scanner.
 
-Uses OddsPapi v4 `/v4/odds-by-tournaments` with exact 2 batches of 5 tournamentIds
-across 6 bookmakers (1 Sharp Anchor + 5 Non-Clone Soft Books) = 12 billable calls TOTAL.
+Uses OddsPapi tournament batches (6 calls for Core-5, 12 for all leagues), with
+The Odds API EU moneyline odds as an automatic quota fallback.
 Supports ML, Quarter-Line AH, ALL Asian Goal Lines (0.75..4.25), and Shadow BTTS,
-with strict FeedOutlierGuard (EV <= +15%), odds band [1.50, 4.50], dynamic best-line
+with strict FeedOutlierGuard (EV <= +15%), odds band [1.45, 4.50], dynamic best-line
 selection per (fixture, market), and cryptographic SHA-256 pre-kickoff sealing.
 """
 from __future__ import annotations
@@ -13,9 +13,13 @@ import argparse
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 import json
+import logging
 from math import isfinite
+import os
 from pathlib import Path
+import re
 from statistics import median
+import subprocess
 import sys
 import time
 from typing import Any, Dict, List, Optional, Tuple
@@ -28,21 +32,48 @@ if __package__ in (None, ""):
 from rapidfuzz import fuzz
 
 from pipelines.archive.config import DEFAULT_CACHE_DIR, LEAGUE_REGISTRY, REPO_ROOT
+from pipelines.archive.transform.team_matcher import normalize_team_name
 from pipelines.quant.features import classify_regime
+from pipelines.quant.data_loader import var_era_start
+from pipelines.quant.models import fit_live_league_params
 from pipelines.quant.score_matrix import dixon_coles_matrix
-from pipelines.scanner.league_registry import LEAGUES, POPULAR, build_league_batches as build_batches
+from pipelines.scanner.league_registry import (
+    LEAGUES,
+    POPULAR,
+    build_league_batches as build_batches,
+    is_league_in_season,
+)
 from pipelines.scanner.pricing import (
     SIDES,
-    anchor,
     devig_market,
     distribution,
-    exact_ev,
     power,
     score_matrix_from_sharp_odds,
 )
 from pipelines.scanner.probe_oddspapi import SOFT_ROSTER_FALLBACKS, SOFT_ROSTER_PRIMARY, probe
-from pipelines.scanner.providers import configure, connect, odds_key, request
-from pipelines.scanner.seal import insert_pick
+from pipelines.scanner.providers import (
+    ODDSPAPI_SAFE_MONTHLY_CAP,
+    THE_ODDS_API_BOOSTER_MONTHLY_CAP,
+    OddsPapiQuotaStop,
+    OddsPapiUnavailable,
+    TheOddsApiProvider,
+    TheOddsApiQuotaStop,
+    check_local_oddspapi_quota,
+    check_local_the_odds_api_quota,
+    configure,
+    connect,
+    odds_key,
+    quota_available,
+    request,
+    the_odds_api_key,
+)
+from pipelines.scanner.seal import digest, insert_pick
+from pipelines.scanner.bookmaker_offers import SHARP_BOOKS, rank_offers
+from pipelines.scanner.admin_alert import alert_on_failure, send_admin_alert, record_run
+
+MODEL_VERSION = "live-dc-elo-bivariate-v1"
+POLICY_PATH = REPO_ROOT / "src/lib/archive/edgePolicyConfig.ts"
+logger = logging.getLogger(__name__)
 
 SHARP_SLUGS: Dict[str, str] = {
     "pinnacle": "pinnacle",
@@ -79,7 +110,7 @@ def timestamp(value: str) -> datetime:
     return d
 
 
-def parse_boards(item: dict, now: datetime, kickoff: datetime):
+def parse_boards(item: dict, now: datetime, kickoff: datetime, *, with_timestamps=False):
     """
     Parse active, non-suspended bookmaker markets from an OddsPapi v4 fixture payload.
     Built-in stale-odds filter: rejects bookmakerIsActive!=True, suspended!=False,
@@ -99,17 +130,18 @@ def parse_boards(item: dict, now: datetime, kickoff: datetime):
             if mid not in MARKETS or raw.get("marketActive") is not True:
                 continue
             market, line = MARKETS[mid]
-            prices: List[float] = []
+            prices: List[Optional[float]] = [None] * len(SIDES[market])
+            times = [None] * len(prices)
             for i in range(len(SIDES[market])):
                 p = (raw.get("outcomes") or {}).get(str(mid + i), {}).get("players", {}).get("0", {})
                 if not isinstance(p, dict):
-                    break
+                    continue
                 try:
                     raw_ts = p.get("bookmakerChangedAt") or p.get("changedAt")
                     ts = timestamp(raw_ts)
                     price = float(p["price"])
                 except (ValueError, KeyError, TypeError, AttributeError):
-                    break
+                    continue
                 if not (
                     p.get("active") is True
                     and isfinite(price)
@@ -117,18 +149,37 @@ def parse_boards(item: dict, now: datetime, kickoff: datetime):
                     and max_age <= ts < kickoff
                     and ts <= max_future_skew
                 ):
-                    break
-                prices.append(price)
-            if len(prices) == len(SIDES[market]):
+                    continue
+                prices[i] = price
+                times[i] = ts
+            if with_timestamps and any(p is not None for p in prices):
+                yield (market, line), book, prices, times
+            elif all(p is not None for p in prices):
                 yield (market, line), book, prices
 
 
-def read_policy() -> Tuple[Dict[Tuple[str, str], dict], Dict[str, float]]:
-    source = (REPO_ROOT / "src/lib/archive/edgePolicyConfig.ts").read_text(encoding="utf-8")
+def read_policy(source=None) -> Tuple[Dict[Tuple[str, str], dict], Dict[str, float]]:
+    if source is None:
+        source = POLICY_PATH.read_text(encoding="utf-8")
     decode = json.JSONDecoder().raw_decode
     pockets = decode(source.split("LEAGUE_MARKET_EDGE_POLICIES: LeagueMarketEdgePolicy[] =", 1)[1].lstrip())[0]
     weights = decode(source.split("HYBRID_BLEND_WEIGHTS: Record<string, number> =", 1)[1].lstrip())[0]
     return {(p["leagueCode"], p["market"]): p for p in pockets}, weights
+
+
+def select_leagues(leagues, core_only):
+    if not core_only:
+        return leagues
+    pockets, _ = read_policy()
+    go_leagues = {code for (code, _), pocket in pockets.items() if pocket["status"] == "GO"}
+    return [code for code in leagues if code in go_leagues]
+
+
+def pocket_status(pockets, code, market):
+    status = pockets.get((code, "OU25" if market == "OU" else market), {}).get("status")
+    if status in ("SHADOW", "PILOT_WATCHLIST") or (market == "BTTS" and status == "GO"):
+        return "SHADOW"  # BTTS is research-only; never use the aggregate market policy.
+    return "ACTIVE" if status == "GO" else "DISABLED"
 
 
 def _norm_team(name: str) -> str:
@@ -161,13 +212,14 @@ def _calendar_regime_fallback(kickoff: datetime) -> str:
     return "MID_SEASON"
 
 
-def archive_anchor(history, team_aliases, code: str, kickoff: datetime, teams: Tuple[str, str], asof: datetime):
+def archive_anchor(history, team_aliases, code: str, kickoff: datetime, teams: Tuple[str, str], asof: datetime,
+                   params=(-0.05, 0.0), metadata=None):
     """
     Strictly point-in-time Elo + Dixon-Coles score matrix and season matchday regime
     from `archive.matches_canonical` (match_date < min(asof, kickoff)).
     """
     cutoff = min(asof.date(), kickoff.date())
-    rows = [r[:-1] for r in history if r[-1] < cutoff]
+    rows = [r[:-1] for r in history if var_era_start(code) <= r[-1] < cutoff]
     if len(rows) < 60:
         return None, _calendar_regime_fallback(kickoff)
 
@@ -202,16 +254,18 @@ def archive_anchor(history, team_aliases, code: str, kickoff: datetime, teams: T
     recent = rows[-400:]
     mu = sum(r[2] + r[3] for r in recent) / len(recent)
     share = min(0.75, max(0.25, 1.0 / (1.0 + 10.0 ** ((elo[a] - elo[h] - 65.0) / 700.0))))
-    return dixon_coles_matrix(mu * share, mu * (1.0 - share)), regime
+    if metadata is not None:
+        metadata.update(mu=mu, home_elo=elo[h], away_elo=elo[a], model_source="archive_elo")
+    return dixon_coles_matrix(mu * share, mu * (1.0 - share), rho=params[0], lam_3=params[1]), regime
 
 
-def _sharp_grid_fallback(boards: dict) -> Optional[Any]:
+def _sharp_grid_fallback(boards: dict, params, metadata) -> Optional[Any]:
     """Derive zero-leakage prematch Dixon-Coles matrix from the fixture's own sharp ML + OU 2.5 odds."""
     ml_probs = None
     ou25_over = None
     ml_books = boards.get(("ML", None), {})
     for s in ("pinnacle", "pinnacle+30", "singbet", "sbobet"):
-        if s in ml_books:
+        if s in ml_books and None not in ml_books[s]:
             try:
                 ml_probs = devig_market("ML", ml_books[s])
                 break
@@ -219,7 +273,7 @@ def _sharp_grid_fallback(boards: dict) -> Optional[Any]:
                 pass
     ou_books = boards.get(("OU", 2.5), {})
     for s in ("pinnacle", "pinnacle+30", "singbet", "sbobet"):
-        if s in ou_books:
+        if s in ou_books and None not in ou_books[s]:
             try:
                 ou25_over = power(ou_books[s])[0]
                 break
@@ -227,7 +281,8 @@ def _sharp_grid_fallback(boards: dict) -> Optional[Any]:
                 pass
     if ml_probs is None and ou25_over is None:
         return None
-    return score_matrix_from_sharp_odds(ml_probs=ml_probs, ou25_over_prob=ou25_over)
+    return score_matrix_from_sharp_odds(ml_probs=ml_probs, ou25_over_prob=ou25_over,
+                                       rho=params[0], lam_3=params[1], metadata=metadata)
 
 
 def correlated_side_group(market: str, selection: str) -> str:
@@ -248,13 +303,21 @@ def correlated_side_group(market: str, selection: str) -> str:
     return f"{m}_{s}"
 
 
-def prices_for_fixture(boards, grid, code: str, regime: str, pockets, weights, metrics: Counter):
+def prices_for_fixture(boards, grid, code: str, regime: str, pockets, weights, metrics,
+                       params=(-0.05, 0.0), metadata=None, quote_times=None, scan_mode: str = "full"):
     """
     Evaluate ALL available markets (ML, AH quarter/half/integer, Asian Totals 0.75..4.25, BTTS)
     against Sharp Anchor (Pinnacle primary, Singbet/SBOBET fallback) or >=4-book consensus,
     selecting at most one highest-+EV pick per (fixture, market) and per (fixture, correlated_side_group).
+    In `ml-booster` mode, strictly evaluates ML against Pinnacle (`M4_TOPDOWN_SHARP`) with odds in [1.50, 4.50].
     """
-    effective_grid = grid if grid is not None else _sharp_grid_fallback(boards)
+    is_ml_booster = scan_mode == "ml-booster"
+    min_odds_band = 1.50 if is_ml_booster else 1.45
+    statuses = {market: pocket_status(pockets, code, market) for market, _ in boards}
+    if all(status == "DISABLED" for status in statuses.values()):
+        metrics["disabled_pocket_skips"] += len(boards)
+        return []
+    effective_grid = grid if grid is not None else _sharp_grid_fallback(boards, params, metadata)
     is_popular = LEAGUES[code].group == POPULAR
     hc_floor = 3.5 if is_popular else 3.0
     std_floor = 2.0 if is_popular else 2.5
@@ -262,14 +325,24 @@ def prices_for_fixture(boards, grid, code: str, regime: str, pockets, weights, m
     best_by_market: Dict[str, dict] = {}
     tier_priority = {"HIGH_CONFIDENCE": 2, "STANDARD_VALUE": 1, "SHADOW": 0}
     for (market, line), books in boards.items():
-        candidates = [b for b in SOFT_SLUGS if b in books]
-        if not candidates:
+        if is_ml_booster and market != "ML":
             continue
-
+        status = statuses[market]
+        if status == "DISABLED":
+            metrics["disabled_pocket_skips"] += 1
+            continue
         # Priority 1: Direct Sharp Book (pinnacle / pinnacle+30 -> singbet -> sbobet)
-        sharp = next((b for b in ("pinnacle", "pinnacle+30", "singbet", "sbobet") if b in books), None)
-        if not sharp and len(candidates) < 4:
-            continue
+        if is_ml_booster:
+            sharp = "pinnacle" if ("pinnacle" in books and None not in books["pinnacle"]) else None
+            if not sharp:
+                metrics["ml_booster_no_pinnacle"] += 1
+                continue
+            candidates = []
+        else:
+            sharp = next((b for b in SHARP_BOOKS if b in books and None not in books[b]), None)
+            candidates = [b for b in SOFT_SLUGS if b in books and None not in books[b]]
+            if not sharp and len(candidates) < 4:
+                continue
 
         policy_market = "OU25" if market == "OU" else market
 
@@ -284,11 +357,7 @@ def prices_for_fixture(boards, grid, code: str, regime: str, pockets, weights, m
             risk = 1.0 - dist["PUSH"] - 0.5 * (dist["HALF_WIN"] + dist["HALF_LOSS"]) if dist else 1.0
             model_prob = (dist["WIN"] + 0.5 * dist["HALF_WIN"]) / risk if (dist and risk > 1e-9) else None
 
-            for book in candidates:
-                odds = books[book][i]
-                if not (1.50 <= odds <= 4.50):
-                    continue
-
+            for book in ([sharp] if sharp else sorted(books)):
                 if sharp:
                     try:
                         fair = devig_market(market, books[sharp])[i]
@@ -325,26 +394,30 @@ def prices_for_fixture(boards, grid, code: str, regime: str, pockets, weights, m
                     sharp_source = "sharp_consensus_devig"
                     strategy_tag = "M3_HYBRID_ASIAN" if (market in ("AH", "OU")) else "M4_TOPDOWN_CONSENSUS"
 
-                if not (0.01 < fair < 0.99):
+                if not (0.01 < fair < 0.99 and risk > 1e-9):
                     continue
-
-                try:
-                    ev = 100.0 * (exact_ev(anchor(dist, fair), odds) if dist is not None else (fair * odds - 1.0))
-                except ValueError:
+                floor = max(std_floor, float(pockets[(code, policy_market)].get("minEvPct", 0)))
+                if market == "OU" and line == 2.5:
+                    floor = max(floor, 4.0)
+                if market == "BTTS":
+                    floor = max(floor, 3.0)
+                times = (quote_times or {}).get((market, line), {})
+                best, shopping = rank_offers(
+                    books,
+                    i,
+                    fair,
+                    floor,
+                    lambda key: times[key][i].isoformat() if key in times else None,
+                    min_odds=min_odds_band,
+                )
+                if sharp:
+                    metrics["outlier_rejections"] += sum(o["execution_band"] == "OUTLIER_REJECTED" for o in shopping["offers"])
+                    if market == "OU" and line == 2.5:
+                        metrics["ou25_strict_filtered"] += sum(0 < o["ev_pct"] < 4 for o in shopping["offers"])
+                # In consensus mode, the winning quote must be excluded from its own benchmark.
+                if best is None or (not sharp and best["bookmaker_key"] != book):
                     continue
-
-                # Hard FeedOutlierGuard: reject stale/broken feeds > +15.0% EV
-                if ev > 15.0:
-                    metrics["outlier_rejections"] += 1
-                    continue
-
-                # Fixed OU 2.5 requires stricter EV >= +4.0% (bypassed in favor of Asian Goal Lines)
-                if market == "OU" and line is not None and abs(line - 2.5) < 1e-6 and ev < 4.0:
-                    metrics["ou25_strict_filtered"] += 1
-                    continue
-
-                if ev < std_floor:
-                    continue
+                ev = best["ev_pct"]
 
                 # Tier classification respecting hard invariants & DB CHECK constraints
                 if market == "BTTS":
@@ -353,7 +426,7 @@ def prices_for_fixture(boards, grid, code: str, regime: str, pockets, weights, m
                         continue
                     tier = "SHADOW"
                     is_published = False
-                elif sharp is not None and regime != "LATE_SEASON":
+                elif status == "ACTIVE" and sharp is not None and regime != "LATE_SEASON":
                     if ev >= hc_floor:
                         tier = "HIGH_CONFIDENCE"
                         is_published = True
@@ -365,19 +438,24 @@ def prices_for_fixture(boards, grid, code: str, regime: str, pockets, weights, m
                     is_published = False
 
                 metrics[f"candidates_{tier}"] += 1
+                sealed_odds = best["net_odds"]
                 row = dict(
                     market=market,
                     line=signed,
                     side=side,
-                    odds=round(odds, 6),
-                    book=book,
-                    ev=round(ev, 6),
+                    odds=sealed_odds,
+                    book=best["bookmaker_key"],
+                    ev=ev,
                     prob=round(fair, 10),
                     model=round(model_prob, 10) if model_prob is not None else None,
                     tier=tier,
                     published=is_published,
+                    status="ACTIVE" if is_published else "SHADOW",
+                    risk_tier="HIGH_VARIANCE" if sealed_odds >= 2.80 else "CORE",
+                    ref_stake_u=0.50 if sealed_odds >= 2.80 else 1.00,
                     sharp=sharp_source,
                     strategy=strategy_tag,
+                    **shopping,
                 )
 
                 # Dynamic Line Selector: 1 optimal line per (fixture, market_family)
@@ -407,6 +485,21 @@ def prices_for_fixture(boards, grid, code: str, regime: str, pockets, weights, m
     return list(best_by_group.values())
 
 
+def _resolve_git_sha() -> str:
+    """Resolve current 40/64-char git revision, falling back to CI commit env vars if .git is absent."""
+    try:
+        sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True).strip()
+        if re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", sha):
+            return sha
+    except Exception:
+        pass
+    for env_var in ("GITHUB_SHA", "VERCEL_GIT_COMMIT_SHA"):
+        sha = os.getenv(env_var, "").strip().lower()
+        if re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", sha):
+            return sha
+    raise RuntimeError("Unable to resolve valid 40/64-char git revision for ledger seal")
+
+
 def evaluate(
     conn,
     boards: List[Any],
@@ -414,18 +507,32 @@ def evaluate(
     start: datetime,
     end: datetime,
     publish: bool,
-    store_shadow: bool = False,
+    data_provider: str = "oddspapi",
+    scan_mode: str = "full",
 ) -> dict:
     now = datetime.now(timezone.utc)
     desks = {LEAGUES[c].tournament: c for c in leagues}
     fixtures: Dict[str, Tuple[tuple, dict]] = {}
     book_counts: Dict[str, set] = defaultdict(set)
+    timestamps = defaultdict(lambda: defaultdict(dict))
     counts: Counter = Counter()
-    pockets, weights = read_policy()
+    policy_source = POLICY_PATH.read_text(encoding="utf-8")
+    pockets, weights = read_policy(policy_source)
+    versions = {}
+    if publish:
+        version = re.search(r'^export const POLICY_VERSION = "([a-zA-Z0-9._-]+)";', policy_source, re.MULTILINE)
+        if version is None:
+            raise ValueError("Missing policy version in edgePolicyConfig.ts")
+        versions = {
+            "model_version": MODEL_VERSION,
+            "policy_version": version[1],
+            "git_sha": _resolve_git_sha(),
+            "snapshot_hash": digest(json.dumps(boards, sort_keys=True, separators=(",", ":"), allow_nan=False)),
+        }
 
     for page in boards:
         if not isinstance(page, list):
-            raise RuntimeError("Unexpected OddsPapi batch schema (expected list of fixtures)")
+            raise RuntimeError(f"Unexpected {data_provider} batch schema (expected list of fixtures)")
         for item in page:
             if not isinstance(item, dict):
                 continue
@@ -445,8 +552,12 @@ def evaluate(
             fixture_sig, quotes = fixtures.setdefault(fid, (sig, defaultdict(dict)))
             if fixture_sig != sig:
                 raise RuntimeError(f"Conflicting provider fixture identity for {fid}")
-            for key, book, prices in parse_boards(item, now, kickoff):
-                quotes[key][book] = prices
+            for key, book, prices, times in parse_boards(item, now, kickoff, with_timestamps=True):
+                stored = quotes[key].setdefault(book, [None] * len(prices))
+                seen = timestamps[fid][key].setdefault(book, [None] * len(times))
+                for i, ts in enumerate(times):
+                    if ts is not None and (seen[i] is None or (ts, prices[i]) > (seen[i], stored[i])):
+                        stored[i], seen[i] = prices[i], ts
                 book_counts[book].add(fid)
 
     histories = defaultdict(list)
@@ -461,7 +572,8 @@ def evaluate(
         """,
         (leagues, now.date()),
     ):
-        histories[code].append(r)
+        if r[2] is not None and r[3] is not None and var_era_start(code) <= r[-1]:
+            histories[code].append(r)
 
     for code, name, team in conn.execute(
         "SELECT league_code, source_team_name, canonical_team_id FROM archive.team_aliases WHERE league_code = ANY(%s)",
@@ -469,11 +581,13 @@ def evaluate(
     ):
         aliases[code].append((name, team))
 
-    # Preload already-sealed correlated side groups from public.salmo_picks_ledger so repeat
-    # 7-day scans cannot stack correlated 1U exposure across ML and AH on the same fixture.
+    # Preload already-sealed markets and correlated side groups from public.salmo_picks_ledger so repeat
+    # 7-day scans cannot duplicate (fixture_key, market) or stack correlated 1U exposure on the same fixture.
     sealed_groups_by_fixture: Dict[str, set[str]] = defaultdict(set)
+    sealed_markets_by_fixture: Dict[str, set[str]] = defaultdict(set)
+    other_provider_picks = defaultdict(list)
     if fixtures:
-        fkeys = [f"oddspapi:{fid}" for fid in fixtures.keys()]
+        fkeys = [f"{data_provider}:{fid}" for fid in fixtures]
         for fkey, ex_mkt, ex_sel in conn.execute(
             """
             SELECT fixture_key, market, selection
@@ -482,27 +596,72 @@ def evaluate(
             """,
             (fkeys,),
         ):
+            sealed_markets_by_fixture[str(fkey)].add(str(ex_mkt))
             sealed_groups_by_fixture[str(fkey)].add(correlated_side_group(str(ex_mkt), str(ex_sel)))
+        other_prefix = "oddspapi:%" if data_provider == "the_odds_api" else "the\\_odds\\_api:%"
+        for code, ko, home, away, market, side in conn.execute(
+            """SELECT league_code, kickoff_utc, home_team, away_team, market, selection
+               FROM public.salmo_picks_ledger
+               WHERE league_code = ANY(%s) AND fixture_key LIKE %s
+                 AND kickoff_utc BETWEEN %s - interval '4 hours' AND %s + interval '4 hours'""",
+            (leagues, other_prefix, start, end),
+        ):
+            other_provider_picks[code].append((ko, home, away, market, side))
+
+    def team_key(code, name):
+        normalized = normalize_team_name(name)
+        ids = {team for alias, team in aliases[code] if normalize_team_name(alias) == normalized}
+        return next(iter(ids)) if len(ids) == 1 else normalized
 
     inserted: List[dict] = []
     preview_picks: List[dict] = []
     league_counts: Counter = Counter()
+    league_params = {}
 
     for fid, ((code, kickoff, home, away), quotes) in sorted(fixtures.items(), key=lambda kv: kv[1][0][1]):
         league_counts[code] += 1
         if not quotes:
             continue
-        fkey = "oddspapi:" + fid
-        grid, regime = archive_anchor(histories[code], aliases[code], code, kickoff, (home, away), now)
-        for row in prices_for_fixture(quotes, grid, code, regime, pockets, weights, counts):
+        fkey = f"{data_provider}:{fid}"
+        other_markets = set()
+        for ko, h, a, market, side in other_provider_picks[code]:
+            if (abs(ko - kickoff) <= timedelta(hours=4)
+                    and team_key(code, h) == team_key(code, home)
+                    and team_key(code, a) == team_key(code, away)):
+                other_markets.add(market)
+                sealed_groups_by_fixture[fkey].add(correlated_side_group(market, side))
+        cutoff = min(now.date(), kickoff.date())
+        param_key = (code, cutoff)
+        if param_key not in league_params:
+            league_params[param_key] = fit_live_league_params(
+                code, [r for r in histories[code] if r[-1] < cutoff]
+            )
+        params = league_params[param_key]
+        metadata = dict(mu=None, home_elo=None, away_elo=None, model_source="unavailable",
+                        rho=params[0], lam_3=params[1], data_provider=data_provider, scan_mode=scan_mode)
+        grid, regime = archive_anchor(histories[code], aliases[code], code, kickoff, (home, away), now, params, metadata)
+        for row in prices_for_fixture(
+            quotes, grid, code, regime, pockets, weights, counts, params, metadata, timestamps[fid], scan_mode
+        ):
+            policy_status = pocket_status(pockets, code, row["market"])
+            if policy_status == "DISABLED":
+                continue
+            if policy_status == "SHADOW" or regime == "LATE_SEASON" or row["sharp"] == "sharp_consensus_devig":
+                row = dict(row, status="SHADOW", tier="SHADOW", published=False)
             side_grp = correlated_side_group(row["market"], row["side"])
-            if side_grp in sealed_groups_by_fixture[fkey]:
+            if (
+                row["market"] in sealed_markets_by_fixture[fkey]
+                or row["market"] in other_markets
+                or side_grp in sealed_groups_by_fixture[fkey]
+            ):
                 counts["correlated_side_db_skipped"] += 1
                 continue
             counts["selected_" + row["tier"]] += 1
             lg = LEAGUES[code]
             enriched = {
                 **row,
+                **versions,
+                "model_metadata": dict(metadata),
                 "fixture_key": fkey,
                 "provider_id": fid,
                 "result_id": None,
@@ -530,12 +689,15 @@ def evaluate(
                     "sharp_fair_odds": round(1.0 / row["prob"], 4),
                     "ev_pct": round(row["ev"], 2),
                     "is_published": row["published"],
+                    "status": row["status"],
+                    "risk_tier": row["risk_tier"],
+                    "model_metadata": dict(metadata),
                 }
             )
-            should_persist = publish and (row["published"] or store_shadow)
-            if should_persist:
+            if publish:
                 saved = insert_pick(conn, enriched)
                 if saved:
+                    sealed_markets_by_fixture[fkey].add(row["market"])
                     sealed_groups_by_fixture[fkey].add(side_grp)
                     inserted.append(
                         {
@@ -557,6 +719,7 @@ def evaluate(
 
     return {
         "fixtures_scanned": len(fixtures),
+        "versions": versions,
         "fixtures_by_league": {c: league_counts[c] for c in leagues},
         "active_quotes_by_book": {b: len(f) for b, f in sorted(book_counts.items())},
         "counts": dict(counts),
@@ -567,23 +730,213 @@ def evaluate(
     }
 
 
+def fetch_scan_boards(
+    conn,
+    run,
+    leagues,
+    cap,
+    provider,
+    *,
+    mode: str = "full",
+    start: Optional[datetime] = None,
+    end: Optional[datetime] = None,
+):
+    effective_provider = "the_odds_api" if mode == "ml-booster" else provider
+    report: Dict[str, Any] = {
+        "scan_id": str(run),
+        "scan_mode": mode,
+        "effective_mode": "ml-booster" if effective_provider == "the_odds_api" else "full",
+        "billable_calls_used": 0,
+        "quota_stopped": False,
+        "failed_calls": [],
+    }
+    if effective_provider != "the_odds_api":
+        report["data_provider"] = "oddspapi"
+        try:
+            try:
+                key = odds_key()
+            except RuntimeError as exc:
+                raise OddsPapiUnavailable(str(exc)) from None
+            check_local_oddspapi_quota(conn)
+            # The canonical tournament IDs are already in LEAGUES; no paid metadata call on a cold runner.
+            info = probe(conn, run, cap=cap, ensure_tournament_cache=False)
+            roster = info["roster"]
+            batches = build_batches(leagues, batch_size=5)
+            scan_books = roster["all_scan_slugs"][:cap // len(batches)]
+            if not scan_books or (not roster["sharp_slug"] and len(scan_books) < 4):
+                raise OddsPapiUnavailable("No sharp bookmaker or >=4 soft bookmakers within budget")
+            planned_calls = len(scan_books) * len(batches)
+            # Avoid paying for partial boards when the fresh account snapshot cannot cover the batch.
+            if not quota_available(info["used"], 0, 0, 0, 0, info["limit"], ODDSPAPI_SAFE_MONTHLY_CAP, planned_calls):
+                raise OddsPapiQuotaStop("OddsPapi monthly quota cannot cover the planned scan")
+
+            snap_dir = DEFAULT_CACHE_DIR / "oddspapi_scans" / str(run)
+            snap_dir.mkdir(parents=True, exist_ok=True)
+            report.update(plan=info["plan"], account_used_before=info["used"], account_limit=info["limit"],
+                          roster=roster, batches=batches, snapshot_dir=str(snap_dir))
+            boards = []
+            for b_idx, batch_codes in enumerate(batches, start=1):
+                t_ids = ",".join(str(LEAGUES[c].tournament) for c in batch_codes)
+                for book in scan_books:
+                    try:
+                        data, _ = request(
+                            conn, "oddspapi", "/odds-by-tournaments", run, cap,
+                            {"tournamentIds": t_ids, "bookmaker": book, "language": "en", "verbosity": 3}, key,
+                        )
+                    except OddsPapiQuotaStop:
+                        raise
+                    except OddsPapiUnavailable:
+                        report["billable_calls_used"] += 1
+                        raise
+                    except RuntimeError as exc:
+                        report["failed_calls"].append({"batch": batch_codes, "bookmaker": book, "error": str(exc)})
+                    else:
+                        boards.append(data)
+                        safe_book = book.replace("+", "_plus_")
+                        (snap_dir / f"batch{b_idx}_{safe_book}.json").write_text(json.dumps(data), encoding="utf-8")
+                    report["billable_calls_used"] += 1
+                    time.sleep(1.15)
+            report["estimated_used_after"] = info["used"] + report["billable_calls_used"]
+            return boards, report
+        except (OddsPapiUnavailable, OddsPapiQuotaStop) as exc:
+            reason = str(exc.args[0])
+            if effective_provider == "oddspapi":
+                logger.warning("OddsPapi scan stopped: %s", reason)
+                return [], dict(report, quota_stopped=True, reason=reason)
+            logger.warning("Switching scan from OddsPapi to The Odds API (ml-booster): %s", reason)
+            send_admin_alert("Scanner provider fallback", f"Switching from OddsPapi to The Odds API. {reason}")
+            report = {
+                "scan_id": str(run),
+                "scan_mode": mode,
+                "effective_mode": "ml-booster",
+                "billable_calls_used": 0,
+                "quota_stopped": False,
+                "fallback_reason": reason,
+                "oddspapi_attempt": report,
+                "failed_calls": [],
+            }
+
+    # Never merge odds from different providers; that would mix event identities and provenance.
+    report["data_provider"] = "the_odds_api"
+    report["effective_mode"] = "ml-booster"
+    report["skipped_off_season_leagues"] = []
+    report["skipped_empty_schedule_leagues"] = []
+    key = the_odds_api_key()
+    if not key:
+        if effective_provider == "the_odds_api":
+            raise RuntimeError("The Odds API key not configured")
+        logger.warning("Provider fallback unavailable: THE_ODDS_API_KEY is not configured")
+        return [], dict(report, quota_stopped=True, reason="The Odds API key not configured")
+
+    # Enforce < 380/500 ML booster cap BEFORE any external network calls (reserves >= 120 credits for daily settlement).
+    try:
+        check_local_the_odds_api_quota(conn, monthly_cap=THE_ODDS_API_BOOSTER_MONTHLY_CAP, cost=1)
+    except TheOddsApiQuotaStop as exc:
+        report.update(quota_stopped=True, reason=str(exc))
+        logger.warning("The Odds API scan stopped: %s", report["reason"])
+        return [], report
+
+    effective_cap = min(cap, len(LEAGUES))
+    asof_date = (start or datetime.now(timezone.utc)).date()
+    in_season_leagues: List[str] = []
+    for code in leagues:
+        if is_league_in_season(code, asof_date):
+            in_season_leagues.append(code)
+        else:
+            report["skipped_off_season_leagues"].append(code)
+
+    if not in_season_leagues:
+        return [], report
+
+    source = TheOddsApiProvider(key)
+    # Free (0-credit) active-sports check via GET /v4/sports to skip off-season leagues dynamically.
+    active_keys = None
+    try:
+        active_keys = source.active_sport_keys(conn, run, effective_cap)
+    except TheOddsApiQuotaStop as exc:
+        report.update(quota_stopped=True, reason=str(exc))
+        logger.warning("The Odds API scan stopped: %s", report["reason"])
+        return [], report
+    except RuntimeError as exc:
+        logger.warning("The Odds API /sports check failed; falling back to static season filter: %s", exc)
+
+    candidate_leagues: List[str] = []
+    for code in in_season_leagues:
+        if active_keys is not None and LEAGUES[code].sport_key not in active_keys:
+            report["skipped_off_season_leagues"].append(code)
+            continue
+        candidate_leagues.append(code)
+
+    now_utc = datetime.now(timezone.utc)
+    window_start = max(now_utc + timedelta(minutes=15), start) if start is not None else None
+    boards = []
+    for code in candidate_leagues:
+        if report["billable_calls_used"] >= effective_cap:
+            break
+        # Free (0-credit) empty-schedule guard via GET /v4/sports/{sport_key}/events.
+        try:
+            has_fixtures = source.has_upcoming_events(
+                conn, code, run, effective_cap, start=window_start, end=end
+            )
+        except TheOddsApiQuotaStop as exc:
+            report.update(quota_stopped=True, reason=str(exc))
+            break
+        except RuntimeError as exc:
+            logger.warning("The Odds API /events check failed for %s; proceeding with /odds: %s", code, exc)
+            has_fixtures = True
+        if not has_fixtures:
+            report["skipped_empty_schedule_leagues"].append(code)
+            continue
+        try:
+            boards.append(source.fetch(conn, code, run, effective_cap))
+        except TheOddsApiQuotaStop as exc:
+            report.update(quota_stopped=True, reason=str(exc))
+            break
+        except RuntimeError as exc:
+            report["failed_calls"].append({"league": code, "error": str(exc)})
+        report["billable_calls_used"] += 1
+        if source.buffer_reached:
+            report.update(quota_stopped=True, reason="The Odds API remaining credits below 15")
+            break
+    report["requests_remaining"] = source.remaining
+    if report["quota_stopped"]:
+        logger.warning("The Odds API scan stopped: %s", report["reason"])
+    return boards, report
+
+
+@alert_on_failure("scanner")
 def main() -> int:
     p = argparse.ArgumentParser(description="SALMO Quota-Guarded 7-Day Live Prematch +EV Scanner")
     p.add_argument("--days", type=int, default=7, choices=range(1, 8))
     p.add_argument("--leagues", default=",".join(LEAGUES.keys()))
+    p.add_argument("--core-only", action="store_true", help="Scan only leagues with a GO policy pocket")
+    p.add_argument(
+        "--mode",
+        choices=("full", "ml-booster"),
+        default="full",
+        help="Scan mode: 'full' (OddsPapi multi-market with automatic ml-booster failover) or 'ml-booster' (The Odds API EU h2h)",
+    )
+    p.add_argument("--provider", choices=("auto", "oddspapi", "the_odds_api"), default="auto")
     p.add_argument("--max-calls", type=int, default=12, choices=range(1, 13))
     p.add_argument("--start-date", type=date.fromisoformat, help="Window start date in WIB; end is +days")
-    p.add_argument("--dry-run", action="store_true", help="Zero provider calls and zero DB writes")
-    p.add_argument("--store-shadow", action="store_true", help="Also seal SHADOW picks (is_published=false)")
+    preview = p.add_mutually_exclusive_group()
+    preview.add_argument("--dry-run", action="store_true", help="Zero provider calls and zero DB writes")
+    preview.add_argument("--live-preview", action="store_true", help="Fetch live odds and meter quota without sealing picks")
+    p.add_argument("--store-shadow", action="store_true", help="Retained for compatibility; SHADOW picks are always private")
     p.add_argument("--snapshot-dir", type=Path, help="Replay local snapshot JSONs (dry-run only)")
     a = p.parse_args()
 
     if a.snapshot_dir and not a.dry_run:
         p.error("Local snapshot replay is dry-run only")
+    if a.mode == "ml-booster" and a.provider == "oddspapi":
+        p.error("--mode ml-booster requires The Odds API provider")
     leagues = list(dict.fromkeys(a.leagues.upper().split(",")))
     unknown = set(leagues) - set(LEAGUES.keys())
     if unknown:
         p.error(f"Unknown league code(s): {sorted(unknown)}")
+    leagues = select_leagues(leagues, a.core_only)
+    if not leagues:
+        p.error("No requested leagues have a GO policy pocket")
 
     configure()
     now = datetime.now(timezone.utc)
@@ -592,78 +945,46 @@ def main() -> int:
     if end <= now:
         p.error("Scan horizon has expired")
 
+    effective_provider = "the_odds_api" if a.mode == "ml-booster" else a.provider
+    effective_cap = min(a.max_calls, len(LEAGUES)) if a.mode == "ml-booster" else a.max_calls
+
     run = uuid4()
     boards: List[Any] = []
-    quota_report: Dict[str, Any] = {"billable_calls_used": 0}
+    quota_report: Dict[str, Any] = {
+        "billable_calls_used": 0,
+        "scan_mode": a.mode,
+        "effective_mode": "ml-booster" if effective_provider == "the_odds_api" else a.mode,
+        "data_provider": "the_odds_api" if effective_provider == "the_odds_api" else "oddspapi",
+    }
+    publish = not (a.dry_run or a.live_preview)
 
     with connect() as conn:
         if a.dry_run:
             if a.snapshot_dir:
                 boards = [json.loads(f.read_bytes()) for f in sorted(a.snapshot_dir.glob("*.json"))]
         else:
-            info = probe(conn, run, cap=a.max_calls, ensure_tournament_cache=True)
-            roster = info["roster"]
-            scan_books = roster["all_scan_slugs"]
-            batches = build_batches(leagues, batch_size=5)
-            total_needed = len(batches) * len(scan_books)
-            if total_needed > a.max_calls:
-                max_books = max(2, a.max_calls // len(batches))
-                scan_books = scan_books[:max_books]
-            if not roster["sharp_slug"] and len(scan_books) < 4:
-                raise RuntimeError("No sharp bookmaker or >=4 soft bookmakers available within budget")
-
-            snap_dir = DEFAULT_CACHE_DIR / "oddspapi_scans" / str(run)
-            snap_dir.mkdir(parents=True, exist_ok=True)
-            failed_calls: List[dict] = []
-            calls_made = 0
-
-            for b_idx, batch_codes in enumerate(batches, start=1):
-                t_ids = ",".join(str(LEAGUES[c].tournament) for c in batch_codes)
-                for book in scan_books:
-                    try:
-                        data, _ = request(
-                            conn,
-                            "oddspapi",
-                            "/odds-by-tournaments",
-                            run,
-                            a.max_calls,
-                            {
-                                "tournamentIds": t_ids,
-                                "bookmaker": book,
-                                "language": "en",
-                                "verbosity": 3,
-                            },
-                            odds_key(),
-                        )
-                        calls_made += 1
-                        boards.append(data)
-                        safe_book = book.replace("+", "_plus_")
-                        (snap_dir / f"batch{b_idx}_{safe_book}.json").write_text(
-                            json.dumps(data), encoding="utf-8"
-                        )
-                    except RuntimeError as exc:
-                        calls_made += 1
-                        failed_calls.append({"batch": batch_codes, "bookmaker": book, "error": str(exc)})
-                    # Enforce OddsPapi /v4/odds-by-tournaments >= 1.1s cooldown
-                    time.sleep(1.15)
-
-            quota_report = {
-                "scan_id": str(run),
-                "plan": info["plan"],
-                "account_used_before": info["used"],
-                "account_limit": info["limit"],
-                "billable_calls_used": calls_made,
-                "estimated_used_after": info["used"] + calls_made,
-                "roster": roster,
-                "batches": batches,
-                "snapshot_dir": str(snap_dir),
-                "failed_calls": failed_calls,
-            }
+            boards, quota_report = fetch_scan_boards(
+                conn, run, leagues, effective_cap, effective_provider, mode=a.mode, start=start, end=end
+            )
 
         with conn.transaction():
-            if a.dry_run:
+            if not publish:
                 conn.execute("SET TRANSACTION READ ONLY")
-            result = evaluate(conn, boards, leagues, start, end, publish=not a.dry_run, store_shadow=a.store_shadow)
+            result = evaluate(
+                conn,
+                boards,
+                leagues,
+                start,
+                end,
+                publish=publish,
+                data_provider=quota_report["data_provider"],
+                scan_mode=quota_report.get("effective_mode", a.mode),
+            )
+            if publish:
+                record_run(conn, "scanner", result["inserted_count"], versions=result["versions"])
+
+    if publish and not quota_report.get("quota_stopped") and result["fixtures_scanned"] == 0:
+        send_admin_alert("Scanner returned zero fixtures", "A live scan found no eligible fixtures in the requested window.")
 
     print(json.dumps({"quota": quota_report, "scan": result}, indent=2, ensure_ascii=True))
     return 0

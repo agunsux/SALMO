@@ -326,6 +326,33 @@ def _fit_league_dc_biv_params(
     return out
 
 
+def fit_live_league_params(code: str, history) -> Tuple[float, float]:
+    """Fit live correlation on completed matches with strictly pre-match Elo/goal means."""
+    from collections import defaultdict, deque
+
+    elo = defaultdict(lambda: 1500.0)
+    goals = deque(maxlen=400)
+    targets, home_rates, away_rates = [], [], []
+    for home, away, hg, ag, *_ in history:
+        if len(goals) >= 60:
+            mu = sum(goals) / len(goals)
+            share = min(0.75, max(0.25, 1 / (1 + 10 ** ((elo[away] - elo[home] - 65) / 700))))
+            targets.append((code, hg, ag))
+            home_rates.append(mu * share)
+            away_rates.append(mu * (1 - share))
+        expect = 1 / (1 + 10 ** ((elo[away] - elo[home] - 65) / 400))
+        change = 20 * ((1 if hg > ag else 0.5 if hg == ag else 0) - expect)
+        elo[home] += change
+        elo[away] -= change
+        goals.append(hg + ag)
+    if not targets:
+        return -0.05, 0.0  # quant model's sparse-history prior, not a fitted estimate
+    return _fit_league_dc_biv_params(
+        pd.DataFrame(targets, columns=["league_code", "home_goals", "away_goals"]),
+        np.asarray(home_rates), np.asarray(away_rates), fit_bivariate=True,
+    )[code]
+
+
 class MarketBaselineModel:
     """Model 0: De-vigged Unified Sharp Opening (`open`) or Closing (`close`) Market Baseline."""
 

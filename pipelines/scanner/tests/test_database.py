@@ -7,6 +7,7 @@ import pytest
 from pipelines.archive.db import get_connection
 from pipelines.scanner.providers import quota_available, reserve
 from pipelines.scanner.seal import digest, insert_pick
+from pipelines.scanner.admin_alert import record_run
 
 
 def test_quota_cap():
@@ -21,6 +22,8 @@ def test_live_rls_seal_immutability_and_quota():
     from psycopg import errors
 
     with get_connection(os.environ["SALMO_LEDGER_TEST_DB_URL"]) as conn, conn.transaction(force_rollback=True):
+        assert conn.execute("""SELECT count(*) FROM pg_constraint WHERE conrelid = 'public.pick_bookmaker_offers'::regclass
+            AND contype = 'u' AND pg_get_constraintdef(oid) = 'UNIQUE (pick_id, bookmaker_key)'""").fetchone()[0] == 1
         # Verify published HIGH_CONFIDENCE, Popular STANDARD_VALUE (3.2% EV!), and SHADOW picks
         test_cases = [
             ("I1", "HIGH_DISPARITY", "HIGH_CONFIDENCE", 4.0, True),
@@ -53,14 +56,36 @@ def test_live_rls_seal_immutability_and_quota():
                 strategy="M4_TOPDOWN_SHARP",
                 sharp="pinnacle",
                 published=pub,
+                status="ACTIVE" if pub else "SHADOW",
+                risk_tier="CORE",
+                ref_stake_u=1.0,
+                model_metadata={"mu": 2.5, "home_elo": 1500, "away_elo": 1500, "rho": -0.05, "lam_3": 0.02},
+                model_version="model-v1",
+                policy_version="policy-v1",
+                git_sha="a" * 40,
+                snapshot_hash="b" * 64,
             )
+            if code == "I1":
+                from pipelines.scanner.bookmaker_offers import rank_offers
+                best, shopping = rank_offers({"synthetic": [2.0], "betfair": [1.95], "outlier": [2.30]},
+                                             0, 0.52, 2.5, lambda _: datetime.now(timezone.utc).isoformat())
+                row.update(shopping, ev=best["ev_pct"])
             pid, seal = insert_pick(conn, row)
             last_pid = pid
-            payload = conn.execute(
-                "SELECT seal_payload FROM public.salmo_picks_ledger WHERE pick_id=%s", (pid,)
-            ).fetchone()[0]
+            payload, stake, metadata = conn.execute(
+                "SELECT seal_payload, ref_stake_u, model_metadata FROM public.salmo_picks_ledger WHERE pick_id=%s", (pid,)
+            ).fetchone()
             assert digest(payload) == seal
+            assert payload.split("|")[11:17] == ["model-v1", "policy-v1", "a" * 40, "b" * 64, "CORE", row["status"]]
+            assert payload.split("|")[17] == "1.00"
+            assert stake == 1 and metadata == row["model_metadata"]
             assert insert_pick(conn, row) is None  # unique (fixture_key, market) idempotency
+            if code == "I1":
+                stored = conn.execute("SELECT bookmaker_key, execution_band, is_best_price FROM public.pick_bookmaker_offers WHERE pick_id=%s ORDER BY net_odds DESC", (pid,)).fetchall()
+                assert stored == [("outlier", "OUTLIER_REJECTED", False), ("synthetic", "PLAYABLE", True), ("betfair", "MARGINAL", False)]
+                assert payload.endswith("|1.923|1.971|1|3")
+                with pytest.raises(errors.RaiseException), conn.transaction():
+                    conn.execute("UPDATE public.pick_bookmaker_offers SET bookmaker_label='changed' WHERE pick_id=%s", (pid,))
 
             with pytest.raises(errors.RaiseException), conn.transaction():
                 conn.execute("UPDATE public.salmo_picks_ledger SET best_odds=2.01 WHERE pick_id=%s", (pid,))
@@ -77,13 +102,27 @@ def test_live_rls_seal_immutability_and_quota():
                 conn.execute("SELECT 1 FROM public.salmo_picks_ledger WHERE pick_id=%s", (pid,)).fetchone()
             )
             assert visible is pub
+            assert conn.execute("SELECT count(*) FROM public.pick_bookmaker_offers WHERE pick_id=%s", (pid,)).fetchone()[0] == (3 if pub and code == "I1" else 0)
             with pytest.raises(errors.InsufficientPrivilege), conn.transaction():
                 conn.execute("UPDATE public.salmo_picks_ledger SET best_odds=2 WHERE pick_id=%s", (pid,))
             with pytest.raises(errors.InsufficientPrivilege), conn.transaction():
                 conn.execute("INSERT INTO public.salmo_picks_ledger DEFAULT VALUES")
             with pytest.raises(errors.InsufficientPrivilege), conn.transaction():
                 conn.execute("SELECT 1 FROM archive.matches_canonical LIMIT 1")
+            with pytest.raises(errors.InsufficientPrivilege), conn.transaction():
+                conn.execute("SELECT * FROM public.v_salmo_admin_ops")
             conn.execute("RESET ROLE")
+
+        record_run(conn, "scanner", 3, versions=row)
+        record_run(conn, "settlement", 0)
+        conn.execute("SET LOCAL ROLE service_role")
+        assert conn.execute(
+            "SELECT scanner_rows, settlement_rows, model_version, active_count, shadow_count FROM public.v_salmo_admin_ops"
+        ).fetchone() == (3, 0, "model-v1", 2, 1)
+        assert conn.execute("SELECT league_counts FROM public.v_salmo_admin_ops").fetchone()[0] == {
+            "I1": {"active": 1, "shadow": 1}, "E0": {"active": 1, "shadow": 0},
+        }
+        conn.execute("RESET ROLE")
 
         # Post-kickoff immutability + single-settlement transition test on temp clone using real production trigger
         conn.execute("CREATE TEMP TABLE settlement_verify (LIKE public.salmo_picks_ledger INCLUDING ALL)")

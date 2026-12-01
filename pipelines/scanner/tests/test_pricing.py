@@ -143,16 +143,18 @@ def test_stale_odds_filter_and_dynamic_line_selection():
     # - OU 2.5 at +3.2% EV rejected (< 4.0% strict floor)
     # - OU 2.25 at +4.5% EV promoted as HIGH_CONFIDENCE
     # - OU 2.75 at +18% EV rejected by FeedOutlierGuard (> 15%)
-    # - ML odds < 1.50 rejected
+    # - ML odds < 1.45 rejected
     # - BTTS quarantined as SHADOW
     boards = {
         ("OU", 2.5): {"pinnacle": [1.95, 1.95], "22bet": [2.01, 1.85]},       # ~3.08% EV -> filtered (<4%)
         ("OU", 2.25): {"pinnacle": [1.95, 1.95], "22bet": [2.10, 1.78]},      # ~6.2% split EV -> HIGH_CONFIDENCE
         ("OU", 2.75): {"pinnacle": [1.95, 1.95], "betano": [2.55, 1.55]},     # >15% EV -> FeedOutlierGuard
-        ("ML", None): {"pinnacle": [1.30, 5.50, 10.0], "22bet": [1.45, 5.0, 9.0]},  # odds < 1.50 -> rejected
+        ("ML", None): {"pinnacle": [1.30, 5.50, 10.0], "22bet": [1.44, 5.0, 9.0]},  # odds < 1.45 -> rejected
         ("BTTS", None): {"pinnacle": [1.90, 2.00], "betway": [2.05, 1.85]},   # BTTS -> SHADOW
     }
-    pockets, weights = read_policy()
+    _, weights = read_policy()
+    pockets = {("I1", market): {"status": "GO"} for market in ("ML", "AH", "OU25")}
+    pockets[("I1", "BTTS")] = {"status": "SHADOW"}
     metrics = Counter()
     grid = dixon_coles_matrix(1.35, 1.15)
     selected = {r["market"]: r for r in prices_for_fixture(boards, grid, "I1", "MID_SEASON", pockets, weights, metrics)}
@@ -199,7 +201,7 @@ def test_roster_resolution_and_zero_quota_clv():
     assert len(MARKETS) == 68 and MARKETS[10182] == ("OU", 4.25) and MARKETS[1066] == ("AH", -0.75)
 
 
-def test_correlated_side_bankroll_guardrail():
+def test_correlated_side_bankroll_guardrail(monkeypatch):
     assert correlated_side_group("ML", "HOME") == "SIDE_HOME"
     assert correlated_side_group("AH", "HOME") == "SIDE_HOME"
     assert correlated_side_group("ML", "AWAY") == "SIDE_AWAY"
@@ -207,7 +209,10 @@ def test_correlated_side_bankroll_guardrail():
     assert correlated_side_group("OU", "OVER") == "TOTAL"
     assert correlated_side_group("BTTS", "YES") == "BTTS"
 
-    pockets, weights = read_policy()
+    _, weights = read_policy()
+    pockets = {("I1", market): {"status": "GO"} for market in ("ML", "AH", "OU25")}
+    pockets[("I1", "BTTS")] = {"status": "SHADOW"}
+    monkeypatch.setattr("pipelines.scanner.run_7day_scan.read_policy", lambda source: (pockets, weights))
     grid = dixon_coles_matrix(1.45, 1.10)
     metrics = Counter()
 
@@ -318,7 +323,7 @@ def test_correlated_side_bankroll_guardrail():
 
     class _StubEvalConn:
         def execute(self, sql, params=None):
-            if "FROM public.salmo_picks_ledger" in sql:
+            if "WHERE fixture_key = ANY" in sql:
                 return [("oddspapi:fix-corr-1", "ML", "HOME")]
             return []
 

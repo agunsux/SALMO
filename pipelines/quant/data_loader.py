@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
+from datetime import date
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -18,6 +19,25 @@ from pipelines.archive.config import DEFAULT_CACHE_DIR, get_database_url
 from pipelines.archive.db import enforce_sslmode, get_connection
 
 logger = logging.getLogger(__name__)
+
+VAR_ERA_START = {
+    "D1": date(2017, 8, 1), "I1": date(2017, 8, 1),
+    "SP1": date(2018, 8, 1), "F1": date(2018, 8, 1), "E0": date(2019, 8, 1),
+}
+DEFAULT_VAR_ERA_START = date(2021, 7, 1)
+
+
+def var_era_start(league_code: str) -> date:
+    return VAR_ERA_START.get(league_code, DEFAULT_VAR_ERA_START)
+
+
+def flag_var_era(df: pd.DataFrame, var_era_only: bool) -> pd.DataFrame:
+    if df.empty:
+        return df.assign(var_era=pd.Series(index=df.index, dtype=bool))
+    dates = pd.to_datetime(df["match_date"], errors="coerce", utc=True).dt.normalize()
+    cutoffs = pd.to_datetime(df["league_code"].map(var_era_start), utc=True)
+    flagged = df.assign(var_era=dates >= cutoffs)
+    return flagged.loc[flagged["var_era"]].reset_index(drop=True) if var_era_only else flagged
 
 CANONICAL_QUANT_QUERY = """
 SELECT
@@ -186,15 +206,17 @@ def load_canonical_dataframe(
     *,
     cache_path: Optional[Path] = None,
     use_cache: bool = False,
+    var_era_only: bool = True,
 ) -> pd.DataFrame:
     """
     Load the complete canonical historical match archive from Supabase PostgreSQL
-    in strict chronological order. Converts all Decimal columns cleanly to float64.
+    in strict chronological order, excluding pre-VAR rows by default for both DB
+    and cached reads. The cache retains the full archive for explicit opt-outs.
     """
     if use_cache and cache_path and cache_path.is_file():
         df = pd.read_parquet(cache_path)
         logger.info("Loaded %d canonical matches from local cache %s", len(df), cache_path)
-        return df
+        return flag_var_era(df, var_era_only)
 
     import psycopg  # type: ignore
     from psycopg.rows import dict_row  # type: ignore
@@ -264,7 +286,7 @@ def load_canonical_dataframe(
             logger.debug("Skipping parquet cache write: %s", exc)
 
     logger.info("Loaded %d canonical matches from Supabase archive.", len(df))
-    return df
+    return flag_var_era(df, var_era_only)
 
 
 def persist_backtest_run(

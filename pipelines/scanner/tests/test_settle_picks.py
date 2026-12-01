@@ -61,11 +61,13 @@ class _FakeConn:
         archive_exact: Optional[dict] = None,
         archive_window: Optional[dict] = None,
         oddspapi_monthly_used: int = 50,
+        archive_close: Optional[dict] = None,
     ):
         self.pending_rows = pending_rows
         self.archive_exact = archive_exact or {}
         self.archive_window = archive_window or {}
         self.oddspapi_monthly_used = oddspapi_monthly_used
+        self.archive_close = archive_close or {}
         self.updates: List[Tuple[str, tuple]] = []
         self.quota_updates: List[tuple] = []
 
@@ -78,12 +80,14 @@ class _FakeConn:
         if "FROM public.salmo_picks_ledger" in norm:
             return _FakeCursor(self.pending_rows)
         if "SELECT home_goals, away_goals FROM archive.matches_canonical" in norm:
-            code, _ko, _ko2, home, _h2, away, _a2 = params
+            code, _, _, _, _, home, _, away, _ = params
             hit = self.archive_exact.get((code, home.lower(), away.lower()))
             return _FakeCursor([hit] if hit else [])
         if "SELECT home_team_name, away_team_name, home_goals, away_goals FROM archive.matches_canonical" in norm:
             code = params[0]
             return _FakeCursor(self.archive_window.get(code, []))
+        if "SELECT home_team_name, away_team_name, pin_close_h, pin_close_d, pin_close_a" in norm:
+            return _FakeCursor(self.archive_close.get(params[0], []))
         if "SELECT COALESCE(SUM(cost_units), 0) FROM public.api_quota_ledger" in norm:
             return _FakeCursor([(self.oddspapi_monthly_used,)])
         if "UPDATE public.api_quota_ledger SET reported_count=" in norm:
@@ -106,6 +110,7 @@ def _sample_pick(
     selection: str,
     odds: float = 2.0,
     provider_fid: str = "fix-1001",
+    data_provider: str = "oddspapi",
 ) -> tuple:
     return (
         pick_id,
@@ -118,6 +123,7 @@ def _sample_pick(
         line,
         selection,
         Decimal(str(odds)),
+        data_provider,
     )
 
 
@@ -139,9 +145,9 @@ def test_all_10_target_league_sport_keys_and_provider_guards():
         assert THE_ODDS_API_SCORES_RE.fullmatch(f"/sports/{sk}/scores/")
 
     assert "/scores" in ODDSPAPI_ALLOWED_ENDPOINTS
-    assert the_odds_api_quota_available(448, 0, 2) is True
-    assert the_odds_api_quota_available(449, 0, 2) is False
-    assert the_odds_api_quota_available(100, 449, 2) is False
+    assert the_odds_api_quota_available(458, 0, 2) is True
+    assert the_odds_api_quota_available(459, 0, 2) is False
+    assert the_odds_api_quota_available(100, 459, 2) is False
 
     # API-Football must be completely rejected by transport layer
     with pytest.raises(ValueError, match="not permitted"):
@@ -436,6 +442,32 @@ def test_tier3_oddspapi_fallback_rate_limit_and_quota_guard():
     assert capped_calls == []
 
 
+@pytest.mark.parametrize("archived_close", [True, False])
+def test_foreign_pick_settles_and_uses_archived_pinnacle_close(archived_close):
+    from pipelines.scanner.pricing import devig_market
+
+    now = datetime.now(timezone.utc)
+    kickoff = now - timedelta(hours=4)
+    pick = _sample_pick("pick", "T1", kickoff, "Fenerbahce", "Besiktas", "ML", None, "HOME",
+                        provider_fid="foreign-id", data_provider="the_odds_api")
+    prices = (1.9, 3.6, 4.3)
+    conn = _FakeConn([pick], archive_window={"T1": [("Fenerbahçe", "Beşiktaş", 2, 0)]},
+                     archive_close={"T1": [("Fenerbahçe", "Beşiktaş", *prices)]} if archived_close else {})
+
+    def no_requests(*_):
+        pytest.fail("Foreign fixture must not be sent to OddsPapi for scores or historical odds")
+
+    stats = settle_pending_picks(conn, now_utc=now, oddspapi_key="test", req_fn=no_requests, matcher=TeamMatcher())
+    assert stats["tier2_resolved"] == stats["settled"] == 1
+    _, update = conn.updates[0]
+    assert update[:4] == ("WIN", 2, 0, 1)
+    if archived_close:
+        fair = devig_market("ML", prices)[0]
+        assert update[4:6] == (fair, round((fair * 2 - 1) * 100, 4))
+    else:
+        assert update[4:6] == (None, None)
+
+
 def test_parse_oddspapi_score_variants_and_unfinished_rejection():
     ko = datetime(2026, 11, 29, 14, 0, tzinfo=timezone.utc)
     assert parse_oddspapi_score({"status": "LIVE", "homeScore": 1, "awayScore": 0}) is None
@@ -482,3 +514,72 @@ def test_parse_oddspapi_score_variants_and_unfinished_rejection():
         fixture_id="f12",
         kickoff=ko,
     ) == ("FT", 1, 1)
+
+
+@pytest.mark.parametrize("archived_close", [False, True])
+def test_tier1_settles_the_odds_api_pick_without_oddspapi_calls(archived_close):
+    from pipelines.scanner.pricing import devig_market
+
+    now = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
+    ko = now - timedelta(hours=5)
+    pick = _sample_pick(
+        "p-toa-t1",
+        "E0",
+        ko,
+        "Arsenal",
+        "Chelsea",
+        "ML",
+        None,
+        "HOME",
+        odds=2.10,
+        provider_fid="toa-evt-99",
+        data_provider="the_odds_api",
+    )
+    prices = (1.95, 3.60, 4.20)
+    conn = _FakeConn(
+        pending_rows=[pick],
+        archive_close={"E0": [("Arsenal", "Chelsea", *prices)]} if archived_close else {},
+    )
+    api_calls: List[Tuple[str, str]] = []
+
+    def fake_req(c, provider, endpoint, run, cap, params, key):
+        api_calls.append((provider, endpoint))
+        if provider == "the_odds_api" and endpoint == "/sports/soccer_epl/scores/":
+            return (
+                [
+                    {
+                        "id": "toa-evt-99",
+                        "commence_time": ko.isoformat().replace("+00:00", "Z"),
+                        "completed": True,
+                        "home_team": "Arsenal",
+                        "away_team": "Chelsea",
+                        "scores": [
+                            {"name": "Arsenal", "score": "2"},
+                            {"name": "Chelsea", "score": "0"},
+                        ],
+                    }
+                ],
+                "ledger-t1",
+            )
+        raise AssertionError(f"Unexpected API call for the_odds_api pick: {provider} {endpoint}")
+
+    stats = settle_pending_picks(
+        conn,
+        odds_api_key="test-odds-key",
+        oddspapi_key="test-op-key",
+        req_fn=fake_req,
+        sleep_fn=lambda _: None,
+        now_utc=now,
+        matcher=TeamMatcher(),
+    )
+
+    assert api_calls == [("the_odds_api", "/sports/soccer_epl/scores/")]
+    assert stats["tier1_resolved"] == 1
+    assert stats["settled"] == 1
+    _, update = conn.updates[0]
+    assert update[:4] == ("WIN", 2, 0, Decimal("1.10"))
+    if archived_close:
+        fair = devig_market("ML", prices)[0]
+        assert update[4:6] == (fair, round((fair * 2.10 - 1) * 100, 4))
+    else:
+        assert update[4:6] == (None, None)
