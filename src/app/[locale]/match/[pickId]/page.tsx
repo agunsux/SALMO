@@ -1,0 +1,151 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { getDictionary, normalizeLocale } from '@/i18n/locales';
+import { getPublishedPickByParam } from '@/lib/ledger/ledgerQueries';
+import { buildMatchSlug } from '@/lib/ledger/matchSlug';
+import { findLeagueBySlugOrCode } from '@/lib/leagues/leagueCatalog';
+import {
+  buildBreadcrumbJsonLd,
+  buildLocalizedMetadata,
+  buildSportsEventJsonLd,
+  SITE_ORIGIN,
+} from '@/lib/seo/metadata';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { MatchProofClient } from '@/components/editorial/MatchProofClient';
+import { LeadCaptureCard } from '@/components/editorial/LeadCaptureCard';
+
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; pickId: string }>;
+}): Promise<Metadata> {
+  const { locale: rawLocale, pickId } = await params;
+  const locale = normalizeLocale(rawLocale);
+  const pick = await getPublishedPickByParam(pickId);
+  if (!pick) {
+    return buildLocalizedMetadata({
+      locale,
+      pathSuffix: '/ledger',
+      title: 'Match Proof Not Found — SALMO',
+      description: 'Cryptographically sealed football market efficiency ledger.',
+    });
+  }
+  const canonicalSlug = buildMatchSlug(pick);
+  const lineStr = pick.line == null ? '' : ` ${Number(pick.line)}`;
+  const title = `${pick.home_team} vs ${pick.away_team} (${pick.market} ${pick.selection}${lineStr}) — SHA-256 Proof · SALMO`;
+  const description = `Pre-kickoff SHA-256 sealed ${pick.league_name} efficiency proof: Sharp Fair ${Number(
+    pick.sharp_fair_odds
+  ).toFixed(2)} vs ${pick.best_bookmaker} ${Number(pick.best_odds).toFixed(2)} (+${Number(
+    pick.ev_pct
+  ).toFixed(2)}% EV, 1.00 U flat stake).`;
+
+  return buildLocalizedMetadata({
+    locale,
+    pathSuffix: `/match/${canonicalSlug}`,
+    title,
+    description,
+  });
+}
+
+export default async function LocalizedMatchProofPage({
+  params,
+}: {
+  params: Promise<{ locale: string; pickId: string }>;
+}) {
+  const { locale: rawLocale, pickId } = await params;
+  const locale = normalizeLocale(rawLocale);
+  const dict = getDictionary(locale);
+  const pick = await getPublishedPickByParam(pickId);
+
+  if (!pick) {
+    notFound();
+  }
+
+  const canonicalSlug = buildMatchSlug(pick);
+  const leagueMeta = findLeagueBySlugOrCode(pick.league_code);
+  const kickoffFormatted = new Intl.DateTimeFormat('en-GB', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(pick.kickoff_utc));
+
+  const breadcrumbs = buildBreadcrumbJsonLd([
+    { name: 'SALMO', url: `${SITE_ORIGIN}/${locale}` },
+    { name: dict.nav.ledger, url: `${SITE_ORIGIN}/${locale}/ledger` },
+    ...(leagueMeta
+      ? [{ name: leagueMeta.name, url: `${SITE_ORIGIN}/${locale}/leagues/${leagueMeta.slug}` }]
+      : []),
+    { name: `${pick.home_team} vs ${pick.away_team}`, url: `${SITE_ORIGIN}/${locale}/match/${canonicalSlug}` },
+  ]);
+
+  const sportsEvent = buildSportsEventJsonLd({
+    locale,
+    slug: canonicalSlug,
+    homeTeam: pick.home_team,
+    awayTeam: pick.away_team,
+    leagueName: pick.league_name,
+    kickoffUtc: pick.kickoff_utc,
+    settled: pick.settlement_status !== 'PENDING',
+  });
+
+  return (
+    <div className="space-y-8">
+      <JsonLd data={breadcrumbs} />
+      <JsonLd data={sportsEvent} />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href={`/${locale}/ledger`}
+          className="inline-flex items-center gap-1.5 font-quant text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-terracotta)]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          {dict.matchPage.backToLedger}
+        </Link>
+
+        {leagueMeta && (
+          <Link
+            href={`/${locale}/leagues/${leagueMeta.slug}`}
+            className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1 font-quant text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta)]"
+          >
+            {dict.matchPage.backToLeague}: {leagueMeta.name} ({leagueMeta.code}) →
+          </Link>
+        )}
+      </div>
+
+      <header className="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="font-quant text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-terracotta)]">
+            {dict.matchPage.eyebrow} · {pick.league_code} · {pick.league_name}
+          </p>
+          <h1 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            {pick.home_team} <span className="font-normal text-[var(--text-tertiary)]">vs</span>{' '}
+            {pick.away_team}
+          </h1>
+          <p className="font-quant mt-2 text-xs text-[var(--text-secondary)]">
+            Kickoff: {kickoffFormatted} UTC · {pick.regime.replaceAll('_', ' ')} · Tier:{' '}
+            {pick.confidence_tier.replaceAll('_', ' ')}
+          </p>
+        </div>
+
+        <div className="inline-flex items-center gap-2 self-start rounded-full border border-[var(--semantic-edge)]/25 bg-[var(--semantic-edge-soft)] px-3.5 py-1.5 font-quant text-xs font-semibold text-[var(--semantic-edge)] md:self-auto">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          {pick.settlement_status} · {pick.seal_hash.slice(0, 12)}
+        </div>
+      </header>
+
+      <MatchProofClient pick={pick} dict={dict} />
+
+      <LeadCaptureCard
+        locale={locale}
+        dict={dict}
+        sourcePath={`/${locale}/match/${canonicalSlug}`}
+        intent="weekly_digest"
+        compact
+      />
+    </div>
+  );
+}

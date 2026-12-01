@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { unstable_cache } from 'next/cache';
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildMatchSlug, parseMatchParam } from './matchSlug';
 
 export type BookmakerOffer = {
   bookmaker_key: string;
@@ -250,6 +251,75 @@ export const forwardTrackRecords = unstable_cache(async () => {
   if (error) throw new Error('Forward track records unavailable');
   return Object.fromEntries((data ?? []).map(row => [row.league_code, row.total_settled_bets - row.voids]));
 }, ['salmo-forward-track-record-v1'], { revalidate: 30 });
+
+const PICK_WITH_OFFERS_SELECT =
+  '*,offers:pick_bookmaker_offers(bookmaker_key,bookmaker_label,bookmaker_role,decimal_odds,net_odds,ev_pct,execution_band,is_best_price,quoted_at)';
+
+/** Resolve a published pick by full UUID or `<home>-vs-<away>-<8hex>` SEO slug (0 external API calls). */
+export async function getPublishedPickByParam(rawParam: string): Promise<LedgerPick | null> {
+  const parsed = parseMatchParam(rawParam);
+  if (!parsed) return null;
+  try {
+    const db = publicDb();
+    if (parsed.kind === 'uuid') {
+      const q = await db
+        .from('salmo_picks_ledger')
+        .select(PICK_WITH_OFFERS_SELECT)
+        .eq('is_published', true)
+        .or(ACTIVE_COHORT_FILTER)
+        .eq('pick_id', parsed.uuid)
+        .order('net_odds', { referencedTable: 'offers', ascending: false })
+        .maybeSingle();
+      if (q.error || !q.data) return null;
+      return q.data as LedgerPick;
+    }
+
+    const rangeStart = `${parsed.prefix}-0000-0000-0000-000000000000`;
+    const rangeEnd = `${parsed.prefix}-ffff-ffff-ffff-ffffffffffff`;
+    const q = await db
+      .from('salmo_picks_ledger')
+      .select(PICK_WITH_OFFERS_SELECT)
+      .eq('is_published', true)
+      .or(ACTIVE_COHORT_FILTER)
+      .gte('pick_id', rangeStart)
+      .lte('pick_id', rangeEnd)
+      .order('sealed_at', { ascending: false })
+      .order('net_odds', { referencedTable: 'offers', ascending: false })
+      .limit(1);
+    if (q.error || !q.data || !q.data.length) return null;
+    return q.data[0] as LedgerPick;
+  } catch {
+    return null;
+  }
+}
+
+/** Latest published SHA-256 sealed picks for `/api/public/proof` and match sitemaps. */
+export async function latestSealedPicks(limit = 10): Promise<LedgerPick[]> {
+  try {
+    const q = await publicDb()
+      .from('salmo_picks_ledger')
+      .select('*')
+      .eq('is_published', true)
+      .or(ACTIVE_COHORT_FILTER)
+      .order('sealed_at', { ascending: false })
+      .limit(Math.max(1, Math.min(limit, 200)));
+    if (q.error) return [];
+    return (q.data ?? []) as LedgerPick[];
+  } catch {
+    return [];
+  }
+}
+
+export async function listPublishedPickSlugs(
+  limit = 200
+): Promise<Array<{ pick_id: string; slug: string; lastModified: Date }>> {
+  const rows = await latestSealedPicks(limit);
+  return rows.map((p) => ({
+    pick_id: p.pick_id,
+    slug: buildMatchSlug(p),
+    lastModified: new Date(p.settled_at || p.sealed_at || p.kickoff_utc),
+  }));
+}
 
 /**
  * Loads the verified 2023-2026 Walk-Forward Audit artifact for the secondary benchmark tab on /ledger.

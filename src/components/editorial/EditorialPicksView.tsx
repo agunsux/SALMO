@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpDown, Flame, Lock, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
+import { buildMatchSlug } from '@/lib/ledger/matchSlug';
 import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
 import { formatOdds } from '@/lib/odds/formatOdds';
 import { useEditorial } from './EditorialContext';
@@ -215,11 +216,20 @@ export function EditorialPicksView({
                         </span>
                       )}
                     </div>
-                    <p className="font-display mt-1 text-sm font-bold text-[var(--text-primary)]">
-                      {p.home_team}{' '}
-                      <span className="font-normal text-[var(--text-tertiary)]">vs</span>{' '}
-                      {p.away_team}
-                    </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+                        {p.home_team}{' '}
+                        <span className="font-normal text-[var(--text-tertiary)]">vs</span>{' '}
+                        {p.away_team}
+                      </p>
+                      <Link
+                        href={`/${locale}/match/${buildMatchSlug(p)}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="font-quant text-[10px] font-semibold text-[var(--accent-terracotta)] hover:underline"
+                      >
+                        {dict.matchPage.viewProofLink}
+                      </Link>
+                    </div>
                   </div>
 
                   {/* Market & Line */}

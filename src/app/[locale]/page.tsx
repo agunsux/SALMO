@@ -14,6 +14,7 @@ import {
 } from '@/lib/seo/metadata';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { EditorialPicksView } from '@/components/editorial/EditorialPicksView';
+import { LeadCaptureCard } from '@/components/editorial/LeadCaptureCard';
 import { PricingSection } from '@/components/editorial/PricingSection';
 import { EditorialFaqSection } from '@/components/editorial/EditorialFaqSection';
 
@@ -215,6 +216,9 @@ export default async function LocalizedHomePage({
 
         <EditorialPicksView locale={locale} dict={dict} picks={upcomingPicks} previewMode />
       </section>
+
+      {/* 2b. Zero-Friction Weekly Audited Proof & Early Free Picks Lead Capture */}
+      <LeadCaptureCard locale={locale} dict={dict} sourcePath={`/${locale}`} intent="weekly_digest" />
 
       {/* 3. Architectural 3-Column Bento — Why Salmo */}
       <section className="space-y-6">

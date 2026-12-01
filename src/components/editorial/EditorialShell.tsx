@@ -221,7 +221,12 @@ export function EditorialShell({
                 </li>
                 <li>
                   <Link href={`/${locale}/tools`} className="hover:text-[var(--accent-terracotta)]">
-                    {dict.nav.tools}
+                    {dict.nav.toolsFooter}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={`/${locale}/guides`} className="hover:text-[var(--accent-terracotta)]">
+                    {dict.nav.guides}
                   </Link>
                 </li>
                 <li>

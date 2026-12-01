@@ -9,9 +9,12 @@ import type {
   LedgerPick,
   WalkForwardAuditPreview,
 } from '@/lib/ledger/ledgerQueries';
+import { buildMatchSlug } from '@/lib/ledger/matchSlug';
 import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
 import { formatOdds } from '@/lib/odds/formatOdds';
 import { useEditorial } from './EditorialContext';
+import { ForwardTrackRecord } from './ForwardTrackRecord';
+import { LeadCaptureCard } from './LeadCaptureCard';
 import { PickSealDrawer } from './PickSealDrawer';
 
 function fmtMarket(m: string | null): string {
@@ -286,6 +289,9 @@ export function EditorialLedgerView({
             )}
           </section>
 
+          {/* Inline Weekly Audited Ledger Proof Lead Capture */}
+          <LeadCaptureCard locale={locale} dict={dict} sourcePath={`/${locale}/ledger`} intent="weekly_digest" compact />
+
           {/* Market & League Breakdown */}
           <div className="grid gap-4 lg:grid-cols-2">
             <div className="bento-card overflow-x-auto p-5">
@@ -340,7 +346,9 @@ export function EditorialLedgerView({
                   <tbody className="divide-y divide-[var(--border-hairline)]">
                     {byLeague.map((l) => (
                       <tr key={l.league_code ?? 'l'}>
-                        <td className="py-2.5 font-semibold text-[var(--accent-terracotta)]">{l.league_code}</td>
+                        <td className="py-2.5 font-semibold text-[var(--accent-terracotta)]">
+                          {l.league_code} <ForwardTrackRecord locale={locale} settled={l.total_settled_bets - l.voids} />
+                        </td>
                         <td className="py-2.5 text-right">{l.total_settled_bets}</td>
                         <td className="py-2.5 text-right">{l.pending_bets}</td>
                         <td className="py-2.5 text-right">{fmtSigned(l.net_profit_units, 2)}</td>
@@ -385,9 +393,13 @@ export function EditorialLedgerView({
                       <span className="font-quant text-[10px] text-[var(--accent-terracotta)]">
                         {p.league_code}
                       </span>{' '}
-                      <span className="font-medium text-[var(--text-primary)]">
+                      <Link
+                        href={`/${locale}/match/${buildMatchSlug(p)}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-terracotta)] hover:underline"
+                      >
                         {p.home_team} vs {p.away_team}
-                      </span>
+                      </Link>
                     </td>
                     <td className="py-3 font-quant text-[var(--text-secondary)]">
                       {fmtMarket(p.market)} {p.selection} {p.line == null ? '' : Number(p.line)}

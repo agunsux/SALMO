@@ -3,9 +3,12 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Check, CreditCard, Globe2, ShieldCheck, Sparkles } from 'lucide-react';
+import { MONETIZATION_ENABLED } from '@/config/entitlements';
 import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
 import { SELECTABLE_PPP_COUNTRIES, type PlanId } from '@/lib/pricing/pppEngine';
+import type { SubscriberIntent } from '@/lib/gtm/subscribeValidation';
 import { useEditorial } from './EditorialContext';
+import { PppEarlyAccessModal } from './LeadCaptureCard';
 
 export function PricingSection({
   locale,
@@ -20,8 +23,28 @@ export function PricingSection({
   const [annual, setAnnual] = useState(false);
   const [checkoutFeedback, setCheckoutFeedback] = useState<string | null>(null);
   const [loadingPlan, setLoadingPlan] = useState<PlanId | null>(null);
+  const [earlyAccessModal, setEarlyAccessModal] = useState<{
+    planLabel: string;
+    priceDisplay: string;
+    intent: SubscriberIntent;
+  } | null>(null);
 
   async function handleCheckout(plan: PlanId) {
+    if (!MONETIZATION_ENABLED) {
+      const isQuant = plan === 'quant_pro';
+      const priceDisplay = isQuant
+        ? pricing.quantProLocalDisplay
+        : plan === 'pro_pass_annual'
+        ? `${pricing.proPassAnnualMonthlyDisplay} (${pricing.proPassAnnualTotalDisplay})`
+        : pricing.proPassLocalDisplay;
+      setEarlyAccessModal({
+        planLabel: isQuant ? dict.pricing.quantName : dict.pricing.proName,
+        priceDisplay,
+        intent: isQuant ? 'api_waitlist' : 'pro_early_access',
+      });
+      return;
+    }
+
     setLoadingPlan(plan);
     setCheckoutFeedback(null);
     try {
@@ -330,6 +353,19 @@ export function PricingSection({
           </table>
         </div>
       )}
+
+      <PppEarlyAccessModal
+        open={earlyAccessModal !== null}
+        onClose={() => setEarlyAccessModal(null)}
+        locale={locale}
+        dict={dict}
+        planLabel={earlyAccessModal?.planLabel ?? dict.pricing.proName}
+        lockedPriceDisplay={earlyAccessModal?.priceDisplay ?? pricing.proPassLocalDisplay}
+        countryName={pricing.countryName}
+        pppTier={pricing.tier}
+        intent={earlyAccessModal?.intent ?? 'pro_early_access'}
+        sourcePath={`/${locale}/pricing`}
+      />
     </section>
   );
 }

@@ -1,7 +1,9 @@
 import { MetadataRoute } from 'next';
 import { BLOG_POSTS, isBlogPostPublished, getBlogPostPublishTimestamp } from '@/data/blogPosts';
 import { APP_LOCALES } from '@/i18n/locales';
+import { QUANT_GUIDES } from '@/lib/guides/quantGuides';
 import { ACTIVE_10_LEAGUES } from '@/lib/leagues/leagueCatalog';
+import { listPublishedPickSlugs } from '@/lib/ledger/ledgerQueries';
 import { buildHreflangMap, SITE_ORIGIN } from '@/lib/seo/metadata';
 
 export const revalidate = 3600;
@@ -16,13 +18,14 @@ const CORE_LOCALIZED_PATHS: ReadonlyArray<{
   { suffix: '/ledger', changeFrequency: 'hourly', priority: 0.95 },
   { suffix: '/pricing', changeFrequency: 'weekly', priority: 0.85 },
   { suffix: '/tools', changeFrequency: 'weekly', priority: 0.85 },
+  { suffix: '/guides', changeFrequency: 'weekly', priority: 0.85 },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
 
-  // 1. All 10 locales × 5 core editorial routes (50 URLs with full hreflang + x-default)
+  // 1. Localized editorial routes (full hreflang + x-default)
   for (const route of CORE_LOCALIZED_PATHS) {
     const cleanSuffix = route.suffix === '/' ? '' : route.suffix;
     const languages = buildHreflangMap(route.suffix);
@@ -37,7 +40,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // 2. All 10 locales × 10 active European league hubs (100 URLs with full hreflang + x-default)
+  // 2. Evergreen quantitative guides across all 10 locales (30 URLs with hreflang)
+  for (const guide of QUANT_GUIDES) {
+    const suffix = `/guides/${guide.slug}`;
+    const languages = buildHreflangMap(suffix);
+    const modified = new Date(guide.dateModified);
+    for (const locale of APP_LOCALES) {
+      entries.push({
+        url: `${SITE_ORIGIN}/${locale}${suffix}`,
+        lastModified: modified,
+        changeFrequency: 'monthly',
+        priority: 0.85,
+        alternates: { languages },
+      });
+    }
+  }
+
+  // 3. All 10 locales × 10 active European league hubs (100 URLs with full hreflang + x-default)
   for (const league of ACTIVE_10_LEAGUES) {
     const suffix = `/leagues/${league.slug}`;
     const languages = buildHreflangMap(suffix);
@@ -52,7 +71,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // 3. Canonical legacy SEO routes (research, faq, daily-picks & published blog routes)
+  // 4. Programmatic match proof pages from Supabase (graceful fallback if DB unreachable at build time)
+  try {
+    const matchSlugs = await listPublishedPickSlugs(200);
+    for (const item of matchSlugs) {
+      const suffix = `/match/${item.slug}`;
+      const languages = buildHreflangMap(suffix);
+      entries.push({
+        url: `${SITE_ORIGIN}/en${suffix}`,
+        lastModified: item.lastModified,
+        changeFrequency: 'daily',
+        priority: 0.8,
+        alternates: { languages },
+      });
+      entries.push({
+        url: `${SITE_ORIGIN}/id${suffix}`,
+        lastModified: item.lastModified,
+        changeFrequency: 'daily',
+        priority: 0.78,
+        alternates: { languages },
+      });
+    }
+  } catch {
+    // Graceful fallback when Supabase is unreachable during offline/CI build
+  }
+
+  // 5. Canonical legacy SEO routes (research, faq, daily-picks & published blog routes)
   entries.push(
     {
       url: `${SITE_ORIGIN}/daily-picks`,

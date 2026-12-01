@@ -148,3 +148,133 @@ export function buildFaqJsonLd(dict: EditorialDictionary) {
     })),
   };
 }
+
+export function buildToolsWebAppJsonLd(locale: AppLocale, dict: EditorialDictionary) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: dict.tools.title,
+    description: dict.tools.subtitle,
+    url: `${SITE_ORIGIN}/${locale}/tools`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    inLanguage: LOCALE_META[locale].hreflang,
+    isAccessibleForFree: true,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'SALMO',
+      url: SITE_ORIGIN,
+    },
+  };
+}
+
+export function buildCompareArticleJsonLd({
+  locale,
+  pathSuffix,
+  headline,
+  description,
+  dateModified = '2026-11-30',
+}: {
+  locale: AppLocale;
+  pathSuffix: string;
+  headline: string;
+  description: string;
+  dateModified?: string;
+}) {
+  const cleanSuffix = pathSuffix.startsWith('/') ? pathSuffix : `/${pathSuffix}`;
+  const url = `${SITE_ORIGIN}/${locale}${cleanSuffix}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline,
+    description,
+    datePublished: '2026-11-30',
+    dateModified,
+    inLanguage: LOCALE_META[locale].hreflang,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': url,
+    },
+    author: {
+      '@type': 'Organization',
+      name: 'SALMO',
+      url: SITE_ORIGIN,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'SALMO',
+      url: SITE_ORIGIN,
+    },
+  };
+}
+
+export function buildCompareFaqJsonLd(
+  items: ReadonlyArray<{ question: string; answer: string }>
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: answer,
+      },
+    })),
+  };
+}
+
+export function buildBreadcrumbJsonLd(
+  items: ReadonlyArray<{ name: string; url: string }>
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
+
+export function buildSportsEventJsonLd({
+  locale,
+  slug,
+  homeTeam,
+  awayTeam,
+  leagueName,
+  kickoffUtc,
+  settled,
+}: {
+  locale: AppLocale;
+  slug: string;
+  homeTeam: string;
+  awayTeam: string;
+  leagueName: string;
+  kickoffUtc: string;
+  settled: boolean;
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SportsEvent',
+    name: `${homeTeam} vs ${awayTeam}`,
+    description: `Cryptographically sealed pre-kickoff market efficiency proof for ${homeTeam} vs ${awayTeam} (${leagueName}).`,
+    startDate: kickoffUtc,
+    eventStatus: settled
+      ? 'https://schema.org/EventCompleted'
+      : 'https://schema.org/EventScheduled',
+    sport: 'Soccer',
+    url: `${SITE_ORIGIN}/${locale}/match/${slug}`,
+    homeTeam: { '@type': 'SportsTeam', name: homeTeam },
+    awayTeam: { '@type': 'SportsTeam', name: awayTeam },
+    organizer: { '@type': 'SportsOrganization', name: leagueName },
+  };
+}
