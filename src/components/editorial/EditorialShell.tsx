@@ -2,12 +2,31 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { Globe, Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  BookOpen,
+  Calculator,
+  Compass,
+  FileWarning,
+  Flame,
+  Globe,
+  HelpCircle,
+  Home,
+  Menu,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ShieldCheck,
+  Sun,
+  Tag,
+  X,
+} from 'lucide-react';
 import { APP_LOCALES, LOCALE_META, type AppLocale, type EditorialDictionary } from '@/i18n/locales';
 import { ODDS_FORMATS, type OddsFormat } from '@/lib/odds/formatOdds';
 import { ACTIVE_10_LEAGUES } from '@/lib/leagues/leagueCatalog';
 import { useEditorial } from './EditorialContext';
+
+const SIDEBAR_STORAGE_KEY = 'salmo_sidebar_collapsed';
 
 export function EditorialShell({
   locale,
@@ -22,15 +41,96 @@ export function EditorialShell({
   const router = useRouter();
   const { theme, toggleTheme, oddsFormat, setOddsFormat } = useEditorial();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
-  const navItems = [
-    { href: `/${locale}`, label: dict.nav.home, exact: true },
-    { href: `/${locale}/picks`, label: dict.nav.picks, exact: false },
-    { href: `/${locale}/ledger`, label: dict.nav.ledger, exact: false },
-    { href: `/${locale}/leagues/serie-a`, label: dict.nav.leagues, matchPrefix: `/${locale}/leagues` },
-    { href: `/${locale}/tools`, label: dict.nav.tools, exact: false },
-    { href: `/${locale}/pricing`, label: dict.nav.pricing, exact: false },
+  useEffect(() => {
+    try {
+      setCollapsed(localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1');
+    } catch {
+      // Ignore storage access errors in restricted WebViews
+    }
+  }, []);
+
+  function toggleCollapsed() {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? '1' : '0');
+      } catch {
+        // Ignore
+      }
+      return next;
+    });
+  }
+
+  // Strictly 6 primary destinations in the calm desktop Left Sidebar
+  const primaryNav = [
+    { href: `/${locale}`, label: dict.nav.overview, icon: Home, exact: true, prefixes: [] as string[] },
+    { href: `/${locale}/picks`, label: dict.nav.picks, icon: Flame, exact: false, prefixes: [`/${locale}/picks`] },
+    {
+      href: `/${locale}/ledger`,
+      label: dict.nav.ledger,
+      icon: ShieldCheck,
+      exact: false,
+      prefixes: [`/${locale}/ledger`, `/${locale}/match`],
+    },
+    {
+      href: `/${locale}/blog`,
+      label: dict.nav.blog,
+      icon: BookOpen,
+      exact: false,
+      prefixes: [`/${locale}/blog`, `/${locale}/guides`],
+    },
+    {
+      href: `/${locale}/glossary`,
+      label: dict.nav.glossary,
+      icon: HelpCircle,
+      exact: false,
+      prefixes: [`/${locale}/glossary`],
+    },
+    {
+      href: `/${locale}/tools`,
+      label: dict.nav.tools,
+      icon: Calculator,
+      exact: false,
+      prefixes: [`/${locale}/tools`],
+    },
   ];
+
+  // Native-feeling 5-tab mobile bottom bar (< lg)
+  const mobileTabs = [
+    { href: `/${locale}`, label: dict.nav.home, icon: Home, exact: true, prefixes: [] as string[] },
+    { href: `/${locale}/picks`, label: dict.nav.picks, icon: Flame, exact: false, prefixes: [`/${locale}/picks`] },
+    {
+      href: `/${locale}/ledger`,
+      label: dict.nav.ledger,
+      icon: ShieldCheck,
+      exact: false,
+      prefixes: [`/${locale}/ledger`, `/${locale}/match`],
+    },
+    {
+      href: `/${locale}/blog`,
+      label: 'Blog',
+      icon: BookOpen,
+      exact: false,
+      prefixes: [`/${locale}/blog`, `/${locale}/guides`],
+    },
+    {
+      href: `/${locale}/glossary`,
+      label: dict.nav.glossary,
+      icon: HelpCircle,
+      exact: false,
+      prefixes: [`/${locale}/glossary`],
+    },
+  ];
+
+  function isRouteActive(item: { href: string; exact: boolean; prefixes: string[] }): boolean {
+    if (item.exact) return pathname === item.href;
+    if (item.prefixes.length) {
+      return item.prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+    }
+    return pathname.startsWith(item.href);
+  }
 
   function switchLocale(nextLocale: AppLocale) {
     const segments = pathname.split('/').filter(Boolean);
@@ -48,220 +148,418 @@ export function EditorialShell({
   }
 
   return (
-    <div className="salmo-editorial-root flex min-h-screen flex-col">
-      {/* Architectural Sticky Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/92 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-5 xl:gap-7">
-            <Link href={`/${locale}`} className="group flex shrink-0 items-center gap-2 whitespace-nowrap">
-              <span className="font-display text-xl font-extrabold tracking-tight text-[var(--text-primary)]">
-                SALMO
-              </span>
-              <span className="h-2 w-2 rounded-full bg-[var(--accent-terracotta)] transition-transform group-hover:scale-125" />
+    <div className="salmo-editorial-root flex min-h-screen">
+      {/* Desktop Slim Left Navigation Rail (lg+) */}
+      <aside
+        aria-label="Primary sidebar navigation"
+        className={`sticky top-0 hidden h-screen shrink-0 flex-col justify-between border-r border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 backdrop-blur-md transition-[width] duration-200 lg:flex ${
+          collapsed ? 'w-[72px]' : 'w-56'
+        }`}
+      >
+        <div className="flex flex-col">
+          {/* Brand Header */}
+          <div
+            className={`flex h-16 items-center border-b border-[var(--border-hairline)] ${
+              collapsed ? 'justify-center px-2' : 'justify-between px-5'
+            }`}
+          >
+            <Link href={`/${locale}`} className="group flex items-center gap-2">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--accent-terracotta)] transition-transform group-hover:scale-125" />
+              {!collapsed && (
+                <span className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)]">
+                  SALMO
+                </span>
+              )}
             </Link>
+            {!collapsed && (
+              <button
+                type="button"
+                onClick={toggleCollapsed}
+                aria-label={dict.nav.collapseRail}
+                title={dict.nav.collapseRail}
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--text-tertiary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+              >
+                <PanelLeftClose className="h-4 w-4" />
+              </button>
+            )}
+          </div>
 
-            <nav className="hidden items-center gap-0.5 lg:flex xl:gap-1" aria-label="Primary navigation">
-              {navItems.map((item) => {
-                const isActive = item.exact
-                  ? pathname === item.href
-                  : pathname.startsWith(item.matchPrefix ?? item.href);
+          {collapsed && (
+            <div className="flex justify-center pt-3">
+              <button
+                type="button"
+                onClick={toggleCollapsed}
+                aria-label={dict.nav.expandRail}
+                title={dict.nav.expandRail}
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-tertiary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+              >
+                <PanelLeftOpen className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+
+          {/* 6 Calm Primary Destinations */}
+          <nav className={`mt-5 flex flex-col gap-1.5 ${collapsed ? 'px-2.5' : 'px-3.5'}`}>
+            {primaryNav.map((item) => {
+              const Icon = item.icon;
+              const active = isRouteActive(item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  title={collapsed ? item.label : undefined}
+                  className={`group flex min-h-[42px] items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors ${
+                    collapsed ? 'justify-center px-0' : ''
+                  } ${
+                    active
+                      ? 'bg-[var(--accent-terracotta-soft)] text-[var(--accent-terracotta)] font-semibold'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Icon className="h-[18px] w-[18px] shrink-0" />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Subtle Bottom Rail Utility Links */}
+        <div className={`border-t border-[var(--border-hairline)] py-4 ${collapsed ? 'px-2.5' : 'px-3.5'}`}>
+          <div className="flex flex-col gap-1">
+            <Link
+              href={`/${locale}/pricing`}
+              title={collapsed ? dict.nav.pricing : undefined}
+              className={`flex min-h-[38px] items-center gap-3 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
+                collapsed ? 'justify-center px-0' : ''
+              } ${
+                pathname.startsWith(`/${locale}/pricing`)
+                  ? 'bg-[var(--accent-terracotta-soft)] text-[var(--accent-terracotta)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Tag className="h-4 w-4 shrink-0" />
+              {!collapsed && <span className="truncate">{dict.nav.pricing}</span>}
+            </Link>
+            <Link
+              href={`/${locale}/disclaimer`}
+              title={collapsed ? dict.nav.disclaimer : undefined}
+              className={`flex min-h-[38px] items-center gap-3 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
+                collapsed ? 'justify-center px-0' : ''
+              } ${
+                pathname.startsWith(`/${locale}/disclaimer`)
+                  ? 'bg-[var(--accent-terracotta-soft)] text-[var(--accent-terracotta)]'
+                  : 'text-[var(--text-tertiary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <FileWarning className="h-4 w-4 shrink-0" />
+              {!collapsed && <span className="truncate">{dict.nav.disclaimer}</span>}
+            </Link>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Column: Minimal Top Utility Bar + Airy Canvas + Footer */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/90 backdrop-blur-md">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+            {/* Left: Mobile Brand Mark / Desktop Calm Status Pill */}
+            <div className="flex min-w-0 items-center gap-3">
+              <Link href={`/${locale}`} className="group flex items-center gap-2 lg:hidden">
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-terracotta)]" />
+                <span className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)]">
+                  SALMO
+                </span>
+              </Link>
+              <span className="hidden items-center gap-2 font-quant text-[11px] uppercase tracking-[0.16em] text-[var(--text-tertiary)] lg:inline-flex">
+                <ShieldCheck className="h-3.5 w-3.5 text-[var(--quant-positive)]" />
+                {dict.brand.badge}
+              </span>
+            </div>
+
+            {/* Right: Minimal Utility Controls + Single Terracotta Pill CTA */}
+            <div className="flex shrink-0 items-center gap-2">
+              <select
+                aria-label="Odds format"
+                value={oddsFormat}
+                onChange={(e) => setOddsFormat(e.target.value as OddsFormat)}
+                className="hidden rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-quant text-[11px] font-medium text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--border-strong)] sm:block"
+              >
+                {ODDS_FORMATS.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.shortLabel}
+                  </option>
+                ))}
+              </select>
+
+              <div className="relative flex items-center">
+                <Globe className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--text-secondary)]" />
+                <select
+                  aria-label="Language"
+                  value={locale}
+                  onChange={(e) => switchLocale(e.target.value as AppLocale)}
+                  className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-1.5 pl-7 pr-2.5 font-quant text-[11px] font-medium text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--border-strong)]"
+                >
+                  {APP_LOCALES.map((loc) => (
+                    <option key={loc} value={loc}>
+                      {LOCALE_META[loc].label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Toggle color theme"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              >
+                {theme === 'light' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+              </button>
+
+              <Link
+                href={`/${locale}/picks`}
+                className="hidden shrink-0 whitespace-nowrap rounded-full bg-[var(--accent-terracotta)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-terracotta-hover)] sm:inline-flex"
+              >
+                {dict.nav.seePicks}
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open menu"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] lg:hidden"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Airy Main Canvas */}
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-8 sm:px-6 sm:pt-12 lg:px-10 lg:pb-24">
+          {children}
+        </main>
+
+        {/* Calm Editorial Footer with Prominent Non-Gambling Independence Compliance */}
+        <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-12">
+          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-10">
+            <div className="grid gap-10 md:grid-cols-4">
+              <div className="md:col-span-2">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-terracotta)]" />
+                  <span className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)]">
+                    SALMO
+                  </span>
+                  <span className="font-quant text-[11px] text-[var(--text-secondary)]">
+                    {dict.brand.tagline}
+                  </span>
+                </div>
+                <p className="mt-3 max-w-md text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {dict.homeAiry.independenceTitle}. {dict.homeAiry.independenceBody}
+                </p>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-1 font-quant text-[11px] text-[var(--quant-positive)]">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    <span>{dict.brand.badge}</span>
+                  </span>
+                  <Link
+                    href={`/${locale}/disclaimer`}
+                    className="font-quant text-[11px] font-semibold text-[var(--accent-terracotta)] hover:underline"
+                  >
+                    {dict.nav.disclaimer} →
+                  </Link>
+                </div>
+              </div>
+
+              <div>
+                <p className="font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                  Platform
+                </p>
+                <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
+                  <li>
+                    <Link href={`/${locale}/picks`} className="hover:text-[var(--accent-terracotta)]">
+                      {dict.nav.picks}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={`/${locale}/ledger`} className="hover:text-[var(--accent-terracotta)]">
+                      {dict.nav.ledger}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={`/${locale}/blog`} className="hover:text-[var(--accent-terracotta)]">
+                      {dict.nav.blog}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={`/${locale}/guides`} className="hover:text-[var(--accent-terracotta)]">
+                      {dict.nav.guides}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={`/${locale}/glossary`} className="hover:text-[var(--accent-terracotta)]">
+                      {dict.nav.glossary}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={`/${locale}/tools`} className="hover:text-[var(--accent-terracotta)]">
+                      {dict.nav.toolsFooter}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={`/${locale}/pricing`} className="hover:text-[var(--accent-terracotta)]">
+                      {dict.nav.pricing}
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <p className="font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                  {dict.nav.leagues} (10)
+                </p>
+                <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-[var(--text-secondary)]">
+                  {ACTIVE_10_LEAGUES.map((lg) => (
+                    <li key={lg.code}>
+                      <Link
+                        href={`/${locale}/leagues/${lg.slug}`}
+                        className="hover:text-[var(--accent-terracotta)]"
+                      >
+                        {lg.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-6 font-quant text-[11px] text-[var(--text-tertiary)]">
+              <span>© {new Date().getFullYear()} {dict.footer.rights}</span>
+              <span>18+ · Independent Analytics Only · Not a Gambling Site · Zero Bookmaker Affiliation</span>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      {/* Mobile Native-App Sticky Bottom Tab Bar (< lg) */}
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-5">
+          {mobileTabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = isRouteActive(tab);
+            return (
+              <Link
+                key={tab.href}
+                href={tab.href}
+                className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[10px] font-medium transition-colors ${
+                  active ? 'text-[var(--accent-terracotta)]' : 'text-[var(--text-secondary)]'
+                }`}
+              >
+                {active && (
+                  <span className="absolute top-0 h-0.5 w-8 rounded-full bg-[var(--accent-terracotta)]" />
+                )}
+                <Icon className="h-[18px] w-[18px]" />
+                <span className="max-w-[64px] truncate">{tab.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Mobile Slide-Over Drawer for Tools, Pricing, Leagues, Odds & Disclaimer */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs lg:hidden"
+          onClick={() => setMobileOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+        >
+          <div
+            className="flex h-full w-full max-w-xs flex-col overflow-y-auto border-l border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-4">
+              <span className="font-display text-base font-extrabold text-[var(--text-primary)]">
+                SALMO · {dict.nav.more}
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close menu"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-hairline)] text-[var(--text-secondary)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 flex flex-col gap-1">
+              {[
+                { href: `/${locale}/tools`, label: dict.nav.tools, icon: Calculator },
+                { href: `/${locale}/guides`, label: dict.nav.guides, icon: BookOpen },
+                { href: `/${locale}/pricing`, label: dict.nav.pricing, icon: Tag },
+                { href: `/${locale}/leagues/serie-a`, label: dict.nav.leagues, icon: Compass },
+                { href: `/${locale}/disclaimer`, label: dict.nav.disclaimer, icon: FileWarning },
+              ].map((item) => {
+                const Icon = item.icon;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors xl:px-3 ${
-                      isActive
-                        ? 'bg-[var(--accent-terracotta-soft)] text-[var(--accent-terracotta)]'
-                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
-                    }`}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                   >
+                    <Icon className="h-4 w-4 text-[var(--accent-terracotta)]" />
                     {item.label}
                   </Link>
                 );
               })}
-            </nav>
-          </div>
-
-          {/* Right Global Controls: Odds Format, 10-Locale Switcher, Theme, Primary CTA */}
-          <div className="flex shrink-0 items-center gap-2">
-            {/* Odds Format Switcher */}
-            <select
-              aria-label="Odds format"
-              value={oddsFormat}
-              onChange={(e) => setOddsFormat(e.target.value as OddsFormat)}
-              className="hidden rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-quant text-[11px] font-medium text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--border-strong)] sm:block"
-            >
-              {ODDS_FORMATS.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.shortLabel}
-                </option>
-              ))}
-            </select>
-
-            {/* 10-Language Switcher */}
-            <div className="relative flex items-center">
-              <Globe className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--text-secondary)]" />
-              <select
-                aria-label="Language"
-                value={locale}
-                onChange={(e) => switchLocale(e.target.value as AppLocale)}
-                className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-1.5 pl-7 pr-2.5 font-quant text-[11px] font-medium text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--border-strong)]"
-              >
-                {APP_LOCALES.map((loc) => (
-                  <option key={loc} value={loc}>
-                    {LOCALE_META[loc].label} · {LOCALE_META[loc].nativeName}
-                  </option>
-                ))}
-              </select>
             </div>
 
-            {/* Warm Obsidian / Architectural Limestone Toggle */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle color theme"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-            >
-              {theme === 'light' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
-            </button>
-
-            <Link
-              href={`/${locale}/picks`}
-              className="hidden shrink-0 whitespace-nowrap rounded-full bg-[var(--accent-terracotta)] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-terracotta-hover)] md:inline-flex"
-            >
-              {dict.nav.cta}
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-label="Toggle mobile menu"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] lg:hidden"
-            >
-              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Drawer */}
-        {mobileOpen && (
-          <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-4 lg:hidden">
-            <div className="flex flex-col gap-1">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+            <div className="mt-5 space-y-3 border-t border-[var(--border-hairline)] pt-4">
+              <div className="flex items-center justify-between">
+                <span className="font-quant text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+                  Odds Format
+                </span>
+                <select
+                  aria-label="Mobile odds format"
+                  value={oddsFormat}
+                  onChange={(e) => setOddsFormat(e.target.value as OddsFormat)}
+                  className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1.5 font-quant text-xs text-[var(--text-primary)]"
                 >
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-            <div className="mt-3 flex items-center justify-between border-t border-[var(--border-hairline)] pt-3">
-              <span className="font-quant text-[11px] text-[var(--text-secondary)]">Odds Format</span>
-              <select
-                value={oddsFormat}
-                onChange={(e) => setOddsFormat(e.target.value as OddsFormat)}
-                className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 font-quant text-xs text-[var(--text-primary)]"
-              >
-                {ODDS_FORMATS.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        )}
-      </header>
-
-      {/* Main Canvas */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-20 pt-8 sm:px-6 sm:pt-10 lg:px-8">
-        {children}
-      </main>
-
-      {/* Architectural Editorial Footer with 18+ Compliance & Programmatic League Links */}
-      <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="grid gap-8 md:grid-cols-4">
-            <div className="md:col-span-2">
-              <div className="flex items-center gap-2">
-                <span className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)]">
-                  SALMO
-                </span>
-                <span className="h-2 w-2 rounded-full bg-[var(--accent-terracotta)]" />
-                <span className="font-quant text-[11px] text-[var(--text-secondary)]">
-                  {dict.brand.tagline}
-                </span>
+                  {ODDS_FORMATS.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.label}
+                    </option>
+                  ))}
+                </select>
               </div>
-              <p className="mt-3 max-w-md text-xs leading-relaxed text-[var(--text-secondary)]">
-                {dict.footer.compliance}
-              </p>
-              <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-1 font-quant text-[11px] text-[var(--quant-positive)]">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span>{dict.brand.badge}</span>
-              </div>
-            </div>
 
-            <div>
-              <p className="font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-                Platform
-              </p>
-              <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
-                <li>
-                  <Link href={`/${locale}/picks`} className="hover:text-[var(--accent-terracotta)]">
-                    {dict.nav.picks}
-                  </Link>
-                </li>
-                <li>
-                  <Link href={`/${locale}/ledger`} className="hover:text-[var(--accent-terracotta)]">
-                    {dict.nav.ledger}
-                  </Link>
-                </li>
-                <li>
-                  <Link href={`/${locale}/tools`} className="hover:text-[var(--accent-terracotta)]">
-                    {dict.nav.toolsFooter}
-                  </Link>
-                </li>
-                <li>
-                  <Link href={`/${locale}/guides`} className="hover:text-[var(--accent-terracotta)]">
-                    {dict.nav.guides}
-                  </Link>
-                </li>
-                <li>
-                  <Link href={`/${locale}/pricing`} className="hover:text-[var(--accent-terracotta)]">
-                    {dict.nav.pricing}
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-                {dict.nav.leagues} (10)
-              </p>
-              <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-[var(--text-secondary)]">
-                {ACTIVE_10_LEAGUES.map((lg) => (
-                  <li key={lg.code}>
+              <div>
+                <p className="font-quant text-[10px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  {dict.nav.leagues} (10)
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {ACTIVE_10_LEAGUES.map((lg) => (
                     <Link
+                      key={lg.code}
                       href={`/${locale}/leagues/${lg.slug}`}
-                      className="hover:text-[var(--accent-terracotta)]"
+                      onClick={() => setMobileOpen(false)}
+                      className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] text-[var(--text-primary)]"
                     >
                       {lg.name}
                     </Link>
-                  </li>
-                ))}
-              </ul>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
-
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-6 font-quant text-[11px] text-[var(--text-tertiary)]">
-            <span>© {new Date().getFullYear()} {dict.footer.rights}</span>
-            <span>18+ · Analytics Only · Zero Wager Facilitation</span>
-          </div>
         </div>
-      </footer>
+      )}
     </div>
   );
 }

@@ -16,6 +16,7 @@ import { useEditorial } from './EditorialContext';
 import { ForwardTrackRecord } from './ForwardTrackRecord';
 import { LeadCaptureCard } from './LeadCaptureCard';
 import { PickSealDrawer } from './PickSealDrawer';
+import { TermTooltip } from './TermTooltip';
 
 function fmtMarket(m: string | null): string {
   if (!m) return '—';
@@ -195,14 +196,23 @@ export function EditorialLedgerView({
                 <span className="text-[var(--accent-terracotta)]">{overall.pending_bets}</span>
               </p>
               <p className="font-quant mt-1 text-[11px] text-[var(--text-secondary)]">
-                W {overall.wins} · HW {overall.half_wins} · P {overall.pushes} · HL {overall.half_losses} · L{' '}
-                {overall.losses}
+                <TermTooltip
+                  termId="five-outcome"
+                  locale={locale}
+                  label={`W ${overall.wins} · HW ${overall.half_wins} · P ${overall.pushes} · HL ${overall.half_losses} · L ${overall.losses}`}
+                  glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink}
+                />
               </p>
             </div>
 
             <div className="bento-card p-5">
               <p className="font-quant text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                {dict.ledger.kpiClv}
+                <TermTooltip
+                  termId="clv"
+                  locale={locale}
+                  label={dict.ledger.kpiClv}
+                  glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink}
+                />
               </p>
               <p className="font-quant mt-2.5 text-3xl font-bold text-[var(--text-primary)]">
                 {fmtSigned(overall.mean_clv_pct, 2, '%')}{' '}
@@ -377,9 +387,15 @@ export function EditorialLedgerView({
                   <th className="py-2.5">Market</th>
                   <th className="py-2.5 text-right">Sealed Odds</th>
                   <th className="py-2.5">Status</th>
-                  <th className="py-2.5 text-right">PnL (1U)</th>
-                  <th className="py-2.5 text-right">CLV %</th>
-                  <th className="py-2.5 text-right">SHA-256 Seal</th>
+                  <th className="py-2.5 text-right">
+                    <TermTooltip termId="unit-staking" locale={locale} label="PnL (1U)" glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink} />
+                  </th>
+                  <th className="py-2.5 text-right">
+                    <TermTooltip termId="clv" locale={locale} label="CLV %" glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink} />
+                  </th>
+                  <th className="py-2.5 text-right">
+                    <TermTooltip termId="sha256-seal" locale={locale} label="SHA-256 Seal" glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink} />
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-hairline)]">

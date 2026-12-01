@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { BLOG_POSTS, isBlogPostPublished, getBlogPostPublishTimestamp } from '@/data/blogPosts';
 import { APP_LOCALES } from '@/i18n/locales';
+import { LAUNCH_BLOG_POSTS } from '@/lib/content/blogPosts';
 import { QUANT_GUIDES } from '@/lib/guides/quantGuides';
 import { ACTIVE_10_LEAGUES } from '@/lib/leagues/leagueCatalog';
 import { listPublishedPickSlugs } from '@/lib/ledger/ledgerQueries';
@@ -19,6 +20,9 @@ const CORE_LOCALIZED_PATHS: ReadonlyArray<{
   { suffix: '/pricing', changeFrequency: 'weekly', priority: 0.85 },
   { suffix: '/tools', changeFrequency: 'weekly', priority: 0.85 },
   { suffix: '/guides', changeFrequency: 'weekly', priority: 0.85 },
+  { suffix: '/blog', changeFrequency: 'weekly', priority: 0.9 },
+  { suffix: '/glossary', changeFrequency: 'monthly', priority: 0.85 },
+  { suffix: '/disclaimer', changeFrequency: 'monthly', priority: 0.6 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -40,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // 2. Evergreen quantitative guides across all 10 locales (30 URLs with hreflang)
+  // 2. Evergreen quantitative guides & Launch Blog articles across all 10 locales
   for (const guide of QUANT_GUIDES) {
     const suffix = `/guides/${guide.slug}`;
     const languages = buildHreflangMap(suffix);
@@ -51,6 +55,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: modified,
         changeFrequency: 'monthly',
         priority: 0.85,
+        alternates: { languages },
+      });
+    }
+  }
+
+  for (const post of LAUNCH_BLOG_POSTS) {
+    const suffix = `/blog/${post.slug}`;
+    const languages = buildHreflangMap(suffix);
+    const modified = new Date(post.publishDate);
+    for (const locale of APP_LOCALES) {
+      entries.push({
+        url: `${SITE_ORIGIN}/${locale}${suffix}`,
+        lastModified: modified,
+        changeFrequency: 'monthly',
+        priority: 0.88,
         alternates: { languages },
       });
     }

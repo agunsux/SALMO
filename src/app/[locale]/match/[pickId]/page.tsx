@@ -137,7 +137,7 @@ export default async function LocalizedMatchProofPage({
         </div>
       </header>
 
-      <MatchProofClient pick={pick} dict={dict} />
+      <MatchProofClient pick={pick} dict={dict} locale={locale} />
 
       <LeadCaptureCard
         locale={locale}

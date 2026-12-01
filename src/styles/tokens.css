@@ -19,6 +19,9 @@
 
   --quant-positive: #1d6f4e;
   --quant-positive-soft: #e6f3ed;
+  --semantic-edge: #1d6f4e;
+  --semantic-edge-soft: #e6f3ed;
+  --text-muted: #8f867b;
   --quant-warning: #b87a1e;
   --quant-warning-soft: #fbf2e3;
   --quant-negative: #b83b3b;
@@ -46,6 +49,9 @@
 
   --quant-positive: #34b382;
   --quant-positive-soft: rgba(52, 179, 130, 0.13);
+  --semantic-edge: #34b382;
+  --semantic-edge-soft: rgba(52, 179, 130, 0.13);
+  --text-muted: #787168;
   --quant-warning: #e0a43b;
   --quant-warning-soft: rgba(224, 164, 59, 0.13);
   --quant-negative: #e25b5b;

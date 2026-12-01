@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, ShieldCheck } from 'lucide-react';
 import { getDictionary, normalizeLocale } from '@/i18n/locales';
+import { LAUNCH_BLOG_POSTS } from '@/lib/content/blogPosts';
 import { QUANT_GUIDES } from '@/lib/guides/quantGuides';
 import { buildBreadcrumbJsonLd, buildLocalizedMetadata, SITE_ORIGIN } from '@/lib/seo/metadata';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -51,6 +52,21 @@ export default async function LocalizedGuidesIndexPage({
         <p className="mt-2.5 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
           {dict.guides.subtitle}
         </p>
+
+        <div className="mt-6 inline-flex flex-wrap gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1 font-quant text-xs">
+          <Link
+            href={`/${locale}/blog`}
+            className="rounded-full px-4 py-1.5 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          >
+            {dict.blogPage.tabBlog} ({LAUNCH_BLOG_POSTS.length})
+          </Link>
+          <Link
+            href={`/${locale}/guides`}
+            className="rounded-full bg-[var(--bg-surface)] px-4 py-1.5 font-semibold text-[var(--text-primary)] shadow-sm"
+          >
+            {dict.blogPage.tabGuides} ({QUANT_GUIDES.length})
+          </Link>
+        </div>
       </header>
 
       <div className="grid gap-5 md:grid-cols-3">

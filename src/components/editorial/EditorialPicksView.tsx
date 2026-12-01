@@ -11,6 +11,7 @@ import { useEditorial } from './EditorialContext';
 import { PickSealDrawer } from './PickSealDrawer';
 import { ExecutionStrip, MyBookmakers, useBookmakerPreferences } from './LineShopping';
 import { ForwardTrackRecord } from './ForwardTrackRecord';
+import { TermTooltip } from './TermTooltip';
 
 type TierMode = 'HIGH_CONFIDENCE' | 'ALL';
 type MarketTab = 'ALL' | 'ML' | 'AH' | 'OU' | 'BTTS';
@@ -184,10 +185,16 @@ export function EditorialPicksView({
           {previewMode && <div className="hidden grid-cols-12 items-center gap-3 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-3 font-quant text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] md:grid">
             <div className="col-span-4">{dict.picks.colMatch}</div>
             <div className="col-span-2">{dict.picks.colMarket}</div>
-            <div className="col-span-2 text-right">{dict.picks.colSharpFair}</div>
+            <div className="col-span-2 text-right">
+              <TermTooltip termId="devig-fair-odds" locale={locale} label={dict.picks.colSharpFair} glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink} />
+            </div>
             <div className="col-span-2 text-right">{dict.picks.colBestSoft}</div>
-            <div className="col-span-1 text-right">{dict.picks.colEv}</div>
-            <div className="col-span-1 text-right">{dict.picks.colSeal}</div>
+            <div className="col-span-1 text-right">
+              <TermTooltip termId="ev" locale={locale} label={dict.picks.colEv} glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink} />
+            </div>
+            <div className="col-span-1 text-right">
+              <TermTooltip termId="sha256-seal" locale={locale} label={dict.picks.colSeal} glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink} />
+            </div>
           </div>}
 
           <div className="divide-y divide-[var(--border-hairline)]">
@@ -235,7 +242,12 @@ export function EditorialPicksView({
                   {/* Market & Line */}
                   <div className="flex items-center justify-between md:col-span-2 md:block">
                     <span className="font-quant text-[10px] uppercase text-[var(--text-secondary)] md:block">
-                      {fmtMarket(p.market)}
+                      <TermTooltip
+                        termId={p.market === 'AH' ? 'ah' : p.market === 'OU' ? 'ou' : p.market === 'BTTS' ? 'btts' : 'ml'}
+                        locale={locale}
+                        label={fmtMarket(p.market)}
+                        glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink}
+                      />
                     </span>
                     <span className="font-quant text-xs font-semibold text-[var(--text-primary)]">
                       {p.selection} {fmtLine(p.market, p.line)}

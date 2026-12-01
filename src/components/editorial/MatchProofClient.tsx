@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import { Check, Copy, Lock, ShieldCheck } from 'lucide-react';
 import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
-import type { EditorialDictionary } from '@/i18n/locales';
+import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
 import { formatOdds } from '@/lib/odds/formatOdds';
 import { settle, type Market } from '@/lib/ledger/settlement';
 import { useEditorial } from './EditorialContext';
+import { TermTooltip } from './TermTooltip';
 
 function formatLineLabel(market: string, line: number | null): string {
   if (line === null || line === undefined) return '';
@@ -73,9 +74,11 @@ function buildSettlementMatrix(pick: LedgerPick) {
 export function MatchProofClient({
   pick,
   dict,
+  locale = 'en',
 }: {
   pick: LedgerPick;
   dict: EditorialDictionary;
+  locale?: AppLocale;
 }) {
   const { oddsFormat } = useEditorial();
   const [verifyState, setVerifyState] = useState<'idle' | 'ok' | 'fail'>('idle');
@@ -121,13 +124,24 @@ export function MatchProofClient({
             {pick.selection} {formatLineLabel(pick.market, pick.line)}
           </p>
           <p className="font-quant mt-1 text-xs text-[var(--text-secondary)]">
-            {marketLabel} · 1.00 U Flat Stake
+            {marketLabel} ·{' '}
+            <TermTooltip
+              termId="unit-staking"
+              locale={locale}
+              label="1.00 U Flat Stake"
+              glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink}
+            />
           </p>
         </div>
 
         <div className="bento-card border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] p-5">
           <p className="font-quant text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-terracotta)]">
-            {dict.matchPage.evCard}
+            <TermTooltip
+              termId="ev"
+              locale={locale}
+              label={dict.matchPage.evCard}
+              glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink}
+            />
           </p>
           <p className="font-quant mt-2 text-3xl font-bold text-[var(--quant-positive)]">
             +{Number(pick.ev_pct).toFixed(2)}%

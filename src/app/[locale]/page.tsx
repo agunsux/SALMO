@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { headers } from 'next/headers';
-import { ArrowRight, CheckCircle2, Layers, ShieldCheck, TrendingUp } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, HelpCircle, ShieldCheck } from 'lucide-react';
 import { getDictionary, normalizeLocale } from '@/i18n/locales';
 import { detectCountryFromHeaders, getPppPricing } from '@/lib/pricing/pppEngine';
 import { getSafeLedgerBundle } from '@/lib/ledger/safeLedgerData';
@@ -18,6 +18,8 @@ import { LeadCaptureCard } from '@/components/editorial/LeadCaptureCard';
 import { PricingSection } from '@/components/editorial/PricingSection';
 import { EditorialFaqSection } from '@/components/editorial/EditorialFaqSection';
 
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata({
   params,
 }: {
@@ -30,7 +32,7 @@ export async function generateMetadata({
     locale,
     pathSuffix: '/',
     title: `SALMO — ${dict.brand.tagline}`,
-    description: dict.hero.subheadline,
+    description: dict.homeAiry.subheadline,
   });
 }
 
@@ -54,56 +56,68 @@ export default async function LocalizedHomePage({
   const auditBets = auditPreview?.headlineStrategy.bets ?? 2061;
   const auditOosMatches = auditPreview?.totalOosMatches ?? 13446;
 
+  const steps = [
+    { num: '01', title: dict.homeAiry.step1Title, desc: dict.homeAiry.step1Desc },
+    { num: '02', title: dict.homeAiry.step2Title, desc: dict.homeAiry.step2Desc },
+    { num: '03', title: dict.homeAiry.step3Title, desc: dict.homeAiry.step3Desc },
+  ];
+
+  const fourMarkets = [
+    { code: 'ML', name: dict.homeAiry.mlName, desc: dict.homeAiry.mlDesc },
+    { code: 'AH', name: dict.homeAiry.ahName, desc: dict.homeAiry.ahDesc },
+    { code: 'O/U', name: dict.homeAiry.ouName, desc: dict.homeAiry.ouDesc },
+    { code: 'BTTS', name: dict.homeAiry.bttsName, desc: dict.homeAiry.bttsDesc },
+  ];
+
   return (
-    <div className="space-y-16 sm:space-y-20">
+    <div className="space-y-20 sm:space-y-24">
       <JsonLd data={buildOrganizationJsonLd()} />
       <JsonLd data={buildSoftwareAppJsonLd(ppp, locale)} />
       <JsonLd data={buildFaqJsonLd(dict)} />
 
-      {/* 1. Architectural Split Hero (Nordic Editorial × Terracotta Quant) */}
-      <section className="salmo-reveal grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-        <div className="space-y-6 lg:col-span-7">
+      {/* 1. Shinerva-Inspired Airy Editorial Split Hero */}
+      <section className="salmo-reveal grid items-start gap-10 pt-2 lg:grid-cols-12 lg:gap-12">
+        <div className="space-y-7 lg:col-span-7">
           <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1.5 font-quant text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-terracotta)]">
             <ShieldCheck className="h-3.5 w-3.5" />
             {dict.hero.eyebrow}
           </div>
 
-          <h1 className="font-display text-4xl font-extrabold leading-[1.04] tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[3.35rem]">
-            {dict.hero.headline}
+          <h1 className="font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[3.5rem]">
+            {dict.homeAiry.headline}
           </h1>
 
-          <p className="max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-[17px]">
-            {dict.hero.subheadline}
+          <p className="max-w-xl text-base leading-[1.7] text-[var(--text-secondary)] sm:text-[17px]">
+            {dict.homeAiry.subheadline}
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-3.5 pt-1">
             <Link
               href={`/${locale}/picks`}
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-terracotta)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-terracotta-hover)]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--accent-terracotta)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-terracotta-hover)]"
             >
-              {dict.hero.primaryCta}
+              {dict.homeAiry.primaryCta}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href={`/${locale}/ledger`}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta)]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-6 py-3 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta)]"
             >
-              {dict.hero.secondaryCta}
+              {dict.homeAiry.secondaryCta}
             </Link>
           </div>
 
-          {/* Subtle Editorial Trust Strip */}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--border-hairline)] pt-5 font-quant text-xs text-[var(--text-secondary)]">
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-[var(--semantic-edge)]" />
+              <CheckCircle2 className="h-3.5 w-3.5 text-[var(--quant-positive)]" />
               {dict.brand.badge}
             </span>
-            <span>{auditOosMatches.toLocaleString()} OOS Matches Audited</span>
-            <span>1.50–4.50 Odds Guard</span>
+            <span>{auditOosMatches.toLocaleString()} OOS Matches</span>
+            <span>Zero Bookmaker Ties</span>
           </div>
         </div>
 
-        {/* Right Live Bento Proof Card */}
+        {/* Calm Live & Audited Proof Card */}
         <aside className="bento-card p-6 lg:col-span-5">
           <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-4">
             <div>
@@ -112,23 +126,22 @@ export default async function LocalizedHomePage({
               </p>
               <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{dict.hero.oosLabel}</p>
             </div>
-            <span className="rounded-full bg-[var(--semantic-edge-soft)] px-2.5 py-1 font-quant text-[11px] font-semibold text-[var(--semantic-edge)]">
+            <span className="rounded-full bg-[var(--quant-positive-soft)] px-2.5 py-1 font-quant text-[11px] font-semibold text-[var(--quant-positive)]">
               p = 0.0070
             </span>
           </div>
 
-          {/* Audited 2023-2026 Bento Metrics */}
           <div className="mt-4 grid grid-cols-3 gap-3">
             <div className="bento-subtle p-3.5">
-              <div className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-tertiary)]">
                 {dict.hero.yieldLabel}
               </div>
-              <div className="font-quant mt-1 text-xl font-bold text-[var(--semantic-edge)]">
+              <div className="font-quant mt-1 text-xl font-bold text-[var(--quant-positive)]">
                 +{auditYield.toFixed(2)}%
               </div>
             </div>
             <div className="bento-subtle p-3.5">
-              <div className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-tertiary)]">
                 {dict.hero.clvLabel}
               </div>
               <div className="font-quant mt-1 text-xl font-bold text-[var(--text-primary)]">
@@ -136,7 +149,7 @@ export default async function LocalizedHomePage({
               </div>
             </div>
             <div className="bento-subtle p-3.5">
-              <div className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-tertiary)]">
                 {dict.hero.betsLabel}
               </div>
               <div className="font-quant mt-1 text-xl font-bold text-[var(--text-primary)]">
@@ -145,18 +158,17 @@ export default async function LocalizedHomePage({
             </div>
           </div>
 
-          {/* 4-Season OOS Mini Bars (All Positive) */}
           {auditPreview && auditPreview.seasons.length > 0 && (
             <div className="mt-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 p-3.5">
-              <div className="flex items-center justify-between font-quant text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="flex items-center justify-between font-quant text-[10px] uppercase tracking-wider text-[var(--text-tertiary)]">
                 <span>4/4 Positive OOS Seasons</span>
-                <span>M4 SharpOpen @ Market Max</span>
+                <span>M4 SharpOpen</span>
               </div>
               <div className="mt-2.5 grid grid-cols-4 gap-2">
                 {auditPreview.seasons.map((s) => (
                   <div key={s.seasonCode} className="rounded-lg bg-[var(--bg-surface)] px-2.5 py-2 text-center">
-                    <div className="font-quant text-[10px] text-[var(--text-muted)]">{s.seasonCode}</div>
-                    <div className="font-quant mt-0.5 text-xs font-bold text-[var(--semantic-edge)]">
+                    <div className="font-quant text-[10px] text-[var(--text-tertiary)]">{s.seasonCode}</div>
+                    <div className="font-quant mt-0.5 text-xs font-bold text-[var(--quant-positive)]">
                       +{s.flatYieldPct.toFixed(1)}%
                     </div>
                   </div>
@@ -165,10 +177,10 @@ export default async function LocalizedHomePage({
             </div>
           )}
 
-          {/* Live Forward Ledger Snapshot (Strict Separation — Never Fabricated) */}
+          {/* Live Forward Ledger Snapshot (Strict Separation) */}
           <div className="mt-4 flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3">
             <div>
-              <div className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-tertiary)]">
                 {dict.hero.liveLabel}
               </div>
               <div className="mt-0.5 flex items-baseline gap-2 font-quant text-xs text-[var(--text-secondary)]">
@@ -177,7 +189,8 @@ export default async function LocalizedHomePage({
                 </span>
                 <span>·</span>
                 <span>
-                  <strong className="text-[var(--accent-terracotta)]">{hcCount}</strong> HC {dict.hero.pendingLabel}
+                  <strong className="text-[var(--accent-terracotta)]">{overall.pending_bets}</strong>{' '}
+                  {dict.hero.pendingLabel} ({hcCount} HC)
                 </span>
               </div>
             </div>
@@ -191,8 +204,86 @@ export default async function LocalizedHomePage({
         </aside>
       </section>
 
-      {/* 2. Live 7-Day Prematch Slate Preview (3 Unlocked + Blurred Conversion Hook) */}
-      <section className="space-y-5">
+      {/* 2. Architectural 3-Step "How SALMO Works" Strip (01 / 02 / 03) */}
+      <section className="space-y-8 border-t border-[var(--border-hairline)] pt-14">
+        <div className="max-w-2xl">
+          <p className="font-quant text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-terracotta)]">
+            {dict.homeAiry.howEyebrow}
+          </p>
+          <h2 className="font-display mt-2.5 text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            {dict.homeAiry.howTitle}
+          </h2>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-3">
+          {steps.map((step) => (
+            <div key={step.num} className="bento-card flex flex-col justify-between p-6">
+              <div>
+                <span className="font-quant text-xs font-semibold tracking-[0.2em] text-[var(--accent-terracotta)]">
+                  {step.num}
+                </span>
+                <h3 className="font-display mt-4 text-lg font-bold text-[var(--text-primary)]">
+                  {step.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {step.desc}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Plain-English 4-Market Strip (Understand SALMO in 15 Seconds) */}
+      <section className="space-y-7 border-t border-[var(--border-hairline)] pt-14">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <p className="font-quant text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-terracotta)]">
+              {dict.homeAiry.marketsEyebrow}
+            </p>
+            <h2 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+              {dict.homeAiry.marketsTitle}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {dict.homeAiry.marketsSubtitle}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href={`/${locale}/blog/understanding-the-4-football-markets`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-4 py-2 font-quant text-xs font-semibold text-[var(--accent-terracotta)] transition-colors hover:bg-[var(--accent-terracotta)] hover:text-white"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              {dict.homeAiry.readBlogCta}
+            </Link>
+            <Link
+              href={`/${locale}/glossary`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 font-quant text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-terracotta)]"
+            >
+              <HelpCircle className="h-3.5 w-3.5 text-[var(--accent-terracotta)]" />
+              {dict.homeAiry.openGlossaryCta}
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {fourMarkets.map((m) => (
+            <div key={m.code} className="bento-card p-5">
+              <span className="inline-block rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 font-quant text-[11px] font-bold text-[var(--accent-terracotta)]">
+                {m.code}
+              </span>
+              <h3 className="font-display mt-3 text-base font-bold text-[var(--text-primary)]">
+                {m.name}
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{m.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. Live 7-Day Prematch Slate Preview + Zero-Friction Lead Capture */}
+      <section className="space-y-6 border-t border-[var(--border-hairline)] pt-14">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-quant text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-terracotta)]">
@@ -217,91 +308,61 @@ export default async function LocalizedHomePage({
         <EditorialPicksView locale={locale} dict={dict} picks={upcomingPicks} previewMode />
       </section>
 
-      {/* 2b. Zero-Friction Weekly Audited Proof & Early Free Picks Lead Capture */}
       <LeadCaptureCard locale={locale} dict={dict} sourcePath={`/${locale}`} intent="weekly_digest" />
 
-      {/* 3. Architectural 3-Column Bento — Why Salmo */}
-      <section className="space-y-6">
-        <div>
-          <p className="font-quant text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-terracotta)]">
-            {dict.pillars.eyebrow}
-          </p>
-          <h2 className="font-display mt-2 max-w-2xl text-2xl font-extrabold text-[var(--text-primary)] sm:text-3xl">
-            {dict.pillars.title}
-          </h2>
+      {/* 5. 10 Active European League Hubs Strip */}
+      <section className="bento-subtle p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-quant text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
+            {dict.leagues.allLeaguesTitle}
+          </span>
+          <Link
+            href={`/${locale}/tools`}
+            className="font-quant text-xs font-semibold text-[var(--accent-terracotta)] hover:underline"
+          >
+            {dict.nav.tools} →
+          </Link>
         </div>
-
-        <div className="grid gap-5 md:grid-cols-3">
-          <div className="bento-card p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-terracotta-soft)] text-[var(--accent-terracotta)]">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-            <h3 className="font-display mt-4 text-lg font-bold text-[var(--text-primary)]">
-              {dict.pillars.p1Title}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-              {dict.pillars.p1Desc}
-            </p>
-          </div>
-
-          <div className="bento-card p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--semantic-edge-soft)] text-[var(--semantic-edge)]">
-              <Layers className="h-5 w-5" />
-            </div>
-            <h3 className="font-display mt-4 text-lg font-bold text-[var(--text-primary)]">
-              {dict.pillars.p2Title}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-              {dict.pillars.p2Desc}
-            </p>
-          </div>
-
-          <div className="bento-card p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-terracotta-soft)] text-[var(--accent-terracotta)]">
-              <TrendingUp className="h-5 w-5" />
-            </div>
-            <h3 className="font-display mt-4 text-lg font-bold text-[var(--text-primary)]">
-              {dict.pillars.p3Title}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-              {dict.pillars.p3Desc}
-            </p>
-          </div>
-        </div>
-
-        {/* 10 Active European League Hubs Strip */}
-        <div className="bento-subtle p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-quant text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
-              {dict.leagues.allLeaguesTitle}
-            </span>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {ACTIVE_10_LEAGUES.map((lg) => (
             <Link
-              href={`/${locale}/tools`}
-              className="font-quant text-xs font-semibold text-[var(--accent-terracotta)] hover:underline"
+              key={lg.slug}
+              href={`/${locale}/leagues/${lg.slug}`}
+              className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta)]"
             >
-              {dict.nav.tools} →
+              {lg.name}
+              <span className="ml-1.5 font-quant text-[10px] text-[var(--text-tertiary)]">{lg.code}</span>
             </Link>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {ACTIVE_10_LEAGUES.map((lg) => (
-              <Link
-                key={lg.slug}
-                href={`/${locale}/leagues/${lg.slug}`}
-                className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta)]"
-              >
-                {lg.name}
-                <span className="ml-1.5 font-quant text-[10px] text-[var(--text-muted)]">{lg.code}</span>
-              </Link>
-            ))}
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* 4. Regional Fair-Access 4-Tier PPP Pricing */}
+      {/* 6. Regional Fair-Access 4-Tier PPP Pricing */}
       <PricingSection locale={locale} dict={dict} />
 
-      {/* 5. GEO-Optimized Methodology & Verification FAQ */}
+      {/* 7. GEO-Optimized Methodology & Verification FAQ */}
       <EditorialFaqSection dict={dict} />
+
+      {/* 8. Architectural Non-Gambling Independence Strip */}
+      <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-1.5">
+            <p className="inline-flex items-center gap-2 font-quant text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--quant-positive)]">
+              <ShieldCheck className="h-4 w-4" />
+              {dict.homeAiry.independenceTitle}
+            </p>
+            <p className="max-w-2xl text-xs leading-relaxed text-[var(--text-secondary)]">
+              {dict.homeAiry.independenceBody}
+            </p>
+          </div>
+          <Link
+            href={`/${locale}/disclaimer`}
+            className="shrink-0 font-quant text-xs font-semibold text-[var(--accent-terracotta)] hover:underline"
+          >
+            {dict.homeAiry.independenceLink}
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }
