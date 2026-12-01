@@ -81,8 +81,9 @@ def test_digest_rendering_accuracy_and_zero_external_http_calls(monkeypatch):
     assert "sha256:abcdef123456" in out
     assert "sha256:fedcba098765" in out
     assert "https://salmo.dev/en/ledger" in out
-    assert "https://salmo.dev/id/ledger" in out
-    assert "https://salmo.dev/id/picks" in out
+    assert "Global English Telegram Channel Broadcast" in out
+    assert "https://salmo.dev/en/picks" in out
+    assert "https://salmo.dev/id/" not in out
     assert "https://salmo.dev/api/public/proof" in out
     assert "18+" in out
     assert "guaranteed" not in out.lower()
@@ -105,3 +106,15 @@ def test_weekly_gtm_digest_workflow_contract():
     assert "'0 8 * * 1'" in text
     assert "workflow_dispatch:" in text
     assert "pipelines/scanner/generate_gtm_digest.py" in text
+
+
+def test_telegram_post_is_disabled_without_credentials_or_in_dry_run(monkeypatch):
+    def forbid(*args, **kwargs):
+        pytest.fail("Telegram network call attempted")
+    monkeypatch.setattr(digest, "urlopen", forbid)
+    monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
+    monkeypatch.delenv("TELEGRAM_CHANNEL_ID", raising=False)
+    assert digest.post_telegram("unused") is False
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123:fake")
+    monkeypatch.setenv("TELEGRAM_CHANNEL_ID", "@test_channel")
+    assert digest.post_telegram("unused", dry_run=True) is False

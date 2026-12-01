@@ -1,3 +1,4 @@
+import { AdSlot } from '@/components/editorial/AdSlot';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -209,6 +210,7 @@ export default async function LocalizedGuideDetailPage({
         intent="weekly_digest"
         compact
       />
+      <AdSlot slotId={process.env.NEXT_PUBLIC_ADSENSE_HORIZONTAL_SLOT} format="horizontal" />
     </article>
   );
 }

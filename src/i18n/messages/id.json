@@ -5,7 +5,7 @@
   },
   "nav": {
     "home": "Beranda",
-    "picks": "Pilihan High-Confidence",
+    "picks": "Pilihan Hari Ini",
     "ledger": "Ledger Terverifikasi",
     "leagues": "Liga",
     "tools": "Alat Kuantitatif",
@@ -319,5 +319,22 @@
     "analyticsOnlyBody": "Seluruh estimasi +EV, telemetri Closing Line Value (CLV), catatan flat 1.00 U, dan audit historis walk-forward murni bersifat analitik dan edukatif — bukan nasihat keuangan. Hasil olahraga memiliki varians dan drawdown alami; efisiensi pasar masa lalu tidak pernah menjamin hasil di masa depan.",
     "responsibleTitle": "4. Khusus 18+ & Sumber Bantuan Bertanggung Jawab",
     "responsibleBody": "Platform ini ditujukan khusus bagi orang dewasa berusia 18+ (atau batas usia legal di yurisdiksi Anda) dan wajib mematuhi hukum setempat. Jika aktivitas terkait taruhan mulai mengganggu kendali diri, layanan bantuan gratis dan rahasia tersedia secara global:"
+  },
+  "member": {
+    "signIn": "Masuk",
+    "signOut": "Keluar",
+    "title": "Akses anggota gratis",
+    "subtitle": "Tanpa kata sandi atau kartu kredit.",
+    "email": "Alamat email",
+    "send": "Kirim tautan masuk",
+    "notice": "Analitik pasar 18+. Anggota baru menerima kabar berkala dan dapat berhenti kapan saja.",
+    "inbox": "Periksa kotak masuk untuk tautan masuk sekali klik.",
+    "error": "Gagal masuk. Minta tautan baru dan coba lagi.",
+    "unlock": "Buka semua pilihan gratis ($0)",
+    "unlockDetail": "Tautan sekali klik, kabar email, dan Telegram.",
+    "active": "Beta gratis aktif · Semua pilihan terbuka",
+    "telegram": "Gabung Kanal Telegram Global",
+    "pending": "Komitmen SHA-256 tertunda",
+    "beta": "Beta gratis aktif — Semua pilihan gratis via tautan masuk"
   }
 }

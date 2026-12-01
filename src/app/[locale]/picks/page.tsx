@@ -1,11 +1,11 @@
+import { getMemberSlate } from '@/lib/ledger/memberSlate';
+import { MemberSlate } from '@/components/editorial/MemberAccess';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ShieldCheck } from 'lucide-react';
 import { getDictionary, normalizeLocale } from '@/i18n/locales';
-import { getSafeUpcomingPicks } from '@/lib/ledger/safeLedgerData';
 import { forwardTrackRecords } from '@/lib/ledger/ledgerQueries';
 import { buildLocalizedMetadata } from '@/lib/seo/metadata';
-import { EditorialPicksView } from '@/components/editorial/EditorialPicksView';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,8 +33,8 @@ export default async function LocalizedPicksPage({
   const { locale: rawLocale } = await params;
   const locale = normalizeLocale(rawLocale);
   const dict = getDictionary(locale);
-  const [upcomingPicks, settledByLeague] = await Promise.all([
-    getSafeUpcomingPicks(), forwardTrackRecords().catch(() => ({})),
+  const [{ picks: upcomingPicks, member }, settledByLeague] = await Promise.all([
+    getMemberSlate(), forwardTrackRecords().catch(() => ({})),
   ]);
   const hcCount = upcomingPicks.filter((p) => p.confidence_tier === 'HIGH_CONFIDENCE').length;
 
@@ -67,7 +67,7 @@ export default async function LocalizedPicksPage({
         </div>
       </header>
 
-      <EditorialPicksView locale={locale} dict={dict} picks={upcomingPicks} settledByLeague={settledByLeague} />
+      <MemberSlate locale={locale} dict={dict} picks={upcomingPicks} member={member} settledByLeague={settledByLeague} />
     </div>
   );
 }

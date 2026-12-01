@@ -1,3 +1,4 @@
+import { AdSlot } from '@/components/editorial/AdSlot';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -68,6 +69,7 @@ export default async function LocalizedToolsPage({
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </aside>
+      <AdSlot slotId={process.env.NEXT_PUBLIC_ADSENSE_RECTANGLE_SLOT} format="rectangle" />
     </div>
   );
 }

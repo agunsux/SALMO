@@ -1,3 +1,4 @@
+import { UnlockCard } from '@/components/editorial/MemberAccess';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { getDictionary, normalizeLocale } from '@/i18n/locales';
@@ -44,6 +45,7 @@ export default async function LocalizedPricingPage({
       <JsonLd data={buildSoftwareAppJsonLd(ppp, locale)} />
       <JsonLd data={buildFaqJsonLd(dict)} />
 
+      <aside className="bento-card space-y-4 p-5"><h2 className="font-display text-xl font-bold">{dict.member.beta}</h2><UnlockCard locale={locale} dict={dict} /></aside>
       <PricingSection locale={locale} dict={dict} showComparison />
       <EditorialFaqSection dict={dict} />
     </div>

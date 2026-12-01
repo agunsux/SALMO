@@ -7,6 +7,10 @@ on:
         description: 'Send weekly proof digest to ADMIN_ALERT_TO via configured SMTP'
         type: boolean
         default: true
+      post_telegram:
+        description: 'Post to the Global Telegram channel'
+        type: boolean
+        default: false
   schedule:
     # Every Monday 08:00 UTC (15:00 WIB) — 0 external OddsPapi / The Odds API calls (Supabase read-only)
     - cron: '0 8 * * 1'
@@ -21,6 +25,8 @@ jobs:
     environment: production
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
       ADMIN_SMTP_HOST: ${{ vars.ADMIN_SMTP_HOST }}
       ADMIN_SMTP_PORT: ${{ vars.ADMIN_SMTP_PORT }}
       ADMIN_SMTP_USER: ${{ secrets.ADMIN_SMTP_USER }}
@@ -33,10 +39,12 @@ jobs:
           python-version: '3.12'
       - name: Install minimal PostgreSQL dependencies
         run: pip install psycopg[binary] python-dotenv
-      - name: Generate weekly proof-based GTM digest (Reddit / X / WhatsApp)
+      - name: Generate weekly proof-based GTM digest (Reddit / X / Telegram)
         env:
+          POST_TELEGRAM: ${{ (github.event_name == 'schedule' && vars.GTM_TELEGRAM_AUTO_POST == 'true') || inputs.post_telegram }}
           SEND_EMAIL: ${{ github.event_name == 'schedule' || inputs.send_email }}
         run: |
           args=()
           if [[ "$SEND_EMAIL" == "true" ]]; then args+=(--send-email); fi
+          if [[ "$POST_TELEGRAM" == "true" ]]; then args+=(--post-telegram); fi
           python pipelines/scanner/generate_gtm_digest.py "${args[@]}"

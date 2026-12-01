@@ -34,7 +34,7 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#F6F3EC' },
-    { media: '(prefers-color-scheme: dark)', color: '#161513' },
+    { media: '(prefers-color-scheme: dark)', color: '#2C3228' },
   ],
 };
 
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   },
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('salmo_editorial_theme');var mode=(t==='dark'||t==='light')?t:'light';document.documentElement.setAttribute('data-salmo-theme',mode);}catch(e){document.documentElement.setAttribute('data-salmo-theme','light');}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('salmo_editorial_theme');var mode=(t==='dark'||t==='light')?t:'dark';document.documentElement.setAttribute('data-salmo-theme',mode);}catch(e){document.documentElement.setAttribute('data-salmo-theme','dark');}})();`;
 
 export default function RootLayout({
   children,
@@ -67,7 +67,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-salmo-theme="light"
+      data-salmo-theme="dark"
       className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >

@@ -1,3 +1,4 @@
+import { softGate, isOpenPick } from '@/lib/ledger/softGate';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -59,7 +60,7 @@ export default async function LocalizedLeagueHubPage({
     notFound();
   }
 
-  const allUpcoming = await getSafeUpcomingPicks();
+  const allUpcoming = softGate(await getSafeUpcomingPicks(), false).filter(isOpenPick);
   const leaguePicks = allUpcoming.filter(
     (p) => p.league_code.toUpperCase() === league.code.toUpperCase()
   );

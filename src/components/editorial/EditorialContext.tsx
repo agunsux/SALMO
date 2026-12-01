@@ -29,14 +29,14 @@ export function EditorialProvider({
   initialCountryCode: string;
   children: React.ReactNode;
 }) {
-  const [theme, setTheme] = useState<EditorialTheme>('light');
+  const [theme, setTheme] = useState<EditorialTheme>('dark');
   const [oddsFormat, setOddsFormatState] = useState<OddsFormat>(() => defaultOddsFormatForLocale(locale));
   const [countryCode, setCountryCodeState] = useState<string>(initialCountryCode);
 
   useEffect(() => {
     try {
       const savedTheme = localStorage.getItem('salmo_editorial_theme');
-      const resolved: EditorialTheme = savedTheme === 'dark' ? 'dark' : 'light';
+      const resolved: EditorialTheme = savedTheme === 'light' ? 'light' : 'dark';
       setTheme(resolved);
       document.documentElement.setAttribute('data-salmo-theme', resolved);
 

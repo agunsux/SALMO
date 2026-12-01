@@ -5,7 +5,7 @@
   },
   "nav": {
     "home": "Genel Bakış",
-    "picks": "Yüksek Güvenli Tahminler",
+    "picks": "Bugünün seçimleri",
     "ledger": "Doğrulanmış Defter",
     "leagues": "Ligler",
     "tools": "Hesaplayıcılar",
@@ -319,5 +319,22 @@
     "analyticsOnlyBody": "All +EV estimates, Closing Line Value (CLV) telemetry, 1.00 U flat-stake records, and historical walk-forward audits are strictly educational and informational analytics — not financial or investment advice. Sports outcomes involve inherent variance and drawdowns; past market efficiency never guarantees future performance.",
     "responsibleTitle": "4. Strictly 18+ & Responsible Play Resources",
     "responsibleBody": "This platform is intended strictly for adults aged 18+ (or the legal age of majority in your jurisdiction). Always comply with local laws. If gambling ever stops feeling controlled, free confidential support is available worldwide:"
+  },
+  "member": {
+    "signIn": "Giriş yap",
+    "signOut": "Çıkış yap",
+    "title": "Ücretsiz üye erişimi",
+    "subtitle": "Şifre veya kredi kartı gerekmez.",
+    "email": "E-posta adresi",
+    "send": "Giriş bağlantısı gönder",
+    "notice": "18+ analiz. Yeni üyeler e-posta güncellemelerini istedikleri zaman iptal edebilir.",
+    "inbox": "Giriş bağlantısı için gelen kutunu kontrol et.",
+    "error": "Giriş başarısız. Yeni bağlantı iste.",
+    "unlock": "Tüm seçimleri ücretsiz aç ($0)",
+    "unlockDetail": "Tek tıkla giriş, e-posta ve Telegram.",
+    "active": "Ücretsiz beta aktif · Tüm seçimler açık",
+    "telegram": "Global Telegram kanalı",
+    "pending": "Bekleyen SHA-256 kayıtları",
+    "beta": "Ücretsiz beta — Bağlantıyla tüm seçimler açık"
   }
 }

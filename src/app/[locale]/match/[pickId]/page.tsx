@@ -1,3 +1,5 @@
+import { canReadPending } from '@/lib/ledger/memberSlate';
+import { UnlockCard } from '@/components/editorial/MemberAccess';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -35,6 +37,11 @@ export async function generateMetadata({
     });
   }
   const canonicalSlug = buildMatchSlug(pick);
+  if (pick.settlement_status === 'PENDING') return buildLocalizedMetadata({
+    locale, pathSuffix: `/match/${canonicalSlug}`,
+    title: `${pick.home_team} vs ${pick.away_team} — SALMO`,
+    description: `${pick.league_name} · Quantitative football market analytics · 18+`,
+  });
   const lineStr = pick.line == null ? '' : ` ${Number(pick.line)}`;
   const title = `${pick.home_team} vs ${pick.away_team} (${pick.market} ${pick.selection}${lineStr}) — SHA-256 Proof · SALMO`;
   const description = `Pre-kickoff SHA-256 sealed ${pick.league_name} efficiency proof: Sharp Fair ${Number(
@@ -73,6 +80,14 @@ export default async function LocalizedMatchProofPage({
     timeZone: 'UTC',
   }).format(new Date(pick.kickoff_utc));
 
+  if (!(await canReadPending(pick))) return (
+    <section className="space-y-5">
+      <p>{pick.league_name} · {kickoffFormatted} UTC</p>
+      <h1 className="font-display text-3xl font-bold">{pick.home_team} vs {pick.away_team}</h1>
+      <p className="font-quant text-[var(--quant-positive)]">{Number(pick.ev_pct) >= 0 ? '+' : ''}{Number(pick.ev_pct).toFixed(2)}% EV</p>
+      <UnlockCard locale={locale} dict={dict} />
+    </section>
+  );
   const breadcrumbs = buildBreadcrumbJsonLd([
     { name: 'SALMO', url: `${SITE_ORIGIN}/${locale}` },
     { name: dict.nav.ledger, url: `${SITE_ORIGIN}/${locale}/ledger` },

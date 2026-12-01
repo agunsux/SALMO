@@ -5,7 +5,7 @@
   },
   "nav": {
     "home": "Overview",
-    "picks": "High-Confidence Picks",
+    "picks": "Today's Picks",
     "ledger": "Verified Ledger",
     "leagues": "Leagues",
     "tools": "Quant Tools",
@@ -319,5 +319,22 @@
     "analyticsOnlyBody": "All +EV estimates, Closing Line Value (CLV) telemetry, 1.00 U flat-stake records, and historical walk-forward audits are strictly educational and informational analytics — not financial or investment advice. Sports outcomes involve inherent variance and drawdowns; past market efficiency never guarantees future performance.",
     "responsibleTitle": "4. Strictly 18+ & Responsible Play Resources",
     "responsibleBody": "This platform is intended strictly for adults aged 18+ (or the legal age of majority in your jurisdiction). Always comply with local laws. If gambling ever stops feeling controlled, free confidential support is available worldwide:"
+  },
+  "member": {
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "title": "Free Member Access",
+    "subtitle": "No password, no credit card.",
+    "email": "Email address",
+    "send": "Send Magic Link",
+    "notice": "18+ market analytics. New members receive periodic email updates and can unsubscribe anytime.",
+    "inbox": "Check your inbox for your one-click Magic Link.",
+    "error": "Unable to sign in. Request a new link and try again.",
+    "unlock": "Unlock all free picks ($0)",
+    "unlockDetail": "One-click Magic Link, email updates and Telegram.",
+    "active": "Free Beta Member Active · Full Slate Unlocked",
+    "telegram": "Join Global Telegram Channel",
+    "pending": "Pending SHA-256 commitments",
+    "beta": "Free Beta Active — All picks free via Magic Link"
   }
 }

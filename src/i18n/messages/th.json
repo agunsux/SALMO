@@ -5,7 +5,7 @@
   },
   "nav": {
     "home": "ภาพรวม",
-    "picks": "คู่คัดความมั่นใจสูง",
+    "picks": "ตัวเลือกวันนี้",
     "ledger": "บัญชีสถิติโปร่งใส",
     "leagues": "ลีกฟุตบอล",
     "tools": "เครื่องคำนวณ",
@@ -319,5 +319,22 @@
     "analyticsOnlyBody": "All +EV estimates, Closing Line Value (CLV) telemetry, 1.00 U flat-stake records, and historical walk-forward audits are strictly educational and informational analytics — not financial or investment advice. Sports outcomes involve inherent variance and drawdowns; past market efficiency never guarantees future performance.",
     "responsibleTitle": "4. Strictly 18+ & Responsible Play Resources",
     "responsibleBody": "This platform is intended strictly for adults aged 18+ (or the legal age of majority in your jurisdiction). Always comply with local laws. If gambling ever stops feeling controlled, free confidential support is available worldwide:"
+  },
+  "member": {
+    "signIn": "เข้าสู่ระบบ",
+    "signOut": "ออกจากระบบ",
+    "title": "เข้าใช้สมาชิกฟรี",
+    "subtitle": "ไม่ต้องใช้รหัสผ่านหรือบัตรเครดิต",
+    "email": "อีเมล",
+    "send": "ส่งลิงก์เข้าสู่ระบบ",
+    "notice": "บทวิเคราะห์ 18+ สมาชิกใหม่รับอีเมลและยกเลิกได้ทุกเมื่อ",
+    "inbox": "ตรวจสอบกล่องจดหมายเพื่อลิงก์เข้าสู่ระบบ",
+    "error": "เข้าสู่ระบบไม่ได้ โปรดขอลิงก์ใหม่",
+    "unlock": "ปลดล็อกทุกตัวเลือกฟรี ($0)",
+    "unlockDetail": "ลิงก์เข้าสู่ระบบ อีเมล และ Telegram",
+    "active": "เบต้าฟรี · เปิดครบทุกตัวเลือก",
+    "telegram": "ช่อง Telegram สากล",
+    "pending": "หลักฐาน SHA-256 ที่รอผล",
+    "beta": "เบต้าฟรี — เปิดทุกตัวเลือกผ่านลิงก์"
   }
 }

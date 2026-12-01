@@ -6,11 +6,14 @@ making ZERO external OddsPapi / The Odds API calls, and renders 3 brutally hones
 copy-paste ready community proof artifacts:
   1. Reddit (`r/algobetting` / `r/soccerbetting`) Weekly Audit Post (English)
   2. X / Twitter 4-Post Thread (English, links to `https://salmo.dev/en/ledger` OG card)
-  3. WhatsApp / Telegram Community Update (Bahasa Indonesia, links to `/id/ledger` & `/id/picks`)
+  3. Global English Telegram Channel Broadcast
 """
 from __future__ import annotations
 
 import argparse
+import json
+import re
+from urllib.request import Request, urlopen
 from datetime import datetime, timedelta, timezone
 import os
 from pathlib import Path
@@ -193,8 +196,7 @@ def render_gtm_digest(snapshot: Dict[str, Any]) -> str:
     for item in snapshot["upcoming_7d"][:3]:
         upcoming_lines.append(
             f"- [{item['league_code']}] {item['match']} ({item['kickoff_utc']}) | "
-            f"{item['market']} {item['selection']}{_fmt_line(item['market'], item['line'])} @ "
-            f"{item['odds']:.2f} ({item['book']}, +{item['ev_pct']:.2f}% EV) `sha256:{item['seal_prefix']}`"
+            f"{item['market']} ({_fmt_signed(item['ev_pct'], 2, '%')} EV) `sha256:{item['seal_prefix']}`"
         )
     upcoming_block = "\n".join(upcoming_lines) if upcoming_lines else "- Next sealed prematch slate publishes automatically on Tuesday/Friday/Saturday."
 
@@ -247,27 +249,42 @@ No tipster spreadsheets. Click any row on SALMO to verify its canonical SHA-256 
 18+ analytics only.
 """
 
-    indo_update = f"""## 3. WhatsApp / Telegram Community Update (Bahasa Indonesia)
+    telegram_update = f"""## 3. Global English Telegram Channel Broadcast
 
-*Update Audit Mingguan SALMO — {gen[:10]}*
+SALMO weekly quantitative football market analytics — {gen[:10]}
 
-Rekap transparan live forward-ledger 1.00 U flat stake (seluruh sinyal disegel SHA-256 minimal 15 menit sebelum kickoff, tidak bisa diedit/dihapus):
+Settled: {settled} | Pending: {pending}
+Record (W-HW-P-HL-L): {record_str}
+Net: {net_str} | Yield: {roi_str} | Mean CLV: {clv_str}
 
-• Terselesaikan / Pending: *{settled} selesai · {pending} pending tersegel*
-• Rekor (W-HW-P-HL-L): *{record_str}*
-• Net Profit (1U): *{net_str}* | Yield: *{roi_str}*
-• Mean CLV vs Penutupan Pinnacle: *{clv_str}* (Avg Odds {avg_odds_str})
+The live sample is developing; past results do not predict future performance.
+Public ledger: {SITE_ORIGIN}/en/ledger
+Upcoming analysis: {SITE_ORIGIN}/en/picks
 
-_Catatan jujur:_ Sampel live masih berkembang — kami tidak menyembunyikan kekalahan dan tidak mencampur hasil backtest dengan performa live. Fokus utama jangka pendek adalah menjaga CLV positif terhadap pasar sharp Pinnacle.
-
-Cek ledger publik & verifikasi hash SHA-256 langsung di browser:
-• Ledger Publik: {SITE_ORIGIN}/id/ledger
-• Sinyal Prematch Gratis: {SITE_ORIGIN}/id/picks
-
-_(Khusus 18+ · Analitik efisiensi pasar sepak bola kuantitatif, bukan bandar/bookmaker.)_
+18+ · Quantitative football market analytics only.
 """
 
-    return "\n---\n\n".join([reddit.strip(), x_thread.strip(), indo_update.strip()]) + "\n"
+    return "\n---\n\n".join([reddit.strip(), x_thread.strip(), telegram_update.strip()]) + "\n"
+
+
+def post_telegram(digest_md: str, *, dry_run: bool = False) -> bool:
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "")
+    chat = os.getenv("TELEGRAM_CHANNEL_ID", "")
+    if dry_run or not token or not chat:
+        return False
+    if not re.fullmatch(r"[0-9]+:[A-Za-z0-9_-]+", token) or not re.fullmatch(r"(?:@[A-Za-z][A-Za-z0-9_]{4,31}|-100[0-9]+)", chat):
+        raise ValueError("Invalid Telegram bot configuration")
+    broadcast = digest_md.split("## 3. Global English Telegram Channel Broadcast\n", 1)[1].strip()
+    request = Request(f"https://api.telegram.org/bot{token}/sendMessage",
+                      data=json.dumps({"chat_id": chat, "text": broadcast}).encode(),
+                      headers={"Content-Type": "application/json"}, method="POST")
+    try:
+        with urlopen(request, timeout=15) as response:
+            if not json.load(response).get("ok"):
+                raise RuntimeError("Telegram rejected broadcast")
+    except Exception:
+        raise RuntimeError("Telegram broadcast failed") from None
+    return True
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -275,6 +292,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="Print digest to stdout without sending email")
     parser.add_argument("--send-email", action="store_true", help="Email digest to ADMIN_ALERT_TO via ADMIN_SMTP_*")
     parser.add_argument("--summary-file", type=Path, help="Optional Markdown file path (defaults to GITHUB_STEP_SUMMARY if set)")
+    parser.add_argument("--post-telegram", action="store_true", help="Post the English broadcast if bot secrets are configured")
     args = parser.parse_args(argv)
 
     configure()
@@ -293,6 +311,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             f"Weekly GTM Proof Digest ({snapshot['generated_at_utc'][:10]})",
             digest_md,
         )
+
+    if args.post_telegram:
+        post_telegram(digest_md, dry_run=args.dry_run)
 
     print(digest_md)
     return 0

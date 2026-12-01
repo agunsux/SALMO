@@ -163,7 +163,7 @@ export function PricingSection({
 
             <ul className="mt-6 space-y-2.5 text-xs text-[var(--text-primary)]">
               {[
-                '2–3 daily unlocked High Confidence picks',
+                dict.member.beta,
                 '100% unrestricted Public Verified 1-Unit Ledger',
                 'Free De-Vig & 5-Outcome Asian Quarter-Line Calculators',
                 'SHA-256 pre-kickoff cryptographic seal verifier',

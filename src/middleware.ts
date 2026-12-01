@@ -1,32 +1,45 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { sessionClient } from './lib/auth/sessionClient';
 import { APP_LOCALES, detectLocaleFromAcceptLanguage } from './i18n/locales';
 
 const LOCALIZED_BARE_ROUTES = new Set(['/', '/tools', '/pricing']);
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Skip internal Next assets, APIs, sitemap/robots, and already localized paths
   if (
     pathname.startsWith('/_next') ||
-    pathname.startsWith('/api') ||
+    (pathname.startsWith('/api') && pathname !== '/api/picks/upcoming') ||
     pathname.includes('.')
   ) {
     return NextResponse.next();
   }
 
   const firstSeg = pathname.split('/')[1]?.toLowerCase();
-  if ((APP_LOCALES as readonly string[]).includes(firstSeg)) {
-    return NextResponse.next();
+  if ((APP_LOCALES as readonly string[]).includes(firstSeg) || pathname === '/api/picks/upcoming') {
+    let response = NextResponse.next({ request });
+    if (request.cookies.getAll().some(({ name }) => /^sb-.*-auth-token(?:\.\d+)?$/.test(name))) {
+      const client = sessionClient({
+        getAll: () => request.cookies.getAll(),
+        setAll: (updates) => {
+          for (const { name, value } of updates) request.cookies.set(name, value);
+          response = NextResponse.next({ request });
+          for (const { name, value, options } of updates) response.cookies.set(name, value, options);
+        },
+      });
+      await client?.auth.getUser().catch(() => null);
+    }
+    return response;
   }
 
   // Redirect bare editorial entry routes (`/`, `/tools`, `/pricing`, `/leagues/*`) to best locale subpath
   if (LOCALIZED_BARE_ROUTES.has(pathname) || pathname.startsWith('/leagues/')) {
     const cookieLocale = request.cookies.get('salmo_locale')?.value;
-    const targetLocale =
+    const targetLocale = pathname === '/' ? 'en' : (
       cookieLocale && (APP_LOCALES as readonly string[]).includes(cookieLocale)
         ? cookieLocale
-        : detectLocaleFromAcceptLanguage(request.headers.get('accept-language'));
+        : detectLocaleFromAcceptLanguage(request.headers.get('accept-language')));
     const url = request.nextUrl.clone();
     url.pathname = pathname === '/' ? `/${targetLocale}` : `/${targetLocale}${pathname}`;
     return NextResponse.redirect(url);
@@ -36,5 +49,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/tools', '/pricing', '/leagues/:path*'],
+  matcher: ['/', '/tools', '/pricing', '/leagues/:path*', '/api/picks/upcoming', '/:locale(en|es|pt-br|id|tr|it|de|fr|vi|th)/:path*'],
 };

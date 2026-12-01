@@ -24,6 +24,7 @@ import {
 import { APP_LOCALES, LOCALE_META, type AppLocale, type EditorialDictionary } from '@/i18n/locales';
 import { ODDS_FORMATS, type OddsFormat } from '@/lib/odds/formatOdds';
 import { ACTIVE_10_LEAGUES } from '@/lib/leagues/leagueCatalog';
+import { TelegramLink } from './MemberAccess';
 import { useEditorial } from './EditorialContext';
 
 const SIDEBAR_STORAGE_KEY = 'salmo_sidebar_collapsed';
@@ -32,10 +33,12 @@ export function EditorialShell({
   locale,
   dict,
   children,
+  member,
 }: {
   locale: AppLocale;
   dict: EditorialDictionary;
   children: React.ReactNode;
+  member: boolean;
 }) {
   const pathname = usePathname() || `/${locale}`;
   const router = useRouter();
@@ -62,6 +65,12 @@ export function EditorialShell({
       return next;
     });
   }
+
+  const authPill = member ? (
+    <form action={`/api/auth/logout?locale=${locale}`} method="post">
+      <button className="min-h-9 whitespace-nowrap rounded-full border border-[var(--border-strong)] px-3 text-xs font-semibold">{dict.member.signOut}</button>
+    </form>
+  ) : <Link href={`/${locale}/login`} onClick={() => setMobileOpen(false)} className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full border border-[var(--accent-terracotta-border)] px-3 text-xs font-semibold text-[var(--accent-terracotta)]">{dict.member.signIn}</Link>;
 
   // Strictly 6 primary destinations in the calm desktop Left Sidebar
   const primaryNav = [
@@ -256,6 +265,7 @@ export function EditorialShell({
               {!collapsed && <span className="truncate">{dict.nav.disclaimer}</span>}
             </Link>
           </div>
+          {!collapsed && <div className="px-3 pt-3"><TelegramLink dict={dict} /></div>}
         </div>
       </aside>
 
@@ -277,7 +287,7 @@ export function EditorialShell({
               </span>
             </div>
 
-            {/* Right: Minimal Utility Controls + Single Terracotta Pill CTA */}
+            {/* Right: utility controls and member access */}
             <div className="flex shrink-0 items-center gap-2">
               <select
                 aria-label="Odds format"
@@ -317,12 +327,7 @@ export function EditorialShell({
                 {theme === 'light' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
               </button>
 
-              <Link
-                href={`/${locale}/picks`}
-                className="hidden shrink-0 whitespace-nowrap rounded-full bg-[var(--accent-terracotta)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-terracotta-hover)] sm:inline-flex"
-              >
-                {dict.nav.seePicks}
-              </Link>
+              {authPill}
 
               <button
                 type="button"
@@ -497,6 +502,7 @@ export function EditorialShell({
               </button>
             </div>
 
+            <div className="mt-4 flex flex-col items-start gap-3">{authPill}<TelegramLink dict={dict} /></div>
             <div className="mt-4 flex flex-col gap-1">
               {[
                 { href: `/${locale}/tools`, label: dict.nav.tools, icon: Calculator },

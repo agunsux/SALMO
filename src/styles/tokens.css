@@ -1,6 +1,5 @@
 /* SALMO — Nordic Editorial Athletics x Terracotta Quant Design Tokens */
 
-:root,
 [data-salmo-theme='light'] {
   --bg-canvas: #f6f3ec;
   --bg-surface: #ffffff;
@@ -31,28 +30,29 @@
   --shadow-elevated: 0 12px 36px rgba(22, 21, 19, 0.09);
 }
 
+:root:not([data-salmo-theme='light']),
 [data-salmo-theme='dark'] {
-  --bg-canvas: #121110;
-  --bg-surface: #1b1917;
-  --bg-subtle: #24211e;
-  --bg-elevated: #211f1c;
-  --border-hairline: rgba(246, 243, 236, 0.09);
-  --border-strong: rgba(246, 243, 236, 0.17);
-  --text-primary: #f5f2eb;
-  --text-secondary: #a39c92;
-  --text-tertiary: #787168;
+  --bg-canvas: #131712;
+  --bg-surface: #1B2019;
+  --bg-subtle: #2C3228;
+  --bg-elevated: #2C3228;
+  --border-hairline: rgba(218, 226, 210, 0.10);
+  --border-strong: rgba(218, 226, 210, 0.18);
+  --text-primary: #F2F4EE;
+  --text-secondary: #9EA899;
+  --text-tertiary: #727C6E;
 
-  --accent-terracotta: #da6b43;
-  --accent-terracotta-hover: #e67c56;
+  --accent-terracotta: #D9683F;
+  --accent-terracotta-hover: #E37850;
   --accent-terracotta-soft: rgba(218, 107, 67, 0.14);
   --accent-terracotta-border: rgba(218, 107, 67, 0.34);
 
-  --quant-positive: #34b382;
+  --quant-positive: #3CC48D;
   --quant-positive-soft: rgba(52, 179, 130, 0.13);
-  --semantic-edge: #34b382;
+  --semantic-edge: #3CC48D;
   --semantic-edge-soft: rgba(52, 179, 130, 0.13);
-  --text-muted: #787168;
-  --quant-warning: #e0a43b;
+  --text-muted: #727C6E;
+  --quant-warning: #E5A93C;
   --quant-warning-soft: rgba(224, 164, 59, 0.13);
   --quant-negative: #e25b5b;
   --quant-negative-soft: rgba(226, 91, 91, 0.13);

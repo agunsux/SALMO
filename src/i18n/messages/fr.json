@@ -5,7 +5,7 @@
   },
   "nav": {
     "home": "Aperçu",
-    "picks": "Sélections Haute Confiance",
+    "picks": "Sélections du jour",
     "ledger": "Registre Vérifié",
     "leagues": "Ligues",
     "tools": "Calculateurs",
@@ -319,5 +319,22 @@
     "analyticsOnlyBody": "All +EV estimates, Closing Line Value (CLV) telemetry, 1.00 U flat-stake records, and historical walk-forward audits are strictly educational and informational analytics — not financial or investment advice. Sports outcomes involve inherent variance and drawdowns; past market efficiency never guarantees future performance.",
     "responsibleTitle": "4. Strictly 18+ & Responsible Play Resources",
     "responsibleBody": "This platform is intended strictly for adults aged 18+ (or the legal age of majority in your jurisdiction). Always comply with local laws. If gambling ever stops feeling controlled, free confidential support is available worldwide:"
+  },
+  "member": {
+    "signIn": "Connexion",
+    "signOut": "Déconnexion",
+    "title": "Accès membre gratuit",
+    "subtitle": "Sans mot de passe ni carte bancaire.",
+    "email": "Adresse e-mail",
+    "send": "Envoyer le lien",
+    "notice": "Analyses 18+. Les nouveaux membres reçoivent des e-mails et peuvent se désabonner.",
+    "inbox": "Consultez votre boîte pour le lien de connexion.",
+    "error": "Connexion impossible. Demandez un nouveau lien.",
+    "unlock": "Toutes les sélections gratuites ($0)",
+    "unlockDetail": "Lien de connexion, mises à jour et Telegram.",
+    "active": "Bêta gratuite active · Liste complète",
+    "telegram": "Canal Telegram mondial",
+    "pending": "Engagements SHA-256 en attente",
+    "beta": "Bêta active — Sélections gratuites par lien"
   }
 }

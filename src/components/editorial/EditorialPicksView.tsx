@@ -38,8 +38,8 @@ function fmtKickoff(iso: string): string {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
-      timeZone: 'Asia/Jakarta',
-    }).format(new Date(iso)) + ' WIB'
+      timeZone: 'UTC',
+    }).format(new Date(iso)) + ' UTC'
   );
 }
 
@@ -57,7 +57,7 @@ export function EditorialPicksView({
   previewMode?: boolean;
 }) {
   const { oddsFormat, pricing } = useEditorial();
-  const [tier, setTier] = useState<TierMode>('HIGH_CONFIDENCE');
+  const [tier, setTier] = useState<TierMode>(previewMode ? 'HIGH_CONFIDENCE' : 'ALL');
   const [market, setMarket] = useState<MarketTab>('ALL');
   const [group, setGroup] = useState<GroupTab>('ALL');
   const [sortBy, setSortBy] = useState<'KICKOFF' | 'EV'>('KICKOFF');

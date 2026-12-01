@@ -1,3 +1,4 @@
+import { AdSlot } from '@/components/editorial/AdSlot';
 import type { Metadata } from 'next';
 import { APP_LOCALES, getDictionary, normalizeLocale } from '@/i18n/locales';
 import { buildGlossaryDefinedTermSetJsonLd } from '@/lib/content/glossary';
@@ -60,6 +61,7 @@ export default async function LocalizedGlossaryPage({
       <GlossaryClient locale={locale} dict={dict} />
 
       <LeadCaptureCard locale={locale} dict={dict} sourcePath={`/${locale}/glossary`} intent="weekly_digest" compact />
+      <AdSlot slotId={process.env.NEXT_PUBLIC_ADSENSE_HORIZONTAL_SLOT} format="horizontal" />
     </div>
   );
 }

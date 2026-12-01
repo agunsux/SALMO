@@ -28,11 +28,11 @@ export default async function LedgerOgImage() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          backgroundColor: '#161513',
-          color: '#F5F2EB',
+          backgroundColor: '#131712',
+          color: '#F2F4EE',
           padding: '54px 62px',
           fontFamily: 'system-ui, -apple-system, sans-serif',
-          border: '6px solid #2A2723',
+          border: '6px solid #2C3228',
         }}
       >
         {/* Top Bar */}
@@ -43,7 +43,7 @@ export default async function LedgerOgImage() {
                 width: '16px',
                 height: '16px',
                 borderRadius: '999px',
-                backgroundColor: '#C85A32',
+                backgroundColor: '#D9683F',
               }}
             />
             <span style={{ fontSize: '30px', fontWeight: 800, letterSpacing: '-0.02em' }}>SALMO</span>
@@ -85,16 +85,16 @@ export default async function LedgerOgImage() {
               flex: 1,
               display: 'flex',
               flexDirection: 'column',
-              backgroundColor: '#1F1D1A',
+              backgroundColor: '#1B2019',
               border: '1px solid #332F2A',
               borderRadius: '18px',
               padding: '24px',
             }}
           >
             <span style={{ fontSize: '14px', color: '#A39B8F', letterSpacing: '0.14em' }}>SETTLED / PENDING</span>
-            <span style={{ fontSize: '42px', fontWeight: 800, marginTop: '10px', color: '#F5F2EB' }}>
+            <span style={{ fontSize: '42px', fontWeight: 800, marginTop: '10px', color: '#F2F4EE' }}>
               {overall.total_settled_bets}{' '}
-              <span style={{ fontSize: '26px', color: '#C85A32' }}>/ {overall.pending_bets}</span>
+              <span style={{ fontSize: '26px', color: '#D9683F' }}>/ {overall.pending_bets}</span>
             </span>
             <span style={{ fontSize: '14px', color: '#A39B8F', marginTop: '8px' }}>
               W {overall.wins} · HW {overall.half_wins} · P {overall.pushes} · HL {overall.half_losses} · L{' '}
@@ -107,7 +107,7 @@ export default async function LedgerOgImage() {
               flex: 1,
               display: 'flex',
               flexDirection: 'column',
-              backgroundColor: '#1F1D1A',
+              backgroundColor: '#1B2019',
               border: '1px solid #332F2A',
               borderRadius: '18px',
               padding: '24px',
@@ -119,7 +119,7 @@ export default async function LedgerOgImage() {
                 fontSize: '42px',
                 fontWeight: 800,
                 marginTop: '10px',
-                color: roi === null ? '#F5F2EB' : roi >= 0 ? '#4ADE80' : '#F87171',
+                color: roi === null ? '#F2F4EE' : roi >= 0 ? '#4ADE80' : '#F87171',
               }}
             >
               {roi === null ? '0.00%' : fmtSigned(roi, 2, '%')}
@@ -134,7 +134,7 @@ export default async function LedgerOgImage() {
               flex: 1,
               display: 'flex',
               flexDirection: 'column',
-              backgroundColor: '#1F1D1A',
+              backgroundColor: '#1B2019',
               border: '1px solid #332F2A',
               borderRadius: '18px',
               padding: '24px',
@@ -146,7 +146,7 @@ export default async function LedgerOgImage() {
                 fontSize: '42px',
                 fontWeight: 800,
                 marginTop: '10px',
-                color: netU > 0 ? '#4ADE80' : netU < 0 ? '#F87171' : '#F5F2EB',
+                color: netU > 0 ? '#4ADE80' : netU < 0 ? '#F87171' : '#F2F4EE',
               }}
             >
               {fmtSigned(netU, 2, ' U')}
@@ -161,7 +161,7 @@ export default async function LedgerOgImage() {
               flex: 1,
               display: 'flex',
               flexDirection: 'column',
-              backgroundColor: '#1F1D1A',
+              backgroundColor: '#1B2019',
               border: '1px solid rgba(200, 90, 50, 0.55)',
               borderRadius: '18px',
               padding: '24px',
@@ -173,7 +173,7 @@ export default async function LedgerOgImage() {
                 fontSize: '42px',
                 fontWeight: 800,
                 marginTop: '10px',
-                color: clv !== null && clv >= 0 ? '#4ADE80' : '#F5F2EB',
+                color: clv !== null && clv >= 0 ? '#4ADE80' : '#F2F4EE',
               }}
             >
               {fmtSigned(clv, 2, '%')}
@@ -190,14 +190,14 @@ export default async function LedgerOgImage() {
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            borderTop: '1px solid #2A2723',
+            borderTop: '1px solid #2C3228',
             paddingTop: '18px',
             fontSize: '15px',
             color: '#8E867B',
           }}
         >
           <span>18+ · Quantitative Football Intelligence & Market Efficiency Analytics Only</span>
-          <span style={{ color: '#C85A32', fontWeight: 700 }}>https://salmo.dev/en/ledger</span>
+          <span style={{ color: '#D9683F', fontWeight: 700 }}>https://salmo.dev/en/ledger</span>
         </div>
       </div>
     ),

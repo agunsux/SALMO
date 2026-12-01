@@ -1,3 +1,7 @@
+import { TelegramLink } from '@/components/editorial/MemberAccess';
+import { LeadCaptureCard } from '@/components/editorial/LeadCaptureCard';
+import { buildMatchSlug } from '@/lib/ledger/matchSlug';
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ShieldCheck } from 'lucide-react';
 import { getDictionary, normalizeLocale } from '@/i18n/locales';
@@ -71,9 +75,19 @@ export default async function LocalizedLedgerPage({
         byLeague={bundle.byLeague}
         curve={bundle.curve}
         settledRows={bundle.settledRows}
-        pendingRows={bundle.upcomingPicks}
         auditPreview={bundle.auditPreview}
       />
+      {bundle.upcomingPicks.length > 0 && <section className="bento-card p-5">
+        <h2 className="font-display text-xl font-bold">{dict.member.pending}</h2>
+        <ul className="mt-3 space-y-2">
+          {bundle.upcomingPicks.map(p => <li key={p.pick_id}>
+            <Link href={`/${locale}/match/${buildMatchSlug(p)}`} className="hover:underline">{p.home_team} vs {p.away_team}</Link>
+            <code className="block break-all text-xs text-[var(--text-secondary)]">SHA-256: {p.seal_hash}</code>
+          </li>)}
+        </ul>
+      </section>}
+      <LeadCaptureCard locale={locale} dict={dict} sourcePath={`/${locale}/ledger`} />
+      <TelegramLink dict={dict} />
     </div>
   );
 }

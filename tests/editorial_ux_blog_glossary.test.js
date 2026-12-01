@@ -116,8 +116,8 @@ test('Airy UX: Desktop Left Sidebar, Mobile Bottom Tab Bar, PWA manifest & sitem
   const manifestSrc = fs.readFileSync(path.join(ROOT, 'src', 'app', 'manifest.ts'), 'utf8');
   assert.match(manifestSrc, /SALMO — Football Intelligence/);
   assert.match(manifestSrc, /display:\s*'standalone'/);
-  assert.match(manifestSrc, /#C85A32/);
-  assert.match(manifestSrc, /#161513/);
+  assert.match(manifestSrc, /#2C3228/);
+  assert.match(manifestSrc, /#131712/);
   assert.match(manifestSrc, /\/icon\.svg/);
   assert.ok(fs.existsSync(path.join(ROOT, 'public', 'icon.svg')), 'public/icon.svg must exist');
 

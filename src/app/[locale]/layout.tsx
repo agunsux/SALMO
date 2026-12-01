@@ -1,3 +1,4 @@
+import { currentMember } from '@/lib/auth/supabaseServer';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { getDictionary, isAppLocale, type AppLocale } from '@/i18n/locales';
@@ -21,12 +22,12 @@ export default async function LocalizedEditorialLayout({
   }
   const locale: AppLocale = normalized;
   const dict = getDictionary(locale);
-  const hdrs = await headers();
+  const [hdrs, member] = await Promise.all([headers(), currentMember()]);
   const initialCountryCode = detectCountryFromHeaders((name) => hdrs.get(name), locale);
 
   return (
     <EditorialProvider locale={locale} initialCountryCode={initialCountryCode}>
-      <EditorialShell locale={locale} dict={dict}>
+      <EditorialShell locale={locale} dict={dict} member={Boolean(member)}>
         {children}
       </EditorialShell>
     </EditorialProvider>

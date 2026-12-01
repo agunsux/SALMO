@@ -1,3 +1,4 @@
+import { softGate, isOpenPick } from '@/lib/ledger/softGate';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { headers } from 'next/headers';
@@ -305,7 +306,7 @@ export default async function LocalizedHomePage({
           </Link>
         </div>
 
-        <EditorialPicksView locale={locale} dict={dict} picks={upcomingPicks} previewMode />
+        <EditorialPicksView locale={locale} dict={dict} picks={softGate(upcomingPicks, false).filter(isOpenPick)} previewMode />
       </section>
 
       <LeadCaptureCard locale={locale} dict={dict} sourcePath={`/${locale}`} intent="weekly_digest" />

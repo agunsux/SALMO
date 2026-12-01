@@ -39,7 +39,6 @@ export function EditorialLedgerView({
   byLeague,
   curve,
   settledRows,
-  pendingRows,
   auditPreview,
 }: {
   locale: AppLocale;
@@ -49,7 +48,6 @@ export function EditorialLedgerView({
   byLeague: LedgerKpi[];
   curve: EquityPoint[];
   settledRows: LedgerPick[];
-  pendingRows: LedgerPick[];
   auditPreview: WalkForwardAuditPreview | null;
 }) {
   const { oddsFormat, pricing } = useEditorial();
@@ -378,7 +376,7 @@ export function EditorialLedgerView({
           {/* Transparent Settled & Sealed Pending Ledger Table */}
           <section className="bento-card overflow-x-auto p-5">
             <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
-              {dict.ledger.tableTitle} ({settledRows.length} Settled · {pendingRows.length} Pending Sealed)
+              {dict.ledger.tableTitle} ({settledRows.length} Settled)
             </h3>
             <table className="mt-4 w-full min-w-[820px] text-left text-xs">
               <thead className="border-b border-[var(--border-hairline)] font-quant text-[10px] uppercase text-[var(--text-secondary)]">
@@ -399,7 +397,7 @@ export function EditorialLedgerView({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-hairline)]">
-                {[...settledRows, ...pendingRows.slice(0, 15)].map((p) => (
+                {settledRows.map((p) => (
                   <tr
                     key={p.pick_id}
                     onClick={() => setActivePick(p)}
