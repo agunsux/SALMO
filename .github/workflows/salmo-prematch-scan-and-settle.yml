@@ -7,9 +7,28 @@ on:
         description: 'Run mode (scan | settle | both)'
         required: false
         default: 'both'
+      provider:
+        description: Odds provider (scan only)
+        type: choice
+        options: [auto, oddspapi, the_odds_api]
+        default: auto
+      core_only:
+        description: Restrict scan to leagues with a GO pocket
+        type: boolean
+        default: true
+      days:
+        description: Scan horizon (1–7 days)
+        type: number
+        default: 7
+      live_preview:
+        description: Use staging credentials and meter live quota without sealing picks or running settlement
+        type: boolean
+        default: true
   schedule:
-    # Pre-kickoff matchday scans (Tue/Fri/Sat/Sun 07:15 UTC = 14:15 WIB) -> ~17 scans/mo x 12 = ~204/250 (< 230 monthly cap)
-    - cron: '15 07 * * 2,5,6,0'
+    # Tuesday 09:00 UTC (16:00 WIB): midweek slate (Tue-Thu). Max 6 OddsPapi calls per Core-5 scan.
+    - cron: '0 9 * * 2'
+    # Friday 09:00 UTC (16:00 WIB): weekend slate (Fri-Mon). 2 scans/wk x 4.3 x 6 calls = ~52 calls/month (cap 230/250).
+    - cron: '0 9 * * 5'
     # Daily auto-settlement (23:00 UTC = 06:00 WIB) -> 3-Tier Zero-Cost Score Resolver + zero-quota Pinnacle CLV
     - cron: '0 23 * * *'
 
@@ -22,7 +41,7 @@ concurrency:
 
 jobs:
   forward:
-    if: vars.SALMO_FORWARD_ENABLED == 'true'
+    if: vars.SALMO_FORWARD_ENABLED == 'true' && (github.event_name != 'workflow_dispatch' || !inputs.live_preview)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
@@ -30,6 +49,11 @@ jobs:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
       THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
+      ADMIN_SMTP_HOST: ${{ vars.ADMIN_SMTP_HOST }}
+      ADMIN_SMTP_PORT: ${{ vars.ADMIN_SMTP_PORT }}
+      ADMIN_SMTP_USER: ${{ secrets.ADMIN_SMTP_USER }}
+      ADMIN_SMTP_PASS: ${{ secrets.ADMIN_SMTP_PASS }}
+      ADMIN_ALERT_TO: ${{ vars.ADMIN_ALERT_TO }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,9 +61,43 @@ jobs:
           python-version: '3.12'
       - name: Install scanner & archive dependencies
         run: pip install -r pipelines/archive/requirements.txt -r pipelines/scanner/requirements.txt
-      - name: Run quota-guarded 7-day prematch scan (max 12 calls)
-        if: github.event.schedule == '15 07 * * 2,5,6,0' || inputs.mode == 'scan' || inputs.mode == 'both'
-        run: python pipelines/scanner/run_7day_scan.py --days 7 --max-calls 12
+      - name: Run scheduled Core-5 scan
+        if: github.event.schedule == '0 9 * * 2' || github.event.schedule == '0 9 * * 5'
+        run: python pipelines/scanner/run_7day_scan.py --days 7 --core-only --provider auto --max-calls 6
+      - name: Run manually configured scan
+        if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'scan' || inputs.mode == 'both')
+        env:
+          SCAN_PROVIDER: ${{ inputs.provider }}
+          SCAN_DAYS: ${{ inputs.days }}
+          SCAN_CORE_ONLY: ${{ inputs.core_only }}
+        run: |
+          args=(--days "$SCAN_DAYS" --provider "$SCAN_PROVIDER")
+          if [[ "$SCAN_CORE_ONLY" == true ]]; then args+=(--core-only --max-calls 6); fi
+          python pipelines/scanner/run_7day_scan.py "${args[@]}"
       - name: Run daily auto-settlement & zero-quota Pinnacle CLV sync
-        if: github.event.schedule == '0 23 * * *' || inputs.mode == 'settle' || inputs.mode == 'both'
+        if: github.event.schedule == '0 23 * * *' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'settle' || inputs.mode == 'both'))
         run: python pipelines/scanner/settle_picks.py
+
+  preview:
+    if: github.event_name == 'workflow_dispatch' && inputs.live_preview && (inputs.mode == 'scan' || inputs.mode == 'both')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SALMO_PREVIEW_DB_URL }}
+      ODDSPAPI_API_KEY: ${{ secrets.SALMO_PREVIEW_ODDSPAPI_API_KEY }}
+      THE_ODDS_API_KEY: ${{ secrets.SALMO_PREVIEW_THE_ODDS_API_KEY }}
+      SCAN_PROVIDER: ${{ inputs.provider }}
+      SCAN_DAYS: ${{ inputs.days }}
+      SCAN_CORE_ONLY: ${{ inputs.core_only }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipelines/archive/requirements.txt -r pipelines/scanner/requirements.txt
+      - name: Preview live odds without sealing picks
+        run: |
+          args=(--live-preview --days "$SCAN_DAYS" --provider "$SCAN_PROVIDER")
+          if [[ "$SCAN_CORE_ONLY" == true ]]; then args+=(--core-only --max-calls 6); fi
+          python pipelines/scanner/run_7day_scan.py "${args[@]}"

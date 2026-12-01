@@ -6,6 +6,8 @@ import { buildLedgerDatasetJsonLd, buildLocalizedMetadata } from '@/lib/seo/meta
 import { JsonLd } from '@/components/seo/JsonLd';
 import { EditorialLedgerView } from '@/components/editorial/EditorialLedgerView';
 
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata({
   params,
 }: {

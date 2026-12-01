@@ -54,7 +54,7 @@ export async function getSafeLedgerBundle(): Promise<SafeLedgerBundle> {
   const auditPreview = loadHistoricalAuditPreview();
   const [upcomingRes, summaryRes, settledRes] = await Promise.all([
     upcoming().catch(() => [] as LedgerPick[]),
-    summary().catch(() => null),
+    summary().catch((e) => { console.error('[ledger] summary unavailable', e); return null; }),
     settled(0).catch(() => ({ rows: [] as LedgerPick[], count: 0 })),
   ]);
 

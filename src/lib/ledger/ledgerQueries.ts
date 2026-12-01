@@ -3,6 +3,18 @@ import { unstable_cache } from 'next/cache';
 import fs from 'node:fs';
 import path from 'node:path';
 
+export type BookmakerOffer = {
+  bookmaker_key: string;
+  bookmaker_label: string;
+  bookmaker_role: 'SHARP_ANCHOR' | 'EXCHANGE' | 'SOFT_RETAIL';
+  decimal_odds: number;
+  net_odds: number;
+  ev_pct: number;
+  execution_band: 'PLAYABLE' | 'MARGINAL' | 'SKIP' | 'OUTLIER_REJECTED';
+  is_best_price: boolean;
+  quoted_at: string;
+};
+
 export type LedgerPick = {
   pick_id: string;
   fixture_key: string;
@@ -19,6 +31,11 @@ export type LedgerPick = {
   strategy_tag: string;
   best_bookmaker: string;
   best_odds: number;
+  fair_odds?: number | null;
+  min_playable_odds?: number | null;
+  playable_books_count?: number | null;
+  total_books_quoted?: number | null;
+  offers?: BookmakerOffer[];
   sharp_fair_prob: number;
   sharp_fair_odds: number;
   sharp_source: string;
@@ -130,6 +147,9 @@ function emptyOverallKpi(pendingBets = 0): LedgerKpi {
   };
 }
 
+/** Single forward-ledger cohort: published rows whose lifecycle status is ACTIVE (legacy NULL status counts as ACTIVE). Mirrors SQL views in migration 000015. */
+const ACTIVE_COHORT_FILTER = 'status.is.null,status.eq.ACTIVE';
+
 function publicDb() {
   const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -143,18 +163,20 @@ const cachedUpcoming = unstable_cache(
     const horizon = new Date(now.getTime() + 7 * 86_400_000);
     const q = await publicDb()
       .from('salmo_picks_ledger')
-      .select('*')
+      .select('*,offers:pick_bookmaker_offers(bookmaker_key,bookmaker_label,bookmaker_role,decimal_odds,net_odds,ev_pct,execution_band,is_best_price,quoted_at)')
       .eq('is_published', true)
       .eq('settlement_status', 'PENDING')
       .gt('kickoff_utc', now.toISOString())
       .lt('kickoff_utc', horizon.toISOString())
       .order('kickoff_utc', { ascending: true })
       .order('ev_pct', { ascending: false })
-      .order('pick_id', { ascending: true });
+      .order('pick_id', { ascending: true })
+      .order('net_odds', { referencedTable: 'offers', ascending: false })
+      .order('bookmaker_key', { referencedTable: 'offers', ascending: true });
     if (q.error) throw new Error('Upcoming ledger unavailable');
     return (q.data ?? []) as LedgerPick[];
   },
-  ['salmo-forward-upcoming-v2'],
+  ['salmo-forward-upcoming-v3'],
   { revalidate: 30 }
 );
 
@@ -181,6 +203,7 @@ export const summary = unstable_cache(
         .from('salmo_picks_ledger')
         .select('pick_id', { count: 'exact', head: true })
         .eq('is_published', true)
+        .or(ACTIVE_COHORT_FILTER)
         .eq('settlement_status', 'PENDING'),
     ]);
     if (kpisRes.error || curveRes.error) throw new Error('Ledger summary unavailable');
@@ -198,7 +221,7 @@ export const summary = unstable_cache(
       generatedAtUtc: new Date().toISOString(),
     };
   },
-  ['salmo-forward-summary-v2'],
+  ['salmo-forward-summary-v3'],
   { revalidate: 30 }
 );
 
@@ -209,6 +232,7 @@ export const settled = unstable_cache(
       .from('salmo_picks_ledger')
       .select('*', { count: 'exact' })
       .eq('is_published', true)
+      .or(ACTIVE_COHORT_FILTER)
       .neq('settlement_status', 'PENDING')
       .order('settled_at', { ascending: false })
       .order('pick_id', { ascending: true })
@@ -216,9 +240,16 @@ export const settled = unstable_cache(
     if (q.error) throw new Error('Settled ledger unavailable');
     return { rows: (q.data ?? []) as LedgerPick[], count: q.count ?? 0 };
   },
-  ['salmo-forward-settled-v2'],
+  ['salmo-forward-settled-v3'],
   { revalidate: 30 }
 );
+
+export const forwardTrackRecords = unstable_cache(async () => {
+  const { data, error } = await publicDb().from('v_salmo_ledger_kpis')
+    .select('league_code,total_settled_bets,voids').eq('scope', 'LEAGUE');
+  if (error) throw new Error('Forward track records unavailable');
+  return Object.fromEntries((data ?? []).map(row => [row.league_code, row.total_settled_bets - row.voids]));
+}, ['salmo-forward-track-record-v1'], { revalidate: 30 });
 
 /**
  * Loads the verified 2023-2026 Walk-Forward Audit artifact for the secondary benchmark tab on /ledger.

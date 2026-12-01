@@ -10,6 +10,7 @@ import type {
   WalkForwardAuditPreview,
 } from '@/lib/ledger/ledgerQueries';
 import { SealBadge } from './SealBadge';
+import { ForwardTrackRecord } from '../editorial/ForwardTrackRecord';
 import { desk, formatLine, marketName, number, signedNumber, wib } from './ForwardLayout';
 
 function outcomeStyle(status: string): string {
@@ -408,7 +409,9 @@ export function VerifiedLedgerBoard({
                   <tbody>
                     {byLeague.map((row) => (
                       <tr key={row.league_code ?? 'l'} className="border-b border-[#141C27]">
-                        <td className="py-2.5 text-sky-300">{row.league_code}</td>
+                        <td className="py-2.5 text-sky-300">
+                          {row.league_code} <ForwardTrackRecord locale="en" settled={row.total_settled_bets - row.voids} />
+                        </td>
                         <td className="py-2.5 text-right">{row.total_settled_bets}</td>
                         <td className="py-2.5 text-right text-amber-300">{row.pending_bets}</td>
                         <td className="py-2.5 text-right">{signedNumber(row.net_profit_units, 2)}</td>
