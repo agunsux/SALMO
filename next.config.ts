@@ -23,6 +23,22 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/_next/static/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      ...["/assets/:path*", "/images/:path*", "/fonts/:path*"].map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      })),
+      {
+        source: "/:path((?!api/|auth/).*\\.(?:svg|png|jpg|jpeg|webp|woff2|css|js))",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      ...["/robots.txt", "/sitemap.xml"].map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "public, s-maxage=1800, stale-while-revalidate=86400" }],
+      })),
+      {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },

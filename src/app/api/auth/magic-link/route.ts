@@ -15,6 +15,10 @@ export const runtime = 'nodejs';
 
 const ipRateLimiter = new SlidingWindowRateLimiter(6, 60_000);
 const emailRateLimiter = new SlidingWindowRateLimiter(3, 60_000);
+const AUTH_PRIVATE_HEADERS = {
+  'Cache-Control': 'private, no-store, max-age=0',
+  Vary: 'Cookie',
+} as const;
 
 function resolveClientIp(request: NextRequest): string {
   const forwarded = request.headers.get('x-forwarded-for');
@@ -30,7 +34,7 @@ export async function POST(request: NextRequest) {
   if (!ipRateLimiter.allow(ip)) {
     return NextResponse.json(
       { ok: false, error: 'Too many sign-in requests. Please wait a minute and try again.' },
-      { status: 429, headers: { 'Cache-Control': 'no-store' } }
+      { status: 429, headers: AUTH_PRIVATE_HEADERS }
     );
   }
 
@@ -40,7 +44,7 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json(
       { ok: false, error: 'Invalid JSON request payload.' },
-      { status: 400, headers: { 'Cache-Control': 'no-store' } }
+      { status: 400, headers: AUTH_PRIVATE_HEADERS }
     );
   }
 
@@ -48,7 +52,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.ok) {
     return NextResponse.json(
       { ok: false, error: parsed.message },
-      { status: parsed.status, headers: { 'Cache-Control': 'no-store' } }
+      { status: parsed.status, headers: AUTH_PRIVATE_HEADERS }
     );
   }
 
@@ -56,7 +60,7 @@ export async function POST(request: NextRequest) {
   if (!emailRateLimiter.allow(email)) {
     return NextResponse.json(
       { ok: false, error: 'Please wait a minute before requesting another sign-in link.' },
-      { status: 429, headers: { 'Cache-Control': 'no-store' } }
+      { status: 429, headers: AUTH_PRIVATE_HEADERS }
     );
   }
 
@@ -94,7 +98,7 @@ export async function POST(request: NextRequest) {
         console.error('[auth/magic-link] generateLink failed:', error?.code ?? 'missing_token');
         return NextResponse.json(
           { ok: false, error: 'Unable to generate sign-in link right now. Please try again.' },
-          { status: 503, headers: { 'Cache-Control': 'no-store' } }
+          { status: 503, headers: AUTH_PRIVATE_HEADERS }
         );
       }
 
@@ -114,7 +118,7 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json(
         { ok: true, delivery: 'purelymail' },
-        { status: 200, headers: { 'Cache-Control': 'no-store' } }
+        { status: 200, headers: AUTH_PRIVATE_HEADERS }
       );
     } catch (err) {
       const code =
@@ -124,7 +128,7 @@ export async function POST(request: NextRequest) {
       console.error('[auth/magic-link] purelymail delivery failed:', code);
       return NextResponse.json(
         { ok: false, error: 'Unable to send sign-in email right now. Please try again.' },
-        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+        { status: 503, headers: AUTH_PRIVATE_HEADERS }
       );
     }
   }
@@ -135,7 +139,7 @@ export async function POST(request: NextRequest) {
     if (!client) {
       return NextResponse.json(
         { ok: false, error: 'Authentication service is temporarily unavailable.' },
-        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+        { status: 503, headers: AUTH_PRIVATE_HEADERS }
       );
     }
 
@@ -150,19 +154,19 @@ export async function POST(request: NextRequest) {
       console.error('[auth/magic-link] supabase fallback failed:', error.code ?? 'otp_error');
       return NextResponse.json(
         { ok: false, error: 'Unable to send sign-in link right now. Please try again.' },
-        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+        { status: 503, headers: AUTH_PRIVATE_HEADERS }
       );
     }
 
     return NextResponse.json(
       { ok: true, delivery: 'supabase_fallback' },
-      { status: 200, headers: { 'Cache-Control': 'no-store' } }
+      { status: 200, headers: AUTH_PRIVATE_HEADERS }
     );
   } catch {
     console.error('[auth/magic-link] fallback delivery unavailable');
     return NextResponse.json(
       { ok: false, error: 'Unable to send sign-in link right now. Please try again.' },
-      { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      { status: 503, headers: AUTH_PRIVATE_HEADERS }
     );
   }
 }

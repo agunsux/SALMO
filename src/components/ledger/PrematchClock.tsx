@@ -7,10 +7,11 @@ export function PrematchClock({ kickoff, children }: { kickoff: string; children
   const [remainingMs, setRemainingMs] = useState<number | null>(null);
 
   useEffect(() => {
-    const tick = () => setRemainingMs(Date.parse(kickoff) - Date.now());
+    const tick = () => { if (!document.hidden) setRemainingMs(Date.parse(kickoff) - Date.now()); };
     tick();
     const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
   }, [kickoff]);
 
   // Strict Prematch Invariant: hide card automatically the instant kickoff arrives

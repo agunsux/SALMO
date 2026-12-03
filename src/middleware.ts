@@ -3,6 +3,13 @@ import { sessionClient } from './lib/auth/sessionClient';
 import { APP_LOCALES, detectLocaleFromAcceptLanguage } from './i18n/locales';
 
 const LOCALIZED_BARE_ROUTES = new Set(['/', '/tools', '/pricing']);
+const PRIVATE_CACHE = 'private, no-store, max-age=0';
+
+function privateResponse(response: NextResponse) {
+  response.headers.set('Cache-Control', PRIVATE_CACHE);
+  response.headers.append('Vary', 'Cookie');
+  return response;
+}
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -13,7 +20,7 @@ export async function middleware(request: NextRequest) {
     (pathname.startsWith('/api') && pathname !== '/api/picks/upcoming') ||
     pathname.includes('.')
   ) {
-    return NextResponse.next();
+    return privateResponse(NextResponse.next());
   }
 
   const firstSeg = pathname.split('/')[1]?.toLowerCase();
@@ -30,7 +37,7 @@ export async function middleware(request: NextRequest) {
       });
       await client?.auth.getUser().catch(() => null);
     }
-    return response;
+    return privateResponse(response);
   }
 
   // Redirect bare editorial entry routes (`/`, `/tools`, `/pricing`, `/leagues/*`) to best locale subpath
@@ -42,12 +49,12 @@ export async function middleware(request: NextRequest) {
         : detectLocaleFromAcceptLanguage(request.headers.get('accept-language')));
     const url = request.nextUrl.clone();
     url.pathname = pathname === '/' ? `/${targetLocale}` : `/${targetLocale}${pathname}`;
-    return NextResponse.redirect(url);
+    return privateResponse(NextResponse.redirect(url));
   }
 
-  return NextResponse.next();
+  return privateResponse(NextResponse.next());
 }
 
 export const config = {
-  matcher: ['/', '/tools', '/pricing', '/leagues/:path*', '/api/picks/upcoming', '/:locale(en|es|pt-br|id|tr|it|de|fr|vi|th)/:path*'],
+  matcher: ['/((?!_next/static|_next/image|assets/|images/|fonts/|favicon\\.ico|robots\\.txt|sitemap\\.xml|.*\\.(?:svg|png|jpg|jpeg|webp|woff2|css|js)$).*)'],
 };

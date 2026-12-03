@@ -25,8 +25,10 @@ export function useBookmakerPreferences(picks: LedgerPick[], enabled: boolean) {
       if (Array.isArray(saved)) setSelected([...new Set(saved.filter((key): key is string => typeof key === 'string'))]);
     } catch { /* default to All Books */ }
     setNow(Date.now());
-    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(timer);
+    const tick = () => { if (!document.hidden) setNow(Date.now()); };
+    const timer = window.setInterval(tick, 30_000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
   }, [enabled]);
   function select(keys: string[]) {
     setSelected(keys);

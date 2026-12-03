@@ -15,8 +15,12 @@ export async function POST(request: NextRequest) {
   });
 
   const reqOrigin = request.headers.get('origin');
+  const privateHeaders = {
+    'Cache-Control': 'private, no-store, max-age=0',
+    Vary: 'Cookie',
+  };
   if (reqOrigin !== request.nextUrl.origin && reqOrigin !== publicOrigin) {
-    return new Response(null, { status: 403 });
+    return new Response(null, { status: 403, headers: privateHeaders });
   }
 
   const input = request.nextUrl.searchParams.get('locale') ?? '';
@@ -24,11 +28,14 @@ export async function POST(request: NextRequest) {
   const client = await supabaseServer();
   const result = await client?.auth.signOut({ scope: 'local' });
   if (result?.error && result.error.name !== 'AuthSessionMissingError') {
-    return new Response('Unable to sign out. Please try again.', { status: 503 });
+    return new Response('Unable to sign out. Please try again.', {
+      status: 503,
+      headers: privateHeaders,
+    });
   }
 
   return NextResponse.redirect(new URL(`/${locale}/picks`, publicOrigin), {
     status: 303,
-    headers: { 'Cache-Control': 'private, no-store' },
+    headers: privateHeaders,
   });
 }

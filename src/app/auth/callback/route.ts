@@ -27,7 +27,8 @@ export async function GET(request: NextRequest) {
   const redirect = (path: string) =>
     NextResponse.redirect(new URL(path, origin), {
       headers: {
-        'Cache-Control': 'private, no-store',
+        'Cache-Control': 'private, no-store, max-age=0',
+        Vary: 'Cookie',
         'Referrer-Policy': 'no-referrer',
       },
     });
