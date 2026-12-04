@@ -154,6 +154,8 @@ def test_versioned_seal_payload_and_explainability_metadata(monkeypatch, code, e
     assert len(versions["git_sha"]) in (40, 64)
 
     params = captured["params"]
+    assert params["model_version"] == MODEL_VERSION == "live-dc-elo-bivariate-v1"
+    assert "%(model_version)s" in captured["sql"]
     assert params["risk_tier"] == "HIGH_VARIANCE" and params["status"] == expected
     assert params["published"] == (expected == "ACTIVE")
     meta = params["model_metadata"].obj

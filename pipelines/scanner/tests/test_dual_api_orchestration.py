@@ -158,6 +158,32 @@ def _eu_h2h_event(
     }
 
 
+def test_ml_booster_model_version_reaches_insert_sql(monkeypatch):
+    now = datetime.now(timezone.utc)
+    raw = _eu_h2h_event("I1", now, soft_books={"unibet_eu": (2.18, 3.10, 3.40)})
+    page = providers.TheOddsApiProvider.normalize("I1", [raw])
+    monkeypatch.setattr(scan, "fit_live_league_params", lambda *_: (-0.05, 0.02))
+    monkeypatch.setattr(scan, "archive_anchor", lambda *_: (None, "MID_SEASON"))
+    inserts = []
+
+    class Conn(_QuotaLedgerConn):
+        def execute(self, sql, params=()):
+            if "insert into public.salmo_picks_ledger" in sql.lower():
+                assert "%(model_version)s" in sql
+                inserts.append(params)
+                return _FakeCursor([("pick-ml-booster", "a" * 64)])
+            return super().execute(sql, params)
+
+    result = scan.evaluate(Conn(), [page], ["I1"], now, now + timedelta(days=7), publish=True,
+                           data_provider="the_odds_api", scan_mode="ml-booster")
+
+    assert result["inserted_count"] == 1
+    params, = inserts
+    assert params["model_version"] == result["versions"]["model_version"] == "live-dc-elo-bivariate-v1"
+    assert params["fixture_key"].startswith("the_odds_api:")
+    assert params["model_metadata"].obj["scan_mode"] == "ml-booster"
+
+
 def test_ml_booster_parsing_pinnacle_devig_ev_and_min_odds_150():
     now = datetime.now(timezone.utc)
     kickoff = now + timedelta(hours=5)
@@ -393,6 +419,13 @@ def test_off_season_and_empty_schedule_guard_wastes_zero_credits(monkeypatch):
     assert is_league_in_season("E0", date(2026, 12, 1)) is True
 
     now = datetime(2026, 12, 2, 9, 0, tzinfo=timezone.utc)
+
+    class ScanClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now.astimezone(tz) if tz is not None else now.replace(tzinfo=None)
+
+    monkeypatch.setattr(scan, "datetime", ScanClock)
     monkeypatch.setenv("THE_ODDS_API_KEY", "test-toa")
     # Flag F1 explicitly off-season; mark D1 inactive in /sports; mark E0 empty in /events; keep I1 active with 1 fixture
     patched = dict(LEAGUES)

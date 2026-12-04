@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sys
 from pathlib import Path
@@ -10,12 +11,13 @@ from uuid import uuid4
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from pipelines.scanner.league_registry import LEAGUES, TOURNAMENTS_CACHE_PATH, load_cached_tournaments
+from pipelines.scanner.league_registry import LEAGUES, TOURNAMENTS_CACHE_PATH, load_cached_tournaments, parse_tournaments
 from pipelines.scanner.providers import OddsPapiQuotaStop, configure, connect, odds_key, odds_papi_quota_alert, request
 
 SHARP_PRIORITY = ("pinnacle", "pinnacle+30", "singbet", "sbobet")
 SOFT_ROSTER_PRIMARY = ("22bet", "unibet", "bet365", "betano", "betway")
 SOFT_ROSTER_FALLBACKS = ("betsson", "williamhill", "bwin", "netbet")
+LOGGER = logging.getLogger(__name__)
 
 
 def resolve_bookmaker_roster(entitled: set[str]) -> dict:
@@ -79,22 +81,41 @@ def probe(conn, run, cap: int = 12, ensure_tournament_cache: bool = True) -> dic
     entitled_set = set(enabled)
     roster = resolve_bookmaker_roster(entitled_set)
 
-    # Ensure permanent tournament metadata cache exists (never re-fetch once cached!)
-    cached_tournaments = load_cached_tournaments()
-    tournaments_fetched_now = False
-    if ensure_tournament_cache and not cached_tournaments:
-        tdata, _ = request(conn, "oddspapi", "/tournaments", run, cap, {"sportId": 10}, odds_key())
-        TOURNAMENTS_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-        TOURNAMENTS_CACHE_PATH.write_text(json.dumps(tdata, indent=2), encoding="utf-8")
-        cached_tournaments = load_cached_tournaments()
-        tournaments_fetched_now = True
+    # Cache metadata is optional for scans; LEAGUES already contains the canonical IDs.
+    try:
+        cached_tournaments = load_cached_tournaments(TOURNAMENTS_CACHE_PATH)
+    except (OSError, ValueError) as exc:
+        LOGGER.warning("OddsPapi tournament cache is invalid or unreadable (%s); using built-in league registry",
+                       type(exc).__name__)
+        cached_tournaments = {}
+        ensure_tournament_cache = False  # Do not retry against the API for a broken local cache.
+    else:
+        if not cached_tournaments:
+            LOGGER.warning("OddsPapi tournament cache is %s; using built-in league registry",
+                           "missing" if cached_tournaments is None else "empty")
 
+    tournaments_fetched_now = False
+    if ensure_tournament_cache and not cached_tournaments:  # Existing explicit cache bootstrap only.
+        tdata, _ = request(conn, "oddspapi", "/tournaments", run, cap, {"sportId": 10}, odds_key())
+        tournaments_fetched_now = True
+        try:
+            cached_tournaments = parse_tournaments(tdata)
+        except ValueError:
+            LOGGER.warning("Unexpected OddsPapi /tournaments payload; using built-in league registry without caching")
+        else:
+            if cached_tournaments:
+                TOURNAMENTS_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+                TOURNAMENTS_CACHE_PATH.write_text(json.dumps(tdata, indent=2), encoding="utf-8")
+            else:
+                LOGGER.warning("Empty OddsPapi /tournaments payload; using built-in league registry without caching")
+
+    cached_tournaments = cached_tournaments or {}
     verified_tournaments = {}
     for code, lg in LEAGUES.items():
         meta = cached_tournaments.get(lg.tournament)
         verified_tournaments[code] = {
             "tournament_id": lg.tournament,
-            "name": meta.get("tournamentName") if meta else lg.name,
+            "name": (meta.get("tournamentName") or lg.name) if meta else lg.name,
             "verified_in_cache": meta is not None,
         }
 

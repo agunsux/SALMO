@@ -70,10 +70,21 @@ def build_league_batches(league_codes: List[str], batch_size: int = 5) -> List[L
 
 
 def load_cached_tournaments(cache_path: Path = TOURNAMENTS_CACHE_PATH) -> Optional[Dict[int, dict]]:
-    """Return cached OddsPapi sportId=10 tournaments indexed by tournamentId, or None if missing."""
-    if not cache_path.exists():
+    """Return cached tournaments indexed by ID, or None if the file is missing."""
+    try:
+        raw = json.loads(cache_path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
         return None
-    raw = json.loads(cache_path.read_text(encoding="utf-8"))
+    return parse_tournaments(raw)
+
+
+def parse_tournaments(raw: object) -> Dict[int, dict]:
+    """Index tournament metadata; reject malformed data before it is used or cached."""
     if not isinstance(raw, list):
-        return None
-    return {int(t["tournamentId"]): t for t in raw if isinstance(t, dict) and "tournamentId" in t}
+        raise ValueError("expected a list of tournaments")
+    tournaments = {}
+    for entry in raw:
+        if not isinstance(entry, dict) or type(entry.get("tournamentId")) not in (int, str):
+            raise ValueError("invalid tournament entry")
+        tournaments[int(entry["tournamentId"])] = entry
+    return tournaments
