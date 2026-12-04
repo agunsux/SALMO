@@ -158,20 +158,33 @@ def _eu_h2h_event(
     }
 
 
-def test_ml_booster_model_version_reaches_insert_sql(monkeypatch):
+def test_ml_booster_inserts_model_version_without_rewriting_24_existing_picks(monkeypatch):
     now = datetime.now(timezone.utc)
     raw = _eu_h2h_event("I1", now, soft_books={"unibet_eu": (2.18, 3.10, 3.40)})
-    page = providers.TheOddsApiProvider.normalize("I1", [raw])
+    repeat = dict(raw, id="sealed-0")
+    page = providers.TheOddsApiProvider.normalize("I1", [repeat, raw])
     monkeypatch.setattr(scan, "fit_live_league_params", lambda *_: (-0.05, 0.02))
     monkeypatch.setattr(scan, "archive_anchor", lambda *_: (None, "MID_SEASON"))
+    old_picks = {
+        (f"the_odds_api:sealed-{i}", "ML"): ("HOME", f"old-model-{i}") for i in range(24)
+    }
+    ledger = old_picks.copy()
     inserts = []
 
     class Conn(_QuotaLedgerConn):
         def execute(self, sql, params=()):
             if "insert into public.salmo_picks_ledger" in sql.lower():
                 assert "%(model_version)s" in sql
+                assert "on conflict (fixture_key,market) do nothing" in " ".join(sql.lower().split())
+                key = (params["fixture_key"], params["market"])
+                assert key not in ledger, "Existing ledger row must not be rewritten"
+                ledger[key] = (params["side"], params["model_version"])
                 inserts.append(params)
                 return _FakeCursor([("pick-ml-booster", "a" * 64)])
+            if "SELECT fixture_key, market, selection FROM public.salmo_picks_ledger" in " ".join(sql.split()):
+                return _FakeCursor([(fixture, market, selection)
+                                    for (fixture, market), (selection, _) in ledger.items()
+                                    if fixture in params[0]])
             return super().execute(sql, params)
 
     result = scan.evaluate(Conn(), [page], ["I1"], now, now + timedelta(days=7), publish=True,
@@ -180,8 +193,10 @@ def test_ml_booster_model_version_reaches_insert_sql(monkeypatch):
     assert result["inserted_count"] == 1
     params, = inserts
     assert params["model_version"] == result["versions"]["model_version"] == "live-dc-elo-bivariate-v1"
-    assert params["fixture_key"].startswith("the_odds_api:")
+    assert params["fixture_key"] == "the_odds_api:toa-evt-1"
     assert params["model_metadata"].obj["scan_mode"] == "ml-booster"
+    assert len(ledger) == 25
+    assert {key: ledger[key] for key in old_picks} == old_picks
 
 
 def test_ml_booster_parsing_pinnacle_devig_ev_and_min_odds_150():

@@ -78,6 +78,22 @@ def test_broken_cache_does_not_trigger_a_new_bootstrap_call(probe_setup):
     assert not info["tournaments_registry"]["I1"]["verified_in_cache"]
 
 
+@pytest.mark.parametrize("name", [None, "  ", {"unexpected": "object"}])
+def test_scan_falls_back_to_canonical_name_without_fetching_metadata(probe_setup, name):
+    conn, cache, request, _ = probe_setup
+    league = odds.LEAGUES["I1"]
+    cache.write_text(json.dumps([{"tournamentId": league.tournament, "tournamentName": name}]),
+                     encoding="utf-8")
+
+    info = odds.probe(conn, uuid4(), ensure_tournament_cache=False)
+
+    assert [call.args[2] for call in request.call_args_list] == ["/account"]
+    assert not info["tournaments_fetched_now"]
+    assert info["tournaments_registry"]["I1"] == {
+        "tournament_id": league.tournament, "name": league.name, "verified_in_cache": True,
+    }
+
+
 @pytest.mark.parametrize("payload,message", [(None, "Unexpected"), ([], "Empty")])
 def test_explicit_cache_bootstrap_does_not_save_bad_response(probe_setup, caplog, payload, message):
     conn, cache, request, account = probe_setup

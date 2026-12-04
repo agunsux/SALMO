@@ -113,9 +113,11 @@ def probe(conn, run, cap: int = 12, ensure_tournament_cache: bool = True) -> dic
     verified_tournaments = {}
     for code, lg in LEAGUES.items():
         meta = cached_tournaments.get(lg.tournament)
+        cached_name = meta.get("tournamentName") if meta is not None else None
+        name = cached_name.strip() if isinstance(cached_name, str) else ""
         verified_tournaments[code] = {
             "tournament_id": lg.tournament,
-            "name": (meta.get("tournamentName") or lg.name) if meta else lg.name,
+            "name": name or lg.name,
             "verified_in_cache": meta is not None,
         }
 
