@@ -9,7 +9,7 @@ from pipelines.scanner.seal import digest, insert_pick
 
 
 @pytest.mark.parametrize("policy,expected", [("DISABLED", None), ("SHADOW", "SHADOW"),
-                                             ("PILOT_WATCHLIST", "SHADOW"), ("GO", "ACTIVE")])
+                                             ("PILOT_WATCHLIST", "ACTIVE"), ("GO", "ACTIVE")])
 def test_sharp_draw_respects_pocket_policy(policy, expected):
     boards = {("ML", None): {"pinnacle": [2.6, 2.75, 3.0], "22bet": [2.0, 3.2, 2.0]}}
     rows = prices_for_fixture(boards, None, "I1", "MID_SEASON", {("I1", "ML"): {"status": policy}}, {}, Counter())
@@ -69,9 +69,13 @@ def test_insert_rejects_missing_seal_versions_before_sql(missing):
         insert_pick(None, row)
 
 
-@pytest.mark.parametrize("code,expected", [(c, "ACTIVE") for c in ("I1", "D1", "E0", "E1", "T1")]
-                         + [(c, "SHADOW") for c in ("F1", "SP1", "P1", "SC0")] + [("B1", None)])
-def test_versioned_seal_payload_and_explainability_metadata(monkeypatch, code, expected):
+@pytest.mark.parametrize(
+    "code,expected,expected_policy_tier",
+    [(c, "ACTIVE", "GO") for c in ("I1", "D1", "E0", "E1", "T1", "I2")]
+    + [("E2", "ACTIVE", "PILOT_WATCHLIST")]
+    + [(c, "SHADOW", "SHADOW") for c in ("P1", "SC0", "G1")],
+)
+def test_versioned_seal_payload_and_explainability_metadata(monkeypatch, code, expected, expected_policy_tier):
     captured = {}
 
     class StubResult:
@@ -130,8 +134,15 @@ def test_versioned_seal_payload_and_explainability_metadata(monkeypatch, code, e
             outcome["players"]["0"]["changedAt"] = (kickoff - timedelta(hours=5)).isoformat()
 
     from pipelines.scanner import run_7day_scan as scan
-    params_by_code = {"I1": (-0.03, 0.02), "P1": (-0.07, 0.04), "SC0": (0.01, 0.05), "B1": (0.02, 0.03),
-                      **{c: (-0.05, 0.02) for c in ("D1", "E0", "F1", "E1", "T1", "SP1")}}
+    params_by_code = {
+        "I1": (-0.03, 0.02),
+        "I2": (-0.0867, 0.0055),
+        "E2": (-0.0113, 0.0),
+        "G1": (-0.0805, 0.0),
+        "P1": (-0.07, 0.04),
+        "SC0": (0.01, 0.05),
+        **{c: (-0.05, 0.02) for c in ("D1", "E0", "E1", "T1")},
+    }
     def fit(league, history):
         assert league == code and len(history) == 70
         return params_by_code[league]
@@ -150,7 +161,7 @@ def test_versioned_seal_payload_and_explainability_metadata(monkeypatch, code, e
     versions = res["versions"]
     assert versions["model_version"] == MODEL_VERSION
     assert versions["snapshot_hash"] == digest(json.dumps(boards, sort_keys=True, separators=(",", ":"), allow_nan=False))
-    assert versions["policy_version"] == "2026-11-30-core5-ml-market-max-open"
+    assert versions["policy_version"] == "2026-12-05-phase7c-10league-swap"
     assert len(versions["git_sha"]) in (40, 64)
 
     params = captured["params"]
@@ -160,6 +171,7 @@ def test_versioned_seal_payload_and_explainability_metadata(monkeypatch, code, e
     assert params["published"] == (expected == "ACTIVE")
     meta = params["model_metadata"].obj
     assert meta["model_source"] == "archive_elo"
+    assert meta["policy_tier"] == expected_policy_tier
     assert params["ref_stake_u"] == 0.5
     assert (meta["rho"], meta["lam_3"]) == params_by_code[code]
     assert all(k in meta and meta[k] is not None for k in ("mu", "home_elo", "away_elo", "rho", "lam_3"))

@@ -37,6 +37,7 @@ from sklearn.linear_model import Ridge
 LEAGUE_TOTAL_MATCHWEEKS: Dict[str, int] = {
     "E0": 38,
     "E1": 46,
+    "E2": 46,
     "SP1": 38,
     "SP2": 42,
     "D1": 34,

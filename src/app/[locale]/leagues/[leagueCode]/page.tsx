@@ -50,6 +50,31 @@ function statusPillClasses(status: string): string {
   return 'bg-[var(--bg-subtle)] text-[var(--text-muted)]';
 }
 
+function policyTierBadge(tier: string, locale: string): { label: string; cls: string } {
+  if (tier === 'GO') {
+    return {
+      label: locale === 'id' ? 'CORE GO · LIVE' : 'CORE GO · LIVE',
+      cls: 'bg-[var(--semantic-edge-soft)] text-[var(--semantic-edge)] border border-[var(--semantic-edge)]/25',
+    };
+  }
+  if (tier === 'PILOT_WATCHLIST') {
+    return {
+      label: locale === 'id' ? 'PILOT · MEMBANGUN REKAM JEJAK' : 'PILOT · BUILDING TRACK RECORD',
+      cls: 'bg-[var(--accent-terracotta-soft)] text-[var(--accent-terracotta)] border border-[var(--accent-terracotta-border)]',
+    };
+  }
+  if (tier === 'SHADOW') {
+    return {
+      label: locale === 'id' ? 'SHADOW · OBSERVASI PRIVAT' : 'SHADOW · PRIVATE OBSERVATION',
+      cls: 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-hairline)]',
+    };
+  }
+  return {
+    label: locale === 'id' ? 'ARSIP · TIDAK DI-SCAN' : 'ARCHIVED · NOT SCANNED',
+    cls: 'bg-[var(--bg-subtle)] text-[var(--text-muted)] border border-[var(--border-hairline)]',
+  };
+}
+
 export const dynamic = 'force-dynamic';
 
 export default async function LocalizedLeagueHubPage({
@@ -83,6 +108,7 @@ export default async function LocalizedLeagueHubPage({
     league.group === 'HIGH_DISPARITY'
       ? dict.leagues.groupHighDisparity
       : dict.leagues.groupPopular;
+  const tierBadge = policyTierBadge(league.policyTier, locale);
 
   return (
     <div className="space-y-10">
@@ -101,6 +127,17 @@ export default async function LocalizedLeagueHubPage({
               }`}
             >
               {item.name}
+              {item.policyTier === 'PILOT_WATCHLIST' && (
+                <span
+                  className={`ml-1.5 rounded px-1 py-0.5 font-quant text-[9px] font-bold uppercase ${
+                    active
+                      ? 'bg-white/20 text-white'
+                      : 'bg-[var(--accent-terracotta-soft)] text-[var(--accent-terracotta)]'
+                  }`}
+                >
+                  PILOT
+                </span>
+              )}
             </Link>
           );
         })}
@@ -117,6 +154,12 @@ export default async function LocalizedLeagueHubPage({
               <span className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 font-quant text-[10px] font-semibold text-[var(--text-secondary)]">
                 {groupLabel}
               </span>
+              <span
+                data-badge={league.policyTier === 'PILOT_WATCHLIST' ? 'pilot-track-record' : 'league-policy-tier'}
+                className={`rounded-full px-2.5 py-0.5 font-quant text-[10px] font-semibold uppercase ${tierBadge.cls}`}
+              >
+                {tierBadge.label}
+              </span>
             </div>
 
             <h1 className="font-display text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
@@ -129,6 +172,13 @@ export default async function LocalizedLeagueHubPage({
             <p className="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
               {league.efficiencyNote}
             </p>
+            {league.policyTier === 'PILOT_WATCHLIST' && (
+              <p className="rounded-lg border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-3.5 py-2 font-quant text-xs text-[var(--accent-terracotta)]">
+                {locale === 'id'
+                  ? 'Status Pilot: Pick ML dipublikasikan terbuka dengan segel SHA-256 untuk membangun rekam jejak forward nyata, terpisah secara transparan dari liga Core GO.'
+                  : 'Pilot Status: ML picks publish live with SHA-256 seals to build a transparent forward track record, clearly distinguished from Core GO leagues.'}
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3">

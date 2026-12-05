@@ -12,6 +12,7 @@ import type {
 import { buildMatchSlug } from '@/lib/ledger/matchSlug';
 import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
 import { formatOdds } from '@/lib/odds/formatOdds';
+import { isPocketPilotWatchlist } from '@/lib/archive/edgePolicyConfig';
 import { useEditorial } from './EditorialContext';
 import { ForwardTrackRecord } from './ForwardTrackRecord';
 import { LeadCaptureCard } from './LeadCaptureCard';
@@ -355,7 +356,12 @@ export function EditorialLedgerView({
                     {byLeague.map((l) => (
                       <tr key={l.league_code ?? 'l'}>
                         <td className="py-2.5 font-semibold text-[var(--accent-terracotta)]">
-                          {l.league_code} <ForwardTrackRecord locale={locale} settled={l.total_settled_bets - l.voids} />
+                          {l.league_code}{' '}
+                          <ForwardTrackRecord
+                            locale={locale}
+                            leagueCode={l.league_code ?? undefined}
+                            settled={l.total_settled_bets - l.voids}
+                          />
                         </td>
                         <td className="py-2.5 text-right">{l.total_settled_bets}</td>
                         <td className="py-2.5 text-right">{l.pending_bets}</td>
@@ -407,6 +413,11 @@ export function EditorialLedgerView({
                       <span className="font-quant text-[10px] text-[var(--accent-terracotta)]">
                         {p.league_code}
                       </span>{' '}
+                      {isPocketPilotWatchlist(p.league_code, p.market) && (
+                        <span className="mr-1 rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-1.5 py-0.5 font-quant text-[9px] font-semibold uppercase text-[var(--accent-terracotta)]">
+                          PILOT
+                        </span>
+                      )}
                       <Link
                         href={`/${locale}/match/${buildMatchSlug(p)}`}
                         onClick={(e) => e.stopPropagation()}

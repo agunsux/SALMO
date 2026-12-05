@@ -351,6 +351,11 @@ export default async function LocalizedHomePage({
             >
               {lg.name}
               <span className="ml-1.5 font-quant text-[10px] text-[var(--text-tertiary)]">{lg.code}</span>
+              {lg.policyTier === 'PILOT_WATCHLIST' && (
+                <span className="ml-1.5 rounded bg-[var(--accent-terracotta-soft)] px-1 py-0.5 font-quant text-[9px] font-bold uppercase text-[var(--accent-terracotta)]">
+                  PILOT
+                </span>
+              )}
             </Link>
           ))}
         </div>

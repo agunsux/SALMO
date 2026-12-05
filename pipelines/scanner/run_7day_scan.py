@@ -179,9 +179,15 @@ def select_leagues(leagues, core_only):
 
 def pocket_status(pockets, code, market):
     status = pockets.get((code, "OU25" if market == "OU" else market), {}).get("status")
-    if status in ("SHADOW", "PILOT_WATCHLIST") or (market == "BTTS" and status == "GO"):
-        return "SHADOW"  # BTTS is research-only; never use the aggregate market policy.
-    return "ACTIVE" if status == "GO" else "DISABLED"
+    if market == "BTTS":
+        return "SHADOW" if status in ("GO", "SHADOW", "PILOT_WATCHLIST") else "DISABLED"
+    if status == "GO":
+        return "ACTIVE"
+    if status == "PILOT_WATCHLIST":
+        return "PILOT"
+    if status == "SHADOW":
+        return "SHADOW"
+    return "DISABLED"
 
 
 def _norm_team(name: str) -> str:
@@ -428,7 +434,7 @@ def prices_for_fixture(boards, grid, code: str, regime: str, pockets, weights, m
                         continue
                     tier = "SHADOW"
                     is_published = False
-                elif status == "ACTIVE" and sharp is not None and regime != "LATE_SEASON":
+                elif status in ("ACTIVE", "PILOT") and sharp is not None and regime != "LATE_SEASON":
                     if ev >= hc_floor:
                         tier = "HIGH_CONFIDENCE"
                         is_published = True
@@ -650,6 +656,10 @@ def evaluate(
                 continue
             if policy_status == "SHADOW" or regime == "LATE_SEASON" or row["sharp"] == "sharp_consensus_devig":
                 row = dict(row, status="SHADOW", tier="SHADOW", published=False)
+            pick_metadata = dict(metadata)
+            pick_metadata["policy_tier"] = (
+                "PILOT_WATCHLIST" if policy_status == "PILOT" else ("GO" if policy_status == "ACTIVE" else "SHADOW")
+            )
             side_grp = correlated_side_group(row["market"], row["side"])
             if (
                 row["market"] in sealed_markets_by_fixture[fkey]
@@ -663,7 +673,7 @@ def evaluate(
             enriched = {
                 **row,
                 **versions,
-                "model_metadata": dict(metadata),
+                "model_metadata": pick_metadata,
                 "fixture_key": fkey,
                 "provider_id": fid,
                 "result_id": None,
@@ -693,7 +703,7 @@ def evaluate(
                     "is_published": row["published"],
                     "status": row["status"],
                     "risk_tier": row["risk_tier"],
-                    "model_metadata": dict(metadata),
+                    "model_metadata": pick_metadata,
                 }
             )
             if publish:

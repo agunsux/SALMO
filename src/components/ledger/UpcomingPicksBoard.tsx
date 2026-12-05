@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowUpDown, Flame, Layers, ShieldAlert, Sparkles } from 'lucide-react';
 import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
+import { isPocketPilotWatchlist } from '@/lib/archive/edgePolicyConfig';
 import { PrematchClock } from './PrematchClock';
 import { SealBadge } from './SealBadge';
 import { desk, formatLine, marketName, number, wib } from './ForwardLayout';
@@ -192,7 +193,7 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
           >
             <option value="ALL">ALL 10 LEAGUES</option>
             <option value="HIGH_DISPARITY">GROUP A · HIGH-DISPARITY (≥+3.0%)</option>
-            <option value="POPULAR">GROUP B · POPULAR TOP-4 (≥+3.5%)</option>
+            <option value="POPULAR">GROUP B · POPULAR MAJOR (≥+3.5%)</option>
           </select>
 
           <button
@@ -249,15 +250,25 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
                         </span>
                         <span className="text-[#94A3B8]">{pick.league_name}</span>
                       </div>
-                      <span
-                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wider ${
-                          isHc
-                            ? 'border-amber-400/40 bg-amber-400/10 text-amber-300'
-                            : 'border-sky-400/30 bg-sky-400/10 text-sky-300'
-                        }`}
-                      >
-                        {isHc ? 'HIGH CONFIDENCE' : 'STANDARD VALUE'}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {isPocketPilotWatchlist(pick.league_code, pick.market) && (
+                          <span
+                            data-badge="pilot-track-record"
+                            className="rounded-full border border-amber-400/50 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-amber-200"
+                          >
+                            PILOT · BUILDING TRACK RECORD
+                          </span>
+                        )}
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wider ${
+                            isHc
+                              ? 'border-amber-400/40 bg-amber-400/10 text-amber-300'
+                              : 'border-sky-400/30 bg-sky-400/10 text-sky-300'
+                          }`}
+                        >
+                          {isHc ? 'HIGH CONFIDENCE' : 'STANDARD VALUE'}
+                        </span>
+                      </div>
                     </div>
 
                     {/* Fixture Heading */}
@@ -273,7 +284,7 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
                       className="mt-1 text-xs text-[#8B9BB0]"
                       style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
                     >
-                      {wib(pick.kickoff_utc)} · {pick.league_group === 'POPULAR' ? 'Popular Top-4' : 'High-Disparity'}
+                      {wib(pick.kickoff_utc)} · {pick.league_group === 'POPULAR' ? 'Popular Major' : 'High-Disparity'}
                     </p>
 
                     {/* Pricing Telemetry Box */}

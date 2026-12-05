@@ -35,7 +35,7 @@ if __package__ in (None, ""):
 from rapidfuzz import fuzz
 
 from pipelines.archive.transform.team_matcher import TeamMatcher, normalize_team_name
-from pipelines.scanner.league_registry import LEAGUES
+from pipelines.scanner.league_registry import LEAGUES, SETTLEMENT_LEAGUES
 from pipelines.scanner.pricing import SIDES, devig_market, pnl, status
 from pipelines.scanner.providers import (
     OddsPapiQuotaStop,
@@ -52,8 +52,9 @@ from pipelines.scanner.providers import (
 from pipelines.scanner.run_7day_scan import MARKET_ID_LOOKUP, timestamp
 from pipelines.scanner.admin_alert import alert_on_failure, record_run
 
-# Canonical 10-league The Odds API sport_key map (mirrors league_registry.LEAGUES)
-LEAGUE_SPORT_KEYS: Dict[str, str] = {code: lg.sport_key for code, lg in LEAGUES.items()}
+# Canonical The Odds API sport_key map covering active 10 leagues PLUS retired leagues (B1/SP1/F1)
+# so any remaining historical PENDING picks from retired leagues still settle cleanly via Tier 1.
+LEAGUE_SPORT_KEYS: Dict[str, str] = {code: lg.sport_key for code, lg in SETTLEMENT_LEAGUES.items()}
 
 TIER1_MAX_AGE_SECONDS = 3.5 * 86400  # The Odds API daysFrom=3 window (+12h clock buffer)
 TIER1_KICKOFF_TOLERANCE_SECONDS = 4 * 3600
@@ -619,7 +620,7 @@ def settle_pending_picks(
 
     for pid, provider_fid, code, ko, h, a, market, line, side, sealed_net_odds, data_provider in rows:
         oddspapi_fid = provider_fid if data_provider == "oddspapi" else None
-        if code not in LEAGUES:
+        if code not in SETTLEMENT_LEAGUES:
             stats["unmapped"] += 1
             continue
 

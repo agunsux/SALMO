@@ -442,11 +442,11 @@ def test_off_season_and_empty_schedule_guard_wastes_zero_credits(monkeypatch):
 
     monkeypatch.setattr(scan, "datetime", ScanClock)
     monkeypatch.setenv("THE_ODDS_API_KEY", "test-toa")
-    # Flag F1 explicitly off-season; mark D1 inactive in /sports; mark E0 empty in /events; keep I1 active with 1 fixture
+    # Flag G1 explicitly off-season; mark D1 inactive in /sports; mark E0 empty in /events; keep I1 active with 1 fixture
     patched = dict(LEAGUES)
-    patched["F1"] = League(
-        LEAGUES["F1"].name, LEAGUES["F1"].tournament, LEAGUES["F1"].sport_key,
-        LEAGUES["F1"].api_football, LEAGUES["F1"].group, off_season=True,
+    patched["G1"] = League(
+        LEAGUES["G1"].name, LEAGUES["G1"].tournament, LEAGUES["G1"].sport_key,
+        LEAGUES["G1"].api_football, LEAGUES["G1"].group, off_season=True,
     )
     monkeypatch.setattr(scan, "LEAGUES", patched)
     monkeypatch.setattr("pipelines.scanner.league_registry.LEAGUES", patched)
@@ -476,10 +476,10 @@ def test_off_season_and_empty_schedule_guard_wastes_zero_credits(monkeypatch):
 
     monkeypatch.setattr(providers.httpx, "get", fake_get)
     _, report = scan.fetch_scan_boards(
-        conn, uuid4(), ["F1", "D1", "E0", "I1"], 10, "the_odds_api",
+        conn, uuid4(), ["G1", "D1", "E0", "I1"], 10, "the_odds_api",
         mode="ml-booster", start=now, end=now + timedelta(days=7),
     )
-    assert report["skipped_off_season_leagues"] == ["F1", "D1"]
+    assert report["skipped_off_season_leagues"] == ["G1", "D1"]
     assert report["skipped_empty_schedule_leagues"] == ["E0"]
     assert report["billable_calls_used"] == 1
     assert len(odds_called) == 1

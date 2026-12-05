@@ -410,7 +410,12 @@ export function VerifiedLedgerBoard({
                     {byLeague.map((row) => (
                       <tr key={row.league_code ?? 'l'} className="border-b border-[#141C27]">
                         <td className="py-2.5 text-sky-300">
-                          {row.league_code} <ForwardTrackRecord locale="en" settled={row.total_settled_bets - row.voids} />
+                          {row.league_code}{' '}
+                          <ForwardTrackRecord
+                            locale="en"
+                            leagueCode={row.league_code ?? undefined}
+                            settled={row.total_settled_bets - row.voids}
+                          />
                         </td>
                         <td className="py-2.5 text-right">{row.total_settled_bets}</td>
                         <td className="py-2.5 text-right text-amber-300">{row.pending_bets}</td>

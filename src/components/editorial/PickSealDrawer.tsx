@@ -6,6 +6,7 @@ import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
 import type { EditorialDictionary } from '@/i18n/locales';
 import { useEditorial } from './EditorialContext';
 import { formatOdds } from '@/lib/odds/formatOdds';
+import { isPocketPilotWatchlist } from '@/lib/archive/edgePolicyConfig';
 import { settle, type Market } from '@/lib/ledger/settlement';
 
 function formatLineLabel(market: string, line: number | null): string {
@@ -118,9 +119,19 @@ export function PickSealDrawer({
       >
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
           <div>
-            <p className="font-quant text-[11px] uppercase tracking-[0.18em] text-[var(--accent-terracotta)]">
-              {pick.league_code} · {pick.league_name}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-quant text-[11px] uppercase tracking-[0.18em] text-[var(--accent-terracotta)]">
+                {pick.league_code} · {pick.league_name}
+              </p>
+              {isPocketPilotWatchlist(pick.league_code, pick.market) && (
+                <span
+                  data-badge="pilot-track-record"
+                  className="rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-2 py-0.5 font-quant text-[10px] font-semibold text-[var(--accent-terracotta)]"
+                >
+                  Pilot · Building Track Record
+                </span>
+              )}
+            </div>
             <h2 className="font-display mt-1 text-xl font-bold text-[var(--text-primary)]">
               {pick.home_team} vs {pick.away_team}
             </h2>

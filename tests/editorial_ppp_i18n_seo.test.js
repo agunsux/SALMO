@@ -345,18 +345,52 @@ test('Schema.org JSON-LD builders emit valid Organization, SoftwareApplication (
   assert.equal(faq.mainEntity[0].acceptedAnswer['@type'], 'Answer');
 });
 
-test('ACTIVE_10_LEAGUES catalog covers all 10 target leagues and connects to walk-forward edge policies', () => {
+test('ACTIVE_10_LEAGUES catalog covers all 10 Phase 7C active leagues and connects to walk-forward edge policies', () => {
+  const {
+    isLeaguePilot,
+    isPocketProductionEligible,
+    isPocketPublishedEligible,
+  } = require('../src/lib/archive/edgePolicyConfig.ts');
+
   assert.equal(ACTIVE_10_LEAGUES.length, 10);
   const hd = ACTIVE_10_LEAGUES.filter((l) => l.group === 'HIGH_DISPARITY');
   const pop = ACTIVE_10_LEAGUES.filter((l) => l.group === 'POPULAR');
-  assert.equal(hd.length, 6);
-  assert.equal(pop.length, 4);
+  assert.equal(hd.length, 8);
+  assert.equal(pop.length, 2);
+
+  const activeCodes = new Set(ACTIVE_10_LEAGUES.map((l) => l.code));
+  for (const code of ['I1', 'T1', 'E1', 'I2', 'E2', 'E0', 'D1', 'SC0', 'P1', 'G1']) {
+    assert.ok(activeCodes.has(code), `Expected ${code} in ACTIVE_10_LEAGUES`);
+  }
+  for (const retired of ['B1', 'SP1', 'F1']) {
+    assert.ok(!activeCodes.has(retired), `Retired league ${retired} must not be in ACTIVE_10_LEAGUES`);
+    assert.equal(findLeagueBySlugOrCode(retired)?.policyTier, 'ARCHIVED');
+  }
 
   assert.equal(findLeagueBySlugOrCode('serie-a')?.code, 'I1');
   assert.equal(findLeagueBySlugOrCode('I1')?.slug, 'serie-a');
-  assert.equal(findLeagueBySlugOrCode('super-lig')?.code, 'T1');
-  assert.equal(findLeagueBySlugOrCode('premier-league')?.code, 'E0');
+  assert.equal(findLeagueBySlugOrCode('serie-b')?.code, 'I2');
+  assert.equal(findLeagueBySlugOrCode('I2')?.policyTier, 'GO');
+  assert.equal(findLeagueBySlugOrCode('league-one')?.code, 'E2');
+  assert.equal(findLeagueBySlugOrCode('E2')?.policyTier, 'PILOT_WATCHLIST');
+  assert.equal(findLeagueBySlugOrCode('super-league-greece')?.code, 'G1');
+  assert.equal(findLeagueBySlugOrCode('G1')?.policyTier, 'SHADOW');
 
-  const serieAPolicies = getAuditPoliciesForLeague('I1');
-  assert.ok(serieAPolicies.length >= 3, 'Expected walk-forward edge policies for Serie A (I1)');
+  // Strict GO vs PILOT vs SHADOW helpers
+  assert.equal(isPocketProductionEligible('I2', 'ML'), true);
+  assert.equal(isPocketPublishedEligible('I2', 'ML'), true);
+  assert.equal(isLeaguePilot('I2'), false);
+
+  assert.equal(isPocketProductionEligible('E2', 'ML'), false);
+  assert.equal(isPocketPublishedEligible('E2', 'ML'), true);
+  assert.equal(isLeaguePilot('E2'), true);
+
+  assert.equal(isPocketProductionEligible('G1', 'ML'), false);
+  assert.equal(isPocketPublishedEligible('G1', 'ML'), false);
+  assert.equal(isLeaguePilot('G1'), false);
+
+  const serieBPolicies = getAuditPoliciesForLeague('I2');
+  assert.ok(serieBPolicies.length >= 3, 'Expected walk-forward edge policies for Serie B (I2)');
+  const leagueOnePolicies = getAuditPoliciesForLeague('E2');
+  assert.ok(leagueOnePolicies.length >= 3, 'Expected walk-forward edge policies for League One (E2)');
 });

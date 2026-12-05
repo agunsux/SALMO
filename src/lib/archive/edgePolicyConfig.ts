@@ -32,8 +32,8 @@ export interface EdgePolicyGuardrails {
   bttsMode: 'RESEARCH_ONLY';
 }
 
-export const EDGE_POLICY_GENERATED_AT_UTC = "2026-11-29T08:32:44.906857+00:00";
-export const POLICY_VERSION = "2026-11-30-core5-ml-market-max-open";
+export const EDGE_POLICY_GENERATED_AT_UTC = "2026-12-05T15:30:00.000000+00:00";
+export const POLICY_VERSION = "2026-12-05-phase7c-10league-swap";
 
 export const EDGE_POLICY_GUARDRAILS: EdgePolicyGuardrails = {
   minDecimalOdds: 1.45,
@@ -134,17 +134,22 @@ export const AGGREGATE_MARKET_EDGE_POLICIES: LeagueMarketEdgePolicy[] = [
 // EV (+2%, +15%], four OOS folds (2324–2627). Checked-in ML pocket rows match
 // the parquet recompute (scripts/research/reconcile_core_ml_audit.py).
 // Core-5 (I1/D1/E0/E1/T1): n=762, +3.127% Avg CLV, +17.819% Flat ROI, +135.78u PnL, 19.45u MaxDD.
-// F1 and SP1 stay SHADOW: F1 n=129, +2.383% CLV, -2.271% ROI, -2.93u PnL, 18.36u MaxDD;
-// SP1 n=154, +3.407% CLV, -9.877% ROI, -15.21u PnL, 22.22u MaxDD.
-// P1 and SC0 remain SHADOW; B1 and unverified AH/OU25 pockets remain disabled.
-// OOS evidence is not a verified forward track record.
+// Phase 7B/7C 3-for-3 Zero-Quota Slot Swap (B1/SP1/F1 retired from active scan -> I2/E2/G1 active):
+//   - I2 (Italy Serie B) ML -> GO: n=198, +3.787% CLV, +26.81% ROI, p=0.0070, 4/4 seasons positive.
+//   - E2 (England League One) ML -> PILOT_WATCHLIST (public with transparent Pilot badge): n=156, +1.674% CLV, +7.20% ROI, p=0.2557.
+//   - G1 (Greece Super League) ML -> SHADOW (private forward CLV observation): n=90, +1.473% CLV, +4.50% ROI, p=0.4076.
+// F1 and SP1 remain SHADOW (retired from active scanner); B1 and unverified AH/OU25 pockets remain DISABLED.
+// P1 and SC0 remain SHADOW. OOS evidence is not a verified forward track record.
 export const LEAGUE_MARKET_EDGE_POLICIES: LeagueMarketEdgePolicy[] = [
   {"leagueCode":"B1","market":"BTTS","status":"DISABLED","recommendedStrategy":"NONE","recommendedVenue":"NONE","minEvPct":3,"oosBets":0,"oosMeanClvPct":null,"oosFlatYieldPct":0,"oosYieldPValue":1},
   {"leagueCode":"P1","market":"BTTS","status":"SHADOW","recommendedStrategy":"RESEARCH_ONLY","recommendedVenue":"NONE","minEvPct":3,"oosBets":0,"oosMeanClvPct":null,"oosFlatYieldPct":0,"oosYieldPValue":1},
   {"leagueCode":"SC0","market":"BTTS","status":"SHADOW","recommendedStrategy":"RESEARCH_ONLY","recommendedVenue":"NONE","minEvPct":3,"oosBets":0,"oosMeanClvPct":null,"oosFlatYieldPct":0,"oosYieldPValue":1},
   {"leagueCode":"I1","market":"BTTS","status":"SHADOW","recommendedStrategy":"RESEARCH_ONLY","recommendedVenue":"NONE","minEvPct":3,"oosBets":0,"oosMeanClvPct":null,"oosFlatYieldPct":0,"oosYieldPValue":1},
+  {"leagueCode":"I2","market":"BTTS","status":"SHADOW","recommendedStrategy":"RESEARCH_ONLY","recommendedVenue":"NONE","minEvPct":3,"oosBets":0,"oosMeanClvPct":null,"oosFlatYieldPct":0,"oosYieldPValue":1},
   {"leagueCode":"T1","market":"BTTS","status":"SHADOW","recommendedStrategy":"RESEARCH_ONLY","recommendedVenue":"NONE","minEvPct":3,"oosBets":0,"oosMeanClvPct":null,"oosFlatYieldPct":0,"oosYieldPValue":1},
   {"leagueCode":"E1","market":"BTTS","status":"SHADOW","recommendedStrategy":"RESEARCH_ONLY","recommendedVenue":"NONE","minEvPct":3,"oosBets":0,"oosMeanClvPct":null,"oosFlatYieldPct":0,"oosYieldPValue":1},
+  {"leagueCode":"E2","market":"BTTS","status":"SHADOW","recommendedStrategy":"RESEARCH_ONLY","recommendedVenue":"NONE","minEvPct":3,"oosBets":0,"oosMeanClvPct":null,"oosFlatYieldPct":0,"oosYieldPValue":1},
+  {"leagueCode":"G1","market":"BTTS","status":"SHADOW","recommendedStrategy":"RESEARCH_ONLY","recommendedVenue":"NONE","minEvPct":3,"oosBets":0,"oosMeanClvPct":null,"oosFlatYieldPct":0,"oosYieldPValue":1},
   {"leagueCode":"E0","market":"BTTS","status":"SHADOW","recommendedStrategy":"RESEARCH_ONLY","recommendedVenue":"NONE","minEvPct":3,"oosBets":0,"oosMeanClvPct":null,"oosFlatYieldPct":0,"oosYieldPValue":1},
   {"leagueCode":"SP1","market":"BTTS","status":"SHADOW","recommendedStrategy":"RESEARCH_ONLY","recommendedVenue":"NONE","minEvPct":3,"oosBets":0,"oosMeanClvPct":null,"oosFlatYieldPct":0,"oosYieldPValue":1},
   {"leagueCode":"D1","market":"BTTS","status":"SHADOW","recommendedStrategy":"RESEARCH_ONLY","recommendedVenue":"NONE","minEvPct":3,"oosBets":0,"oosMeanClvPct":null,"oosFlatYieldPct":0,"oosYieldPValue":1},
@@ -294,6 +299,42 @@ export const LEAGUE_MARKET_EDGE_POLICIES: LeagueMarketEdgePolicy[] = [
     "oosYieldPValue": 0.6973
   },
   {
+    "leagueCode": "E2",
+    "market": "AH",
+    "status": "DISABLED",
+    "recommendedStrategy": "M4_TopDown_SharpOpen",
+    "recommendedVenue": "market_max_open",
+    "minEvPct": 2.0,
+    "oosBets": 43,
+    "oosMeanClvPct": 0.524,
+    "oosFlatYieldPct": -3.6,
+    "oosYieldPValue": 0.6234
+  },
+  {
+    "leagueCode": "E2",
+    "market": "ML",
+    "status": "PILOT_WATCHLIST",
+    "recommendedStrategy": "M4_TopDown_SharpOpen",
+    "recommendedVenue": "market_max_open",
+    "minEvPct": 2.0,
+    "oosBets": 156,
+    "oosMeanClvPct": 1.674,
+    "oosFlatYieldPct": 7.2,
+    "oosYieldPValue": 0.2557
+  },
+  {
+    "leagueCode": "E2",
+    "market": "OU25",
+    "status": "DISABLED",
+    "recommendedStrategy": "M4_TopDown_SharpOpen",
+    "recommendedVenue": "market_max_open",
+    "minEvPct": 2.0,
+    "oosBets": 50,
+    "oosMeanClvPct": 0.602,
+    "oosFlatYieldPct": 13.62,
+    "oosYieldPValue": 0.1658
+  },
+  {
     "leagueCode": "F1",
     "market": "AH",
     "status": "DISABLED",
@@ -344,14 +385,14 @@ export const LEAGUE_MARKET_EDGE_POLICIES: LeagueMarketEdgePolicy[] = [
   {
     "leagueCode": "G1",
     "market": "ML",
-    "status": "PILOT_WATCHLIST",
-    "recommendedStrategy": "M3_Hybrid_MarketBlend",
+    "status": "SHADOW",
+    "recommendedStrategy": "M4_TopDown_SharpOpen",
     "recommendedVenue": "market_max_open",
     "minEvPct": 2.0,
-    "oosBets": 71,
-    "oosMeanClvPct": 3.084,
-    "oosFlatYieldPct": 0.606,
-    "oosYieldPValue": 0.4835
+    "oosBets": 90,
+    "oosMeanClvPct": 1.473,
+    "oosFlatYieldPct": 4.5,
+    "oosYieldPValue": 0.4076
   },
   {
     "leagueCode": "G1",
@@ -400,6 +441,42 @@ export const LEAGUE_MARKET_EDGE_POLICIES: LeagueMarketEdgePolicy[] = [
     "oosMeanClvPct": -2.964,
     "oosFlatYieldPct": -14.137,
     "oosYieldPValue": 0.7942
+  },
+  {
+    "leagueCode": "I2",
+    "market": "AH",
+    "status": "DISABLED",
+    "recommendedStrategy": "M4_TopDown_SharpOpen",
+    "recommendedVenue": "market_max_open",
+    "minEvPct": 2.0,
+    "oosBets": 32,
+    "oosMeanClvPct": 1.505,
+    "oosFlatYieldPct": 27.03,
+    "oosYieldPValue": 0.029
+  },
+  {
+    "leagueCode": "I2",
+    "market": "ML",
+    "status": "GO",
+    "recommendedStrategy": "M4_TopDown_SharpOpen",
+    "recommendedVenue": "market_max_open",
+    "minEvPct": 2.0,
+    "oosBets": 198,
+    "oosMeanClvPct": 3.787,
+    "oosFlatYieldPct": 26.81,
+    "oosYieldPValue": 0.007
+  },
+  {
+    "leagueCode": "I2",
+    "market": "OU25",
+    "status": "DISABLED",
+    "recommendedStrategy": "M4_TopDown_SharpOpen",
+    "recommendedVenue": "market_max_open",
+    "minEvPct": 2.0,
+    "oosBets": 14,
+    "oosMeanClvPct": 3.92,
+    "oosFlatYieldPct": 39.64,
+    "oosYieldPValue": 0.0619
   },
   {
     "leagueCode": "N1",
@@ -601,4 +678,31 @@ export function isPocketProductionEligible(
   if (market === 'BTTS') return false;
   const policy = getEdgePolicy(leagueCode, market);
   return policy?.status === 'GO';
+}
+
+export function isPocketPilotWatchlist(
+  leagueCode: string,
+  market: ArchiveBacktestMarket | string = 'ML'
+): boolean {
+  const normalizedMarket = market === 'OU' ? 'OU25' : market;
+  if (normalizedMarket === 'BTTS') return false;
+  if (normalizedMarket !== 'ML' && normalizedMarket !== 'AH' && normalizedMarket !== 'OU25') {
+    return false;
+  }
+  const policy = getEdgePolicy(leagueCode, normalizedMarket);
+  return policy?.status === 'PILOT_WATCHLIST';
+}
+
+export function isLeaguePilot(leagueCode?: string | null): boolean {
+  if (!leagueCode) return false;
+  return isPocketPilotWatchlist(leagueCode, 'ML');
+}
+
+export function isPocketPublishedEligible(
+  leagueCode: string,
+  market: ArchiveBacktestMarket
+): boolean {
+  if (market === 'BTTS') return false;
+  const policy = getEdgePolicy(leagueCode, market);
+  return policy?.status === 'GO' || policy?.status === 'PILOT_WATCHLIST';
 }

@@ -8,6 +8,7 @@ import type { LockedPick } from '@/lib/ledger/softGate';
 import { buildMatchSlug } from '@/lib/ledger/matchSlug';
 import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
 import { formatOdds } from '@/lib/odds/formatOdds';
+import { isPocketPilotWatchlist } from '@/lib/archive/edgePolicyConfig';
 import { useEditorial } from './EditorialContext';
 import { PickSealDrawer } from './PickSealDrawer';
 import { ExecutionStrip, MyBookmakers, useBookmakerPreferences } from './LineShopping';
@@ -231,7 +232,21 @@ export function EditorialPicksView({
                       <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-quant text-[10px] font-semibold text-[var(--text-primary)]">
                         {p.league_code}
                       </span>
-                      {!previewMode && <ForwardTrackRecord locale={locale} settled={settledByLeague[p.league_code]} />}
+                      {!previewMode && (
+                        <ForwardTrackRecord
+                          locale={locale}
+                          leagueCode={p.league_code}
+                          settled={settledByLeague[p.league_code]}
+                        />
+                      )}
+                      {previewMode && isPocketPilotWatchlist(p.league_code, p.market) && (
+                        <span
+                          data-badge="pilot-track-record"
+                          className="rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-2 py-0.5 font-quant text-[10px] font-semibold text-[var(--accent-terracotta)]"
+                        >
+                          {locale === 'id' ? 'Pilot · Membangun Rekam Jejak' : 'Pilot · Building Track Record'}
+                        </span>
+                      )}
                       <span className="font-quant text-[11px] text-[var(--text-secondary)]">
                         {fmtKickoff(p.kickoff_utc)}
                       </span>

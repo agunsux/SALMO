@@ -129,16 +129,21 @@ def _sample_pick(
 
 def test_all_10_target_league_sport_keys_and_provider_guards():
     expected = {
+        # Active 10 leagues (Phase 7C Option A)
         "E0": "soccer_epl",
         "E1": "soccer_efl_champ",
+        "E2": "soccer_england_league1",
         "I1": "soccer_italy_serie_a",
-        "SP1": "soccer_spain_la_liga",
+        "I2": "soccer_italy_serie_b",
         "D1": "soccer_germany_bundesliga",
-        "F1": "soccer_france_ligue_one",
         "T1": "soccer_turkey_super_league",
         "P1": "soccer_portugal_primeira_liga",
-        "B1": "soccer_belgium_first_div",
+        "G1": "soccer_greece_super_league",
         "SC0": "soccer_spl",
+        # Retired leagues preserved strictly for settling remaining PENDING picks
+        "SP1": "soccer_spain_la_liga",
+        "F1": "soccer_france_ligue_one",
+        "B1": "soccer_belgium_first_div",
     }
     assert LEAGUE_SPORT_KEYS == expected
     for sk in expected.values():

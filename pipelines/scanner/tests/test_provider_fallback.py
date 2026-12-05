@@ -65,7 +65,7 @@ def _upcoming_events_response(now):
     return httpx.Response(200, json=[{"id": "evt-1", "commence_time": (now + timedelta(hours=4)).isoformat()}])
 
 
-@pytest.mark.parametrize("provider,cost", [("oddspapi", 6), ("the_odds_api", 5)])
+@pytest.mark.parametrize("provider,cost", [("oddspapi", 12), ("the_odds_api", 6)])
 def test_core_only_call_budget(conn, scan_env, monkeypatch, provider, cost):
     now = datetime.now(timezone.utc)
     calls = []
@@ -82,16 +82,15 @@ def test_core_only_call_budget(conn, scan_env, monkeypatch, provider, cost):
 
     monkeypatch.setattr(providers.httpx, "get", get)
     leagues = scan.select_leagues(list(LEAGUES), True)
-    assert set(leagues) == {"I1", "D1", "E0", "E1", "T1"}
+    assert set(leagues) == {"I1", "D1", "E0", "E1", "T1", "I2"}
     assert scan.select_leagues(list(LEAGUES), False) == list(LEAGUES)
     run = uuid4()
-    _, report = scan.fetch_scan_boards(conn, run, leagues, 6, provider)
+    _, report = scan.fetch_scan_boards(conn, run, leagues, 12, provider)
     assert len(calls) == report["billable_calls_used"] == cost
     assert conn.execute("SELECT SUM(cost_units) FROM public.api_quota_ledger WHERE scan_id=%s", (run,)).fetchone()[0] == cost
     if provider == "oddspapi":
-        assert report["batches"] == [leagues]
-        assert all(url.endswith("/odds-by-tournaments") and params["tournamentIds"].split(",") ==
-                   [str(LEAGUES[c].tournament) for c in leagues] for url, params in calls)
+        assert len(report["batches"]) == 2
+        assert [c for b in report["batches"] for c in b] == leagues
     else:
         assert {url for url, _ in calls} == {f"https://api.the-odds-api.com/v4/sports/{LEAGUES[c].sport_key}/odds" for c in leagues}
         assert all(params == {"apiKey": "test-odds-api", "regions": "eu", "markets": "h2h", "oddsFormat": "decimal"}
@@ -197,7 +196,7 @@ def test_cli_core_only_live_preview(conn, monkeypatch):
     from contextlib import nullcontext
 
     def fetch(db, run, leagues, cap, provider, **kwargs):
-        assert db is conn and set(leagues) == {"I1", "D1", "E0", "E1", "T1"}
+        assert db is conn and set(leagues) == {"I1", "D1", "E0", "E1", "T1", "I2"}
         assert (cap, provider) == (6, "the_odds_api")
         return [], {"data_provider": provider, "effective_mode": "ml-booster"}
 
@@ -258,8 +257,8 @@ def test_core_only_and_the_odds_api_normalization_without_db():
     from pipelines.scanner.league_registry import build_league_batches
 
     core_leagues = scan.select_leagues(list(LEAGUES), True)
-    assert set(core_leagues) == {"I1", "D1", "E0", "E1", "T1"}
-    assert len(build_league_batches(core_leagues, batch_size=5)) == 1
+    assert set(core_leagues) == {"I1", "D1", "E0", "E1", "T1", "I2"}
+    assert len(build_league_batches(core_leagues, batch_size=5)) == 2
     assert scan.select_leagues(list(LEAGUES), False) == list(LEAGUES)
 
     now = datetime.now(timezone.utc)

@@ -1,16 +1,22 @@
 import { LEAGUE_MARKET_EDGE_POLICIES, type LeagueMarketEdgePolicy } from '@/lib/archive/edgePolicyConfig';
 
+export type LeaguePolicyTier = 'GO' | 'PILOT_WATCHLIST' | 'SHADOW' | 'ARCHIVED';
+
 export interface ActiveLeagueMeta {
   code: string;
   slug: string;
   name: string;
   country: string;
   group: 'HIGH_DISPARITY' | 'POPULAR';
+  policyTier: LeaguePolicyTier;
   minEvHcPct: number;
   minEvStdPct: number;
   efficiencyNote: string;
 }
 
+// Phase 7C Zero-Quota 3-for-3 Slot Swap (10 active leagues across 2 OddsPapi batches x 5):
+// Batch 1 (Published Core GO + Pilot): I1, T1, E1, I2, E2
+// Batch 2 (Core Popular GO + Shadow Observation): E0, D1, SC0, P1, G1
 export const ACTIVE_10_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = [
   {
     code: 'I1',
@@ -18,9 +24,10 @@ export const ACTIVE_10_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = [
     name: 'Serie A',
     country: 'Italy',
     group: 'HIGH_DISPARITY',
+    policyTier: 'GO',
     minEvHcPct: 3.0,
     minEvStdPct: 2.5,
-    efficiencyNote: 'Strongest Top-5 sharp-vs-soft Moneyline dispersion in the 2023–2026 walk-forward audit (+4.03% OOS Mean CLV).',
+    efficiencyNote: 'Strongest Top-5 sharp-vs-soft Moneyline dispersion in the 2023–2026 walk-forward audit (+28.70% OOS ROI, +4.03% Mean CLV, n=191).',
   },
   {
     code: 'T1',
@@ -28,9 +35,10 @@ export const ACTIVE_10_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = [
     name: 'Süper Lig',
     country: 'Türkiye',
     group: 'HIGH_DISPARITY',
+    policyTier: 'GO',
     minEvHcPct: 3.0,
     minEvStdPct: 2.5,
-    efficiencyNote: 'Powered OOS Moneyline sample (208 bets, +2.55% Mean CLV) driven by wide regional retail bookmaker disagreement.',
+    efficiencyNote: 'Powered OOS Moneyline sample (208 bets, +16.33% ROI, +2.55% Mean CLV) driven by wide regional retail bookmaker disagreement.',
   },
   {
     code: 'E1',
@@ -38,39 +46,32 @@ export const ACTIVE_10_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = [
     name: 'EFL Championship',
     country: 'England',
     group: 'HIGH_DISPARITY',
+    policyTier: 'GO',
     minEvHcPct: 3.0,
     minEvStdPct: 2.5,
-    efficiencyNote: 'Dense 46-match fixture schedule creates frequent soft-book lag on quarter-line Asian Handicap and Asian Goal Lines.',
+    efficiencyNote: 'Dense 46-match fixture schedule creating persistent sharp-vs-soft Moneyline pricing lag (+16.65% OOS ROI, +2.34% Mean CLV, n=147).',
   },
   {
-    code: 'P1',
-    slug: 'primeira-liga',
-    name: 'Primeira Liga',
-    country: 'Portugal',
+    code: 'I2',
+    slug: 'serie-b',
+    name: 'Serie B',
+    country: 'Italy',
     group: 'HIGH_DISPARITY',
+    policyTier: 'GO',
     minEvHcPct: 3.0,
     minEvStdPct: 2.5,
-    efficiencyNote: 'Top-heavy club strength gradient makes Asian Handicap quarter lines (-0.75 / -1.25) sharper than fixed 1X2 retail lines.',
+    efficiencyNote: 'Independently calibrated Tier-2 breakout (+26.81% OOS ROI, +3.79% Mean CLV across 198 ML bets, p=0.0070, 4/4 seasons positive).',
   },
   {
-    code: 'B1',
-    slug: 'pro-league',
-    name: 'Belgian Pro League',
-    country: 'Belgium',
+    code: 'E2',
+    slug: 'league-one',
+    name: 'EFL League One',
+    country: 'England',
     group: 'HIGH_DISPARITY',
+    policyTier: 'PILOT_WATCHLIST',
     minEvHcPct: 3.0,
     minEvStdPct: 2.5,
-    efficiencyNote: 'High-tempo scoring variance with meaningful Asian Total line movement between Pinnacle open and soft retail books.',
-  },
-  {
-    code: 'SC0',
-    slug: 'scottish-premiership',
-    name: 'Scottish Premiership',
-    country: 'Scotland',
-    group: 'HIGH_DISPARITY',
-    minEvHcPct: 3.0,
-    minEvStdPct: 2.5,
-    efficiencyNote: 'Lower retail liquidity produces selective +EV pockets when verified strictly against Pinnacle opening benchmarks.',
+    efficiencyNote: 'Pilot · Building Track Record — independently calibrated Tier-2 league (+7.20% OOS ROI, +1.67% Mean CLV across 156 ML bets; live forward validation active).',
   },
   {
     code: 'E0',
@@ -78,19 +79,10 @@ export const ACTIVE_10_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = [
     name: 'Premier League',
     country: 'England',
     group: 'POPULAR',
+    policyTier: 'GO',
     minEvHcPct: 3.5,
     minEvStdPct: 2.0,
-    efficiencyNote: 'Hyper-efficient global flagship league — guarded by stricter +3.5% High Confidence EV threshold and FeedOutlierGuard.',
-  },
-  {
-    code: 'SP1',
-    slug: 'la-liga',
-    name: 'La Liga',
-    country: 'Spain',
-    group: 'POPULAR',
-    minEvHcPct: 3.5,
-    minEvStdPct: 2.0,
-    efficiencyNote: 'Tight pricing on headline 1X2 favorites; highest discipline required with +3.5% High Confidence EV gate.',
+    efficiencyNote: 'Hyper-efficient global flagship league — guarded by stricter +3.5% High Confidence EV threshold (+10.72% OOS ROI, +3.34% Mean CLV, n=117).',
   },
   {
     code: 'D1',
@@ -98,9 +90,70 @@ export const ACTIVE_10_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = [
     name: 'Bundesliga',
     country: 'Germany',
     group: 'POPULAR',
+    policyTier: 'GO',
     minEvHcPct: 3.5,
     minEvStdPct: 2.0,
-    efficiencyNote: 'High-scoring profile creates attractive Asian Goal Line (2.75 / 3.00 / 3.25) pricing opportunities vs soft books.',
+    efficiencyNote: 'Core Top-5 league guarded by +3.5% High Confidence EV floor (+10.08% OOS ROI, +3.51% Mean CLV across 99 ML bets).',
+  },
+  {
+    code: 'SC0',
+    slug: 'scottish-premiership',
+    name: 'Scottish Premiership',
+    country: 'Scotland',
+    group: 'HIGH_DISPARITY',
+    policyTier: 'SHADOW',
+    minEvHcPct: 3.0,
+    minEvStdPct: 2.5,
+    efficiencyNote: 'Shadow observation — high OOS yield (+37.74%, +1.95% CLV) on a small 12-team sample (n=46); accumulating forward CLV evidence before promotion.',
+  },
+  {
+    code: 'P1',
+    slug: 'primeira-liga',
+    name: 'Primeira Liga',
+    country: 'Portugal',
+    group: 'HIGH_DISPARITY',
+    policyTier: 'SHADOW',
+    minEvHcPct: 3.0,
+    minEvStdPct: 2.5,
+    efficiencyNote: 'Shadow observation — monitoring forward closing-line value (-0.10% OOS CLV, n=61) privately before any public promotion.',
+  },
+  {
+    code: 'G1',
+    slug: 'super-league-greece',
+    name: 'Super League Greece',
+    country: 'Greece',
+    group: 'HIGH_DISPARITY',
+    policyTier: 'SHADOW',
+    minEvHcPct: 3.0,
+    minEvStdPct: 2.5,
+    efficiencyNote: 'Shadow observation — privately tracking forward CLV (+4.50% OOS ROI, +1.47% Mean CLV across 90 ML bets); not yet published as live picks.',
+  },
+];
+
+// Retired leagues removed from active scanning in Phase 7C (negative historical OOS ML yield).
+// Retained strictly so historical immutable ledger entries and legacy league links resolve cleanly without 404.
+export const ARCHIVED_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = [
+  {
+    code: 'B1',
+    slug: 'pro-league',
+    name: 'Belgian Pro League',
+    country: 'Belgium',
+    group: 'HIGH_DISPARITY',
+    policyTier: 'ARCHIVED',
+    minEvHcPct: 3.0,
+    minEvStdPct: 2.5,
+    efficiencyNote: 'Retired from active scanning after negative walk-forward OOS Moneyline yield (-32.39% M3 / -27.27% M4); historical ledger records remain immutable.',
+  },
+  {
+    code: 'SP1',
+    slug: 'la-liga',
+    name: 'La Liga',
+    country: 'Spain',
+    group: 'POPULAR',
+    policyTier: 'ARCHIVED',
+    minEvHcPct: 3.5,
+    minEvStdPct: 2.0,
+    efficiencyNote: 'Retired from active scanning after negative walk-forward OOS Moneyline yield (-9.88% across 154 bets); historical ledger records remain immutable.',
   },
   {
     code: 'F1',
@@ -108,15 +161,19 @@ export const ACTIVE_10_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = [
     name: 'Ligue 1',
     country: 'France',
     group: 'POPULAR',
+    policyTier: 'ARCHIVED',
     minEvHcPct: 3.5,
     minEvStdPct: 2.0,
-    efficiencyNote: 'Guarded by +3.5% High Confidence floor and strict 1.50 minimum odds to eliminate heavy-favorite hit-rate padding.',
+    efficiencyNote: 'Retired from active scanning after negative walk-forward OOS Moneyline yield (-2.27% across 129 bets); historical ledger records remain immutable.',
   },
 ];
 
 export function findLeagueBySlugOrCode(param: string): ActiveLeagueMeta | undefined {
   const norm = param.trim().toLowerCase();
-  return ACTIVE_10_LEAGUES.find((l) => l.slug === norm || l.code.toLowerCase() === norm);
+  return (
+    ACTIVE_10_LEAGUES.find((l) => l.slug === norm || l.code.toLowerCase() === norm) ??
+    ARCHIVED_LEAGUES.find((l) => l.slug === norm || l.code.toLowerCase() === norm)
+  );
 }
 
 export function getAuditPoliciesForLeague(leagueCode: string): LeagueMarketEdgePolicy[] {

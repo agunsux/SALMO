@@ -9,6 +9,7 @@ import { getDictionary, normalizeLocale } from '@/i18n/locales';
 import { getPublishedPickByParam } from '@/lib/ledger/ledgerQueries';
 import { buildMatchSlug } from '@/lib/ledger/matchSlug';
 import { findLeagueBySlugOrCode } from '@/lib/leagues/leagueCatalog';
+import { isPocketPilotWatchlist } from '@/lib/archive/edgePolicyConfig';
 import {
   buildBreadcrumbJsonLd,
   buildLocalizedMetadata,
@@ -134,9 +135,19 @@ export default async function LocalizedMatchProofPage({
 
       <header className="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="font-quant text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-terracotta)]">
-            {dict.matchPage.eyebrow} · {pick.league_code} · {pick.league_name}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-quant text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-terracotta)]">
+              {dict.matchPage.eyebrow} · {pick.league_code} · {pick.league_name}
+            </p>
+            {isPocketPilotWatchlist(pick.league_code, pick.market) && (
+              <span
+                data-badge="pilot-track-record"
+                className="rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-2.5 py-0.5 font-quant text-[10px] font-semibold uppercase text-[var(--accent-terracotta)]"
+              >
+                {locale === 'id' ? 'Pilot · Membangun Rekam Jejak' : 'Pilot · Building Track Record'}
+              </span>
+            )}
+          </div>
           <h1 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
             {pick.home_team} <span className="font-normal text-[var(--text-tertiary)]">vs</span>{' '}
             {pick.away_team}

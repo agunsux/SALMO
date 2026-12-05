@@ -28,19 +28,31 @@ HIGH_DISPARITY = "HIGH_DISPARITY"
 POPULAR = "POPULAR"
 
 LEAGUES: Dict[str, League] = {
-    # Group A — Proven High-Disparity / Easier Leagues (Min EV +2.5%, High Confidence >= +3.0%)
+    # Group A — Proven High-Disparity / Tier-2 Value Leagues (Min EV +2.5%, High Confidence >= +3.0%)
+    # Batch 1 (5 published Core GO + Pilot leagues — prioritized under eco-throttle)
     "I1": League("Italy Serie A", 23, "soccer_italy_serie_a", 135, HIGH_DISPARITY),
     "T1": League("Turkey Süper Lig", 52, "soccer_turkey_super_league", 203, HIGH_DISPARITY),
     "E1": League("England Championship", 18, "soccer_efl_champ", 40, HIGH_DISPARITY, active_months=EUROPEAN_EARLY_START_MONTHS),
-    "P1": League("Portugal Primeira Liga", 238, "soccer_portugal_primeira_liga", 94, HIGH_DISPARITY),
-    "B1": League("Belgium Pro League", 38, "soccer_belgium_first_div", 144, HIGH_DISPARITY, active_months=EUROPEAN_EARLY_START_MONTHS),
-    "SC0": League("Scotland Premiership", 36, "soccer_spl", 179, HIGH_DISPARITY, active_months=EUROPEAN_EARLY_START_MONTHS),
-    # Group B — Popular Major Leagues (High Confidence >= +3.5%)
+    "I2": League("Italy Serie B", 53, "soccer_italy_serie_b", 136, HIGH_DISPARITY),
+    "E2": League("England League One", 24, "soccer_england_league1", 41, HIGH_DISPARITY, active_months=EUROPEAN_EARLY_START_MONTHS),
+    # Batch 2 — Core Popular Major Leagues (High Confidence >= +3.5%) + Shadow Observation Leagues
     "E0": League("England Premier League", 17, "soccer_epl", 39, POPULAR),
-    "SP1": League("Spain La Liga", 8, "soccer_spain_la_liga", 140, POPULAR),
     "D1": League("Germany Bundesliga", 35, "soccer_germany_bundesliga", 78, POPULAR),
+    "SC0": League("Scotland Premiership", 36, "soccer_spl", 179, HIGH_DISPARITY, active_months=EUROPEAN_EARLY_START_MONTHS),
+    "P1": League("Portugal Primeira Liga", 238, "soccer_portugal_primeira_liga", 94, HIGH_DISPARITY),
+    "G1": League("Greece Super League", 185, "soccer_greece_super_league", 197, HIGH_DISPARITY),
+}
+
+# Retired from active 10-league prematch scanning (Phase 7C Zero-Quota Slot Swap: B1/SP1/F1 -> I2/E2/G1),
+# retained strictly so `settle_picks.py` can still resolve any remaining historical PENDING picks.
+RETIRED_LEAGUES: Dict[str, League] = {
+    "B1": League("Belgium Pro League", 38, "soccer_belgium_first_div", 144, HIGH_DISPARITY, active_months=EUROPEAN_EARLY_START_MONTHS),
+    "SP1": League("Spain La Liga", 8, "soccer_spain_la_liga", 140, POPULAR),
     "F1": League("France Ligue 1", 34, "soccer_france_ligue_one", 61, POPULAR),
 }
+
+# Full lookup table for post-match settlement & immutable historical ledger resolution.
+SETTLEMENT_LEAGUES: Dict[str, League] = {**LEAGUES, **RETIRED_LEAGUES}
 
 
 def is_league_in_season(code: str, asof: Optional[date] = None) -> bool:
@@ -52,10 +64,10 @@ def is_league_in_season(code: str, asof: Optional[date] = None) -> bool:
         return True
     return asof.month in lg.active_months
 
-# Addendum #3: Exact 2-batch 5-tournament split (2 batches x 6 bookmakers = 12 billable calls total)
+# Phase 7C Zero-Quota Slot Swap: Exact 2-batch 5-tournament split (2 batches x 6 bookmakers = 12 billable calls total)
 TOURNAMENT_BATCHES: Tuple[Tuple[str, ...], ...] = (
-    ("I1", "T1", "E1", "P1", "B1"),
-    ("SC0", "E0", "SP1", "D1", "F1"),
+    ("I1", "T1", "E1", "I2", "E2"),
+    ("E0", "D1", "SC0", "P1", "G1"),
 )
 
 TOURNAMENTS_CACHE_PATH: Path = REPO_ROOT / "data" / "external" / "oddspapi_tournaments_cache.json"
