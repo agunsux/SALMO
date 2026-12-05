@@ -870,8 +870,9 @@ def fetch_scan_boards(
             # The canonical tournament IDs are already in LEAGUES; no paid metadata call on a cold runner.
             info = probe(conn, run, cap=op_effective_cap, ensure_tournament_cache=False)
             roster = info["roster"]
+            # The endpoint allows five IDs for this non-exchange scan roster.
             batches = build_batches(scan_leagues, batch_size=5)
-            scan_books = roster["all_scan_slugs"][: max(1, op_effective_cap // len(batches))]
+            scan_books = roster["all_scan_slugs"][: op_effective_cap // len(batches)]
             if not scan_books or (not roster["sharp_slug"] and len(scan_books) < 4):
                 raise OddsPapiUnavailable("No sharp bookmaker or >=4 soft bookmakers within budget")
             planned_calls = len(scan_books) * len(batches)

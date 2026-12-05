@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSessionStatus } from '@/lib/auth/adminSession';
-import { verifyAdminRequest } from '@/lib/auth/adminAuth';
 import { parseAnalyticsRange } from '@/lib/analytics/analyticsCore';
 import { getAdminAnalyticsSummary } from '@/lib/analytics/analyticsQueries';
 
@@ -23,30 +22,13 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // Primary: SSR cookie session check; secondary: Bearer token via hardened adminAuth
   const sessionStatus = await getAdminSessionStatus();
   if (sessionStatus.state !== 'authorized') {
-    const hasBearer = Boolean(request.headers.get('authorization')?.startsWith('Bearer '));
-    if (hasBearer) {
-      const bearerRes = await verifyAdminRequest(request);
-      if (!bearerRes.authorized) {
-        return NextResponse.json(
-          { ok: false, error: bearerRes.reason || 'UNAUTHORIZED' },
-          { status: bearerRes.statusCode, headers: PRIVATE_NO_STORE }
-        );
-      }
-    } else {
-      return NextResponse.json(
-        {
-          ok: false,
-          error: sessionStatus.state === 'forbidden' ? 'FORBIDDEN_ADMIN_ONLY' : 'UNAUTHENTICATED',
-        },
-        {
-          status: sessionStatus.state === 'forbidden' ? 403 : 401,
-          headers: PRIVATE_NO_STORE,
-        }
-      );
-    }
+    const forbidden = sessionStatus.state === 'forbidden';
+    return NextResponse.json(
+      { ok: false, error: forbidden ? 'FORBIDDEN_ADMIN_ONLY' : 'UNAUTHENTICATED' },
+      { status: forbidden ? 403 : 401, headers: PRIVATE_NO_STORE }
+    );
   }
 
   const range = parseAnalyticsRange(sp.get('range'));

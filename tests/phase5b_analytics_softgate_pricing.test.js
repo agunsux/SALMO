@@ -24,8 +24,31 @@ function loadTs(file, mocks = {}) {
 const analytics = loadTs('src/lib/analytics/analyticsCore.ts');
 const adminSession = loadTs('src/lib/auth/adminSession.ts', {
   './supabaseServer': { currentMember: async () => null },
+  './adminIdentity': loadTs('src/lib/auth/adminIdentity.ts'),
 });
 const { softGate, resolveFreePreviewPickCount } = loadTs('src/lib/ledger/softGate.ts');
+
+test('Analytics API accepts verified admin sessions only', async () => {
+  let state = 'unauthenticated';
+  let reads = 0;
+  const { GET } = loadTs('src/app/api/admin/analytics/route.ts', {
+    'next/server': { NextResponse: Response },
+    '@/lib/auth/adminSession': { getAdminSessionStatus: async () => ({ state }) },
+    '@/lib/analytics/analyticsCore': { parseAnalyticsRange: () => '7d' },
+    '@/lib/analytics/analyticsQueries': { getAdminAnalyticsSummary: async () => (++reads, {}) },
+  });
+  const request = { nextUrl: new URL('https://salmo.dev/api/admin/analytics'),
+    headers: new Headers({ authorization: 'Bearer not-a-session' }) };
+  assert.equal((await GET(request)).status, 401);
+  state = 'forbidden';
+  const denied = await GET(request);
+  assert.equal(denied.status, 403);
+  assert.match(denied.headers.get('cache-control'), /private, no-store/);
+  assert.equal(reads, 0);
+  state = 'authorized';
+  assert.equal((await GET(request)).status, 200);
+  assert.equal(reads, 1);
+});
 
 test('Analytics: CF-IPCountry normalization and bot UA filter', () => {
   assert.equal(analytics.normalizeCountryCode({ cfIpCountry: 'id' }), 'ID');

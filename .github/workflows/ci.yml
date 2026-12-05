@@ -66,6 +66,7 @@ jobs:
         run: |
           node --test \
             tests/editorial_ppp_i18n_seo.test.js \
+            tests/phase5b_analytics_softgate_pricing.test.js \
             tests/salmo_forward_ledger.test.js \
             tests/archive_supabase_client.test.js \
             tests/infrastructure.test.js \

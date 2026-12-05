@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sessionClient } from './lib/auth/sessionClient';
+import { isAdminUser } from './lib/auth/adminIdentity';
 import { APP_LOCALES, detectLocaleFromAcceptLanguage } from './i18n/locales';
 import { resolvePublicPageCacheHeader } from './lib/ledger/openAccess';
 
@@ -41,7 +42,18 @@ export async function middleware(request: NextRequest) {
           for (const { name, value, options } of updates) response.cookies.set(name, value, options);
         },
       });
-      await client?.auth.getUser().catch(() => null);
+      const auth = await client?.auth.getUser().catch(() => null);
+      const user = auth && !auth.error ? auth.data.user : null;
+      if (pathname === '/admin/analytics' && user?.email_confirmed_at
+          && !isAdminUser(user, { ADMIN_EMAILS: process.env.ADMIN_EMAILS })) {
+        const denied = new NextResponse('403 — Admin Access Required', {
+          status: 403,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow' },
+        });
+        for (const cookie of response.cookies.getAll()) denied.cookies.set(cookie);
+        applyPrivateNoStore(denied);
+        return denied;
+      }
       applyPrivateNoStore(response);
     } else if (isAdminPath) {
       applyPrivateNoStore(response);

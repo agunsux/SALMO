@@ -215,6 +215,10 @@ def test_settlement_continues_at_92pct_using_reserved_10pct_budget(monkeypatch):
     monkeypatch.setattr(providers, "send_admin_alert", lambda *_: False)
     monkeypatch.setattr(settle_picks, "odds_papi_quota_alert", lambda *_: None)
 
+    # Configuring a higher budget must not override the account limit.
+    assert providers.quota_available(199, 0, 0, 0, 199, 200, 200, 1, is_settlement=True)
+    assert not providers.quota_available(200, 0, 0, 0, 200, 200, 200, 1, is_settlement=True)
+
     # 92% used on both providers: 230/250 OddsPapi, 460/500 The Odds API
     conn_92 = _DynamicQuotaConn(op_used=230, op_reported=230, toa_used=460, toa_reported=460)
 

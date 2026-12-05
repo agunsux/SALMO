@@ -293,7 +293,7 @@ def quota_available(
     if is_settlement:
         policy_cap = policy.oddspapi_settlement_cap
         if policy.dynamic_env_active:
-            hard_cap = min(policy_cap, max(policy_cap, limit - 5))
+            hard_cap = min(policy_cap, limit) if limit > 0 else policy_cap
         else:
             hard_cap = min(ODDSPAPI_SAFE_MONTHLY_CAP, limit - 20, safe_limit)
     else:

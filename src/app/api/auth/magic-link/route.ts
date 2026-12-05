@@ -129,7 +129,15 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // Safe Fallback (e.g. local dev without SMTP env vars configured)
+  // Never use Supabase's OTP sender as a production fallback.
+  if (process.env.NODE_ENV === 'production') {
+    return NextResponse.json(
+      { ok: false, error: 'Authentication service is temporarily unavailable.' },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  // Development fallback only.
   try {
     const client = await supabaseServer();
     if (!client) {

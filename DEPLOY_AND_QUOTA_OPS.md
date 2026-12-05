@@ -50,7 +50,7 @@ Buka **GitHub Repo → Settings → Secrets and variables → Actions → Variab
 
 | Repository Variable | Default (Free Tier) | Contoh Upgrade Paket Berbayar | Fungsi |
 | :--- | :---: | :---: | :--- |
-| `SALMO_FORWARD_ENABLED` | `true` | `true` | Saklar utama workflow produksi |
+| `SALMO_FORWARD_ENABLED` | Unset = off | `true` | Explicit opt-in for the production workflow |
 | `ODDSPAPI_MONTHLY_BUDGET` | `250` | `2000` | Batas request bulanan OddsPapi |
 | `THE_ODDS_API_MONTHLY_BUDGET` | `500` | `20000` | Batas kredit bulanan The Odds API |
 | `QUOTA_HARD_STOP_PCT` | `90` | `90` | Ambang stop scanner (menyisakan 10% khusus settlement) |
@@ -66,8 +66,10 @@ Buka **GitHub Repo → Settings → Secrets and variables → Actions → Variab
 3. **Eco Throttle (`>= 75%` atau `>= 65%` & burn-rate `>= 1.25x`):** Otomatis memotong kapasitas run menjadi ≤ 6 req (OddsPapi) / ≤ 5 kredit (The Odds API) dengan memprioritaskan 5 liga High-Disparity teratas.
 4. **Hard-Stop (`>= QUOTA_HARD_STOP_PCT`, default `90%`):**
    - Scanner berhenti elegan dengan **exit code `0`** (`0` panggilan API eksternal, tidak memicu alarm merah palsu).
-   - Cadangan **10% terakhir** (`25` req OddsPapi / `50` kredit The Odds API pada Free Tier) tetap terbuka eksklusif untuk `settle_picks.py` agar Auto-Settlement & CLV tidak pernah macet.
+   - Scan ceilings are 225/250 and 450/500. Only settlement can use the remaining capacity. Emergency buffers further cap settlement at 245 and 485 respectively; settlement can still defer when those caps or a provider limit are reached.
 5. **Pre-API Fixture Deduplication:** Sebelum menembak endpoint berbayar `/odds`, scanner memeriksa `/events` (gratis 0 kredit) terhadap `public.salmo_picks_ledger`. Jika seluruh jadwal 7 hari suatu liga sudah ter-seal `PENDING`, panggilan `/odds` dilewati (`0` kredit).
+
+   This deduplication applies to The Odds API, not the OddsPapi tournament feed. The current OddsPapi v4 `/odds-by-tournaments` reference specifies five IDs for ordinary books and three for exchanges such as `betfair-ex`. The scan roster uses ordinary books only. Ten leagues across six books therefore cost up to 12 requests; the existing batch-rejection fallback applies if the provider enforces a tighter limit. No live request was used to validate these limits.
 
 ---
 
