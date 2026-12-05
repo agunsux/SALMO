@@ -69,7 +69,7 @@ Buka **GitHub Repo → Settings → Secrets and variables → Actions → Variab
    - Scan ceilings are 225/250 and 450/500. Only settlement can use the remaining capacity. Emergency buffers further cap settlement at 245 and 485 respectively; settlement can still defer when those caps or a provider limit are reached.
 5. **Pre-API Fixture Deduplication:** Sebelum menembak endpoint berbayar `/odds`, scanner memeriksa `/events` (gratis 0 kredit) terhadap `public.salmo_picks_ledger`. Jika seluruh jadwal 7 hari suatu liga sudah ter-seal `PENDING`, panggilan `/odds` dilewati (`0` kredit).
 
-   This deduplication applies to The Odds API, not the OddsPapi tournament feed. The current OddsPapi v4 `/odds-by-tournaments` reference specifies five IDs for ordinary books and three for exchanges such as `betfair-ex`. The scan roster uses ordinary books only. Ten leagues across six books therefore cost up to 12 requests; the existing batch-rejection fallback applies if the provider enforces a tighter limit. No live request was used to validate these limits.
+   This deduplication applies to The Odds API, not the OddsPapi tournament feed. The current OddsPapi endpoint reference and error guide specify five IDs for ordinary books and three for exchanges. The non-exchange roster assumes five and has a batch-rejection fallback if the provider enforces a tighter limit. The 12-request/six-book estimate is documented, not a live entitlement check.
 
 ---
 
