@@ -33,7 +33,7 @@ export default async function LocalizedPicksPage({
   const { locale: rawLocale } = await params;
   const locale = normalizeLocale(rawLocale);
   const dict = getDictionary(locale);
-  const [{ picks: upcomingPicks, member }, settledByLeague] = await Promise.all([
+  const [{ picks: upcomingPicks, member, openAccess }, settledByLeague] = await Promise.all([
     getMemberSlate(), forwardTrackRecords().catch(() => ({})),
   ]);
   const hcCount = upcomingPicks.filter((p) => p.confidence_tier === 'HIGH_CONFIDENCE').length;
@@ -67,7 +67,7 @@ export default async function LocalizedPicksPage({
         </div>
       </header>
 
-      <MemberSlate locale={locale} dict={dict} picks={upcomingPicks} member={member} settledByLeague={settledByLeague} />
+      <MemberSlate locale={locale} dict={dict} picks={upcomingPicks} member={member} openAccess={openAccess} settledByLeague={settledByLeague} />
     </div>
   );
 }

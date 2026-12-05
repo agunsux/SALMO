@@ -49,15 +49,17 @@ export function EditorialPicksView({
   picks,
   settledByLeague = {},
   previewMode = false,
+  openAccess = false,
 }: {
   locale: AppLocale;
   dict: EditorialDictionary;
   picks: LedgerPick[];
   settledByLeague?: Record<string, number>;
   previewMode?: boolean;
+  openAccess?: boolean;
 }) {
   const { oddsFormat, pricing } = useEditorial();
-  const [tier, setTier] = useState<TierMode>(previewMode ? 'HIGH_CONFIDENCE' : 'ALL');
+  const [tier, setTier] = useState<TierMode>(previewMode && !openAccess ? 'HIGH_CONFIDENCE' : 'ALL');
   const [market, setMarket] = useState<MarketTab>('ALL');
   const [group, setGroup] = useState<GroupTab>('ALL');
   const [sortBy, setSortBy] = useState<'KICKOFF' | 'EV'>('KICKOFF');
@@ -83,9 +85,11 @@ export function EditorialPicksView({
     );
   }, [picks, tier, market, group, sortBy]);
 
-  const unlockedRows = previewMode ? filtered.slice(0, 3) : filtered;
-  const lockedCount = previewMode ? Math.max(0, filtered.length - 3) : 0;
-  const blurredPreview = previewMode ? filtered.slice(3, 6) : [];
+  const previewLimit = openAccess ? 6 : 3;
+  const unlockedRows = previewMode ? filtered.slice(0, previewLimit) : filtered;
+  const remainingPreviewCount = previewMode ? Math.max(0, filtered.length - previewLimit) : 0;
+  const lockedCount = previewMode && !openAccess ? Math.max(0, filtered.length - 3) : 0;
+  const blurredPreview = previewMode && !openAccess ? filtered.slice(3, 6) : [];
 
   return (
     <div className="space-y-5">
@@ -309,8 +313,23 @@ export function EditorialPicksView({
             })}
           </div>
 
-          {/* Blurred Preview Hook + Conversion Overlay on Home Page */}
-          {previewMode && lockedCount > 0 && (
+          {/* Clean Open-Access Footer Link on Home Preview (Zero Blur / Zero Paywall) */}
+          {previewMode && openAccess && remainingPreviewCount > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-3.5">
+              <p className="font-quant text-xs text-[var(--text-secondary)]">
+                Showing {unlockedRows.length} of {filtered.length} open prematch picks — 100% free, no login required.
+              </p>
+              <Link
+                href={`/${locale}/picks`}
+                className="rounded-full bg-[var(--accent-terracotta)] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-terracotta-hover)]"
+              >
+                {dict.hook.viewAllPicks} ({filtered.length}) →
+              </Link>
+            </div>
+          )}
+
+          {/* Blurred Preview Hook + Conversion Overlay on Home Page (when soft-gate active) */}
+          {previewMode && !openAccess && lockedCount > 0 && (
             <div className="relative border-t border-[var(--border-hairline)]">
               <div className="pointer-events-none select-none divide-y divide-[var(--border-hairline)] opacity-55 blur-[5px]">
                 {blurredPreview.map((p) => (

@@ -24,16 +24,25 @@ export function UnlockCard({ locale, dict }: Localized) {
   </Link>;
 }
 
-export function MemberSlate({ locale, dict, picks, member, settledByLeague }: Localized & {
-  picks: GatedPick[]; member: boolean; settledByLeague: Record<string, number>;
+export function MemberSlate({ locale, dict, picks, member, openAccess = false, settledByLeague }: Localized & {
+  picks: GatedPick[]; member: boolean; openAccess?: boolean; settledByLeague: Record<string, number>;
 }) {
-  const locked = picks.filter(p => p.isLocked);
+  const locked = openAccess ? [] : picks.filter(p => p.isLocked);
   return <div className="space-y-5">
-    {member && <div className="bento-card flex flex-wrap items-center justify-between gap-3 p-4">
-      <strong className="inline-flex items-center gap-2 text-[var(--quant-positive)]"><ShieldCheck className="size-4" />{dict.member.active}</strong>
+    {(member || openAccess) && <div className="bento-card flex flex-wrap items-center justify-between gap-3 p-4">
+      <strong className="inline-flex items-center gap-2 text-[var(--quant-positive)]">
+        <ShieldCheck className="size-4" />
+        {openAccess ? '100% Free Public Access · Full Slate Unlocked' : dict.member.active}
+      </strong>
       <TelegramLink dict={dict} />
     </div>}
-    <EditorialPicksView locale={locale} dict={dict} picks={picks.filter(isOpenPick)} settledByLeague={settledByLeague} />
+    <EditorialPicksView
+      locale={locale}
+      dict={dict}
+      picks={picks.filter(isOpenPick)}
+      settledByLeague={settledByLeague}
+      openAccess={openAccess}
+    />
     {locked.length > 0 && <section className="space-y-3" aria-label={dict.member.pending}>
       <UnlockCard locale={locale} dict={dict} />
       <ul className="grid gap-3 sm:grid-cols-2">

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sessionClient } from './lib/auth/sessionClient';
 import { APP_LOCALES, detectLocaleFromAcceptLanguage } from './i18n/locales';
+import { resolvePublicPageCacheHeader } from './lib/ledger/openAccess';
 
 const LOCALIZED_BARE_ROUTES = new Set(['/', '/tools', '/pricing']);
 
@@ -18,8 +19,12 @@ export async function middleware(request: NextRequest) {
 
   const firstSeg = pathname.split('/')[1]?.toLowerCase();
   if ((APP_LOCALES as readonly string[]).includes(firstSeg) || pathname === '/api/picks/upcoming') {
+    const hasAuthCookie = request.cookies
+      .getAll()
+      .some(({ name }) => /^sb-.*-auth-token(?:\.\d+)?$/.test(name));
+
     let response = NextResponse.next({ request });
-    if (request.cookies.getAll().some(({ name }) => /^sb-.*-auth-token(?:\.\d+)?$/.test(name))) {
+    if (hasAuthCookie) {
       const client = sessionClient({
         getAll: () => request.cookies.getAll(),
         setAll: (updates) => {
@@ -29,6 +34,17 @@ export async function middleware(request: NextRequest) {
         },
       });
       await client?.auth.getUser().catch(() => null);
+    } else if (pathname !== '/api/picks/upcoming') {
+      const publicCacheControl = resolvePublicPageCacheHeader({
+        method: request.method,
+        pathname,
+        hasAuthCookie: false,
+      });
+      if (publicCacheControl) {
+        response.headers.set('Cache-Control', publicCacheControl);
+        response.headers.set('CDN-Cache-Control', publicCacheControl);
+        response.headers.set('Cloudflare-CDN-Cache-Control', publicCacheControl);
+      }
     }
     return response;
   }

@@ -1,4 +1,5 @@
 import { softGate, isOpenPick } from '@/lib/ledger/softGate';
+import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { headers } from 'next/headers';
@@ -50,6 +51,7 @@ export default async function LocalizedHomePage({
   const ppp = getPppPricing(countryCode);
 
   const { upcomingPicks, overall, auditPreview } = await getSafeLedgerBundle();
+  const openAccess = isPublicOpenAccess();
   const hcCount = upcomingPicks.filter((p) => p.confidence_tier === 'HIGH_CONFIDENCE').length;
 
   const auditYield = auditPreview?.headlineStrategy.flatYieldPct ?? 6.63;
@@ -306,7 +308,7 @@ export default async function LocalizedHomePage({
           </Link>
         </div>
 
-        <EditorialPicksView locale={locale} dict={dict} picks={softGate(upcomingPicks, false).filter(isOpenPick)} previewMode />
+        <EditorialPicksView locale={locale} dict={dict} picks={softGate(upcomingPicks, openAccess).filter(isOpenPick)} previewMode openAccess={openAccess} />
       </section>
 
       <LeadCaptureCard locale={locale} dict={dict} sourcePath={`/${locale}`} intent="weekly_digest" />

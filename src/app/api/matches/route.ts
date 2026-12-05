@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { MatchIntelligenceService } from '@/engine/matchIntelligenceService';
 import { CanonicalMatchArchiveService } from '@/engine/archive/canonicalMatchArchiveService';
+import { PUBLIC_READ_CACHE_CONTROL } from '@/lib/ledger/openAccess';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,18 +35,26 @@ export async function GET(request: NextRequest) {
         dateTo,
       });
 
-      return NextResponse.json({
-        success: true,
-        view: 'archive',
-        data: {
-          archiveMatches: archiveResult.matches,
-          totalCount: archiveResult.totalCount,
-          page: archiveResult.page,
-          pageSize: archiveResult.pageSize,
-          totalPages: archiveResult.totalPages,
-          archiveSummary: archiveResult.summary,
+      return NextResponse.json(
+        {
+          success: true,
+          view: 'archive',
+          data: {
+            archiveMatches: archiveResult.matches,
+            totalCount: archiveResult.totalCount,
+            page: archiveResult.page,
+            pageSize: archiveResult.pageSize,
+            totalPages: archiveResult.totalPages,
+            archiveSummary: archiveResult.summary,
+          },
         },
-      });
+        {
+          headers: {
+            'Cache-Control': PUBLIC_READ_CACHE_CONTROL,
+            'CDN-Cache-Control': PUBLIC_READ_CACHE_CONTROL,
+          },
+        }
+      );
     }
 
     const matches = await MatchIntelligenceService.getForward7DayMatches({ horizon, market });
@@ -69,16 +78,24 @@ export async function GET(request: NextRequest) {
     const validation = await MatchIntelligenceService.getValidationSummary();
     const observability = await CanonicalMatchArchiveService.getPipelineObservabilityState();
 
-    return NextResponse.json({
-      success: true,
-      view: 'upcoming',
-      data: {
-        matches,
-        metadata: summary,
-        validation,
-        observability,
+    return NextResponse.json(
+      {
+        success: true,
+        view: 'upcoming',
+        data: {
+          matches,
+          metadata: summary,
+          validation,
+          observability,
+        },
       },
-    });
+      {
+        headers: {
+          'Cache-Control': PUBLIC_READ_CACHE_CONTROL,
+          'CDN-Cache-Control': PUBLIC_READ_CACHE_CONTROL,
+        },
+      }
+    );
   } catch (error) {
     console.error('[API /api/matches] Error:', error);
     return NextResponse.json(

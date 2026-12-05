@@ -1,4 +1,5 @@
 import { canReadPending } from '@/lib/ledger/memberSlate';
+import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
 import { UnlockCard } from '@/components/editorial/MemberAccess';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -37,7 +38,7 @@ export async function generateMetadata({
     });
   }
   const canonicalSlug = buildMatchSlug(pick);
-  if (pick.settlement_status === 'PENDING') return buildLocalizedMetadata({
+  if (pick.settlement_status === 'PENDING' && !isPublicOpenAccess()) return buildLocalizedMetadata({
     locale, pathSuffix: `/match/${canonicalSlug}`,
     title: `${pick.home_team} vs ${pick.away_team} — SALMO`,
     description: `${pick.league_name} · Quantitative football market analytics · 18+`,

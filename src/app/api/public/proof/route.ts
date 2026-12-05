@@ -1,5 +1,6 @@
 import { latestSealedPicks, loadHistoricalAuditPreview, summary } from '@/lib/ledger/ledgerQueries';
 import { buildMatchSlug } from '@/lib/ledger/matchSlug';
+import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
 import { SITE_ORIGIN } from '@/lib/seo/metadata';
 
 export const dynamic = 'force-dynamic';
@@ -17,6 +18,7 @@ export async function GET() {
       Promise.resolve(loadHistoricalAuditPreview()),
     ]);
     const o = sum.overall;
+    const openAccess = isPublicOpenAccess();
 
     return Response.json(
       {
@@ -65,10 +67,11 @@ export async function GET() {
           kickoff_utc: p.kickoff_utc,
           sealed_at: p.sealed_at,
           market: p.market,
-          ...(p.settlement_status === 'PENDING' ? {} : {
+          ...(p.settlement_status === 'PENDING' && !openAccess ? {} : {
             line: p.line == null ? null : Number(p.line),
             selection: p.selection,
             best_odds: Number(p.best_odds),
+            best_bookmaker: p.best_bookmaker,
           }),
           ev_pct: Number(p.ev_pct),
           settlement_status: p.settlement_status,
@@ -81,7 +84,8 @@ export async function GET() {
       {
         status: 200,
         headers: {
-          'Cache-Control': 's-maxage=300, stale-while-revalidate=600',
+          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+          'CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
         },
       }
     );
