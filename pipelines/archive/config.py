@@ -58,6 +58,7 @@ class LeagueSpec:
 LEAGUE_REGISTRY: Dict[str, LeagueSpec] = {
     "E0": LeagueSpec("E0", "Premier League", "England", 1, "EPL", 39),
     "E1": LeagueSpec("E1", "Championship", "England", 2, None, 40),
+    "E2": LeagueSpec("E2", "League One", "England", 2, None, 41),
     "SP1": LeagueSpec("SP1", "La Liga", "Spain", 1, "La_liga", 140),
     "SP2": LeagueSpec("SP2", "Segunda Division", "Spain", 2, None, 141),
     "D1": LeagueSpec("D1", "Bundesliga", "Germany", 1, "Bundesliga", 78),

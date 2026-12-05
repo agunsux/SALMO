@@ -1,0 +1,4432 @@
+{
+  "phase": "7B",
+  "generated_at_utc": "2026-12-05T11:58:50.624549+00:00",
+  "methodology": {
+    "source": "football-data.co.uk CSVs via pipelines/archive/ (0 paid API calls)",
+    "walkforward_folds": [
+      {
+        "train": [
+          "2122"
+        ],
+        "val": [
+          "2223"
+        ],
+        "test": [
+          "2324"
+        ]
+      },
+      {
+        "train": [
+          "2122",
+          "2223"
+        ],
+        "val": [
+          "2324"
+        ],
+        "test": [
+          "2425"
+        ]
+      },
+      {
+        "train": [
+          "2122",
+          "2223",
+          "2324"
+        ],
+        "val": [
+          "2425"
+        ],
+        "test": [
+          "2526"
+        ]
+      },
+      {
+        "train": [
+          "2122",
+          "2223",
+          "2324",
+          "2425"
+        ],
+        "val": [
+          "2526"
+        ],
+        "test": [
+          "2627"
+        ]
+      }
+    ],
+    "primary_strategy": "M4_TopDown_SharpOpen @ market_max_open",
+    "odds_band": [
+      1.45,
+      4.5
+    ],
+    "ev_band_pct": [
+      2.0,
+      15.0
+    ],
+    "bootstrap_iterations": 1000,
+    "independent_per_league_fit": true
+  },
+  "candidate_leagues": [
+    "E2",
+    "SP2",
+    "I2",
+    "D2",
+    "F2"
+  ],
+  "benchmark_leagues": [
+    "G1",
+    "SC0"
+  ],
+  "independent_calibration": {
+    "E2": {
+      "n_matches": 2963,
+      "n_teams": 49,
+      "seasons": [
+        "2122",
+        "2223",
+        "2324",
+        "2425",
+        "2526",
+        "2627"
+      ],
+      "seasons_count": 6,
+      "first_match_date": "2021-08-07",
+      "last_match_date": "2026-12-01",
+      "mean_home_goals": 1.4452,
+      "mean_away_goals": 1.1785,
+      "mean_total_goals": 2.6237,
+      "home_win_pct": 43.67,
+      "draw_pct": 25.45,
+      "over_25_pct": 49.65,
+      "btts_yes_pct": 51.54,
+      "pinnacle_close_pct": 80.09,
+      "sharp_close_pct": 100.0,
+      "dc_mle_converged": true,
+      "dc_mu": 0.1141,
+      "dc_gamma_home_adv": 0.2031,
+      "dc_home_multiplier": 1.2252,
+      "dc_rho_mle": -0.0118,
+      "dc_alpha_std": 0.2422,
+      "dc_beta_std": 0.2373,
+      "live_scanner_rho": -0.0113,
+      "live_scanner_lam3": 0.0,
+      "matrix_sum_check": 1.0
+    },
+    "SP2": {
+      "n_matches": 2483,
+      "n_teams": 42,
+      "seasons": [
+        "2122",
+        "2223",
+        "2324",
+        "2425",
+        "2526",
+        "2627"
+      ],
+      "seasons_count": 6,
+      "first_match_date": "2021-08-13",
+      "last_match_date": "2026-11-30",
+      "mean_home_goals": 1.3762,
+      "mean_away_goals": 1.0197,
+      "mean_total_goals": 2.3959,
+      "home_win_pct": 45.19,
+      "draw_pct": 28.8,
+      "over_25_pct": 43.62,
+      "btts_yes_pct": 49.94,
+      "pinnacle_close_pct": 82.4,
+      "sharp_close_pct": 100.0,
+      "dc_mle_converged": true,
+      "dc_mu": -0.0097,
+      "dc_gamma_home_adv": 0.3005,
+      "dc_home_multiplier": 1.3505,
+      "dc_rho_mle": -0.0371,
+      "dc_alpha_std": 0.1798,
+      "dc_beta_std": 0.2068,
+      "live_scanner_rho": 0.0156,
+      "live_scanner_lam3": 0.1068,
+      "matrix_sum_check": 1.0
+    },
+    "I2": {
+      "n_matches": 2040,
+      "n_teams": 46,
+      "seasons": [
+        "2122",
+        "2223",
+        "2324",
+        "2425",
+        "2526",
+        "2627"
+      ],
+      "seasons_count": 6,
+      "first_match_date": "2021-08-20",
+      "last_match_date": "2026-11-30",
+      "mean_home_goals": 1.3775,
+      "mean_away_goals": 1.1093,
+      "mean_total_goals": 2.4868,
+      "home_win_pct": 40.49,
+      "draw_pct": 31.76,
+      "over_25_pct": 45.39,
+      "btts_yes_pct": 53.43,
+      "pinnacle_close_pct": 78.92,
+      "sharp_close_pct": 100.0,
+      "dc_mle_converged": true,
+      "dc_mu": 0.0842,
+      "dc_gamma_home_adv": 0.2174,
+      "dc_home_multiplier": 1.2428,
+      "dc_rho_mle": -0.1027,
+      "dc_alpha_std": 0.1991,
+      "dc_beta_std": 0.2027,
+      "live_scanner_rho": -0.0867,
+      "live_scanner_lam3": 0.0055,
+      "matrix_sum_check": 1.0
+    },
+    "D2": {
+      "n_matches": 1647,
+      "n_teams": 33,
+      "seasons": [
+        "2122",
+        "2223",
+        "2324",
+        "2425",
+        "2526",
+        "2627"
+      ],
+      "seasons_count": 6,
+      "first_match_date": "2021-07-23",
+      "last_match_date": "2026-11-29",
+      "mean_home_goals": 1.6418,
+      "mean_away_goals": 1.337,
+      "mean_total_goals": 2.9787,
+      "home_win_pct": 43.9,
+      "draw_pct": 25.56,
+      "over_25_pct": 59.08,
+      "btts_yes_pct": 58.35,
+      "pinnacle_close_pct": 79.78,
+      "sharp_close_pct": 100.0,
+      "dc_mle_converged": true,
+      "dc_mu": 0.237,
+      "dc_gamma_home_adv": 0.207,
+      "dc_home_multiplier": 1.23,
+      "dc_rho_mle": -0.0693,
+      "dc_alpha_std": 0.2314,
+      "dc_beta_std": 0.1411,
+      "live_scanner_rho": -0.0714,
+      "live_scanner_lam3": 0.0128,
+      "matrix_sum_check": 1.0
+    },
+    "F2": {
+      "n_matches": 1867,
+      "n_teams": 37,
+      "seasons": [
+        "2122",
+        "2223",
+        "2324",
+        "2425",
+        "2526",
+        "2627"
+      ],
+      "seasons_count": 6,
+      "first_match_date": "2021-07-24",
+      "last_match_date": "2026-11-23",
+      "mean_home_goals": 1.3449,
+      "mean_away_goals": 1.1157,
+      "mean_total_goals": 2.4606,
+      "home_win_pct": 42.31,
+      "draw_pct": 27.42,
+      "over_25_pct": 45.42,
+      "btts_yes_pct": 48.79,
+      "pinnacle_close_pct": 82.7,
+      "sharp_close_pct": 100.0,
+      "dc_mle_converged": true,
+      "dc_mu": 0.0804,
+      "dc_gamma_home_adv": 0.1874,
+      "dc_home_multiplier": 1.2061,
+      "dc_rho_mle": 0.0085,
+      "dc_alpha_std": 0.2095,
+      "dc_beta_std": 0.1727,
+      "live_scanner_rho": 0.0343,
+      "live_scanner_lam3": 0.0687,
+      "matrix_sum_check": 1.0
+    },
+    "G1": {
+      "n_matches": 1265,
+      "n_teams": 21,
+      "seasons": [
+        "2122",
+        "2223",
+        "2324",
+        "2425",
+        "2526",
+        "2627"
+      ],
+      "seasons_count": 6,
+      "first_match_date": "2021-09-11",
+      "last_match_date": "2026-11-23",
+      "mean_home_goals": 1.4119,
+      "mean_away_goals": 1.1383,
+      "mean_total_goals": 2.5502,
+      "home_win_pct": 42.21,
+      "draw_pct": 26.01,
+      "over_25_pct": 48.46,
+      "btts_yes_pct": 47.27,
+      "pinnacle_close_pct": 79.68,
+      "sharp_close_pct": 100.0,
+      "dc_mle_converged": true,
+      "dc_mu": 0.0683,
+      "dc_gamma_home_adv": 0.2118,
+      "dc_home_multiplier": 1.2359,
+      "dc_rho_mle": -0.1144,
+      "dc_alpha_std": 0.3205,
+      "dc_beta_std": 0.292,
+      "live_scanner_rho": -0.0805,
+      "live_scanner_lam3": 0.0,
+      "matrix_sum_check": 1.0
+    },
+    "SC0": {
+      "n_matches": 1223,
+      "n_teams": 14,
+      "seasons": [
+        "2122",
+        "2223",
+        "2324",
+        "2425",
+        "2526",
+        "2627"
+      ],
+      "seasons_count": 6,
+      "first_match_date": "2021-07-31",
+      "last_match_date": "2026-11-24",
+      "mean_home_goals": 1.5756,
+      "mean_away_goals": 1.2224,
+      "mean_total_goals": 2.798,
+      "home_win_pct": 45.71,
+      "draw_pct": 23.71,
+      "over_25_pct": 54.21,
+      "btts_yes_pct": 51.27,
+      "pinnacle_close_pct": 79.07,
+      "sharp_close_pct": 100.0,
+      "dc_mle_converged": true,
+      "dc_mu": 0.1351,
+      "dc_gamma_home_adv": 0.2527,
+      "dc_home_multiplier": 1.2875,
+      "dc_rho_mle": 0.0004,
+      "dc_alpha_std": 0.2733,
+      "dc_beta_std": 0.1952,
+      "live_scanner_rho": -0.0018,
+      "live_scanner_lam3": 0.0,
+      "matrix_sum_check": 1.0
+    }
+  },
+  "walkforward_oos": {
+    "E2": {
+      "league_code": "E2",
+      "oos_matches": 1859,
+      "oos_seasons": [
+        "2324",
+        "2425",
+        "2526",
+        "2627"
+      ],
+      "active_oos_weeks": 135,
+      "folds": [
+        {
+          "test_season": "2324",
+          "train_n": 552,
+          "val_n": 552,
+          "test_n": 552,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2425",
+          "train_n": 1104,
+          "val_n": 552,
+          "test_n": 552,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2526",
+          "train_n": 1656,
+          "val_n": 552,
+          "test_n": 552,
+          "m2_use_btts_decomp": true
+        },
+        {
+          "test_season": "2627",
+          "train_n": 2208,
+          "val_n": 552,
+          "test_n": 203,
+          "m2_use_btts_decomp": false
+        }
+      ],
+      "probabilistic_metrics": {
+        "Market_SharpOpen": {
+          "ML": {
+            "brier": 0.61332,
+            "log_loss": 1.02294,
+            "ece": 0.01154,
+            "bss_vs_sharp_close": -0.00306
+          },
+          "AH": {
+            "brier": 0.24974,
+            "log_loss": 0.69261,
+            "ece": 0.02433,
+            "bss_vs_sharp_close": -0.00194
+          },
+          "OU25": {
+            "brier": 0.24456,
+            "log_loss": 0.68263,
+            "ece": 0.0169,
+            "bss_vs_sharp_close": -0.00421
+          },
+          "BTTS": {
+            "brier": 0.24517,
+            "log_loss": 0.68382,
+            "ece": 0.02668,
+            "bss_vs_sharp_close": -0.00542
+          }
+        },
+        "Market_SharpClose": {
+          "ML": {
+            "brier": 0.61145,
+            "log_loss": 1.02046,
+            "ece": 0.01661,
+            "bss_vs_sharp_close": 0.0
+          },
+          "AH": {
+            "brier": 0.24926,
+            "log_loss": 0.69164,
+            "ece": 0.02413,
+            "bss_vs_sharp_close": 0.0
+          },
+          "OU25": {
+            "brier": 0.24354,
+            "log_loss": 0.68003,
+            "ece": 0.01092,
+            "bss_vs_sharp_close": 0.0
+          },
+          "BTTS": {
+            "brier": 0.24385,
+            "log_loss": 0.68072,
+            "ece": 0.02482,
+            "bss_vs_sharp_close": 0.0
+          }
+        },
+        "M1_Baseline_DixonColes": {
+          "ML": {
+            "brier": 0.62545,
+            "log_loss": 1.04056,
+            "ece": 0.01899,
+            "bss_vs_sharp_close": -0.02289
+          },
+          "AH": {
+            "brier": 0.25803,
+            "log_loss": 0.70989,
+            "ece": 0.08512,
+            "bss_vs_sharp_close": -0.03522
+          },
+          "OU25": {
+            "brier": 0.24942,
+            "log_loss": 0.69206,
+            "ece": 0.01865,
+            "bss_vs_sharp_close": -0.02414
+          },
+          "BTTS": {
+            "brier": 0.24799,
+            "log_loss": 0.68911,
+            "ece": 0.00479,
+            "bss_vs_sharp_close": -0.01699
+          }
+        },
+        "M2_Enhanced_DC_Elo_ProxyXG": {
+          "ML": {
+            "brier": 0.6255,
+            "log_loss": 1.04012,
+            "ece": 0.0168,
+            "bss_vs_sharp_close": -0.02298
+          },
+          "AH": {
+            "brier": 0.2563,
+            "log_loss": 0.70641,
+            "ece": 0.05641,
+            "bss_vs_sharp_close": -0.02826
+          },
+          "OU25": {
+            "brier": 0.24951,
+            "log_loss": 0.69217,
+            "ece": 0.01536,
+            "bss_vs_sharp_close": -0.02454
+          },
+          "BTTS": {
+            "brier": 0.24941,
+            "log_loss": 0.69204,
+            "ece": 0.01464,
+            "bss_vs_sharp_close": -0.0228
+          }
+        },
+        "M3_Hybrid_MarketBlend": {
+          "ML": {
+            "brier": 0.61556,
+            "log_loss": 1.02623,
+            "ece": 0.01585,
+            "bss_vs_sharp_close": -0.00672
+          },
+          "AH": {
+            "brier": 0.25074,
+            "log_loss": 0.69463,
+            "ece": 0.01908,
+            "bss_vs_sharp_close": -0.00595
+          },
+          "OU25": {
+            "brier": 0.24603,
+            "log_loss": 0.68527,
+            "ece": 0.01913,
+            "bss_vs_sharp_close": -0.01025
+          },
+          "BTTS": {
+            "brier": 0.24545,
+            "log_loss": 0.68439,
+            "ece": 0.02236,
+            "bss_vs_sharp_close": -0.00657
+          }
+        }
+      },
+      "execution": {
+        "M4_TopDown_SharpOpen": {
+          "ML": {
+            "bets": 156,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 38.46,
+            "avg_odds": 3.18,
+            "mean_ev_pct": 4.08,
+            "mean_clv_pct": 1.674,
+            "clv_ci_95": [
+              0.337,
+              2.91
+            ],
+            "clv_p_value": 0.007,
+            "flat_yield_pct": 7.199,
+            "yield_ci_95": [
+              -15.026,
+              27.371
+            ],
+            "yield_p_value": 0.2557,
+            "flat_total_units": 11.23,
+            "flat_max_dd_units": 17.18,
+            "kelly_growth_pct": 30.26,
+            "kelly_max_dd_pct": 6.4,
+            "sharpe_weekly": 0.452,
+            "sortino_weekly": 0.569,
+            "model_ece": 0.01154,
+            "audit_verdict": "PILOT_WATCHLIST",
+            "phase7b_status": "PILOT_WATCHLIST",
+            "est_bets_per_active_week": 1.16,
+            "by_season": [
+              {
+                "season": "2324",
+                "bets": 42,
+                "clv_pct": 2.907,
+                "roi_pct": -17.714
+              },
+              {
+                "season": "2425",
+                "bets": 40,
+                "clv_pct": 1.662,
+                "roi_pct": 19.4
+              },
+              {
+                "season": "2526",
+                "bets": 61,
+                "clv_pct": 1.693,
+                "roi_pct": 22.18
+              },
+              {
+                "season": "2627",
+                "bets": 13,
+                "clv_pct": -2.367,
+                "roi_pct": -20.154
+              }
+            ]
+          },
+          "AH": {
+            "bets": 43,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 53.49,
+            "avg_odds": 1.977,
+            "mean_ev_pct": 4.03,
+            "mean_clv_pct": 0.524,
+            "clv_ci_95": [
+              -2.053,
+              3.324
+            ],
+            "clv_p_value": 0.3077,
+            "flat_yield_pct": -3.605,
+            "yield_ci_95": [
+              -27.748,
+              21.032
+            ],
+            "yield_p_value": 0.6234,
+            "flat_total_units": -1.55,
+            "flat_max_dd_units": 5.785,
+            "kelly_growth_pct": -0.96,
+            "kelly_max_dd_pct": 5.6,
+            "sharpe_weekly": -0.32,
+            "sortino_weekly": -0.247,
+            "model_ece": 0.02433,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.32
+          },
+          "OU25": {
+            "bets": 50,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 58.0,
+            "avg_odds": 1.989,
+            "mean_ev_pct": 3.4,
+            "mean_clv_pct": 0.602,
+            "clv_ci_95": [
+              -1.228,
+              2.544
+            ],
+            "clv_p_value": 0.2617,
+            "flat_yield_pct": 13.62,
+            "yield_ci_95": [
+              -17.834,
+              41.395
+            ],
+            "yield_p_value": 0.1658,
+            "flat_total_units": 6.81,
+            "flat_max_dd_units": 4.4,
+            "kelly_growth_pct": 8.69,
+            "kelly_max_dd_pct": 3.05,
+            "sharpe_weekly": 0.974,
+            "sortino_weekly": 1.162,
+            "model_ece": 0.0169,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.37
+          }
+        },
+        "M4_TopDown_SharpOpen_Bet365": {
+          "ML": {
+            "bets": 29,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 20.69,
+            "avg_odds": 3.603,
+            "mean_ev_pct": 3.98,
+            "mean_clv_pct": 1.157,
+            "clv_ci_95": [
+              -0.603,
+              2.803
+            ],
+            "clv_p_value": 0.0919,
+            "flat_yield_pct": -27.931,
+            "yield_ci_95": [
+              -72.017,
+              27.001
+            ],
+            "yield_p_value": 0.8651,
+            "flat_total_units": -8.1,
+            "flat_max_dd_units": 13.0,
+            "kelly_growth_pct": -2.64,
+            "kelly_max_dd_pct": 4.07,
+            "sharpe_weekly": -1.488,
+            "sortino_weekly": -1.67,
+            "model_ece": 0.01154,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.21
+          },
+          "AH": {
+            "bets": 12,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 79.17,
+            "avg_odds": 1.915,
+            "mean_ev_pct": 3.99,
+            "mean_clv_pct": 0.509,
+            "clv_ci_95": [
+              -3.815,
+              4.793
+            ],
+            "clv_p_value": 0.3896,
+            "flat_yield_pct": 36.833,
+            "yield_ci_95": [
+              1.152,
+              73.413
+            ],
+            "yield_p_value": 0.021,
+            "flat_total_units": 4.42,
+            "flat_max_dd_units": 1.0,
+            "kelly_growth_pct": 5.21,
+            "kelly_max_dd_pct": 1.26,
+            "sharpe_weekly": 3.832,
+            "sortino_weekly": 3.202,
+            "model_ece": 0.02433,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.09
+          },
+          "OU25": {
+            "bets": 3,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 66.67,
+            "avg_odds": 1.86,
+            "mean_ev_pct": 4.09,
+            "mean_clv_pct": 5.134,
+            "clv_ci_95": [
+              -0.42,
+              12.358
+            ],
+            "clv_p_value": 0.0509,
+            "flat_yield_pct": 21.0,
+            "yield_ci_95": [
+              -100.0,
+              90.0
+            ],
+            "yield_p_value": 0.2697,
+            "flat_total_units": 0.63,
+            "flat_max_dd_units": 1.0,
+            "kelly_growth_pct": 1.28,
+            "kelly_max_dd_pct": 0.91,
+            "sharpe_weekly": 1.263,
+            "sortino_weekly": 1.328,
+            "model_ece": 0.0169,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.02
+          }
+        },
+        "M3_Hybrid_MarketBlend": {
+          "ML": {
+            "bets": 376,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 38.03,
+            "avg_odds": 3.031,
+            "mean_ev_pct": 6.9,
+            "mean_clv_pct": -1.243,
+            "clv_ci_95": [
+              -2.316,
+              -0.087
+            ],
+            "clv_p_value": 0.979,
+            "flat_yield_pct": 3.527,
+            "yield_ci_95": [
+              -9.523,
+              16.859
+            ],
+            "yield_p_value": 0.3247,
+            "flat_total_units": 13.26,
+            "flat_max_dd_units": 28.58,
+            "kelly_growth_pct": 23.84,
+            "kelly_max_dd_pct": 33.8,
+            "sharpe_weekly": 0.316,
+            "sortino_weekly": 0.396,
+            "model_ece": 0.01585,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 2.79
+          },
+          "AH": {
+            "bets": 383,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 47.65,
+            "avg_odds": 2.017,
+            "mean_ev_pct": 5.82,
+            "mean_clv_pct": -0.639,
+            "clv_ci_95": [
+              -1.414,
+              0.152
+            ],
+            "clv_p_value": 0.9361,
+            "flat_yield_pct": -2.961,
+            "yield_ci_95": [
+              -12.306,
+              6.151
+            ],
+            "yield_p_value": 0.7542,
+            "flat_total_units": -11.34,
+            "flat_max_dd_units": 28.86,
+            "kelly_growth_pct": -35.32,
+            "kelly_max_dd_pct": 40.99,
+            "sharpe_weekly": -0.409,
+            "sortino_weekly": -0.367,
+            "model_ece": 0.01908,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 2.84
+          },
+          "OU25": {
+            "bets": 305,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 42.3,
+            "avg_odds": 2.126,
+            "mean_ev_pct": 6.85,
+            "mean_clv_pct": -2.731,
+            "clv_ci_95": [
+              -3.435,
+              -2.048
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -10.652,
+            "yield_ci_95": [
+              -20.483,
+              -0.719
+            ],
+            "yield_p_value": 0.983,
+            "flat_total_units": -32.49,
+            "flat_max_dd_units": 41.56,
+            "kelly_growth_pct": -36.05,
+            "kelly_max_dd_pct": 45.13,
+            "sharpe_weekly": -1.599,
+            "sortino_weekly": -1.421,
+            "model_ece": 0.01913,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 2.26
+          }
+        },
+        "M2_Enhanced_DC_Elo_ProxyXG": {
+          "ML": {
+            "bets": 702,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 39.32,
+            "avg_odds": 2.919,
+            "mean_ev_pct": 8.19,
+            "mean_clv_pct": -2.404,
+            "clv_ci_95": [
+              -3.154,
+              -1.7
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": 4.352,
+            "yield_ci_95": [
+              -6.358,
+              14.937
+            ],
+            "yield_p_value": 0.2278,
+            "flat_total_units": 30.55,
+            "flat_max_dd_units": 28.11,
+            "kelly_growth_pct": 80.63,
+            "kelly_max_dd_pct": 24.9,
+            "sharpe_weekly": 0.446,
+            "sortino_weekly": 0.527,
+            "model_ece": 0.0168,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 5.2
+          },
+          "AH": {
+            "bets": 857,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 49.65,
+            "avg_odds": 1.992,
+            "mean_ev_pct": 6.92,
+            "mean_clv_pct": -1.498,
+            "clv_ci_95": [
+              -2.022,
+              -0.989
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -0.835,
+            "yield_ci_95": [
+              -6.516,
+              4.759
+            ],
+            "yield_p_value": 0.6274,
+            "flat_total_units": -7.155,
+            "flat_max_dd_units": 28.465,
+            "kelly_growth_pct": -30.61,
+            "kelly_max_dd_pct": 42.99,
+            "sharpe_weekly": -0.16,
+            "sortino_weekly": -0.159,
+            "model_ece": 0.05641,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 6.35
+          },
+          "OU25": {
+            "bets": 806,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 41.07,
+            "avg_odds": 2.122,
+            "mean_ev_pct": 7.55,
+            "mean_clv_pct": -4.007,
+            "clv_ci_95": [
+              -4.455,
+              -3.595
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -13.526,
+            "yield_ci_95": [
+              -20.184,
+              -6.911
+            ],
+            "yield_p_value": 1.0,
+            "flat_total_units": -109.02,
+            "flat_max_dd_units": 114.76,
+            "kelly_growth_pct": -86.81,
+            "kelly_max_dd_pct": 87.69,
+            "sharpe_weekly": -2.1,
+            "sortino_weekly": -1.797,
+            "model_ece": 0.01536,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 5.97
+          }
+        }
+      },
+      "btts": {
+        "historical_odds_available": false,
+        "note": "football-data.co.uk does not archive bookmaker BTTS odds; evaluated strictly on OOS proper scoring rules (Brier & ECE).",
+        "m2_enhanced_calibrated": {
+          "brier": 0.24941,
+          "log_loss": 0.69204,
+          "ece": 0.01464,
+          "bss_vs_sharp_close": -0.0228
+        },
+        "m2_btts_ablation": {
+          "matrix_raw_brier": 0.2499,
+          "matrix_raw_ece": 0.02104,
+          "decomp_raw_brier": 0.25206,
+          "decomp_raw_ece": 0.03977,
+          "calibrated_brier": 0.24941,
+          "calibrated_ece": 0.01464
+        },
+        "m1_baseline_dc": {
+          "brier": 0.24799,
+          "log_loss": 0.68911,
+          "ece": 0.00479,
+          "bss_vs_sharp_close": -0.01699
+        },
+        "market_sharp_open_implied": {
+          "brier": 0.24517,
+          "log_loss": 0.68382,
+          "ece": 0.02668,
+          "bss_vs_sharp_close": -0.00542
+        }
+      }
+    },
+    "SP2": {
+      "league_code": "SP2",
+      "oos_matches": 1559,
+      "oos_seasons": [
+        "2324",
+        "2425",
+        "2526",
+        "2627"
+      ],
+      "active_oos_weeks": 139,
+      "folds": [
+        {
+          "test_season": "2324",
+          "train_n": 462,
+          "val_n": 462,
+          "test_n": 462,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2425",
+          "train_n": 924,
+          "val_n": 462,
+          "test_n": 462,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2526",
+          "train_n": 1386,
+          "val_n": 462,
+          "test_n": 462,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2627",
+          "train_n": 1848,
+          "val_n": 462,
+          "test_n": 173,
+          "m2_use_btts_decomp": true
+        }
+      ],
+      "probabilistic_metrics": {
+        "Market_SharpOpen": {
+          "ML": {
+            "brier": 0.61834,
+            "log_loss": 1.02924,
+            "ece": 0.01491,
+            "bss_vs_sharp_close": -0.0052
+          },
+          "AH": {
+            "brier": 0.24937,
+            "log_loss": 0.69189,
+            "ece": 0.01914,
+            "bss_vs_sharp_close": -0.00465
+          },
+          "OU25": {
+            "brier": 0.24601,
+            "log_loss": 0.69097,
+            "ece": 0.03917,
+            "bss_vs_sharp_close": -0.02258
+          },
+          "BTTS": {
+            "brier": 0.24799,
+            "log_loss": 0.69055,
+            "ece": 0.04429,
+            "bss_vs_sharp_close": -0.00824
+          }
+        },
+        "Market_SharpClose": {
+          "ML": {
+            "brier": 0.61514,
+            "log_loss": 1.02467,
+            "ece": 0.0169,
+            "bss_vs_sharp_close": 0.0
+          },
+          "AH": {
+            "brier": 0.24822,
+            "log_loss": 0.68957,
+            "ece": 0.02195,
+            "bss_vs_sharp_close": 0.0
+          },
+          "OU25": {
+            "brier": 0.24058,
+            "log_loss": 0.67418,
+            "ece": 0.03056,
+            "bss_vs_sharp_close": 0.0
+          },
+          "BTTS": {
+            "brier": 0.24596,
+            "log_loss": 0.68504,
+            "ece": 0.03926,
+            "bss_vs_sharp_close": 0.0
+          }
+        },
+        "M1_Baseline_DixonColes": {
+          "ML": {
+            "brier": 0.6352,
+            "log_loss": 1.05383,
+            "ece": 0.01871,
+            "bss_vs_sharp_close": -0.0326
+          },
+          "AH": {
+            "brier": 0.25632,
+            "log_loss": 0.70677,
+            "ece": 0.06197,
+            "bss_vs_sharp_close": -0.03264
+          },
+          "OU25": {
+            "brier": 0.24963,
+            "log_loss": 0.69263,
+            "ece": 0.03364,
+            "bss_vs_sharp_close": -0.03763
+          },
+          "BTTS": {
+            "brier": 0.25175,
+            "log_loss": 0.69667,
+            "ece": 0.03961,
+            "bss_vs_sharp_close": -0.02354
+          }
+        },
+        "M2_Enhanced_DC_Elo_ProxyXG": {
+          "ML": {
+            "brier": 0.6358,
+            "log_loss": 1.05451,
+            "ece": 0.01996,
+            "bss_vs_sharp_close": -0.03358
+          },
+          "AH": {
+            "brier": 0.25221,
+            "log_loss": 0.69773,
+            "ece": 0.03377,
+            "bss_vs_sharp_close": -0.01606
+          },
+          "OU25": {
+            "brier": 0.24757,
+            "log_loss": 0.6885,
+            "ece": 0.04615,
+            "bss_vs_sharp_close": -0.02905
+          },
+          "BTTS": {
+            "brier": 0.24946,
+            "log_loss": 0.69229,
+            "ece": 0.02928,
+            "bss_vs_sharp_close": -0.01425
+          }
+        },
+        "M3_Hybrid_MarketBlend": {
+          "ML": {
+            "brier": 0.61952,
+            "log_loss": 1.03086,
+            "ece": 0.02117,
+            "bss_vs_sharp_close": -0.00712
+          },
+          "AH": {
+            "brier": 0.24953,
+            "log_loss": 0.69221,
+            "ece": 0.02023,
+            "bss_vs_sharp_close": -0.00529
+          },
+          "OU25": {
+            "brier": 0.24526,
+            "log_loss": 0.68449,
+            "ece": 0.04599,
+            "bss_vs_sharp_close": -0.01944
+          },
+          "BTTS": {
+            "brier": 0.24633,
+            "log_loss": 0.686,
+            "ece": 0.03674,
+            "bss_vs_sharp_close": -0.00153
+          }
+        }
+      },
+      "execution": {
+        "M4_TopDown_SharpOpen": {
+          "ML": {
+            "bets": 232,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 31.47,
+            "avg_odds": 3.034,
+            "mean_ev_pct": 4.26,
+            "mean_clv_pct": 1.615,
+            "clv_ci_95": [
+              0.4,
+              2.755
+            ],
+            "clv_p_value": 0.007,
+            "flat_yield_pct": -10.332,
+            "yield_ci_95": [
+              -26.359,
+              5.666
+            ],
+            "yield_p_value": 0.9021,
+            "flat_total_units": -23.97,
+            "flat_max_dd_units": 33.48,
+            "kelly_growth_pct": -9.06,
+            "kelly_max_dd_pct": 14.4,
+            "sharpe_weekly": -0.76,
+            "sortino_weekly": -0.731,
+            "model_ece": 0.01491,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 1.67,
+            "by_season": [
+              {
+                "season": "2324",
+                "bets": 103,
+                "clv_pct": 3.142,
+                "roi_pct": -7.408
+              },
+              {
+                "season": "2425",
+                "bets": 65,
+                "clv_pct": 1.27,
+                "roi_pct": -22.446
+              },
+              {
+                "season": "2526",
+                "bets": 52,
+                "clv_pct": 0.145,
+                "roi_pct": 0.865
+              },
+              {
+                "season": "2627",
+                "bets": 12,
+                "clv_pct": -3.258,
+                "roi_pct": -18.333
+              }
+            ]
+          },
+          "AH": {
+            "bets": 67,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 47.76,
+            "avg_odds": 1.999,
+            "mean_ev_pct": 3.42,
+            "mean_clv_pct": 0.696,
+            "clv_ci_95": [
+              -2.062,
+              2.991
+            ],
+            "clv_p_value": 0.3017,
+            "flat_yield_pct": -0.746,
+            "yield_ci_95": [
+              -18.415,
+              14.545
+            ],
+            "yield_p_value": 0.5534,
+            "flat_total_units": -0.5,
+            "flat_max_dd_units": 5.5,
+            "kelly_growth_pct": 0.84,
+            "kelly_max_dd_pct": 4.71,
+            "sharpe_weekly": -0.081,
+            "sortino_weekly": -0.082,
+            "model_ece": 0.01914,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.48
+          },
+          "OU25": {
+            "bets": 31,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 70.97,
+            "avg_odds": 2.083,
+            "mean_ev_pct": 3.31,
+            "mean_clv_pct": 1.157,
+            "clv_ci_95": [
+              -1.233,
+              3.162
+            ],
+            "clv_p_value": 0.1658,
+            "flat_yield_pct": 45.774,
+            "yield_ci_95": [
+              10.47,
+              77.458
+            ],
+            "yield_p_value": 0.008,
+            "flat_total_units": 14.19,
+            "flat_max_dd_units": 3.37,
+            "kelly_growth_pct": 11.18,
+            "kelly_max_dd_pct": 2.31,
+            "sharpe_weekly": 3.019,
+            "sortino_weekly": 3.205,
+            "model_ece": 0.03917,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.22
+          }
+        },
+        "M4_TopDown_SharpOpen_Bet365": {
+          "ML": {
+            "bets": 77,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 32.47,
+            "avg_odds": 3.134,
+            "mean_ev_pct": 4.89,
+            "mean_clv_pct": 0.045,
+            "clv_ci_95": [
+              -1.772,
+              1.893
+            ],
+            "clv_p_value": 0.4985,
+            "flat_yield_pct": -2.558,
+            "yield_ci_95": [
+              -31.532,
+              29.144
+            ],
+            "yield_p_value": 0.5644,
+            "flat_total_units": -1.97,
+            "flat_max_dd_units": 12.7,
+            "kelly_growth_pct": 0.57,
+            "kelly_max_dd_pct": 5.83,
+            "sharpe_weekly": -0.138,
+            "sortino_weekly": -0.165,
+            "model_ece": 0.01491,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.55
+          },
+          "AH": {
+            "bets": 10,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 65.0,
+            "avg_odds": 1.913,
+            "mean_ev_pct": 3.72,
+            "mean_clv_pct": -1.091,
+            "clv_ci_95": [
+              -10.69,
+              4.569
+            ],
+            "clv_p_value": 0.5944,
+            "flat_yield_pct": 27.1,
+            "yield_ci_95": [
+              -28.141,
+              67.714
+            ],
+            "yield_p_value": 0.1978,
+            "flat_total_units": 2.71,
+            "flat_max_dd_units": 1.0,
+            "kelly_growth_pct": 3.23,
+            "kelly_max_dd_pct": 1.02,
+            "sharpe_weekly": 2.084,
+            "sortino_weekly": 2.142,
+            "model_ece": 0.01914,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.07
+          },
+          "OU25": {
+            "bets": 5,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 60.0,
+            "avg_odds": 2.136,
+            "mean_ev_pct": 4.49,
+            "mean_clv_pct": -1.537,
+            "clv_ci_95": [
+              -6.554,
+              3.48
+            ],
+            "clv_p_value": 0.7393,
+            "flat_yield_pct": 4.6,
+            "yield_ci_95": [
+              -70.4,
+              79.6
+            ],
+            "yield_p_value": 0.3906,
+            "flat_total_units": 0.23,
+            "flat_max_dd_units": 1.0,
+            "kelly_growth_pct": 1.78,
+            "kelly_max_dd_pct": 0.61,
+            "sharpe_weekly": 0.298,
+            "sortino_weekly": 0.291,
+            "model_ece": 0.03917,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.04
+          }
+        },
+        "M3_Hybrid_MarketBlend": {
+          "ML": {
+            "bets": 669,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 32.74,
+            "avg_odds": 3.227,
+            "mean_ev_pct": 6.25,
+            "mean_clv_pct": -0.808,
+            "clv_ci_95": [
+              -1.386,
+              -0.21
+            ],
+            "clv_p_value": 0.997,
+            "flat_yield_pct": 2.072,
+            "yield_ci_95": [
+              -10.464,
+              14.341
+            ],
+            "yield_p_value": 0.3796,
+            "flat_total_units": 13.86,
+            "flat_max_dd_units": 27.86,
+            "kelly_growth_pct": 10.8,
+            "kelly_max_dd_pct": 19.98,
+            "sharpe_weekly": 0.187,
+            "sortino_weekly": 0.219,
+            "model_ece": 0.02117,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 4.81
+          },
+          "AH": {
+            "bets": 178,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 46.35,
+            "avg_odds": 2.07,
+            "mean_ev_pct": 4.49,
+            "mean_clv_pct": 2.091,
+            "clv_ci_95": [
+              0.589,
+              3.458
+            ],
+            "clv_p_value": 0.005,
+            "flat_yield_pct": -2.666,
+            "yield_ci_95": [
+              -15.874,
+              10.632
+            ],
+            "yield_p_value": 0.6743,
+            "flat_total_units": -4.745,
+            "flat_max_dd_units": 20.405,
+            "kelly_growth_pct": 1.13,
+            "kelly_max_dd_pct": 16.38,
+            "sharpe_weekly": -0.325,
+            "sortino_weekly": -0.308,
+            "model_ece": 0.02023,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 1.28
+          },
+          "OU25": {
+            "bets": 475,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 51.37,
+            "avg_odds": 2.05,
+            "mean_ev_pct": 7.14,
+            "mean_clv_pct": -3.652,
+            "clv_ci_95": [
+              -4.36,
+              -2.931
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": 0.88,
+            "yield_ci_95": [
+              -7.963,
+              9.795
+            ],
+            "yield_p_value": 0.3886,
+            "flat_total_units": 4.18,
+            "flat_max_dd_units": 32.99,
+            "kelly_growth_pct": 4.63,
+            "kelly_max_dd_pct": 41.98,
+            "sharpe_weekly": 0.116,
+            "sortino_weekly": 0.126,
+            "model_ece": 0.04599,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 3.42
+          }
+        },
+        "M2_Enhanced_DC_Elo_ProxyXG": {
+          "ML": {
+            "bets": 744,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 32.53,
+            "avg_odds": 3.084,
+            "mean_ev_pct": 8.36,
+            "mean_clv_pct": -2.21,
+            "clv_ci_95": [
+              -2.79,
+              -1.615
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -6.405,
+            "yield_ci_95": [
+              -16.558,
+              3.831
+            ],
+            "yield_p_value": 0.8791,
+            "flat_total_units": -47.65,
+            "flat_max_dd_units": 66.4,
+            "kelly_growth_pct": -32.91,
+            "kelly_max_dd_pct": 48.6,
+            "sharpe_weekly": -0.636,
+            "sortino_weekly": -0.643,
+            "model_ece": 0.01996,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 5.35
+          },
+          "AH": {
+            "bets": 637,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 46.94,
+            "avg_odds": 2.042,
+            "mean_ev_pct": 6.05,
+            "mean_clv_pct": 0.525,
+            "clv_ci_95": [
+              -0.258,
+              1.3
+            ],
+            "clv_p_value": 0.0909,
+            "flat_yield_pct": -1.903,
+            "yield_ci_95": [
+              -8.336,
+              4.45
+            ],
+            "yield_p_value": 0.7213,
+            "flat_total_units": -12.125,
+            "flat_max_dd_units": 33.3,
+            "kelly_growth_pct": -9.71,
+            "kelly_max_dd_pct": 30.71,
+            "sharpe_weekly": -0.306,
+            "sortino_weekly": -0.318,
+            "model_ece": 0.03377,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 4.58
+          },
+          "OU25": {
+            "bets": 631,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 49.29,
+            "avg_odds": 2.052,
+            "mean_ev_pct": 7.83,
+            "mean_clv_pct": -4.322,
+            "clv_ci_95": [
+              -4.89,
+              -3.842
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -2.643,
+            "yield_ci_95": [
+              -9.902,
+              5.89
+            ],
+            "yield_p_value": 0.7133,
+            "flat_total_units": -16.68,
+            "flat_max_dd_units": 28.3,
+            "kelly_growth_pct": -20.27,
+            "kelly_max_dd_pct": 44.15,
+            "sharpe_weekly": -0.348,
+            "sortino_weekly": -0.365,
+            "model_ece": 0.04615,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 4.54
+          }
+        }
+      },
+      "btts": {
+        "historical_odds_available": false,
+        "note": "football-data.co.uk does not archive bookmaker BTTS odds; evaluated strictly on OOS proper scoring rules (Brier & ECE).",
+        "m2_enhanced_calibrated": {
+          "brier": 0.24946,
+          "log_loss": 0.69229,
+          "ece": 0.02928,
+          "bss_vs_sharp_close": -0.01425
+        },
+        "m2_btts_ablation": {
+          "matrix_raw_brier": 0.25273,
+          "matrix_raw_ece": 0.04686,
+          "decomp_raw_brier": 0.26647,
+          "decomp_raw_ece": 0.08755,
+          "calibrated_brier": 0.24946,
+          "calibrated_ece": 0.02928
+        },
+        "m1_baseline_dc": {
+          "brier": 0.25175,
+          "log_loss": 0.69667,
+          "ece": 0.03961,
+          "bss_vs_sharp_close": -0.02354
+        },
+        "market_sharp_open_implied": {
+          "brier": 0.24799,
+          "log_loss": 0.69055,
+          "ece": 0.04429,
+          "bss_vs_sharp_close": -0.00824
+        }
+      }
+    },
+    "I2": {
+      "league_code": "I2",
+      "oos_matches": 1280,
+      "oos_seasons": [
+        "2324",
+        "2425",
+        "2526",
+        "2627"
+      ],
+      "active_oos_weeks": 113,
+      "folds": [
+        {
+          "test_season": "2324",
+          "train_n": 380,
+          "val_n": 380,
+          "test_n": 380,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2425",
+          "train_n": 760,
+          "val_n": 380,
+          "test_n": 380,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2526",
+          "train_n": 1140,
+          "val_n": 380,
+          "test_n": 380,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2627",
+          "train_n": 1520,
+          "val_n": 380,
+          "test_n": 140,
+          "m2_use_btts_decomp": false
+        }
+      ],
+      "probabilistic_metrics": {
+        "Market_SharpOpen": {
+          "ML": {
+            "brier": 0.62636,
+            "log_loss": 1.04097,
+            "ece": 0.03053,
+            "bss_vs_sharp_close": -0.00646
+          },
+          "AH": {
+            "brier": 0.24816,
+            "log_loss": 0.69088,
+            "ece": 0.04039,
+            "bss_vs_sharp_close": 0.00166
+          },
+          "OU25": {
+            "brier": 0.2527,
+            "log_loss": 0.70227,
+            "ece": 0.04321,
+            "bss_vs_sharp_close": -0.01191
+          },
+          "BTTS": {
+            "brier": 0.25562,
+            "log_loss": 0.70622,
+            "ece": 0.07337,
+            "bss_vs_sharp_close": -0.01088
+          }
+        },
+        "Market_SharpClose": {
+          "ML": {
+            "brier": 0.62234,
+            "log_loss": 1.03529,
+            "ece": 0.03205,
+            "bss_vs_sharp_close": 0.0
+          },
+          "AH": {
+            "brier": 0.24857,
+            "log_loss": 0.69177,
+            "ece": 0.03377,
+            "bss_vs_sharp_close": 0.0
+          },
+          "OU25": {
+            "brier": 0.24972,
+            "log_loss": 0.69287,
+            "ece": 0.03677,
+            "bss_vs_sharp_close": 0.0
+          },
+          "BTTS": {
+            "brier": 0.25286,
+            "log_loss": 0.69896,
+            "ece": 0.06757,
+            "bss_vs_sharp_close": 0.0
+          }
+        },
+        "M1_Baseline_DixonColes": {
+          "ML": {
+            "brier": 0.64491,
+            "log_loss": 1.06698,
+            "ece": 0.02499,
+            "bss_vs_sharp_close": -0.03627
+          },
+          "AH": {
+            "brier": 0.25722,
+            "log_loss": 0.7086,
+            "ece": 0.07391,
+            "bss_vs_sharp_close": -0.03482
+          },
+          "OU25": {
+            "brier": 0.25093,
+            "log_loss": 0.69508,
+            "ece": 0.03862,
+            "bss_vs_sharp_close": -0.00483
+          },
+          "BTTS": {
+            "brier": 0.25149,
+            "log_loss": 0.69613,
+            "ece": 0.05979,
+            "bss_vs_sharp_close": 0.00544
+          }
+        },
+        "M2_Enhanced_DC_Elo_ProxyXG": {
+          "ML": {
+            "brier": 0.65144,
+            "log_loss": 1.07713,
+            "ece": 0.01526,
+            "bss_vs_sharp_close": -0.04675
+          },
+          "AH": {
+            "brier": 0.25278,
+            "log_loss": 0.69937,
+            "ece": 0.05707,
+            "bss_vs_sharp_close": -0.01693
+          },
+          "OU25": {
+            "brier": 0.25253,
+            "log_loss": 0.69842,
+            "ece": 0.05651,
+            "bss_vs_sharp_close": -0.01125
+          },
+          "BTTS": {
+            "brier": 0.25411,
+            "log_loss": 0.70153,
+            "ece": 0.07173,
+            "bss_vs_sharp_close": -0.00494
+          }
+        },
+        "M3_Hybrid_MarketBlend": {
+          "ML": {
+            "brier": 0.62749,
+            "log_loss": 1.04274,
+            "ece": 0.02931,
+            "bss_vs_sharp_close": -0.00828
+          },
+          "AH": {
+            "brier": 0.24787,
+            "log_loss": 0.69031,
+            "ece": 0.04163,
+            "bss_vs_sharp_close": 0.0028
+          },
+          "OU25": {
+            "brier": 0.25361,
+            "log_loss": 0.70231,
+            "ece": 0.04614,
+            "bss_vs_sharp_close": -0.01558
+          },
+          "BTTS": {
+            "brier": 0.25328,
+            "log_loss": 0.69978,
+            "ece": 0.06662,
+            "bss_vs_sharp_close": -0.00165
+          }
+        }
+      },
+      "execution": {
+        "M4_TopDown_SharpOpen": {
+          "ML": {
+            "bets": 198,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 40.91,
+            "avg_odds": 3.191,
+            "mean_ev_pct": 4.28,
+            "mean_clv_pct": 3.787,
+            "clv_ci_95": [
+              2.59,
+              4.919
+            ],
+            "clv_p_value": 0.001,
+            "flat_yield_pct": 26.813,
+            "yield_ci_95": [
+              8.17,
+              48.543
+            ],
+            "yield_p_value": 0.007,
+            "flat_total_units": 53.09,
+            "flat_max_dd_units": 15.97,
+            "kelly_growth_pct": 38.02,
+            "kelly_max_dd_pct": 7.12,
+            "sharpe_weekly": 1.768,
+            "sortino_weekly": 2.18,
+            "model_ece": 0.03053,
+            "audit_verdict": "PILOT_WATCHLIST",
+            "phase7b_status": "GO_CANDIDATE",
+            "est_bets_per_active_week": 1.75,
+            "by_season": [
+              {
+                "season": "2324",
+                "bets": 57,
+                "clv_pct": 3.82,
+                "roi_pct": 26.86
+              },
+              {
+                "season": "2425",
+                "bets": 95,
+                "clv_pct": 3.601,
+                "roi_pct": 34.021
+              },
+              {
+                "season": "2526",
+                "bets": 38,
+                "clv_pct": 5.084,
+                "roi_pct": 4.579
+              },
+              {
+                "season": "2627",
+                "bets": 8,
+                "clv_pct": -0.407,
+                "roi_pct": 46.5
+              }
+            ]
+          },
+          "AH": {
+            "bets": 32,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 64.06,
+            "avg_odds": 2.017,
+            "mean_ev_pct": 3.27,
+            "mean_clv_pct": 1.505,
+            "clv_ci_95": [
+              -2.246,
+              4.87
+            ],
+            "clv_p_value": 0.2288,
+            "flat_yield_pct": 27.031,
+            "yield_ci_95": [
+              -0.659,
+              56.127
+            ],
+            "yield_p_value": 0.029,
+            "flat_total_units": 8.65,
+            "flat_max_dd_units": 3.5,
+            "kelly_growth_pct": 10.0,
+            "kelly_max_dd_pct": 2.5,
+            "sharpe_weekly": 2.614,
+            "sortino_weekly": 2.656,
+            "model_ece": 0.04039,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.28
+          },
+          "OU25": {
+            "bets": 14,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 71.43,
+            "avg_odds": 1.973,
+            "mean_ev_pct": 4.43,
+            "mean_clv_pct": 3.92,
+            "clv_ci_95": [
+              0.386,
+              7.325
+            ],
+            "clv_p_value": 0.02,
+            "flat_yield_pct": 39.643,
+            "yield_ci_95": [
+              -6.505,
+              84.861
+            ],
+            "yield_p_value": 0.0619,
+            "flat_total_units": 5.55,
+            "flat_max_dd_units": 1.25,
+            "kelly_growth_pct": 8.26,
+            "kelly_max_dd_pct": 0.94,
+            "sharpe_weekly": 2.656,
+            "sortino_weekly": 2.507,
+            "model_ece": 0.04321,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.12
+          }
+        },
+        "M4_TopDown_SharpOpen_Bet365": {
+          "ML": {
+            "bets": 48,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 29.17,
+            "avg_odds": 3.318,
+            "mean_ev_pct": 4.1,
+            "mean_clv_pct": 1.93,
+            "clv_ci_95": [
+              -0.38,
+              4.277
+            ],
+            "clv_p_value": 0.0579,
+            "flat_yield_pct": -9.646,
+            "yield_ci_95": [
+              -42.952,
+              30.304
+            ],
+            "yield_p_value": 0.6793,
+            "flat_total_units": -4.63,
+            "flat_max_dd_units": 15.85,
+            "kelly_growth_pct": -2.38,
+            "kelly_max_dd_pct": 7.5,
+            "sharpe_weekly": -0.535,
+            "sortino_weekly": -0.592,
+            "model_ece": 0.03053,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.42
+          },
+          "AH": {
+            "bets": 4,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 87.5,
+            "avg_odds": 1.845,
+            "mean_ev_pct": 7.2,
+            "mean_clv_pct": -7.055,
+            "clv_ci_95": [
+              -10.523,
+              -5.685
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": 54.375,
+            "yield_ci_95": [
+              23.75,
+              90.0
+            ],
+            "yield_p_value": 0.001,
+            "flat_total_units": 2.175,
+            "flat_max_dd_units": 0.0,
+            "kelly_growth_pct": 4.01,
+            "kelly_max_dd_pct": 0.0,
+            "sharpe_weekly": 20.635,
+            "sortino_weekly": 0.0,
+            "model_ece": 0.04039,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.04
+          },
+          "OU25": {
+            "bets": 1,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 100.0,
+            "avg_odds": 1.75,
+            "mean_ev_pct": 4.18,
+            "mean_clv_pct": 4.184,
+            "clv_ci_95": [
+              4.184,
+              4.184
+            ],
+            "clv_p_value": 0.0,
+            "flat_yield_pct": 75.0,
+            "yield_ci_95": [
+              75.0,
+              75.0
+            ],
+            "yield_p_value": 0.0,
+            "flat_total_units": 0.75,
+            "flat_max_dd_units": 0.0,
+            "kelly_growth_pct": 1.05,
+            "kelly_max_dd_pct": 0.0,
+            "sharpe_weekly": 0.0,
+            "sortino_weekly": 0.0,
+            "model_ece": 0.04321,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.01
+          }
+        },
+        "M3_Hybrid_MarketBlend": {
+          "ML": {
+            "bets": 215,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 36.28,
+            "avg_odds": 3.313,
+            "mean_ev_pct": 4.46,
+            "mean_clv_pct": 3.169,
+            "clv_ci_95": [
+              1.998,
+              4.256
+            ],
+            "clv_p_value": 0.001,
+            "flat_yield_pct": 16.423,
+            "yield_ci_95": [
+              -1.1,
+              34.258
+            ],
+            "yield_p_value": 0.033,
+            "flat_total_units": 35.31,
+            "flat_max_dd_units": 13.26,
+            "kelly_growth_pct": 32.48,
+            "kelly_max_dd_pct": 5.89,
+            "sharpe_weekly": 1.217,
+            "sortino_weekly": 1.381,
+            "model_ece": 0.02931,
+            "audit_verdict": "PILOT_WATCHLIST",
+            "phase7b_status": "GO_CANDIDATE",
+            "est_bets_per_active_week": 1.9
+          },
+          "AH": {
+            "bets": 32,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 62.5,
+            "avg_odds": 2.033,
+            "mean_ev_pct": 3.86,
+            "mean_clv_pct": 1.583,
+            "clv_ci_95": [
+              -1.704,
+              4.388
+            ],
+            "clv_p_value": 0.1708,
+            "flat_yield_pct": 22.594,
+            "yield_ci_95": [
+              -4.657,
+              48.41
+            ],
+            "yield_p_value": 0.0529,
+            "flat_total_units": 7.23,
+            "flat_max_dd_units": 3.025,
+            "kelly_growth_pct": 9.58,
+            "kelly_max_dd_pct": 1.93,
+            "sharpe_weekly": 2.229,
+            "sortino_weekly": 2.027,
+            "model_ece": 0.04163,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.28
+          },
+          "OU25": {
+            "bets": 346,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 42.49,
+            "avg_odds": 2.126,
+            "mean_ev_pct": 7.19,
+            "mean_clv_pct": -3.885,
+            "clv_ci_95": [
+              -4.548,
+              -3.191
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -9.434,
+            "yield_ci_95": [
+              -18.584,
+              1.092
+            ],
+            "yield_p_value": 0.96,
+            "flat_total_units": -32.64,
+            "flat_max_dd_units": 36.07,
+            "kelly_growth_pct": -58.67,
+            "kelly_max_dd_pct": 60.34,
+            "sharpe_weekly": -1.333,
+            "sortino_weekly": -1.222,
+            "model_ece": 0.04614,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 3.06
+          }
+        },
+        "M2_Enhanced_DC_Elo_ProxyXG": {
+          "ML": {
+            "bets": 720,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 33.47,
+            "avg_odds": 3.254,
+            "mean_ev_pct": 9.07,
+            "mean_clv_pct": -0.471,
+            "clv_ci_95": [
+              -1.065,
+              0.092
+            ],
+            "clv_p_value": 0.95,
+            "flat_yield_pct": 7.715,
+            "yield_ci_95": [
+              -4.922,
+              19.684
+            ],
+            "yield_p_value": 0.0959,
+            "flat_total_units": 55.55,
+            "flat_max_dd_units": 38.13,
+            "kelly_growth_pct": 85.91,
+            "kelly_max_dd_pct": 29.14,
+            "sharpe_weekly": 0.766,
+            "sortino_weekly": 0.892,
+            "model_ece": 0.01526,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 6.37
+          },
+          "AH": {
+            "bets": 627,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 51.59,
+            "avg_odds": 1.966,
+            "mean_ev_pct": 7.24,
+            "mean_clv_pct": -1.507,
+            "clv_ci_95": [
+              -2.34,
+              -0.726
+            ],
+            "clv_p_value": 0.999,
+            "flat_yield_pct": -0.196,
+            "yield_ci_95": [
+              -6.857,
+              6.54
+            ],
+            "yield_p_value": 0.4785,
+            "flat_total_units": -1.23,
+            "flat_max_dd_units": 20.65,
+            "kelly_growth_pct": -31.63,
+            "kelly_max_dd_pct": 50.97,
+            "sharpe_weekly": -0.035,
+            "sortino_weekly": -0.036,
+            "model_ece": 0.05707,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 5.55
+          },
+          "OU25": {
+            "bets": 524,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 48.47,
+            "avg_odds": 2.078,
+            "mean_ev_pct": 7.75,
+            "mean_clv_pct": -3.854,
+            "clv_ci_95": [
+              -4.359,
+              -3.375
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -0.34,
+            "yield_ci_95": [
+              -8.766,
+              7.894
+            ],
+            "yield_p_value": 0.5544,
+            "flat_total_units": -1.78,
+            "flat_max_dd_units": 25.33,
+            "kelly_growth_pct": -27.62,
+            "kelly_max_dd_pct": 46.24,
+            "sharpe_weekly": -0.047,
+            "sortino_weekly": -0.045,
+            "model_ece": 0.05651,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 4.64
+          }
+        }
+      },
+      "btts": {
+        "historical_odds_available": false,
+        "note": "football-data.co.uk does not archive bookmaker BTTS odds; evaluated strictly on OOS proper scoring rules (Brier & ECE).",
+        "m2_enhanced_calibrated": {
+          "brier": 0.25411,
+          "log_loss": 0.70153,
+          "ece": 0.07173,
+          "bss_vs_sharp_close": -0.00494
+        },
+        "m2_btts_ablation": {
+          "matrix_raw_brier": 0.25411,
+          "matrix_raw_ece": 0.07173,
+          "decomp_raw_brier": 0.25901,
+          "decomp_raw_ece": 0.07516,
+          "calibrated_brier": 0.25411,
+          "calibrated_ece": 0.07173
+        },
+        "m1_baseline_dc": {
+          "brier": 0.25149,
+          "log_loss": 0.69613,
+          "ece": 0.05979,
+          "bss_vs_sharp_close": 0.00544
+        },
+        "market_sharp_open_implied": {
+          "brier": 0.25562,
+          "log_loss": 0.70622,
+          "ece": 0.07337,
+          "bss_vs_sharp_close": -0.01088
+        }
+      }
+    },
+    "D2": {
+      "league_code": "D2",
+      "oos_matches": 1035,
+      "oos_seasons": [
+        "2324",
+        "2425",
+        "2526",
+        "2627"
+      ],
+      "active_oos_weeks": 115,
+      "folds": [
+        {
+          "test_season": "2324",
+          "train_n": 306,
+          "val_n": 306,
+          "test_n": 306,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2425",
+          "train_n": 612,
+          "val_n": 306,
+          "test_n": 306,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2526",
+          "train_n": 918,
+          "val_n": 306,
+          "test_n": 306,
+          "m2_use_btts_decomp": true
+        },
+        {
+          "test_season": "2627",
+          "train_n": 1224,
+          "val_n": 306,
+          "test_n": 117,
+          "m2_use_btts_decomp": false
+        }
+      ],
+      "probabilistic_metrics": {
+        "Market_SharpOpen": {
+          "ML": {
+            "brier": 0.6217,
+            "log_loss": 1.03453,
+            "ece": 0.02111,
+            "bss_vs_sharp_close": 0.00275
+          },
+          "AH": {
+            "brier": 0.25072,
+            "log_loss": 0.69459,
+            "ece": 0.01,
+            "bss_vs_sharp_close": 0.00107
+          },
+          "OU25": {
+            "brier": 0.24095,
+            "log_loss": 0.6758,
+            "ece": 0.01716,
+            "bss_vs_sharp_close": -0.00425
+          },
+          "BTTS": {
+            "brier": 0.2428,
+            "log_loss": 0.67987,
+            "ece": 0.02658,
+            "bss_vs_sharp_close": -0.00221
+          }
+        },
+        "Market_SharpClose": {
+          "ML": {
+            "brier": 0.62342,
+            "log_loss": 1.03705,
+            "ece": 0.01451,
+            "bss_vs_sharp_close": 0.0
+          },
+          "AH": {
+            "brier": 0.25099,
+            "log_loss": 0.69514,
+            "ece": 0.01213,
+            "bss_vs_sharp_close": 0.0
+          },
+          "OU25": {
+            "brier": 0.23993,
+            "log_loss": 0.67262,
+            "ece": 0.01756,
+            "bss_vs_sharp_close": 0.0
+          },
+          "BTTS": {
+            "brier": 0.24227,
+            "log_loss": 0.67765,
+            "ece": 0.03751,
+            "bss_vs_sharp_close": 0.0
+          }
+        },
+        "M1_Baseline_DixonColes": {
+          "ML": {
+            "brier": 0.63993,
+            "log_loss": 1.06143,
+            "ece": 0.02652,
+            "bss_vs_sharp_close": -0.02649
+          },
+          "AH": {
+            "brier": 0.25982,
+            "log_loss": 0.7137,
+            "ece": 0.09198,
+            "bss_vs_sharp_close": -0.03519
+          },
+          "OU25": {
+            "brier": 0.24279,
+            "log_loss": 0.67867,
+            "ece": 0.04603,
+            "bss_vs_sharp_close": -0.01193
+          },
+          "BTTS": {
+            "brier": 0.24094,
+            "log_loss": 0.67493,
+            "ece": 0.02125,
+            "bss_vs_sharp_close": 0.00549
+          }
+        },
+        "M2_Enhanced_DC_Elo_ProxyXG": {
+          "ML": {
+            "brier": 0.64597,
+            "log_loss": 1.06877,
+            "ece": 0.0144,
+            "bss_vs_sharp_close": -0.03617
+          },
+          "AH": {
+            "brier": 0.27282,
+            "log_loss": 0.74405,
+            "ece": 0.12041,
+            "bss_vs_sharp_close": -0.08699
+          },
+          "OU25": {
+            "brier": 0.2484,
+            "log_loss": 0.69068,
+            "ece": 0.04146,
+            "bss_vs_sharp_close": -0.03528
+          },
+          "BTTS": {
+            "brier": 0.24248,
+            "log_loss": 0.67797,
+            "ece": 0.02726,
+            "bss_vs_sharp_close": -0.00089
+          }
+        },
+        "M3_Hybrid_MarketBlend": {
+          "ML": {
+            "brier": 0.62217,
+            "log_loss": 1.03519,
+            "ece": 0.02369,
+            "bss_vs_sharp_close": 0.002
+          },
+          "AH": {
+            "brier": 0.25125,
+            "log_loss": 0.69566,
+            "ece": 0.0323,
+            "bss_vs_sharp_close": -0.00106
+          },
+          "OU25": {
+            "brier": 0.24139,
+            "log_loss": 0.67619,
+            "ece": 0.01093,
+            "bss_vs_sharp_close": -0.00607
+          },
+          "BTTS": {
+            "brier": 0.24106,
+            "log_loss": 0.67532,
+            "ece": 0.0089,
+            "bss_vs_sharp_close": 0.00499
+          }
+        }
+      },
+      "execution": {
+        "M4_TopDown_SharpOpen": {
+          "ML": {
+            "bets": 108,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 33.33,
+            "avg_odds": 3.311,
+            "mean_ev_pct": 3.3,
+            "mean_clv_pct": 1.202,
+            "clv_ci_95": [
+              -0.121,
+              2.536
+            ],
+            "clv_p_value": 0.034,
+            "flat_yield_pct": -6.685,
+            "yield_ci_95": [
+              -30.104,
+              21.514
+            ],
+            "yield_p_value": 0.6893,
+            "flat_total_units": -7.22,
+            "flat_max_dd_units": 21.23,
+            "kelly_growth_pct": 3.28,
+            "kelly_max_dd_pct": 7.07,
+            "sharpe_weekly": -0.405,
+            "sortino_weekly": -0.463,
+            "model_ece": 0.02111,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.94,
+            "by_season": [
+              {
+                "season": "2324",
+                "bets": 43,
+                "clv_pct": 1.543,
+                "roi_pct": 10.814
+              },
+              {
+                "season": "2425",
+                "bets": 28,
+                "clv_pct": 0.909,
+                "roi_pct": -43.714
+              },
+              {
+                "season": "2526",
+                "bets": 34,
+                "clv_pct": 0.905,
+                "roi_pct": -5.912
+              },
+              {
+                "season": "2627",
+                "bets": 3,
+                "clv_pct": 2.403,
+                "roi_pct": 79.333
+              }
+            ]
+          },
+          "AH": {
+            "bets": 18,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 38.89,
+            "avg_odds": 2.03,
+            "mean_ev_pct": 3.21,
+            "mean_clv_pct": 2.756,
+            "clv_ci_95": [
+              -0.976,
+              5.482
+            ],
+            "clv_p_value": 0.0639,
+            "flat_yield_pct": -19.0,
+            "yield_ci_95": [
+              -57.211,
+              23.561
+            ],
+            "yield_p_value": 0.8102,
+            "flat_total_units": -3.42,
+            "flat_max_dd_units": 5.52,
+            "kelly_growth_pct": -4.48,
+            "kelly_max_dd_pct": 5.11,
+            "sharpe_weekly": -1.302,
+            "sortino_weekly": -1.178,
+            "model_ece": 0.01,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.16
+          },
+          "OU25": {
+            "bets": 18,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 55.56,
+            "avg_odds": 2.446,
+            "mean_ev_pct": 3.23,
+            "mean_clv_pct": 2.442,
+            "clv_ci_95": [
+              -1.015,
+              5.945
+            ],
+            "clv_p_value": 0.1079,
+            "flat_yield_pct": 30.667,
+            "yield_ci_95": [
+              -27.37,
+              96.166
+            ],
+            "yield_p_value": 0.1538,
+            "flat_total_units": 5.52,
+            "flat_max_dd_units": 4.0,
+            "kelly_growth_pct": 4.5,
+            "kelly_max_dd_pct": 2.36,
+            "sharpe_weekly": 1.529,
+            "sortino_weekly": 1.543,
+            "model_ece": 0.01716,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.16
+          }
+        },
+        "M4_TopDown_SharpOpen_Bet365": {
+          "ML": {
+            "bets": 14,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 28.57,
+            "avg_odds": 3.556,
+            "mean_ev_pct": 3.64,
+            "mean_clv_pct": -0.205,
+            "clv_ci_95": [
+              -3.89,
+              4.111
+            ],
+            "clv_p_value": 0.5584,
+            "flat_yield_pct": -18.857,
+            "yield_ci_95": [
+              -83.0,
+              65.846
+            ],
+            "yield_p_value": 0.7093,
+            "flat_total_units": -2.64,
+            "flat_max_dd_units": 8.62,
+            "kelly_growth_pct": -0.13,
+            "kelly_max_dd_pct": 2.63,
+            "sharpe_weekly": -0.874,
+            "sortino_weekly": -1.112,
+            "model_ece": 0.02111,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.12
+          },
+          "AH": {
+            "bets": 0,
+            "sample_flag": "NO_BETS",
+            "hit_rate_pct": 0.0,
+            "avg_odds": 0.0,
+            "mean_ev_pct": 0.0,
+            "mean_clv_pct": null,
+            "clv_ci_95": [
+              null,
+              null
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": 0.0,
+            "yield_ci_95": [
+              0.0,
+              0.0
+            ],
+            "yield_p_value": 1.0,
+            "flat_total_units": 0.0,
+            "flat_max_dd_units": 0.0,
+            "kelly_growth_pct": 0.0,
+            "kelly_max_dd_pct": 0.0,
+            "sharpe_weekly": 0.0,
+            "sortino_weekly": 0.0,
+            "model_ece": 0.01,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.0
+          },
+          "OU25": {
+            "bets": 3,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 66.67,
+            "avg_odds": 1.56,
+            "mean_ev_pct": 4.6,
+            "mean_clv_pct": -2.791,
+            "clv_ci_95": [
+              -8.146,
+              1.739
+            ],
+            "clv_p_value": 0.8112,
+            "flat_yield_pct": 2.0,
+            "yield_ci_95": [
+              -100.0,
+              53.0
+            ],
+            "yield_p_value": 0.2527,
+            "flat_total_units": 0.06,
+            "flat_max_dd_units": 1.0,
+            "kelly_growth_pct": 1.71,
+            "kelly_max_dd_pct": 1.06,
+            "sharpe_weekly": 0.143,
+            "sortino_weekly": 0.126,
+            "model_ece": 0.01716,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.03
+          }
+        },
+        "M3_Hybrid_MarketBlend": {
+          "ML": {
+            "bets": 110,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 30.91,
+            "avg_odds": 3.534,
+            "mean_ev_pct": 3.91,
+            "mean_clv_pct": 0.016,
+            "clv_ci_95": [
+              -1.564,
+              1.454
+            ],
+            "clv_p_value": 0.5175,
+            "flat_yield_pct": -2.2,
+            "yield_ci_95": [
+              -33.855,
+              28.506
+            ],
+            "yield_p_value": 0.5554,
+            "flat_total_units": -2.42,
+            "flat_max_dd_units": 17.42,
+            "kelly_growth_pct": 3.15,
+            "kelly_max_dd_pct": 5.6,
+            "sharpe_weekly": -0.116,
+            "sortino_weekly": -0.147,
+            "model_ece": 0.02369,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.96
+          },
+          "AH": {
+            "bets": 43,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 52.33,
+            "avg_odds": 2.025,
+            "mean_ev_pct": 3.43,
+            "mean_clv_pct": 0.425,
+            "clv_ci_95": [
+              -1.502,
+              2.226
+            ],
+            "clv_p_value": 0.2977,
+            "flat_yield_pct": 5.93,
+            "yield_ci_95": [
+              -19.643,
+              33.694
+            ],
+            "yield_p_value": 0.3467,
+            "flat_total_units": 2.55,
+            "flat_max_dd_units": 11.03,
+            "kelly_growth_pct": 1.11,
+            "kelly_max_dd_pct": 8.85,
+            "sharpe_weekly": 0.445,
+            "sortino_weekly": 0.382,
+            "model_ece": 0.0323,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.37
+          },
+          "OU25": {
+            "bets": 180,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 43.33,
+            "avg_odds": 2.223,
+            "mean_ev_pct": 6.4,
+            "mean_clv_pct": -2.706,
+            "clv_ci_95": [
+              -3.875,
+              -1.546
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -8.978,
+            "yield_ci_95": [
+              -24.52,
+              7.039
+            ],
+            "yield_p_value": 0.8721,
+            "flat_total_units": -16.16,
+            "flat_max_dd_units": 27.12,
+            "kelly_growth_pct": -21.8,
+            "kelly_max_dd_pct": 29.9,
+            "sharpe_weekly": -0.86,
+            "sortino_weekly": -0.834,
+            "model_ece": 0.01093,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 1.57
+          }
+        },
+        "M2_Enhanced_DC_Elo_ProxyXG": {
+          "ML": {
+            "bets": 471,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 29.94,
+            "avg_odds": 3.276,
+            "mean_ev_pct": 8.25,
+            "mean_clv_pct": -2.627,
+            "clv_ci_95": [
+              -3.219,
+              -2.0
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -9.117,
+            "yield_ci_95": [
+              -24.73,
+              6.134
+            ],
+            "yield_p_value": 0.8721,
+            "flat_total_units": -42.94,
+            "flat_max_dd_units": 55.86,
+            "kelly_growth_pct": -42.06,
+            "kelly_max_dd_pct": 45.01,
+            "sharpe_weekly": -0.692,
+            "sortino_weekly": -0.699,
+            "model_ece": 0.0144,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 4.1
+          },
+          "AH": {
+            "bets": 278,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 50.72,
+            "avg_odds": 1.972,
+            "mean_ev_pct": 8.17,
+            "mean_clv_pct": -1.445,
+            "clv_ci_95": [
+              -2.179,
+              -0.66
+            ],
+            "clv_p_value": 0.999,
+            "flat_yield_pct": 1.165,
+            "yield_ci_95": [
+              -8.317,
+              10.794
+            ],
+            "yield_p_value": 0.4176,
+            "flat_total_units": 3.24,
+            "flat_max_dd_units": 10.57,
+            "kelly_growth_pct": -11.56,
+            "kelly_max_dd_pct": 30.63,
+            "sharpe_weekly": 0.148,
+            "sortino_weekly": 0.137,
+            "model_ece": 0.12041,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 2.42
+          },
+          "OU25": {
+            "bets": 376,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 48.67,
+            "avg_odds": 2.103,
+            "mean_ev_pct": 7.68,
+            "mean_clv_pct": -2.991,
+            "clv_ci_95": [
+              -3.701,
+              -2.29
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -2.146,
+            "yield_ci_95": [
+              -12.874,
+              9.205
+            ],
+            "yield_p_value": 0.6414,
+            "flat_total_units": -8.07,
+            "flat_max_dd_units": 31.18,
+            "kelly_growth_pct": -2.39,
+            "kelly_max_dd_pct": 39.32,
+            "sharpe_weekly": -0.231,
+            "sortino_weekly": -0.224,
+            "model_ece": 0.04146,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 3.27
+          }
+        }
+      },
+      "btts": {
+        "historical_odds_available": false,
+        "note": "football-data.co.uk does not archive bookmaker BTTS odds; evaluated strictly on OOS proper scoring rules (Brier & ECE).",
+        "m2_enhanced_calibrated": {
+          "brier": 0.24248,
+          "log_loss": 0.67797,
+          "ece": 0.02726,
+          "bss_vs_sharp_close": -0.00089
+        },
+        "m2_btts_ablation": {
+          "matrix_raw_brier": 0.24291,
+          "matrix_raw_ece": 0.03947,
+          "decomp_raw_brier": 0.25214,
+          "decomp_raw_ece": 0.10996,
+          "calibrated_brier": 0.24248,
+          "calibrated_ece": 0.02726
+        },
+        "m1_baseline_dc": {
+          "brier": 0.24094,
+          "log_loss": 0.67493,
+          "ece": 0.02125,
+          "bss_vs_sharp_close": 0.00549
+        },
+        "market_sharp_open_implied": {
+          "brier": 0.2428,
+          "log_loss": 0.67987,
+          "ece": 0.02658,
+          "bss_vs_sharp_close": -0.00221
+        }
+      }
+    },
+    "F2": {
+      "league_code": "F2",
+      "oos_matches": 1107,
+      "oos_seasons": [
+        "2324",
+        "2425",
+        "2526",
+        "2627"
+      ],
+      "active_oos_weeks": 119,
+      "folds": [
+        {
+          "test_season": "2324",
+          "train_n": 380,
+          "val_n": 380,
+          "test_n": 379,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2425",
+          "train_n": 760,
+          "val_n": 379,
+          "test_n": 306,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2526",
+          "train_n": 1139,
+          "val_n": 306,
+          "test_n": 305,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2627",
+          "train_n": 1445,
+          "val_n": 305,
+          "test_n": 117,
+          "m2_use_btts_decomp": false
+        }
+      ],
+      "probabilistic_metrics": {
+        "Market_SharpOpen": {
+          "ML": {
+            "brier": 0.63367,
+            "log_loss": 1.05256,
+            "ece": 0.01583,
+            "bss_vs_sharp_close": -0.01077
+          },
+          "AH": {
+            "brier": 0.25064,
+            "log_loss": 0.69426,
+            "ece": 0.01472,
+            "bss_vs_sharp_close": -0.00401
+          },
+          "OU25": {
+            "brier": 0.24638,
+            "log_loss": 0.68601,
+            "ece": 0.02161,
+            "bss_vs_sharp_close": -0.00394
+          },
+          "BTTS": {
+            "brier": 0.24764,
+            "log_loss": 0.68869,
+            "ece": 0.01583,
+            "bss_vs_sharp_close": -0.00669
+          }
+        },
+        "Market_SharpClose": {
+          "ML": {
+            "brier": 0.62691,
+            "log_loss": 1.04322,
+            "ece": 0.02121,
+            "bss_vs_sharp_close": 0.0
+          },
+          "AH": {
+            "brier": 0.24964,
+            "log_loss": 0.69242,
+            "ece": 0.01019,
+            "bss_vs_sharp_close": 0.0
+          },
+          "OU25": {
+            "brier": 0.24542,
+            "log_loss": 0.68382,
+            "ece": 0.01888,
+            "bss_vs_sharp_close": 0.0
+          },
+          "BTTS": {
+            "brier": 0.246,
+            "log_loss": 0.68509,
+            "ece": 0.01278,
+            "bss_vs_sharp_close": 0.0
+          }
+        },
+        "M1_Baseline_DixonColes": {
+          "ML": {
+            "brier": 0.64554,
+            "log_loss": 1.06859,
+            "ece": 0.02479,
+            "bss_vs_sharp_close": -0.0297
+          },
+          "AH": {
+            "brier": 0.2587,
+            "log_loss": 0.71171,
+            "ece": 0.06891,
+            "bss_vs_sharp_close": -0.0363
+          },
+          "OU25": {
+            "brier": 0.25272,
+            "log_loss": 0.6988,
+            "ece": 0.05691,
+            "bss_vs_sharp_close": -0.02977
+          },
+          "BTTS": {
+            "brier": 0.25155,
+            "log_loss": 0.69626,
+            "ece": 0.03278,
+            "bss_vs_sharp_close": -0.02256
+          }
+        },
+        "M2_Enhanced_DC_Elo_ProxyXG": {
+          "ML": {
+            "brier": 0.64823,
+            "log_loss": 1.07277,
+            "ece": 0.02254,
+            "bss_vs_sharp_close": -0.034
+          },
+          "AH": {
+            "brier": 0.25299,
+            "log_loss": 0.69915,
+            "ece": 0.07518,
+            "bss_vs_sharp_close": -0.01345
+          },
+          "OU25": {
+            "brier": 0.25111,
+            "log_loss": 0.69545,
+            "ece": 0.03756,
+            "bss_vs_sharp_close": -0.02321
+          },
+          "BTTS": {
+            "brier": 0.2565,
+            "log_loss": 0.70678,
+            "ece": 0.06483,
+            "bss_vs_sharp_close": -0.04271
+          }
+        },
+        "M3_Hybrid_MarketBlend": {
+          "ML": {
+            "brier": 0.63433,
+            "log_loss": 1.05342,
+            "ece": 0.01561,
+            "bss_vs_sharp_close": -0.01183
+          },
+          "AH": {
+            "brier": 0.25147,
+            "log_loss": 0.69608,
+            "ece": 0.0449,
+            "bss_vs_sharp_close": -0.00734
+          },
+          "OU25": {
+            "brier": 0.24855,
+            "log_loss": 0.69064,
+            "ece": 0.01739,
+            "bss_vs_sharp_close": -0.01276
+          },
+          "BTTS": {
+            "brier": 0.24774,
+            "log_loss": 0.68889,
+            "ece": 0.01612,
+            "bss_vs_sharp_close": -0.00709
+          }
+        }
+      },
+      "execution": {
+        "M4_TopDown_SharpOpen": {
+          "ML": {
+            "bets": 144,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 29.86,
+            "avg_odds": 3.155,
+            "mean_ev_pct": 4.37,
+            "mean_clv_pct": 0.068,
+            "clv_ci_95": [
+              -1.395,
+              1.431
+            ],
+            "clv_p_value": 0.4535,
+            "flat_yield_pct": -13.66,
+            "yield_ci_95": [
+              -36.005,
+              10.585
+            ],
+            "yield_p_value": 0.8801,
+            "flat_total_units": -19.67,
+            "flat_max_dd_units": 26.77,
+            "kelly_growth_pct": -4.09,
+            "kelly_max_dd_pct": 12.76,
+            "sharpe_weekly": -0.812,
+            "sortino_weekly": -0.873,
+            "model_ece": 0.01583,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 1.21,
+            "by_season": [
+              {
+                "season": "2324",
+                "bets": 53,
+                "clv_pct": 1.703,
+                "roi_pct": -1.321
+              },
+              {
+                "season": "2425",
+                "bets": 47,
+                "clv_pct": 0.079,
+                "roi_pct": -21.191
+              },
+              {
+                "season": "2526",
+                "bets": 32,
+                "clv_pct": -0.302,
+                "roi_pct": -17.781
+              },
+              {
+                "season": "2627",
+                "bets": 12,
+                "clv_pct": -6.205,
+                "roi_pct": -27.667
+              }
+            ]
+          },
+          "AH": {
+            "bets": 48,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 58.33,
+            "avg_odds": 1.986,
+            "mean_ev_pct": 3.7,
+            "mean_clv_pct": 1.182,
+            "clv_ci_95": [
+              -1.364,
+              3.797
+            ],
+            "clv_p_value": 0.2038,
+            "flat_yield_pct": 15.74,
+            "yield_ci_95": [
+              -11.919,
+              43.706
+            ],
+            "yield_p_value": 0.1469,
+            "flat_total_units": 7.555,
+            "flat_max_dd_units": 4.585,
+            "kelly_growth_pct": 3.34,
+            "kelly_max_dd_pct": 6.49,
+            "sharpe_weekly": 1.128,
+            "sortino_weekly": 1.12,
+            "model_ece": 0.01472,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.4
+          },
+          "OU25": {
+            "bets": 24,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 41.67,
+            "avg_odds": 1.985,
+            "mean_ev_pct": 4.15,
+            "mean_clv_pct": 2.589,
+            "clv_ci_95": [
+              0.713,
+              4.852
+            ],
+            "clv_p_value": 0.006,
+            "flat_yield_pct": -17.083,
+            "yield_ci_95": [
+              -60.36,
+              27.287
+            ],
+            "yield_p_value": 0.7602,
+            "flat_total_units": -4.1,
+            "flat_max_dd_units": 5.11,
+            "kelly_growth_pct": -3.68,
+            "kelly_max_dd_pct": 5.59,
+            "sharpe_weekly": -1.036,
+            "sortino_weekly": -0.942,
+            "model_ece": 0.02161,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.2
+          }
+        },
+        "M4_TopDown_SharpOpen_Bet365": {
+          "ML": {
+            "bets": 34,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 26.47,
+            "avg_odds": 3.279,
+            "mean_ev_pct": 5.34,
+            "mean_clv_pct": -4.286,
+            "clv_ci_95": [
+              -7.465,
+              -1.568
+            ],
+            "clv_p_value": 0.998,
+            "flat_yield_pct": -8.529,
+            "yield_ci_95": [
+              -57.576,
+              42.941
+            ],
+            "yield_p_value": 0.6394,
+            "flat_total_units": -2.9,
+            "flat_max_dd_units": 11.6,
+            "kelly_growth_pct": -8.78,
+            "kelly_max_dd_pct": 12.3,
+            "sharpe_weekly": -0.383,
+            "sortino_weekly": -0.573,
+            "model_ece": 0.01583,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.29
+          },
+          "AH": {
+            "bets": 8,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 37.5,
+            "avg_odds": 1.975,
+            "mean_ev_pct": 5.69,
+            "mean_clv_pct": 1.786,
+            "clv_ci_95": [
+              -3.858,
+              10.253
+            ],
+            "clv_p_value": 0.2907,
+            "flat_yield_pct": -23.375,
+            "yield_ci_95": [
+              -75.0,
+              57.167
+            ],
+            "yield_p_value": 0.7313,
+            "flat_total_units": -1.87,
+            "flat_max_dd_units": 4.0,
+            "kelly_growth_pct": -4.74,
+            "kelly_max_dd_pct": 6.18,
+            "sharpe_weekly": -1.588,
+            "sortino_weekly": -1.394,
+            "model_ece": 0.01472,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.07
+          },
+          "OU25": {
+            "bets": 3,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 0.0,
+            "avg_odds": 1.903,
+            "mean_ev_pct": 3.16,
+            "mean_clv_pct": 1.026,
+            "clv_ci_95": [
+              -1.302,
+              4.583
+            ],
+            "clv_p_value": 0.3227,
+            "flat_yield_pct": -100.0,
+            "yield_ci_95": [
+              -100.0,
+              -100.0
+            ],
+            "yield_p_value": 1.0,
+            "flat_total_units": -3.0,
+            "flat_max_dd_units": 3.0,
+            "kelly_growth_pct": -2.56,
+            "kelly_max_dd_pct": 2.56,
+            "sharpe_weekly": 0.0,
+            "sortino_weekly": -6.325,
+            "model_ece": 0.02161,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.03
+          }
+        },
+        "M3_Hybrid_MarketBlend": {
+          "ML": {
+            "bets": 409,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 28.85,
+            "avg_odds": 3.339,
+            "mean_ev_pct": 6.52,
+            "mean_clv_pct": -3.918,
+            "clv_ci_95": [
+              -4.913,
+              -3.015
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -8.347,
+            "yield_ci_95": [
+              -20.917,
+              4.738
+            ],
+            "yield_p_value": 0.9001,
+            "flat_total_units": -34.14,
+            "flat_max_dd_units": 39.1,
+            "kelly_growth_pct": -20.3,
+            "kelly_max_dd_pct": 27.71,
+            "sharpe_weekly": -0.731,
+            "sortino_weekly": -0.768,
+            "model_ece": 0.01561,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 3.44
+          },
+          "AH": {
+            "bets": 324,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 48.15,
+            "avg_odds": 2.0,
+            "mean_ev_pct": 5.99,
+            "mean_clv_pct": -1.657,
+            "clv_ci_95": [
+              -2.508,
+              -0.812
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -3.782,
+            "yield_ci_95": [
+              -13.825,
+              7.41
+            ],
+            "yield_p_value": 0.7243,
+            "flat_total_units": -12.255,
+            "flat_max_dd_units": 26.92,
+            "kelly_growth_pct": -20.52,
+            "kelly_max_dd_pct": 34.12,
+            "sharpe_weekly": -0.449,
+            "sortino_weekly": -0.465,
+            "model_ece": 0.0449,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 2.72
+          },
+          "OU25": {
+            "bets": 328,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 45.43,
+            "avg_odds": 2.158,
+            "mean_ev_pct": 7.3,
+            "mean_clv_pct": -3.806,
+            "clv_ci_95": [
+              -4.525,
+              -3.187
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -3.494,
+            "yield_ci_95": [
+              -15.75,
+              8.935
+            ],
+            "yield_p_value": 0.7023,
+            "flat_total_units": -11.46,
+            "flat_max_dd_units": 16.59,
+            "kelly_growth_pct": -31.55,
+            "kelly_max_dd_pct": 31.55,
+            "sharpe_weekly": -0.396,
+            "sortino_weekly": -0.427,
+            "model_ece": 0.01739,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 2.76
+          }
+        },
+        "M2_Enhanced_DC_Elo_ProxyXG": {
+          "ML": {
+            "bets": 427,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 28.1,
+            "avg_odds": 3.148,
+            "mean_ev_pct": 8.18,
+            "mean_clv_pct": -3.537,
+            "clv_ci_95": [
+              -4.342,
+              -2.789
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -16.515,
+            "yield_ci_95": [
+              -28.629,
+              -2.886
+            ],
+            "yield_p_value": 0.992,
+            "flat_total_units": -70.52,
+            "flat_max_dd_units": 71.17,
+            "kelly_growth_pct": -57.15,
+            "kelly_max_dd_pct": 57.54,
+            "sharpe_weekly": -1.494,
+            "sortino_weekly": -1.583,
+            "model_ece": 0.02254,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 3.59
+          },
+          "AH": {
+            "bets": 575,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 45.65,
+            "avg_odds": 2.007,
+            "mean_ev_pct": 6.5,
+            "mean_clv_pct": -1.384,
+            "clv_ci_95": [
+              -2.118,
+              -0.734
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -8.653,
+            "yield_ci_95": [
+              -15.291,
+              -1.337
+            ],
+            "yield_p_value": 0.99,
+            "flat_total_units": -49.755,
+            "flat_max_dd_units": 52.3,
+            "kelly_growth_pct": -60.34,
+            "kelly_max_dd_pct": 62.14,
+            "sharpe_weekly": -1.337,
+            "sortino_weekly": -1.254,
+            "model_ece": 0.07518,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 4.83
+          },
+          "OU25": {
+            "bets": 481,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 51.14,
+            "avg_odds": 2.075,
+            "mean_ev_pct": 8.07,
+            "mean_clv_pct": -3.348,
+            "clv_ci_95": [
+              -3.922,
+              -2.75
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": 4.94,
+            "yield_ci_95": [
+              -4.108,
+              14.422
+            ],
+            "yield_p_value": 0.1518,
+            "flat_total_units": 23.76,
+            "flat_max_dd_units": 16.1,
+            "kelly_growth_pct": 12.06,
+            "kelly_max_dd_pct": 32.28,
+            "sharpe_weekly": 0.627,
+            "sortino_weekly": 0.647,
+            "model_ece": 0.03756,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 4.04
+          }
+        }
+      },
+      "btts": {
+        "historical_odds_available": false,
+        "note": "football-data.co.uk does not archive bookmaker BTTS odds; evaluated strictly on OOS proper scoring rules (Brier & ECE).",
+        "m2_enhanced_calibrated": {
+          "brier": 0.2565,
+          "log_loss": 0.70678,
+          "ece": 0.06483,
+          "bss_vs_sharp_close": -0.04271
+        },
+        "m2_btts_ablation": {
+          "matrix_raw_brier": 0.25744,
+          "matrix_raw_ece": 0.08053,
+          "decomp_raw_brier": 0.26456,
+          "decomp_raw_ece": 0.08788,
+          "calibrated_brier": 0.2565,
+          "calibrated_ece": 0.06483
+        },
+        "m1_baseline_dc": {
+          "brier": 0.25155,
+          "log_loss": 0.69626,
+          "ece": 0.03278,
+          "bss_vs_sharp_close": -0.02256
+        },
+        "market_sharp_open_implied": {
+          "brier": 0.24764,
+          "log_loss": 0.68869,
+          "ece": 0.01583,
+          "bss_vs_sharp_close": -0.00669
+        }
+      }
+    },
+    "G1": {
+      "league_code": "G1",
+      "oos_matches": 785,
+      "oos_seasons": [
+        "2324",
+        "2425",
+        "2526",
+        "2627"
+      ],
+      "active_oos_weeks": 115,
+      "folds": [
+        {
+          "test_season": "2324",
+          "train_n": 240,
+          "val_n": 240,
+          "test_n": 240,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2425",
+          "train_n": 480,
+          "val_n": 240,
+          "test_n": 233,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2526",
+          "train_n": 720,
+          "val_n": 233,
+          "test_n": 236,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2627",
+          "train_n": 953,
+          "val_n": 236,
+          "test_n": 76,
+          "m2_use_btts_decomp": false
+        }
+      ],
+      "probabilistic_metrics": {
+        "Market_SharpOpen": {
+          "ML": {
+            "brier": 0.55476,
+            "log_loss": 0.9376,
+            "ece": 0.0257,
+            "bss_vs_sharp_close": -0.0231
+          },
+          "AH": {
+            "brier": 0.25113,
+            "log_loss": 0.69605,
+            "ece": 0.01762,
+            "bss_vs_sharp_close": -0.01461
+          },
+          "OU25": {
+            "brier": 0.25177,
+            "log_loss": 0.70172,
+            "ece": 0.05604,
+            "bss_vs_sharp_close": -0.03048
+          },
+          "BTTS": {
+            "brier": 0.25072,
+            "log_loss": 0.69543,
+            "ece": 0.05371,
+            "bss_vs_sharp_close": -0.01712
+          }
+        },
+        "Market_SharpClose": {
+          "ML": {
+            "brier": 0.54224,
+            "log_loss": 0.91851,
+            "ece": 0.03236,
+            "bss_vs_sharp_close": 0.0
+          },
+          "AH": {
+            "brier": 0.24751,
+            "log_loss": 0.68816,
+            "ece": 0.01505,
+            "bss_vs_sharp_close": 0.0
+          },
+          "OU25": {
+            "brier": 0.24432,
+            "log_loss": 0.68142,
+            "ece": 0.04784,
+            "bss_vs_sharp_close": 0.0
+          },
+          "BTTS": {
+            "brier": 0.2465,
+            "log_loss": 0.68608,
+            "ece": 0.05513,
+            "bss_vs_sharp_close": 0.0
+          }
+        },
+        "M1_Baseline_DixonColes": {
+          "ML": {
+            "brier": 0.5735,
+            "log_loss": 0.96673,
+            "ece": 0.02966,
+            "bss_vs_sharp_close": -0.05765
+          },
+          "AH": {
+            "brier": 0.26334,
+            "log_loss": 0.72169,
+            "ece": 0.09983,
+            "bss_vs_sharp_close": -0.06396
+          },
+          "OU25": {
+            "brier": 0.25189,
+            "log_loss": 0.69725,
+            "ece": 0.07831,
+            "bss_vs_sharp_close": -0.03099
+          },
+          "BTTS": {
+            "brier": 0.25417,
+            "log_loss": 0.70177,
+            "ece": 0.06552,
+            "bss_vs_sharp_close": -0.03113
+          }
+        },
+        "M2_Enhanced_DC_Elo_ProxyXG": {
+          "ML": {
+            "brier": 0.58646,
+            "log_loss": 0.98699,
+            "ece": 0.0344,
+            "bss_vs_sharp_close": -0.08156
+          },
+          "AH": {
+            "brier": 0.26274,
+            "log_loss": 0.72366,
+            "ece": 0.10015,
+            "bss_vs_sharp_close": -0.06155
+          },
+          "OU25": {
+            "brier": 0.25881,
+            "log_loss": 0.71193,
+            "ece": 0.06853,
+            "bss_vs_sharp_close": -0.0593
+          },
+          "BTTS": {
+            "brier": 0.25494,
+            "log_loss": 0.70318,
+            "ece": 0.06192,
+            "bss_vs_sharp_close": -0.03426
+          }
+        },
+        "M3_Hybrid_MarketBlend": {
+          "ML": {
+            "brier": 0.55384,
+            "log_loss": 0.93688,
+            "ece": 0.02757,
+            "bss_vs_sharp_close": -0.02141
+          },
+          "AH": {
+            "brier": 0.24875,
+            "log_loss": 0.69064,
+            "ece": 0.0121,
+            "bss_vs_sharp_close": -0.00501
+          },
+          "OU25": {
+            "brier": 0.25266,
+            "log_loss": 0.69934,
+            "ece": 0.05358,
+            "bss_vs_sharp_close": -0.03413
+          },
+          "BTTS": {
+            "brier": 0.25112,
+            "log_loss": 0.69634,
+            "ece": 0.03802,
+            "bss_vs_sharp_close": -0.01876
+          }
+        }
+      },
+      "execution": {
+        "M4_TopDown_SharpOpen": {
+          "ML": {
+            "bets": 90,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 36.67,
+            "avg_odds": 3.108,
+            "mean_ev_pct": 5.12,
+            "mean_clv_pct": 1.473,
+            "clv_ci_95": [
+              -0.164,
+              3.092
+            ],
+            "clv_p_value": 0.0509,
+            "flat_yield_pct": 4.5,
+            "yield_ci_95": [
+              -26.161,
+              37.431
+            ],
+            "yield_p_value": 0.4076,
+            "flat_total_units": 4.05,
+            "flat_max_dd_units": 10.76,
+            "kelly_growth_pct": 1.22,
+            "kelly_max_dd_pct": 7.52,
+            "sharpe_weekly": 0.223,
+            "sortino_weekly": 0.293,
+            "model_ece": 0.0257,
+            "audit_verdict": "PILOT_WATCHLIST",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.78,
+            "by_season": [
+              {
+                "season": "2324",
+                "bets": 24,
+                "clv_pct": 1.482,
+                "roi_pct": -14.875
+              },
+              {
+                "season": "2425",
+                "bets": 30,
+                "clv_pct": 4.066,
+                "roi_pct": -8.767
+              },
+              {
+                "season": "2526",
+                "bets": 28,
+                "clv_pct": -0.92,
+                "roi_pct": 41.964
+              },
+              {
+                "season": "2627",
+                "bets": 8,
+                "clv_pct": 0.094,
+                "roi_pct": -18.75
+              }
+            ]
+          },
+          "AH": {
+            "bets": 52,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 50.96,
+            "avg_odds": 1.988,
+            "mean_ev_pct": 3.79,
+            "mean_clv_pct": 0.184,
+            "clv_ci_95": [
+              -2.372,
+              3.02
+            ],
+            "clv_p_value": 0.4535,
+            "flat_yield_pct": -0.913,
+            "yield_ci_95": [
+              -24.01,
+              24.907
+            ],
+            "yield_p_value": 0.5115,
+            "flat_total_units": -0.475,
+            "flat_max_dd_units": 6.345,
+            "kelly_growth_pct": -2.17,
+            "kelly_max_dd_pct": 5.75,
+            "sharpe_weekly": -0.069,
+            "sortino_weekly": -0.072,
+            "model_ece": 0.01762,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.45
+          },
+          "OU25": {
+            "bets": 48,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 60.42,
+            "avg_odds": 1.918,
+            "mean_ev_pct": 3.84,
+            "mean_clv_pct": -1.127,
+            "clv_ci_95": [
+              -3.512,
+              1.601
+            ],
+            "clv_p_value": 0.7982,
+            "flat_yield_pct": 17.667,
+            "yield_ci_95": [
+              -9.553,
+              45.714
+            ],
+            "yield_p_value": 0.0939,
+            "flat_total_units": 8.48,
+            "flat_max_dd_units": 4.55,
+            "kelly_growth_pct": 5.22,
+            "kelly_max_dd_pct": 5.64,
+            "sharpe_weekly": 1.397,
+            "sortino_weekly": 1.281,
+            "model_ece": 0.05604,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.42
+          }
+        },
+        "M4_TopDown_SharpOpen_Bet365": {
+          "ML": {
+            "bets": 37,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 40.54,
+            "avg_odds": 3.17,
+            "mean_ev_pct": 5.31,
+            "mean_clv_pct": -1.452,
+            "clv_ci_95": [
+              -3.652,
+              0.823
+            ],
+            "clv_p_value": 0.8981,
+            "flat_yield_pct": 18.0,
+            "yield_ci_95": [
+              -37.681,
+              76.765
+            ],
+            "yield_p_value": 0.2637,
+            "flat_total_units": 6.66,
+            "flat_max_dd_units": 8.0,
+            "kelly_growth_pct": 2.8,
+            "kelly_max_dd_pct": 4.47,
+            "sharpe_weekly": 0.745,
+            "sortino_weekly": 1.202,
+            "model_ece": 0.0257,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.32
+          },
+          "AH": {
+            "bets": 8,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 37.5,
+            "avg_odds": 2.004,
+            "mean_ev_pct": 4.01,
+            "mean_clv_pct": -1.954,
+            "clv_ci_95": [
+              -9.78,
+              7.348
+            ],
+            "clv_p_value": 0.6653,
+            "flat_yield_pct": -29.812,
+            "yield_ci_95": [
+              -80.045,
+              38.081
+            ],
+            "yield_p_value": 0.8002,
+            "flat_total_units": -2.385,
+            "flat_max_dd_units": 3.0,
+            "kelly_growth_pct": -2.41,
+            "kelly_max_dd_pct": 3.19,
+            "sharpe_weekly": -2.102,
+            "sortino_weekly": -1.881,
+            "model_ece": 0.01762,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.07
+          },
+          "OU25": {
+            "bets": 14,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 57.14,
+            "avg_odds": 1.769,
+            "mean_ev_pct": 6.31,
+            "mean_clv_pct": -4.405,
+            "clv_ci_95": [
+              -8.134,
+              -0.415
+            ],
+            "clv_p_value": 0.989,
+            "flat_yield_pct": 4.071,
+            "yield_ci_95": [
+              -37.507,
+              43.868
+            ],
+            "yield_p_value": 0.4216,
+            "flat_total_units": 0.57,
+            "flat_max_dd_units": 2.0,
+            "kelly_growth_pct": -1.81,
+            "kelly_max_dd_pct": 4.36,
+            "sharpe_weekly": 0.348,
+            "sortino_weekly": 0.336,
+            "model_ece": 0.05604,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.12
+          }
+        },
+        "M3_Hybrid_MarketBlend": {
+          "ML": {
+            "bets": 151,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 35.76,
+            "avg_odds": 3.104,
+            "mean_ev_pct": 6.67,
+            "mean_clv_pct": 0.624,
+            "clv_ci_95": [
+              -1.268,
+              2.652
+            ],
+            "clv_p_value": 0.2757,
+            "flat_yield_pct": 3.675,
+            "yield_ci_95": [
+              -18.572,
+              29.729
+            ],
+            "yield_p_value": 0.3916,
+            "flat_total_units": 5.55,
+            "flat_max_dd_units": 14.84,
+            "kelly_growth_pct": 12.19,
+            "kelly_max_dd_pct": 13.59,
+            "sharpe_weekly": 0.208,
+            "sortino_weekly": 0.253,
+            "model_ece": 0.02757,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 1.31
+          },
+          "AH": {
+            "bets": 310,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 51.13,
+            "avg_odds": 1.959,
+            "mean_ev_pct": 6.42,
+            "mean_clv_pct": -2.575,
+            "clv_ci_95": [
+              -3.665,
+              -1.561
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": 0.358,
+            "yield_ci_95": [
+              -10.934,
+              11.778
+            ],
+            "yield_p_value": 0.4785,
+            "flat_total_units": 1.11,
+            "flat_max_dd_units": 19.245,
+            "kelly_growth_pct": 18.01,
+            "kelly_max_dd_pct": 25.63,
+            "sharpe_weekly": 0.039,
+            "sortino_weekly": 0.037,
+            "model_ece": 0.0121,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 2.7
+          },
+          "OU25": {
+            "bets": 151,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 45.03,
+            "avg_odds": 2.087,
+            "mean_ev_pct": 8.11,
+            "mean_clv_pct": -2.34,
+            "clv_ci_95": [
+              -3.665,
+              -0.88
+            ],
+            "clv_p_value": 0.999,
+            "flat_yield_pct": -5.013,
+            "yield_ci_95": [
+              -21.095,
+              10.411
+            ],
+            "yield_p_value": 0.7433,
+            "flat_total_units": -7.57,
+            "flat_max_dd_units": 13.48,
+            "kelly_growth_pct": -21.44,
+            "kelly_max_dd_pct": 26.17,
+            "sharpe_weekly": -0.458,
+            "sortino_weekly": -0.425,
+            "model_ece": 0.05358,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 1.31
+          }
+        },
+        "M2_Enhanced_DC_Elo_ProxyXG": {
+          "ML": {
+            "bets": 200,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 37.5,
+            "avg_odds": 3.029,
+            "mean_ev_pct": 8.73,
+            "mean_clv_pct": -1.811,
+            "clv_ci_95": [
+              -3.322,
+              -0.425
+            ],
+            "clv_p_value": 0.996,
+            "flat_yield_pct": 4.955,
+            "yield_ci_95": [
+              -15.924,
+              23.776
+            ],
+            "yield_p_value": 0.3277,
+            "flat_total_units": 9.91,
+            "flat_max_dd_units": 19.11,
+            "kelly_growth_pct": -3.87,
+            "kelly_max_dd_pct": 25.82,
+            "sharpe_weekly": 0.311,
+            "sortino_weekly": 0.385,
+            "model_ece": 0.0344,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 1.74
+          },
+          "AH": {
+            "bets": 357,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 54.06,
+            "avg_odds": 1.944,
+            "mean_ev_pct": 8.13,
+            "mean_clv_pct": -3.473,
+            "clv_ci_95": [
+              -4.597,
+              -2.4
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": 3.884,
+            "yield_ci_95": [
+              -6.524,
+              15.394
+            ],
+            "yield_p_value": 0.2448,
+            "flat_total_units": 13.865,
+            "flat_max_dd_units": 18.585,
+            "kelly_growth_pct": 34.03,
+            "kelly_max_dd_pct": 41.5,
+            "sharpe_weekly": 0.417,
+            "sortino_weekly": 0.412,
+            "model_ece": 0.10015,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 3.1
+          },
+          "OU25": {
+            "bets": 259,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 40.93,
+            "avg_odds": 2.065,
+            "mean_ev_pct": 8.07,
+            "mean_clv_pct": -3.656,
+            "clv_ci_95": [
+              -4.572,
+              -2.758
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -14.988,
+            "yield_ci_95": [
+              -27.05,
+              -2.824
+            ],
+            "yield_p_value": 0.992,
+            "flat_total_units": -38.82,
+            "flat_max_dd_units": 46.1,
+            "kelly_growth_pct": -66.73,
+            "kelly_max_dd_pct": 69.67,
+            "sharpe_weekly": -1.436,
+            "sortino_weekly": -1.299,
+            "model_ece": 0.06853,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 2.25
+          }
+        }
+      },
+      "btts": {
+        "historical_odds_available": false,
+        "note": "football-data.co.uk does not archive bookmaker BTTS odds; evaluated strictly on OOS proper scoring rules (Brier & ECE).",
+        "m2_enhanced_calibrated": {
+          "brier": 0.25494,
+          "log_loss": 0.70318,
+          "ece": 0.06192,
+          "bss_vs_sharp_close": -0.03426
+        },
+        "m2_btts_ablation": {
+          "matrix_raw_brier": 0.26478,
+          "matrix_raw_ece": 0.09802,
+          "decomp_raw_brier": 0.28702,
+          "decomp_raw_ece": 0.17189,
+          "calibrated_brier": 0.25494,
+          "calibrated_ece": 0.06192
+        },
+        "m1_baseline_dc": {
+          "brier": 0.25417,
+          "log_loss": 0.70177,
+          "ece": 0.06552,
+          "bss_vs_sharp_close": -0.03113
+        },
+        "market_sharp_open_implied": {
+          "brier": 0.25072,
+          "log_loss": 0.69543,
+          "ece": 0.05371,
+          "bss_vs_sharp_close": -0.01712
+        }
+      }
+    },
+    "SC0": {
+      "league_code": "SC0",
+      "oos_matches": 767,
+      "oos_seasons": [
+        "2324",
+        "2425",
+        "2526",
+        "2627"
+      ],
+      "active_oos_weeks": 119,
+      "folds": [
+        {
+          "test_season": "2324",
+          "train_n": 228,
+          "val_n": 228,
+          "test_n": 228,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2425",
+          "train_n": 456,
+          "val_n": 228,
+          "test_n": 228,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2526",
+          "train_n": 684,
+          "val_n": 228,
+          "test_n": 228,
+          "m2_use_btts_decomp": false
+        },
+        {
+          "test_season": "2627",
+          "train_n": 912,
+          "val_n": 228,
+          "test_n": 83,
+          "m2_use_btts_decomp": false
+        }
+      ],
+      "probabilistic_metrics": {
+        "Market_SharpOpen": {
+          "ML": {
+            "brier": 0.56519,
+            "log_loss": 0.95578,
+            "ece": 0.02474,
+            "bss_vs_sharp_close": -0.00215
+          },
+          "AH": {
+            "brier": 0.24773,
+            "log_loss": 0.68836,
+            "ece": 0.02232,
+            "bss_vs_sharp_close": 0.00587
+          },
+          "OU25": {
+            "brier": 0.24357,
+            "log_loss": 0.68292,
+            "ece": 0.04101,
+            "bss_vs_sharp_close": -0.00931
+          },
+          "BTTS": {
+            "brier": 0.24681,
+            "log_loss": 0.68702,
+            "ece": 0.02835,
+            "bss_vs_sharp_close": -0.00976
+          }
+        },
+        "Market_SharpClose": {
+          "ML": {
+            "brier": 0.56397,
+            "log_loss": 0.95471,
+            "ece": 0.02802,
+            "bss_vs_sharp_close": 0.0
+          },
+          "AH": {
+            "brier": 0.24919,
+            "log_loss": 0.69153,
+            "ece": 0.0037,
+            "bss_vs_sharp_close": 0.0
+          },
+          "OU25": {
+            "brier": 0.24132,
+            "log_loss": 0.6757,
+            "ece": 0.04569,
+            "bss_vs_sharp_close": 0.0
+          },
+          "BTTS": {
+            "brier": 0.24442,
+            "log_loss": 0.68187,
+            "ece": 0.02398,
+            "bss_vs_sharp_close": 0.0
+          }
+        },
+        "M1_Baseline_DixonColes": {
+          "ML": {
+            "brier": 0.57925,
+            "log_loss": 0.97974,
+            "ece": 0.03315,
+            "bss_vs_sharp_close": -0.02708
+          },
+          "AH": {
+            "brier": 0.25846,
+            "log_loss": 0.71157,
+            "ece": 0.09085,
+            "bss_vs_sharp_close": -0.03721
+          },
+          "OU25": {
+            "brier": 0.2496,
+            "log_loss": 0.69272,
+            "ece": 0.09065,
+            "bss_vs_sharp_close": -0.03431
+          },
+          "BTTS": {
+            "brier": 0.2511,
+            "log_loss": 0.69578,
+            "ece": 0.06076,
+            "bss_vs_sharp_close": -0.02733
+          }
+        },
+        "M2_Enhanced_DC_Elo_ProxyXG": {
+          "ML": {
+            "brier": 0.58401,
+            "log_loss": 0.98913,
+            "ece": 0.03693,
+            "bss_vs_sharp_close": -0.03553
+          },
+          "AH": {
+            "brier": 0.2603,
+            "log_loss": 0.71503,
+            "ece": 0.10072,
+            "bss_vs_sharp_close": -0.04458
+          },
+          "OU25": {
+            "brier": 0.2447,
+            "log_loss": 0.68256,
+            "ece": 0.02034,
+            "bss_vs_sharp_close": -0.01399
+          },
+          "BTTS": {
+            "brier": 0.24978,
+            "log_loss": 0.6927,
+            "ece": 0.01769,
+            "bss_vs_sharp_close": -0.0219
+          }
+        },
+        "M3_Hybrid_MarketBlend": {
+          "ML": {
+            "brier": 0.56628,
+            "log_loss": 0.95894,
+            "ece": 0.03251,
+            "bss_vs_sharp_close": -0.0041
+          },
+          "AH": {
+            "brier": 0.24823,
+            "log_loss": 0.68939,
+            "ece": 0.01061,
+            "bss_vs_sharp_close": 0.00385
+          },
+          "OU25": {
+            "brier": 0.24374,
+            "log_loss": 0.68062,
+            "ece": 0.01569,
+            "bss_vs_sharp_close": -0.01001
+          },
+          "BTTS": {
+            "brier": 0.24746,
+            "log_loss": 0.68818,
+            "ece": 0.01574,
+            "bss_vs_sharp_close": -0.01242
+          }
+        }
+      },
+      "execution": {
+        "M4_TopDown_SharpOpen": {
+          "ML": {
+            "bets": 46,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 41.3,
+            "avg_odds": 3.449,
+            "mean_ev_pct": 3.81,
+            "mean_clv_pct": 1.948,
+            "clv_ci_95": [
+              0.239,
+              3.44
+            ],
+            "clv_p_value": 0.015,
+            "flat_yield_pct": 37.739,
+            "yield_ci_95": [
+              -10.3,
+              92.146
+            ],
+            "yield_p_value": 0.0729,
+            "flat_total_units": 17.36,
+            "flat_max_dd_units": 11.0,
+            "kelly_growth_pct": 1.36,
+            "kelly_max_dd_pct": 5.53,
+            "sharpe_weekly": 1.472,
+            "sortino_weekly": 2.182,
+            "model_ece": 0.02474,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "PILOT_WATCHLIST",
+            "est_bets_per_active_week": 0.39,
+            "by_season": [
+              {
+                "season": "2324",
+                "bets": 10,
+                "clv_pct": 1.892,
+                "roi_pct": 83.4
+              },
+              {
+                "season": "2425",
+                "bets": 19,
+                "clv_pct": 2.883,
+                "roi_pct": -9.368
+              },
+              {
+                "season": "2526",
+                "bets": 12,
+                "clv_pct": 0.641,
+                "roi_pct": 80.0
+              },
+              {
+                "season": "2627",
+                "bets": 5,
+                "clv_pct": 1.647,
+                "roi_pct": 24.0
+              }
+            ]
+          },
+          "AH": {
+            "bets": 11,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 50.0,
+            "avg_odds": 2.009,
+            "mean_ev_pct": 2.86,
+            "mean_clv_pct": -1.781,
+            "clv_ci_95": [
+              -6.488,
+              3.17
+            ],
+            "clv_p_value": 0.7662,
+            "flat_yield_pct": -1.636,
+            "yield_ci_95": [
+              -53.727,
+              46.275
+            ],
+            "yield_p_value": 0.5664,
+            "flat_total_units": -0.18,
+            "flat_max_dd_units": 2.91,
+            "kelly_growth_pct": -0.86,
+            "kelly_max_dd_pct": 2.49,
+            "sharpe_weekly": -0.118,
+            "sortino_weekly": -0.103,
+            "model_ece": 0.02232,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.09
+          },
+          "OU25": {
+            "bets": 20,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 35.0,
+            "avg_odds": 1.961,
+            "mean_ev_pct": 4.01,
+            "mean_clv_pct": -1.31,
+            "clv_ci_95": [
+              -2.862,
+              0.285
+            ],
+            "clv_p_value": 0.9481,
+            "flat_yield_pct": -35.95,
+            "yield_ci_95": [
+              -71.308,
+              -2.017
+            ],
+            "yield_p_value": 0.98,
+            "flat_total_units": -7.19,
+            "flat_max_dd_units": 7.19,
+            "kelly_growth_pct": -1.85,
+            "kelly_max_dd_pct": 6.62,
+            "sharpe_weekly": -3.409,
+            "sortino_weekly": -2.898,
+            "model_ece": 0.04101,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.17
+          }
+        },
+        "M4_TopDown_SharpOpen_Bet365": {
+          "ML": {
+            "bets": 13,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 23.08,
+            "avg_odds": 3.598,
+            "mean_ev_pct": 3.58,
+            "mean_clv_pct": 1.309,
+            "clv_ci_95": [
+              -1.591,
+              3.701
+            ],
+            "clv_p_value": 0.1788,
+            "flat_yield_pct": -20.769,
+            "yield_ci_95": [
+              -100.0,
+              73.333
+            ],
+            "yield_p_value": 0.6913,
+            "flat_total_units": -2.7,
+            "flat_max_dd_units": 7.0,
+            "kelly_growth_pct": -1.54,
+            "kelly_max_dd_pct": 2.58,
+            "sharpe_weekly": -0.874,
+            "sortino_weekly": -1.232,
+            "model_ece": 0.02474,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.11
+          },
+          "AH": {
+            "bets": 1,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 0.0,
+            "avg_odds": 2.03,
+            "mean_ev_pct": 5.95,
+            "mean_clv_pct": 5.947,
+            "clv_ci_95": [
+              5.947,
+              5.947
+            ],
+            "clv_p_value": 0.0,
+            "flat_yield_pct": -100.0,
+            "yield_ci_95": [
+              -100.0,
+              -100.0
+            ],
+            "yield_p_value": 1.0,
+            "flat_total_units": -1.0,
+            "flat_max_dd_units": 1.0,
+            "kelly_growth_pct": -1.44,
+            "kelly_max_dd_pct": 1.44,
+            "sharpe_weekly": 0.0,
+            "sortino_weekly": -6.325,
+            "model_ece": 0.02232,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.01
+          },
+          "OU25": {
+            "bets": 7,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 42.86,
+            "avg_odds": 1.799,
+            "mean_ev_pct": 5.0,
+            "mean_clv_pct": -2.952,
+            "clv_ci_95": [
+              -5.319,
+              -0.544
+            ],
+            "clv_p_value": 0.989,
+            "flat_yield_pct": -22.0,
+            "yield_ci_95": [
+              -75.286,
+              55.582
+            ],
+            "yield_p_value": 0.6434,
+            "flat_total_units": -1.54,
+            "flat_max_dd_units": 3.15,
+            "kelly_growth_pct": -1.19,
+            "kelly_max_dd_pct": 4.67,
+            "sharpe_weekly": -1.429,
+            "sortino_weekly": -1.391,
+            "model_ece": 0.04101,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.06
+          }
+        },
+        "M3_Hybrid_MarketBlend": {
+          "ML": {
+            "bets": 241,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 36.51,
+            "avg_odds": 2.981,
+            "mean_ev_pct": 6.48,
+            "mean_clv_pct": -2.149,
+            "clv_ci_95": [
+              -3.063,
+              -1.194
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -0.129,
+            "yield_ci_95": [
+              -18.258,
+              17.581
+            ],
+            "yield_p_value": 0.5145,
+            "flat_total_units": -0.31,
+            "flat_max_dd_units": 17.94,
+            "kelly_growth_pct": 5.53,
+            "kelly_max_dd_pct": 18.64,
+            "sharpe_weekly": -0.01,
+            "sortino_weekly": -0.012,
+            "model_ece": 0.03251,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 2.03
+          },
+          "AH": {
+            "bets": 27,
+            "sample_flag": "UNDERPOWERED",
+            "hit_rate_pct": 44.44,
+            "avg_odds": 2.02,
+            "mean_ev_pct": 3.68,
+            "mean_clv_pct": 0.471,
+            "clv_ci_95": [
+              -1.964,
+              2.479
+            ],
+            "clv_p_value": 0.3107,
+            "flat_yield_pct": -11.204,
+            "yield_ci_95": [
+              -45.081,
+              24.453
+            ],
+            "yield_p_value": 0.7393,
+            "flat_total_units": -3.025,
+            "flat_max_dd_units": 5.07,
+            "kelly_growth_pct": -2.46,
+            "kelly_max_dd_pct": 4.41,
+            "sharpe_weekly": -0.948,
+            "sortino_weekly": -0.965,
+            "model_ece": 0.01061,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 0.23
+          },
+          "OU25": {
+            "bets": 291,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 49.48,
+            "avg_odds": 2.022,
+            "mean_ev_pct": 7.72,
+            "mean_clv_pct": -3.171,
+            "clv_ci_95": [
+              -3.937,
+              -2.425
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -2.629,
+            "yield_ci_95": [
+              -15.733,
+              10.346
+            ],
+            "yield_p_value": 0.6454,
+            "flat_total_units": -7.65,
+            "flat_max_dd_units": 24.39,
+            "kelly_growth_pct": -8.39,
+            "kelly_max_dd_pct": 36.81,
+            "sharpe_weekly": -0.282,
+            "sortino_weekly": -0.309,
+            "model_ece": 0.01569,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 2.45
+          }
+        },
+        "M2_Enhanced_DC_Elo_ProxyXG": {
+          "ML": {
+            "bets": 240,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 31.67,
+            "avg_odds": 3.083,
+            "mean_ev_pct": 9.2,
+            "mean_clv_pct": -2.505,
+            "clv_ci_95": [
+              -3.426,
+              -1.632
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -11.375,
+            "yield_ci_95": [
+              -28.8,
+              6.31
+            ],
+            "yield_p_value": 0.8981,
+            "flat_total_units": -27.3,
+            "flat_max_dd_units": 39.89,
+            "kelly_growth_pct": -34.22,
+            "kelly_max_dd_pct": 41.25,
+            "sharpe_weekly": -0.83,
+            "sortino_weekly": -0.914,
+            "model_ece": 0.03693,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 2.02
+          },
+          "AH": {
+            "bets": 292,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 48.8,
+            "avg_odds": 1.987,
+            "mean_ev_pct": 6.81,
+            "mean_clv_pct": -1.989,
+            "clv_ci_95": [
+              -2.847,
+              -1.123
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": -2.045,
+            "yield_ci_95": [
+              -13.18,
+              8.86
+            ],
+            "yield_p_value": 0.6284,
+            "flat_total_units": -5.97,
+            "flat_max_dd_units": 19.4,
+            "kelly_growth_pct": -12.0,
+            "kelly_max_dd_pct": 27.67,
+            "sharpe_weekly": -0.232,
+            "sortino_weekly": -0.206,
+            "model_ece": 0.10072,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 2.45
+          },
+          "OU25": {
+            "bets": 355,
+            "sample_flag": "POWERED",
+            "hit_rate_pct": 54.08,
+            "avg_odds": 2.052,
+            "mean_ev_pct": 8.5,
+            "mean_clv_pct": -2.753,
+            "clv_ci_95": [
+              -3.507,
+              -1.992
+            ],
+            "clv_p_value": 1.0,
+            "flat_yield_pct": 8.363,
+            "yield_ci_95": [
+              -3.342,
+              20.063
+            ],
+            "yield_p_value": 0.0789,
+            "flat_total_units": 29.69,
+            "flat_max_dd_units": 10.27,
+            "kelly_growth_pct": 59.82,
+            "kelly_max_dd_pct": 26.72,
+            "sharpe_weekly": 0.869,
+            "sortino_weekly": 0.894,
+            "model_ece": 0.02034,
+            "audit_verdict": "NO-GO / DISABLE",
+            "phase7b_status": "NO-GO",
+            "est_bets_per_active_week": 2.98
+          }
+        }
+      },
+      "btts": {
+        "historical_odds_available": false,
+        "note": "football-data.co.uk does not archive bookmaker BTTS odds; evaluated strictly on OOS proper scoring rules (Brier & ECE).",
+        "m2_enhanced_calibrated": {
+          "brier": 0.24978,
+          "log_loss": 0.6927,
+          "ece": 0.01769,
+          "bss_vs_sharp_close": -0.0219
+        },
+        "m2_btts_ablation": {
+          "matrix_raw_brier": 0.25772,
+          "matrix_raw_ece": 0.09389,
+          "decomp_raw_brier": 0.27385,
+          "decomp_raw_ece": 0.1328,
+          "calibrated_brier": 0.24978,
+          "calibrated_ece": 0.01769
+        },
+        "m1_baseline_dc": {
+          "brier": 0.2511,
+          "log_loss": 0.69578,
+          "ece": 0.06076,
+          "bss_vs_sharp_close": -0.02733
+        },
+        "market_sharp_open_implied": {
+          "brier": 0.24681,
+          "log_loss": 0.68702,
+          "ece": 0.02835,
+          "bss_vs_sharp_close": -0.00976
+        }
+      }
+    }
+  }
+}
