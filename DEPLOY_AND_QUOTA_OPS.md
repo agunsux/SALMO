@@ -59,28 +59,38 @@ Buka **GitHub Repo → Settings → Secrets and variables → Actions → Variab
 
 ---
 
-## 5. Cara Kerja Dynamic Quota Guard
+## 5. Cara Kerja 30-Day Zero-Waste Quota Optimizer
 
-1. **Normal (`< 60%` atau sesuai pace tanggal):** Menjalankan scan penuh sesuai jadwal (OddsPapi ≤ 12 req/run, The Odds API ≤ 10 kredit/run).
-2. **Light Throttle (`>= 60%` & burn-rate `>= 1.20x` dengan sisa ≥ 8 hari):** Memangkas kapasitas run menjadi ≤ 8 req (OddsPapi) / ≤ 7 kredit (The Odds API).
-3. **Eco Throttle (`>= 75%` atau `>= 65%` & burn-rate `>= 1.25x`):** Otomatis memotong kapasitas run menjadi ≤ 6 req (OddsPapi) / ≤ 5 kredit (The Odds API) dengan memprioritaskan 5 liga High-Disparity teratas.
-4. **Hard-Stop (`>= QUOTA_HARD_STOP_PCT`, default `90%`):**
-   - Scanner berhenti elegan dengan **exit code `0`** (`0` panggilan API eksternal, tidak memicu alarm merah palsu).
-   - Scan ceilings are 225/250 and 450/500. Only settlement can use the remaining capacity. Emergency buffers further cap settlement at 245 and 485 respectively; settlement can still defer when those caps or a provider limit are reached.
-5. **Pre-API Fixture Deduplication:** Sebelum menembak endpoint berbayar `/odds`, scanner memeriksa `/events` (gratis 0 kredit) terhadap `public.salmo_picks_ledger`. Jika seluruh jadwal 7 hari suatu liga sudah ter-seal `PENDING`, panggilan `/odds` dilewati (`0` kredit).
-
-   This deduplication applies to The Odds API, not the OddsPapi tournament feed. The current OddsPapi endpoint reference and error guide specify five IDs for ordinary books and three for exchanges. The non-exchange roster assumes five and has a batch-rejection fallback if the provider enforces a tighter limit. The 12-request/six-book estimate is documented, not a live entitlement check.
+1. **Free Pre-Flight Fixture Radar (0 Kredit — Berlaku untuk OddsPapi & The Odds API):**
+   - Sebelum menembak endpoint berbayar `/odds-by-tournaments` (OddsPapi) atau `/odds` (The Odds API), scanner menjalankan radar gratis (`GET /v4/sports` + `GET /v4/sports/{sport_key}/events` = **0 kredit**) lalu mencocokkan jadwal terhadap `public.salmo_picks_ledger`.
+   - Jika sebuah liga memiliki **0 pertandingan** dalam jendela scan efektif (jeda internasional / pekan tanpa laga tengah pekan) ATAU semua laganya sudah memiliki pick segar `PENDING` → liga tersebut dilewati (**0 req/kredit**).
+   - Untuk **OddsPapi**, liga yang benar-benar butuh dipindai dipaketkan otomatis ke batch 5-liga:
+     - 0 liga aktif → **SKIP penuh (`0` req, hemat 12 req!)**
+     - 1–5 liga aktif → **1 batch (`6` req, hemat 6 req!)**
+     - 6–10 liga aktif → **2 batch (`12` req)**
+2. **30-Day Calendar Monthly Pacing (`remaining_safe_budget / remaining_runs_this_month`):**
+   - Menghitung sisa jadwal run aktual di kalender bulan berjalan (`Tue/Fri/Sat` untuk OddsPapi; `Wed/Thu/Sun` untuk The Odds API) sehingga jatah aman `safe_budget_per_run` terdistribusi mulus dari tanggal 1 sampai tanggal 30/31.
+   - **Normal:** Menjalankan kapasitas penuh (OddsPapi ≤ 12 req/run, The Odds API ≤ 10 kredit/run) bila `safe_budget_per_run` mencukupi.
+   - **Light Throttle:** Menyesuaikan kapasitas dan memprioritaskan 7 liga publik (`I1, T1, E1, I2, E2, E0, D1`) di atas 3 liga Shadow (`SC0, P1, G1`).
+   - **Eco Throttle:** Memangkas kapasitas ke 1 batch teratas (OddsPapi ≤ 6 req untuk Batch 1 `I1, T1, E1, I2, E2`; The Odds API ≤ 5 kredit) agar kuota tidak pernah habis di tengah bulan.
+   - **Hard-Stop (`>= QUOTA_HARD_STOP_PCT`, default `90%`):** Scanner berhenti elegan (**exit code `0`**, `0` panggilan API) di `225/250` (OddsPapi) dan `450/500` (The Odds API), menyisakan **10% cadangan eksklusif (`25` req / `50` kredit)** untuk **Auto-Settlement harian** (`settle_picks.py`, dengan emergency buffer di `245` & `485`).
 
 ---
 
-## 6. Jadwal Cron Otomatis Mingguan (WIB & UTC)
+## 6. Jadwal Cron Optimal Mingguan & Proyeksi 30 Hari (WIB & UTC)
 
-| Hari & Jam WIB | Cron UTC | Mode | Provider | Estimasi Biaya |
-| :--- | :---: | :--- | :--- | :---: |
-| Selasa 16:00 WIB | `0 9 * * 2` | Full Multi-Market | OddsPapi (failover TOA) | ~12 req |
-| Rabu 16:00 WIB | `0 9 * * 3` | ML-Booster | The Odds API (EU h2h) | ~9 kredit |
-| Kamis 16:00 WIB | `0 9 * * 4` | ML-Booster | The Odds API (EU h2h) | ~9 kredit |
-| Jumat 16:00 WIB | `0 9 * * 5` | Full Multi-Market | OddsPapi (failover TOA) | ~12 req |
-| Sabtu 13:00 WIB | `0 6 * * 6` | Full Multi-Market | OddsPapi (failover TOA) | ~12 req |
-| Minggu 13:00 WIB | `0 6 * * 0` | ML-Booster | The Odds API (EU h2h) | ~9 kredit |
-| Harian 06:00 WIB | `0 23 * * *` | Auto-Settlement + CLV | 3-Tier (10% reserve) | 0–4 kredit / 0–1 req |
+Jendela kickoff diperketat (**3 hari / 72 jam** untuk midweek & refresh akhir pekan; **4 hari / 96 jam** untuk pembukaan akhir pekan) agar tidak memindai ulang laga akhir pekan sejak Selasa saat likuiditas sharp masih tipis:
+
+| Hari & Jam WIB | Cron UTC | Jendela (`--days`) | Mode | Provider | Biaya Maks / Realistis (w/ Radar) |
+| :--- | :---: | :---: | :--- | :--- | :---: |
+| Selasa 16:00 WIB | `0 9 * * 2` | **3 hari (72j)** | Full Midweek | OddsPapi (failover TOA) | 12 req / **0–6 req** |
+| Rabu 16:00 WIB | `0 9 * * 3` | **3 hari (72j)** | ML-Booster Midweek | The Odds API (EU h2h) | 10 kredit / **0–4 kredit** |
+| Kamis 16:00 WIB | `0 9 * * 4` | **4 hari (96j)** | ML-Booster Weekend Open | The Odds API (EU h2h) | 10 kredit / **6–10 kredit** |
+| Jumat 16:00 WIB | `0 9 * * 5` | **4 hari (96j)** | Full Weekend Main | OddsPapi (failover TOA) | 12 req / **12 req** |
+| Sabtu 13:00 WIB | `0 6 * * 6` | **3 hari (72j)** | Full Weekend Refresh | OddsPapi (failover TOA) | 12 req / **6–12 req** |
+| Minggu 13:00 WIB | `0 6 * * 0` | **3 hari (72j)** | ML-Booster Weekend Final | The Odds API (EU h2h) | 10 kredit / **3–7 kredit** |
+| Harian 06:00 WIB | `0 23 * * *` | H+1 | Auto-Settlement + CLV | 3-Tier (10% reserve) | 0–4 kredit / **0–1 req** |
+
+**Estimasi total 30 hari penuh (4–4,3 pekan):**
+- **OddsPapi:** Worst-case tanpa skip = `13 × 12 = 156 / 250` (`62,4%`). Realistis dengan 0-credit radar (skip Selasa kosong & batch dedup) = **`~102–132 / 250` (`41%–53%`)**, menyisakan margin sangat lebar sebelum Hard-Stop `225/250`.
+- **The Odds API:** Scanner realistis **`~75–115` kredit** + Settlement harian **`~35–65` kredit** = **`~110–180 / 500` (`22%–36%`)**, sangat aman di bawah Hard-Stop `450/500`.

@@ -23,7 +23,11 @@ import {
 } from 'lucide-react';
 import { APP_LOCALES, LOCALE_META, type AppLocale, type EditorialDictionary } from '@/i18n/locales';
 import { ODDS_FORMATS, type OddsFormat } from '@/lib/odds/formatOdds';
-import { ACTIVE_10_LEAGUES } from '@/lib/leagues/leagueCatalog';
+import {
+  ACTIVE_10_LEAGUES,
+  PUBLIC_PUBLISHED_LEAGUES,
+  SHADOW_OBSERVATION_LEAGUES,
+} from '@/lib/leagues/leagueCatalog';
 import { TelegramLink } from './MemberAccess';
 import { AnalyticsBeacon } from './AnalyticsBeacon';
 import { useEditorial } from './EditorialContext';
@@ -423,17 +427,41 @@ export function EditorialShell({
 
               <div>
                 <p className="font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-                  {dict.nav.leagues} (10)
+                  {dict.nav.leagues} ({ACTIVE_10_LEAGUES.length})
                 </p>
-                <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-[var(--text-secondary)]">
-                  {ACTIVE_10_LEAGUES.map((lg) => (
-                    <li key={lg.code}>
+                <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-[var(--text-secondary)]" data-testid="footer-active-leagues">
+                  {PUBLIC_PUBLISHED_LEAGUES.map((lg) => (
+                    <li key={lg.code} className="flex items-center gap-1">
                       <Link
                         href={`/${locale}/leagues/${lg.slug}`}
                         className="hover:text-[var(--accent-terracotta)]"
+                        title={
+                          lg.policyTier === 'PILOT_WATCHLIST'
+                            ? 'Pilot · Building Track Record'
+                            : 'Core GO · Live'
+                        }
                       >
                         {lg.name}
                       </Link>
+                      {lg.policyTier === 'PILOT_WATCHLIST' && (
+                        <span className="rounded bg-[var(--accent-terracotta-soft)] px-1 py-0.5 font-quant text-[9px] font-bold uppercase text-[var(--accent-terracotta)]">
+                          PILOT
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                  {SHADOW_OBSERVATION_LEAGUES.map((lg) => (
+                    <li key={lg.code} className="flex items-center gap-1">
+                      <Link
+                        href={`/${locale}/leagues/${lg.slug}`}
+                        className="text-[var(--text-tertiary)] hover:text-[var(--accent-terracotta)]"
+                        title="Shadow · Private Observation"
+                      >
+                        {lg.name}
+                      </Link>
+                      <span className="rounded bg-[var(--bg-subtle)] px-1 py-0.5 font-quant text-[9px] font-semibold uppercase text-[var(--text-tertiary)]">
+                        SHADOW
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -556,9 +584,19 @@ export function EditorialShell({
                       key={lg.code}
                       href={`/${locale}/leagues/${lg.slug}`}
                       onClick={() => setMobileOpen(false)}
-                      className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] text-[var(--text-primary)]"
+                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] text-[var(--text-primary)]"
                     >
-                      {lg.name}
+                      <span>{lg.name}</span>
+                      {lg.policyTier === 'PILOT_WATCHLIST' && (
+                        <span className="rounded bg-[var(--accent-terracotta-soft)] px-1 font-quant text-[9px] font-bold uppercase text-[var(--accent-terracotta)]">
+                          PILOT
+                        </span>
+                      )}
+                      {lg.policyTier === 'SHADOW' && (
+                        <span className="rounded bg-[var(--bg-subtle)] px-1 font-quant text-[9px] font-semibold uppercase text-[var(--text-tertiary)]">
+                          SHADOW
+                        </span>
+                      )}
                     </Link>
                   ))}
                 </div>

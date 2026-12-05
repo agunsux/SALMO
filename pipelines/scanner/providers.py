@@ -34,6 +34,40 @@ THE_ODDS_API_BOOSTER_MONTHLY_CAP = 380
 THE_ODDS_API_SAFE_MONTHLY_CAP = 460
 DEFAULT_QUOTA_HARD_STOP_PCT = 90
 
+# Scheduled scan weekdays in UTC (Monday=0 .. Sunday=6), mirroring salmo-prematch-scan-and-settle.yml
+ODDSPAPI_SCHEDULED_WEEKDAYS = frozenset({1, 4, 5})  # Tue, Fri, Sat
+THE_ODDS_API_SCHEDULED_WEEKDAYS = frozenset({2, 3, 6})  # Wed, Thu, Sun
+# Published league priority tiers for throttling (Core GO + Public Pilot before Shadow)
+_PUBLISHED_HIGH_DISPARITY = frozenset({"I1", "T1", "E1", "I2", "E2"})
+_PUBLISHED_POPULAR = frozenset({"E0", "D1"})
+
+
+def recommended_scan_days(weekday_utc: int) -> int:
+    """
+    Optimal prematch kickoff horizon by UTC weekday (0=Mon..6=Sun):
+      - Midweek (Tue/Wed): 3 days (72h) — captures liquid midweek fixtures without scanning weekend early.
+      - Weekend openers (Thu/Fri): 4 days (96h) — captures Fri-Mon slate once sharp lines mature.
+      - Weekend final refresh (Sat/Sun): 3 days (72h) — Sat-Tue peak-liquidity line-shopping.
+    """
+    if weekday_utc in (3, 4):  # Thu, Fri
+        return 4
+    return 3
+
+
+def count_remaining_scheduled_runs(today_utc: date, provider: str) -> int:
+    """Count remaining scheduled scanner run dates in today_utc's calendar month (inclusive of today)."""
+    weekdays = (
+        ODDSPAPI_SCHEDULED_WEEKDAYS
+        if provider == "oddspapi"
+        else THE_ODDS_API_SCHEDULED_WEEKDAYS
+    )
+    days_in_month = monthrange(today_utc.year, today_utc.month)[1]
+    remaining = 0
+    for day_num in range(today_utc.day, days_in_month + 1):
+        if date(today_utc.year, today_utc.month, day_num).weekday() in weekdays:
+            remaining += 1
+    return max(1, remaining)
+
 
 @dataclass(frozen=True)
 class DynamicQuotaPolicy:
@@ -61,6 +95,8 @@ class ThrottlePlan:
     effective_max_calls: int
     selected_leagues: tuple[str, ...]
     reason: str
+    remaining_runs_this_month: int = 1
+    safe_budget_per_run: int = 0
 
 
 def _parse_positive_int_env(env: dict[str, str], name: str, default: int, *, min_val: int = 1) -> tuple[int, bool]:
@@ -118,11 +154,19 @@ def resolve_quota_policy(env: dict[str, str] | None = None) -> DynamicQuotaPolic
 
 
 def _prioritize_leagues_for_throttle(leagues: list[str], limit: int) -> tuple[str, ...]:
-    """Keep High-Disparity / Core-5 leagues first when auto-throttling reduces per-run capacity."""
-    ordered = sorted(
-        leagues,
-        key=lambda c: (0 if LEAGUES[c].group == HIGH_DISPARITY else 1, leagues.index(c)),
-    )
+    """Keep Published High-Disparity (Batch 1), then Published Core Popular, ahead of Shadow leagues."""
+    def _rank(code: str) -> tuple[int, int]:
+        if code in _PUBLISHED_HIGH_DISPARITY:
+            tier = 0
+        elif code in _PUBLISHED_POPULAR:
+            tier = 1
+        elif code in LEAGUES and LEAGUES[code].group == HIGH_DISPARITY:
+            tier = 2
+        else:
+            tier = 3
+        return (tier, leagues.index(code))
+
+    ordered = sorted(leagues, key=_rank)
     return tuple(ordered[:limit])
 
 
@@ -137,7 +181,7 @@ def compute_throttle_plan(
     base_max_calls: int = 12,
     leagues: list[str] | None = None,
 ) -> ThrottlePlan:
-    """Compute calendar-aware auto-throttling & 90% hard-stop plan for a scanner run."""
+    """Compute 30-day calendar-paced auto-throttling & 90% hard-stop plan for a scanner run."""
     today = today_utc or datetime.now(timezone.utc).date()
     days_in_month = monthrange(today.year, today.month)[1]
     days_remaining = max(1, days_in_month - today.day + 1)
@@ -148,6 +192,9 @@ def compute_throttle_plan(
     used_pct = round((used / safe_budget) * 100.0, 2)
     burn_ratio = round(used_pct / max(elapsed_pct, 10.0), 3)
     league_list = list(leagues) if leagues is not None else list(LEAGUES.keys())
+    remaining_runs = count_remaining_scheduled_runs(today, provider)
+    remaining_before_cap = max(0, effective_scanner_cap - used)
+    safe_budget_per_run = remaining_before_cap // remaining_runs
 
     if used >= effective_scanner_cap or used_pct >= float(hard_stop_pct):
         return ThrottlePlan(
@@ -162,18 +209,28 @@ def compute_throttle_plan(
             burn_ratio=burn_ratio,
             effective_max_calls=0,
             selected_leagues=(),
+            remaining_runs_this_month=remaining_runs,
+            safe_budget_per_run=0,
             reason=(
                 f"{provider} hard-stop reached ({used}/{safe_budget} = {used_pct:.1f}% >= {hard_stop_pct}%); "
                 "skipping scanner gracefully to preserve 10% settlement reserve"
             ),
         )
 
-    remaining_before_cap = max(0, effective_scanner_cap - used)
-
     # Aggressive eco throttle: >= 75% monthly budget used OR fast burn rate (> 65% with >= 6 days left)
-    if used_pct >= 75.0 or (used_pct >= 65.0 and burn_ratio >= 1.25 and days_remaining >= 6):
-        eco_calls = min(base_max_calls, 6 if provider == "oddspapi" else 5, remaining_before_cap)
-        eco_leagues = _prioritize_leagues_for_throttle(league_list, 5)
+    # OR 30-day pacing indicates safe_budget_per_run can no longer sustain full multi-batch/all-league runs.
+    eco_pacing_triggered = (
+        (provider == "oddspapi" and safe_budget_per_run < min(base_max_calls, 12))
+        or (provider != "oddspapi" and safe_budget_per_run <= 5)
+    )
+    if used_pct >= 75.0 or (used_pct >= 65.0 and burn_ratio >= 1.25 and days_remaining >= 6) or eco_pacing_triggered:
+        if provider == "oddspapi":
+            eco_calls = min(base_max_calls, 6, remaining_before_cap)
+            eco_leagues = _prioritize_leagues_for_throttle(league_list, 5)
+        else:
+            paced_limit = max(1, min(5, safe_budget_per_run)) if safe_budget_per_run > 0 else min(5, remaining_before_cap)
+            eco_calls = min(base_max_calls, paced_limit, remaining_before_cap)
+            eco_leagues = _prioritize_leagues_for_throttle(league_list, max(1, eco_calls))
         return ThrottlePlan(
             provider=provider,
             mode="throttled_eco",
@@ -186,16 +243,25 @@ def compute_throttle_plan(
             burn_ratio=burn_ratio,
             effective_max_calls=eco_calls,
             selected_leagues=eco_leagues,
+            remaining_runs_this_month=remaining_runs,
+            safe_budget_per_run=safe_budget_per_run,
             reason=(
                 f"{provider} eco-throttle active ({used}/{safe_budget} = {used_pct:.1f}%, "
-                f"{days_remaining}d left): capping run to {eco_calls} calls across top {len(eco_leagues)} leagues"
+                f"{remaining_runs} runs / {days_remaining}d left, pace={safe_budget_per_run}/run): "
+                f"capping run to {eco_calls} calls across top {len(eco_leagues)} leagues"
             ),
         )
 
-    # Light throttle: >= 60% used with elevated burn rate early/mid-month
-    if used_pct >= 60.0 and burn_ratio >= 1.20 and days_remaining >= 8:
-        light_calls = min(base_max_calls, 8 if provider == "oddspapi" else 7, remaining_before_cap)
-        light_leagues = tuple(league_list) if provider == "oddspapi" else _prioritize_leagues_for_throttle(league_list, 7)
+    # Light throttle: >= 60% used with elevated burn rate early/mid-month OR TOA pacing < base_max_calls
+    light_pacing_triggered = provider != "oddspapi" and safe_budget_per_run < base_max_calls
+    if (used_pct >= 60.0 and burn_ratio >= 1.20 and days_remaining >= 8) or light_pacing_triggered:
+        if provider == "oddspapi":
+            light_calls = min(base_max_calls, 8, remaining_before_cap)
+            light_leagues = tuple(league_list)
+        else:
+            light_target = min(7, safe_budget_per_run) if light_pacing_triggered else 7
+            light_calls = min(base_max_calls, max(1, light_target), remaining_before_cap)
+            light_leagues = _prioritize_leagues_for_throttle(league_list, max(1, light_calls))
         return ThrottlePlan(
             provider=provider,
             mode="throttled_light",
@@ -208,9 +274,11 @@ def compute_throttle_plan(
             burn_ratio=burn_ratio,
             effective_max_calls=light_calls,
             selected_leagues=light_leagues,
+            remaining_runs_this_month=remaining_runs,
+            safe_budget_per_run=safe_budget_per_run,
             reason=(
                 f"{provider} light-throttle active ({used}/{safe_budget} = {used_pct:.1f}%, "
-                f"burn_ratio={burn_ratio:.2f}x): capping run to {light_calls} calls"
+                f"burn_ratio={burn_ratio:.2f}x, pace={safe_budget_per_run}/run): capping run to {light_calls} calls"
             ),
         )
 
@@ -227,7 +295,12 @@ def compute_throttle_plan(
         burn_ratio=burn_ratio,
         effective_max_calls=normal_calls,
         selected_leagues=tuple(league_list),
-        reason=f"{provider} quota healthy ({used}/{safe_budget} = {used_pct:.1f}%)",
+        remaining_runs_this_month=remaining_runs,
+        safe_budget_per_run=safe_budget_per_run,
+        reason=(
+            f"{provider} quota healthy ({used}/{safe_budget} = {used_pct:.1f}%, "
+            f"{remaining_runs} runs left, pace={safe_budget_per_run}/run)"
+        ),
     )
 
 

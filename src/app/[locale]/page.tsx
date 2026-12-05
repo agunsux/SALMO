@@ -4,11 +4,14 @@ import { currentMember } from '@/lib/auth/supabaseServer';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { headers } from 'next/headers';
-import { ArrowRight, BookOpen, CheckCircle2, HelpCircle, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, Clock, HelpCircle, ShieldCheck } from 'lucide-react';
 import { getDictionary, normalizeLocale } from '@/i18n/locales';
 import { detectCountryFromHeaders, getPppPricing } from '@/lib/pricing/pppEngine';
 import { getSafeLedgerBundle } from '@/lib/ledger/safeLedgerData';
-import { ACTIVE_10_LEAGUES } from '@/lib/leagues/leagueCatalog';
+import {
+  PUBLIC_PUBLISHED_LEAGUES,
+  SHADOW_OBSERVATION_LEAGUES,
+} from '@/lib/leagues/leagueCatalog';
 import {
   buildFaqJsonLd,
   buildLocalizedMetadata,
@@ -56,12 +59,22 @@ export default async function LocalizedHomePage({
     getSafeLedgerBundle(),
     openAccess ? Promise.resolve(null) : currentMember(),
   ]);
-  const { upcomingPicks, overall, auditPreview } = bundle;
+  const { upcomingPicks, overall, auditPreview, latestSealedAtUtc } = bundle;
   const fullSlateUnlocked = openAccess || Boolean(member);
   const gatedUpcoming = softGate(upcomingPicks, fullSlateUnlocked);
   const openUpcoming = gatedUpcoming.filter(isOpenPick);
   const lockedUpcoming = gatedUpcoming.filter((p): p is LockedPick => p.isLocked);
   const hcCount = upcomingPicks.filter((p) => p.confidence_tier === 'HIGH_CONFIDENCE').length;
+  const latestSealedLabel = latestSealedAtUtc
+    ? `${new Intl.DateTimeFormat('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        timeZone: 'UTC',
+      }).format(new Date(latestSealedAtUtc))} UTC`
+    : null;
 
   const auditYield = auditPreview?.headlineStrategy.flatYieldPct ?? 6.63;
   const auditClv = auditPreview?.headlineStrategy.meanClvPct ?? 2.22;
@@ -307,6 +320,22 @@ export default async function LocalizedHomePage({
             <p className="mt-1.5 max-w-2xl text-sm text-[var(--text-secondary)]">
               {dict.hook.subtitle}
             </p>
+            <div
+              data-testid="latest-sealed-update"
+              className="mt-2.5 inline-flex flex-wrap items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 font-quant text-[11px] text-[var(--text-secondary)]"
+            >
+              <Clock className="h-3.5 w-3.5 text-[var(--semantic-edge)]" aria-hidden="true" />
+              <span className="font-semibold text-[var(--text-primary)]">
+                {locale === 'id' ? 'Update Segel Terbaru:' : 'Latest Sealed Update:'}
+              </span>
+              <span>
+                {latestSealedLabel ?? (locale === 'id' ? 'Menunggu jadwal scan berikutnya' : 'Awaiting next automated scan')}
+              </span>
+              <span className="text-[var(--text-tertiary)]">·</span>
+              <span className="text-[var(--semantic-edge)]">
+                {locale === 'id' ? 'Live dari Supabase (≤ 60 dtk)' : 'Live from Supabase (≤ 60s)'}
+              </span>
+            </div>
           </div>
           <Link
             href={`/${locale}/picks`}
@@ -329,12 +358,19 @@ export default async function LocalizedHomePage({
 
       <LeadCaptureCard locale={locale} dict={dict} sourcePath={`/${locale}`} intent="weekly_digest" />
 
-      {/* 5. 10 Active European League Hubs Strip */}
-      <section className="bento-subtle p-6">
+      {/* 5. 10 Active European League Hubs Strip (Single Source of Truth from leagueCatalog.ts) */}
+      <section className="bento-subtle space-y-5 p-6" aria-label="Active European Leagues">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-quant text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
-            {dict.leagues.allLeaguesTitle}
-          </span>
+          <div className="space-y-0.5">
+            <span className="font-quant text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
+              {dict.leagues.allLeaguesTitle}
+            </span>
+            <p className="font-quant text-[11px] text-[var(--text-tertiary)]">
+              {locale === 'id'
+                ? '6 Liga Core GO + 1 Liga Publik Pilot · 3 Liga Shadow Observasi Privat'
+                : '6 Core GO Leagues + 1 Public Pilot League · 3 Private Shadow Observation Leagues'}
+            </p>
+          </div>
           <Link
             href={`/${locale}/tools`}
             className="font-quant text-xs font-semibold text-[var(--accent-terracotta)] hover:underline"
@@ -342,20 +378,55 @@ export default async function LocalizedHomePage({
             {dict.nav.tools} →
           </Link>
         </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {ACTIVE_10_LEAGUES.map((lg) => (
+
+        {/* Live Published Leagues (6 Core GO + 1 Public Pilot) */}
+        <div className="flex flex-wrap gap-2" data-testid="homepage-public-leagues">
+          {PUBLIC_PUBLISHED_LEAGUES.map((lg) => {
+            const isPilot = lg.policyTier === 'PILOT_WATCHLIST';
+            return (
+              <Link
+                key={lg.slug}
+                href={`/${locale}/leagues/${lg.slug}`}
+                className="inline-flex items-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta)]"
+              >
+                {lg.name}
+                <span className="ml-1.5 font-quant text-[10px] text-[var(--text-tertiary)]">{lg.code}</span>
+                {isPilot ? (
+                  <span
+                    data-badge="pilot-track-record"
+                    className="ml-1.5 rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-2 py-0.5 font-quant text-[9px] font-bold uppercase text-[var(--accent-terracotta)]"
+                  >
+                    {locale === 'id' ? 'Pilot · Membangun Rekam Jejak' : 'Pilot · Building Track Record'}
+                  </span>
+                ) : (
+                  <span className="ml-1.5 rounded bg-[var(--semantic-edge-soft)] px-1.5 py-0.5 font-quant text-[9px] font-bold uppercase text-[var(--semantic-edge)]">
+                    GO
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Private Shadow Observation Leagues (Transparently Separated from Core GO) */}
+        <div
+          className="flex flex-wrap items-center gap-2 border-t border-[var(--border-hairline)] pt-4"
+          data-testid="homepage-shadow-leagues"
+        >
+          <span className="font-quant text-[10px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
+            {locale === 'id' ? 'Shadow · Observasi Privat:' : 'Shadow · Private Observation:'}
+          </span>
+          {SHADOW_OBSERVATION_LEAGUES.map((lg) => (
             <Link
               key={lg.slug}
               href={`/${locale}/leagues/${lg.slug}`}
-              className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta)]"
+              className="inline-flex items-center rounded-full border border-dashed border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-1 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--text-primary)]"
             >
               {lg.name}
               <span className="ml-1.5 font-quant text-[10px] text-[var(--text-tertiary)]">{lg.code}</span>
-              {lg.policyTier === 'PILOT_WATCHLIST' && (
-                <span className="ml-1.5 rounded bg-[var(--accent-terracotta-soft)] px-1 py-0.5 font-quant text-[9px] font-bold uppercase text-[var(--accent-terracotta)]">
-                  PILOT
-                </span>
-              )}
+              <span className="ml-1.5 rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-quant text-[9px] font-semibold uppercase text-[var(--text-tertiary)]">
+                SHADOW
+              </span>
             </Link>
           ))}
         </div>

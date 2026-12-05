@@ -782,12 +782,14 @@ def _all_events_already_sealed(
             (code, window_lo, window_hi),
         ).fetchall()
 
-    cross_ml: List[Tuple[datetime, str, str]] = []
+    cross_ml: List[Tuple[datetime, str, str, str, str]] = []
     for _, ko_db, h_db, a_db, mkt, _ in cross_rows:
         if mkt != "ML" or ko_db is None:
             continue
         ko_utc = ko_db.replace(tzinfo=timezone.utc) if ko_db.tzinfo is None else ko_db.astimezone(timezone.utc)
-        cross_ml.append((ko_utc, _norm_team(str(h_db or "")), _norm_team(str(a_db or ""))))
+        raw_h = str(h_db or "")
+        raw_a = str(a_db or "")
+        cross_ml.append((ko_utc, _norm_team(raw_h), _norm_team(raw_a), normalize_team_name(raw_h), normalize_team_name(raw_a)))
 
     for ev in events:
         eid = ev.get("id")
@@ -797,8 +799,12 @@ def _all_events_already_sealed(
         if fk in same_sealed:
             continue
         raw_ko = ev.get("commence_time")
-        home_n = _norm_team(str(ev.get("home_team") or ""))
-        away_n = _norm_team(str(ev.get("away_team") or ""))
+        ev_h_raw = str(ev.get("home_team") or "")
+        ev_a_raw = str(ev.get("away_team") or "")
+        home_n = _norm_team(ev_h_raw)
+        away_n = _norm_team(ev_a_raw)
+        home_canon = normalize_team_name(ev_h_raw)
+        away_canon = normalize_team_name(ev_a_raw)
         if not isinstance(raw_ko, str) or not home_n or not away_n:
             return False
         try:
@@ -806,12 +812,116 @@ def _all_events_already_sealed(
         except ValueError:
             return False
         matched_cross = any(
-            abs((ko_ev - ko_db).total_seconds()) <= 43_200 and h_db == home_n and a_db == away_n
-            for ko_db, h_db, a_db in cross_ml
+            abs((ko_ev - ko_db).total_seconds()) <= 43_200
+            and (
+                (h_db == home_n and a_db == away_n)
+                or (bool(home_canon) and bool(away_canon) and hc_db == home_canon and ac_db == away_canon)
+            )
+            for ko_db, h_db, a_db, hc_db, ac_db in cross_ml
         )
         if not matched_cross:
             return False
     return True
+
+
+def _preflight_fixture_radar(
+    conn,
+    target_leagues: List[str],
+    *,
+    run,
+    cap: int,
+    start: Optional[datetime],
+    end: Optional[datetime],
+    asof_date: date,
+    toa_key: Optional[str],
+) -> Dict[str, Any]:
+    """
+    Zero-credit Pre-Flight Fixture Radar shared by BOTH OddsPapi and The Odds API:
+      1. Static calendar guard (`is_league_in_season`, 0 API calls).
+      2. Free `GET /v4/sports` (0 credits) to skip inactive/off-season leagues.
+      3. Free `GET /v4/sports/{sport_key}/events` (0 credits) + ledger check (`_all_events_already_sealed`)
+         to skip empty-schedule weeks (international breaks / no midweek matches) and leagues whose
+         upcoming fixtures in [window_start, end) are already freshly sealed PENDING.
+    Fails open gracefully on transient network errors or if THE_ODDS_API_KEY is absent.
+    """
+    skipped_off_season: List[str] = []
+    skipped_empty: List[str] = []
+    skipped_dedup: List[str] = []
+    in_season: List[str] = []
+    for code in target_leagues:
+        if is_league_in_season(code, asof_date):
+            in_season.append(code)
+        else:
+            skipped_off_season.append(code)
+
+    if not in_season or not toa_key:
+        return {
+            "needed_leagues": in_season,
+            "skipped_off_season_leagues": skipped_off_season,
+            "skipped_empty_schedule_leagues": skipped_empty,
+            "skipped_deduplicated_leagues": skipped_dedup,
+            "quota_stopped_reason": None,
+            "radar_used": False,
+        }
+
+    source = TheOddsApiProvider(toa_key)
+    active_keys = None
+    try:
+        active_keys = source.active_sport_keys(conn, run, cap)
+    except TheOddsApiQuotaStop as exc:
+        return {
+            "needed_leagues": [],
+            "skipped_off_season_leagues": skipped_off_season,
+            "skipped_empty_schedule_leagues": skipped_empty,
+            "skipped_deduplicated_leagues": skipped_dedup,
+            "quota_stopped_reason": str(exc),
+            "radar_used": True,
+        }
+    except RuntimeError as exc:
+        logger.warning("Pre-flight /sports check failed; falling back to static season filter: %s", exc)
+
+    candidate_leagues: List[str] = []
+    for code in in_season:
+        if active_keys is not None and LEAGUES[code].sport_key not in active_keys:
+            skipped_off_season.append(code)
+            continue
+        candidate_leagues.append(code)
+
+    now_utc = datetime.now(timezone.utc)
+    window_start = max(now_utc + timedelta(minutes=15), start) if start is not None else None
+    needed: List[str] = []
+    for code in candidate_leagues:
+        events: Optional[List[dict]] = None
+        try:
+            events = source.upcoming_events(conn, code, run, cap, start=window_start, end=end)
+        except TheOddsApiQuotaStop as exc:
+            return {
+                "needed_leagues": needed,
+                "skipped_off_season_leagues": skipped_off_season,
+                "skipped_empty_schedule_leagues": skipped_empty,
+                "skipped_deduplicated_leagues": skipped_dedup,
+                "quota_stopped_reason": str(exc),
+                "radar_used": True,
+            }
+        except RuntimeError as exc:
+            logger.warning("Pre-flight /events check failed for %s; keeping league in scan: %s", code, exc)
+            events = None
+        if events is not None and not events:
+            skipped_empty.append(code)
+            continue
+        if events and _all_events_already_sealed(conn, code, events, start=window_start, end=end):
+            skipped_dedup.append(code)
+            continue
+        needed.append(code)
+
+    return {
+        "needed_leagues": needed,
+        "skipped_off_season_leagues": skipped_off_season,
+        "skipped_empty_schedule_leagues": skipped_empty,
+        "skipped_deduplicated_leagues": skipped_dedup,
+        "quota_stopped_reason": None,
+        "radar_used": True,
+    }
 
 
 def fetch_scan_boards(
@@ -867,6 +977,8 @@ def fetch_scan_boards(
                 "budget": op_throttle.budget,
                 "used_pct": op_throttle.used_pct,
                 "days_remaining": op_throttle.days_remaining,
+                "remaining_runs_this_month": op_throttle.remaining_runs_this_month,
+                "safe_budget_per_run": op_throttle.safe_budget_per_run,
                 "burn_ratio": op_throttle.burn_ratio,
                 "effective_max_calls": op_throttle.effective_max_calls,
                 "reason": op_throttle.reason,
@@ -877,11 +989,41 @@ def fetch_scan_boards(
             scan_leagues = list(op_throttle.selected_leagues) or list(leagues)
             op_effective_cap = max(1, min(cap, op_throttle.effective_max_calls))
 
+            # Free 0-credit Pre-Flight Fixture Radar: skip empty weeks / already-sealed batches BEFORE spending OddsPapi quota!
+            preflight = _preflight_fixture_radar(
+                conn,
+                scan_leagues,
+                run=run,
+                cap=len(LEAGUES),
+                start=start,
+                end=end,
+                asof_date=asof_date,
+                toa_key=the_odds_api_key(),
+            )
+            report["skipped_off_season_leagues"] = preflight["skipped_off_season_leagues"]
+            report["skipped_empty_schedule_leagues"] = preflight["skipped_empty_schedule_leagues"]
+            report["skipped_deduplicated_leagues"] = preflight["skipped_deduplicated_leagues"]
+            needed_leagues = preflight["needed_leagues"]
+            full_batch_count = len(build_batches(scan_leagues, batch_size=5))
+            if not needed_leagues:
+                report["preflight_skipped"] = True
+                report["batches"] = []
+                report["skipped_batches_count"] = full_batch_count
+                report["reason"] = "Zero unsealed upcoming fixtures in scan window (0-credit pre-flight skip)"
+                logger.info(
+                    "OddsPapi scan skipped cleanly (0 requests used): %d empty, %d deduplicated, %d off-season",
+                    len(preflight["skipped_empty_schedule_leagues"]),
+                    len(preflight["skipped_deduplicated_leagues"]),
+                    len(preflight["skipped_off_season_leagues"]),
+                )
+                return [], report
+
             # The canonical tournament IDs are already in LEAGUES; no paid metadata call on a cold runner.
             info = probe(conn, run, cap=op_effective_cap, ensure_tournament_cache=False)
             roster = info["roster"]
-            # The endpoint allows five IDs for this non-exchange scan roster.
-            batches = build_batches(scan_leagues, batch_size=5)
+            # Pack only active leagues with unsealed upcoming fixtures into 5-tournament batches (saves 6 req per empty batch).
+            batches = build_batches(needed_leagues, batch_size=5)
+            report["skipped_batches_count"] = max(0, full_batch_count - len(batches))
             scan_books = roster["all_scan_slugs"][: op_effective_cap // len(batches)]
             if not scan_books or (not roster["sharp_slug"] and len(scan_books) < 4):
                 raise OddsPapiUnavailable("No sharp bookmaker or >=4 soft bookmakers within budget")
@@ -979,6 +1121,8 @@ def fetch_scan_boards(
         "budget": toa_throttle.budget,
         "used_pct": toa_throttle.used_pct,
         "days_remaining": toa_throttle.days_remaining,
+        "remaining_runs_this_month": toa_throttle.remaining_runs_this_month,
+        "safe_budget_per_run": toa_throttle.safe_budget_per_run,
         "burn_ratio": toa_throttle.burn_ratio,
         "effective_max_calls": toa_throttle.effective_max_calls,
         "reason": toa_throttle.reason,
@@ -991,59 +1135,35 @@ def fetch_scan_boards(
     effective_cap = max(1, min(cap, len(LEAGUES), toa_throttle.effective_max_calls))
     target_leagues = list(toa_throttle.selected_leagues) or list(leagues)
 
-    in_season_leagues: List[str] = []
-    for code in target_leagues:
-        if is_league_in_season(code, asof_date):
-            in_season_leagues.append(code)
-        else:
-            report["skipped_off_season_leagues"].append(code)
+    preflight = _preflight_fixture_radar(
+        conn,
+        target_leagues,
+        run=run,
+        cap=effective_cap,
+        start=start,
+        end=end,
+        asof_date=asof_date,
+        toa_key=key,
+    )
+    report["skipped_off_season_leagues"] = preflight["skipped_off_season_leagues"]
+    report["skipped_empty_schedule_leagues"] = preflight["skipped_empty_schedule_leagues"]
+    report["skipped_deduplicated_leagues"] = preflight["skipped_deduplicated_leagues"]
+    if preflight["quota_stopped_reason"]:
+        report.update(quota_stopped=True, reason=preflight["quota_stopped_reason"])
+        logger.warning("The Odds API scan stopped: %s", report["reason"])
+        return [], report
 
-    if not in_season_leagues:
+    needed_leagues = preflight["needed_leagues"]
+    if not needed_leagues:
+        report["preflight_skipped"] = True
+        report["reason"] = "Zero unsealed upcoming fixtures in scan window (0-credit pre-flight skip)"
         return [], report
 
     source = TheOddsApiProvider(key)
-    # Free (0-credit) active-sports check via GET /v4/sports to skip off-season leagues dynamically.
-    active_keys = None
-    try:
-        active_keys = source.active_sport_keys(conn, run, effective_cap)
-    except TheOddsApiQuotaStop as exc:
-        report.update(quota_stopped=True, reason=str(exc))
-        logger.warning("The Odds API scan stopped: %s", report["reason"])
-        return [], report
-    except RuntimeError as exc:
-        logger.warning("The Odds API /sports check failed; falling back to static season filter: %s", exc)
-
-    candidate_leagues: List[str] = []
-    for code in in_season_leagues:
-        if active_keys is not None and LEAGUES[code].sport_key not in active_keys:
-            report["skipped_off_season_leagues"].append(code)
-            continue
-        candidate_leagues.append(code)
-
-    now_utc = datetime.now(timezone.utc)
-    window_start = max(now_utc + timedelta(minutes=15), start) if start is not None else None
     boards = []
-    for code in candidate_leagues:
+    for code in needed_leagues:
         if report["billable_calls_used"] >= effective_cap:
             break
-        # Free (0-credit) empty-schedule + pre-API fixture deduplication guard via GET /v4/sports/{sport_key}/events.
-        events: Optional[List[dict]] = None
-        try:
-            events = source.upcoming_events(
-                conn, code, run, effective_cap, start=window_start, end=end
-            )
-        except TheOddsApiQuotaStop as exc:
-            report.update(quota_stopped=True, reason=str(exc))
-            break
-        except RuntimeError as exc:
-            logger.warning("The Odds API /events check failed for %s; proceeding with /odds: %s", code, exc)
-            events = None
-        if events is not None and not events:
-            report["skipped_empty_schedule_leagues"].append(code)
-            continue
-        if events and _all_events_already_sealed(conn, code, events, start=window_start, end=end):
-            report["skipped_deduplicated_leagues"].append(code)
-            continue
         try:
             boards.append(source.fetch(conn, code, run, effective_cap))
         except TheOddsApiQuotaStop as exc:
@@ -1144,7 +1264,7 @@ def main() -> int:
             if publish:
                 record_run(conn, "scanner", result["inserted_count"], versions=result["versions"])
 
-    if publish and not quota_report.get("quota_stopped") and result["fixtures_scanned"] == 0:
+    if publish and not quota_report.get("quota_stopped") and not quota_report.get("preflight_skipped") and result["fixtures_scanned"] == 0:
         send_admin_alert("Scanner returned zero fixtures", "A live scan found no eligible fixtures in the requested window.")
 
     print(json.dumps({"quota": quota_report, "scan": result}, indent=2, ensure_ascii=True))

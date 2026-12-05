@@ -148,6 +148,9 @@ function emptyOverallKpi(pendingBets = 0): LedgerKpi {
   };
 }
 
+/** Server cache TTL (seconds) for live Supabase ledger queries (guarantees <= 60s auto-refresh without redeploy). */
+export const PUBLIC_UPCOMING_REVALIDATE_SECONDS = 30;
+
 /** Single forward-ledger cohort: published rows whose lifecycle status is ACTIVE (legacy NULL status counts as ACTIVE). Mirrors SQL views in migration 000015. */
 const ACTIVE_COHORT_FILTER = 'status.is.null,status.eq.ACTIVE';
 
@@ -178,7 +181,7 @@ const cachedUpcoming = unstable_cache(
     return (q.data ?? []) as LedgerPick[];
   },
   ['salmo-forward-upcoming-v3'],
-  { revalidate: 30 }
+  { revalidate: PUBLIC_UPCOMING_REVALIDATE_SECONDS }
 );
 
 /** Strict prematch-only upcoming picks for the next 7 days (never leaks started fixtures). */
@@ -223,7 +226,7 @@ export const summary = unstable_cache(
     };
   },
   ['salmo-forward-summary-v3'],
-  { revalidate: 30 }
+  { revalidate: PUBLIC_UPCOMING_REVALIDATE_SECONDS }
 );
 
 export const settled = unstable_cache(
@@ -242,7 +245,7 @@ export const settled = unstable_cache(
     return { rows: (q.data ?? []) as LedgerPick[], count: q.count ?? 0 };
   },
   ['salmo-forward-settled-v3'],
-  { revalidate: 30 }
+  { revalidate: PUBLIC_UPCOMING_REVALIDATE_SECONDS }
 );
 
 export const forwardTrackRecords = unstable_cache(async () => {

@@ -18,13 +18,13 @@ on:
         options: [auto, oddspapi, the_odds_api]
         default: auto
       core_only:
-        description: Restrict scan to Core-5 GO leagues (false = all 10 target leagues)
+        description: Restrict scan to 6 Core GO leagues (false = all 10 target leagues)
         type: boolean
         default: false
       days:
-        description: Scan horizon (1–7 days)
+        description: Scan horizon (1–7 days; scheduled runs use 3d midweek / 4d weekend opener)
         type: number
-        default: 7
+        default: 4
       live_preview:
         description: Use staging credentials and meter live quota without sealing picks or running settlement
         type: boolean
@@ -82,12 +82,24 @@ jobs:
           python-version: '3.12'
       - name: Install scanner & archive dependencies
         run: pip install -r pipelines/archive/requirements.txt -r pipelines/scanner/requirements.txt
-      - name: Run scheduled Full Multi-Market Scan (OddsPapi w/ auto ml-booster failover)
-        if: github.event.schedule == '0 9 * * 2' || github.event.schedule == '0 9 * * 5' || github.event.schedule == '0 6 * * 6'
-        run: python pipelines/scanner/run_7day_scan.py --days 7 --mode full --provider auto --max-calls 12
-      - name: Run scheduled ML Booster Scan (The Odds API EU h2h)
-        if: github.event.schedule == '0 9 * * 3' || github.event.schedule == '0 9 * * 4' || github.event.schedule == '0 6 * * 0'
-        run: python pipelines/scanner/run_7day_scan.py --days 7 --mode ml-booster --max-calls 10
+      - name: Run scheduled Midweek Full Scan (Tue 09:00 UTC / 16:00 WIB, 72h window, 0-credit radar skip)
+        if: github.event.schedule == '0 9 * * 2'
+        run: python pipelines/scanner/run_7day_scan.py --days 3 --mode full --provider auto --max-calls 12
+      - name: Run scheduled Weekend Main Full Scan (Fri 09:00 UTC / 16:00 WIB, 96h window)
+        if: github.event.schedule == '0 9 * * 5'
+        run: python pipelines/scanner/run_7day_scan.py --days 4 --mode full --provider auto --max-calls 12
+      - name: Run scheduled Weekend Refresh Full Scan (Sat 06:00 UTC / 13:00 WIB, 72h window)
+        if: github.event.schedule == '0 6 * * 6'
+        run: python pipelines/scanner/run_7day_scan.py --days 3 --mode full --provider auto --max-calls 12
+      - name: Run scheduled Midweek ML Booster Scan (Wed 09:00 UTC / 16:00 WIB, 72h window)
+        if: github.event.schedule == '0 9 * * 3'
+        run: python pipelines/scanner/run_7day_scan.py --days 3 --mode ml-booster --max-calls 10
+      - name: Run scheduled Weekend Opener ML Booster Scan (Thu 09:00 UTC / 16:00 WIB, 96h window)
+        if: github.event.schedule == '0 9 * * 4'
+        run: python pipelines/scanner/run_7day_scan.py --days 4 --mode ml-booster --max-calls 10
+      - name: Run scheduled Weekend Final ML Booster Scan (Sun 06:00 UTC / 13:00 WIB, 72h window)
+        if: github.event.schedule == '0 6 * * 0'
+        run: python pipelines/scanner/run_7day_scan.py --days 3 --mode ml-booster --max-calls 10
       - name: Run manually configured scan
         if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'scan' || inputs.mode == 'both')
         env:

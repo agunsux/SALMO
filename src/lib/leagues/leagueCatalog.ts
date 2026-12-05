@@ -168,6 +168,22 @@ export const ARCHIVED_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = [
   },
 ];
 
+export const CORE_GO_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = ACTIVE_10_LEAGUES.filter(
+  (l) => l.policyTier === 'GO'
+);
+
+export const PUBLIC_PILOT_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = ACTIVE_10_LEAGUES.filter(
+  (l) => l.policyTier === 'PILOT_WATCHLIST'
+);
+
+export const PUBLIC_PUBLISHED_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = ACTIVE_10_LEAGUES.filter(
+  (l) => l.policyTier === 'GO' || l.policyTier === 'PILOT_WATCHLIST'
+);
+
+export const SHADOW_OBSERVATION_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = ACTIVE_10_LEAGUES.filter(
+  (l) => l.policyTier === 'SHADOW'
+);
+
 export function findLeagueBySlugOrCode(param: string): ActiveLeagueMeta | undefined {
   const norm = param.trim().toLowerCase();
   return (

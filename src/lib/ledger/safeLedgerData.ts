@@ -40,6 +40,24 @@ export interface SafeLedgerBundle {
   settledRows: LedgerPick[];
   settledCount: number;
   auditPreview: WalkForwardAuditPreview | null;
+  latestSealedAtUtc: string | null;
+}
+
+export function getLatestSealedTimestamp(
+  upcomingPicks: ReadonlyArray<Pick<LedgerPick, 'sealed_at'>>,
+  settledRows: ReadonlyArray<Pick<LedgerPick, 'sealed_at'>> = []
+): string | null {
+  let latestMs = -Infinity;
+  let latestIso: string | null = null;
+  for (const row of [...upcomingPicks, ...settledRows]) {
+    if (!row?.sealed_at) continue;
+    const ms = Date.parse(row.sealed_at);
+    if (Number.isFinite(ms) && ms > latestMs) {
+      latestMs = ms;
+      latestIso = row.sealed_at;
+    }
+  }
+  return latestIso;
 }
 
 export async function getSafeUpcomingPicks(): Promise<LedgerPick[]> {
@@ -72,5 +90,6 @@ export async function getSafeLedgerBundle(): Promise<SafeLedgerBundle> {
     settledRows: settledRes.rows,
     settledCount: settledRes.count,
     auditPreview,
+    latestSealedAtUtc: getLatestSealedTimestamp(upcomingRes, settledRes.rows),
   };
 }
