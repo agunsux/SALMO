@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpDown, Flame, Lock, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
+import type { LockedPick } from '@/lib/ledger/softGate';
 import { buildMatchSlug } from '@/lib/ledger/matchSlug';
 import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
 import { formatOdds } from '@/lib/odds/formatOdds';
@@ -47,6 +48,7 @@ export function EditorialPicksView({
   locale,
   dict,
   picks,
+  lockedPicks = [],
   settledByLeague = {},
   previewMode = false,
   openAccess = false,
@@ -54,12 +56,13 @@ export function EditorialPicksView({
   locale: AppLocale;
   dict: EditorialDictionary;
   picks: LedgerPick[];
+  lockedPicks?: LockedPick[];
   settledByLeague?: Record<string, number>;
   previewMode?: boolean;
   openAccess?: boolean;
 }) {
-  const { oddsFormat, pricing } = useEditorial();
-  const [tier, setTier] = useState<TierMode>(previewMode && !openAccess ? 'HIGH_CONFIDENCE' : 'ALL');
+  const { oddsFormat } = useEditorial();
+  const [tier, setTier] = useState<TierMode>('ALL');
   const [market, setMarket] = useState<MarketTab>('ALL');
   const [group, setGroup] = useState<GroupTab>('ALL');
   const [sortBy, setSortBy] = useState<'KICKOFF' | 'EV'>('KICKOFF');
@@ -85,11 +88,22 @@ export function EditorialPicksView({
     );
   }, [picks, tier, market, group, sortBy]);
 
-  const previewLimit = openAccess ? 6 : 3;
+  const previewLimit = openAccess ? 6 : 2;
   const unlockedRows = previewMode ? filtered.slice(0, previewLimit) : filtered;
   const remainingPreviewCount = previewMode ? Math.max(0, filtered.length - previewLimit) : 0;
-  const lockedCount = previewMode && !openAccess ? Math.max(0, filtered.length - 3) : 0;
-  const blurredPreview = previewMode && !openAccess ? filtered.slice(3, 6) : [];
+  const lockedCount = previewMode && !openAccess
+    ? Math.max(lockedPicks.length, Math.max(0, filtered.length - 2))
+    : 0;
+  const blurredPreview: Array<{
+    pick_id: string;
+    league_code: string;
+    home_team: string;
+    away_team: string;
+    market: string;
+    ev_pct: number;
+  }> = previewMode && !openAccess
+    ? (lockedPicks.length > 0 ? lockedPicks.slice(0, 4) : filtered.slice(2, 6))
+    : [];
 
   return (
     <div className="space-y-5">
@@ -328,44 +342,49 @@ export function EditorialPicksView({
             </div>
           )}
 
-          {/* Blurred Preview Hook + Conversion Overlay on Home Page (when soft-gate active) */}
+          {/* Blurred Preview Hook + Free Sign-Up CTA Overlay on Home Page (when soft-gate active) */}
           {previewMode && !openAccess && lockedCount > 0 && (
             <div className="relative border-t border-[var(--border-hairline)]">
-              <div className="pointer-events-none select-none divide-y divide-[var(--border-hairline)] opacity-55 blur-[5px]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none select-none divide-y divide-[var(--border-hairline)] opacity-55 blur-[5px]"
+              >
                 {blurredPreview.map((p) => (
                   <div
                     key={p.pick_id}
                     className="grid grid-cols-12 items-center gap-3 px-5 py-4 font-quant text-xs"
                   >
-                    <div className="col-span-4 font-bold">{p.league_code} · Sealed Fixture</div>
+                    <div className="col-span-4 font-bold">
+                      {p.league_code} · {p.home_team} vs {p.away_team}
+                    </div>
                     <div className="col-span-2">{fmtMarket(p.market)}</div>
-                    <div className="col-span-2 text-right">{formatOdds(p.sharp_fair_odds, oddsFormat)}</div>
-                    <div className="col-span-2 text-right">{formatOdds(p.best_odds, oddsFormat)}</div>
+                    <div className="col-span-2 text-right">•.••</div>
+                    <div className="col-span-2 text-right">•.••</div>
                     <div className="col-span-2 text-right text-[var(--quant-positive)]">
                       +{Number(p.ev_pct).toFixed(1)}% EV
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-[var(--bg-surface)] via-[var(--bg-surface)]/85 to-transparent px-4 text-center">
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-[var(--bg-surface)] via-[var(--bg-surface)]/90 to-transparent px-4 py-6 text-center">
                 <p className="font-display text-sm font-bold text-[var(--text-primary)]">
                   +{lockedCount} {dict.hook.blurredTitle}
                 </p>
                 <p className="mt-1 max-w-md text-xs text-[var(--text-secondary)]">
-                  {dict.hook.blurredDesc}
+                  100% free during Public Beta via one-click Magic Link. No password, no credit card.
                 </p>
                 <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5">
                   <Link
-                    href={`/${locale}/pricing`}
+                    href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/picks`)}`}
                     className="rounded-full bg-[var(--accent-terracotta)] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-terracotta-hover)]"
                   >
-                    {dict.hook.unlockCta} — {pricing.proPassLocalDisplay}
+                    Sign up / Log in Free to Unlock All Picks
                   </Link>
                   <Link
-                    href={`/${locale}/picks`}
+                    href={`/${locale}/ledger`}
                     className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                   >
-                    {dict.hook.viewAllPicks}
+                    {dict.nav.ledger} (100% Open)
                   </Link>
                 </div>
               </div>

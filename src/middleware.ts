@@ -5,10 +5,16 @@ import { resolvePublicPageCacheHeader } from './lib/ledger/openAccess';
 
 const LOCALIZED_BARE_ROUTES = new Set(['/', '/tools', '/pricing']);
 
+function applyPrivateNoStore(response: NextResponse): void {
+  response.headers.set('Cache-Control', 'private, no-store');
+  response.headers.set('CDN-Cache-Control', 'no-store');
+  response.headers.set('Cloudflare-CDN-Cache-Control', 'no-store');
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Skip internal Next assets, APIs, sitemap/robots, and already localized paths
+  // Skip internal Next assets, APIs, sitemap/robots, and static files
   if (
     pathname.startsWith('/_next') ||
     (pathname.startsWith('/api') && pathname !== '/api/picks/upcoming') ||
@@ -18,7 +24,9 @@ export async function middleware(request: NextRequest) {
   }
 
   const firstSeg = pathname.split('/')[1]?.toLowerCase();
-  if ((APP_LOCALES as readonly string[]).includes(firstSeg) || pathname === '/api/picks/upcoming') {
+  const isAdminPath = pathname === '/admin' || pathname.startsWith('/admin/');
+
+  if ((APP_LOCALES as readonly string[]).includes(firstSeg) || pathname === '/api/picks/upcoming' || isAdminPath) {
     const hasAuthCookie = request.cookies
       .getAll()
       .some(({ name }) => /^sb-.*-auth-token(?:\.\d+)?$/.test(name));
@@ -34,6 +42,9 @@ export async function middleware(request: NextRequest) {
         },
       });
       await client?.auth.getUser().catch(() => null);
+      applyPrivateNoStore(response);
+    } else if (isAdminPath) {
+      applyPrivateNoStore(response);
     } else if (pathname !== '/api/picks/upcoming') {
       const publicCacheControl = resolvePublicPageCacheHeader({
         method: request.method,
@@ -44,6 +55,8 @@ export async function middleware(request: NextRequest) {
         response.headers.set('Cache-Control', publicCacheControl);
         response.headers.set('CDN-Cache-Control', publicCacheControl);
         response.headers.set('Cloudflare-CDN-Cache-Control', publicCacheControl);
+      } else {
+        applyPrivateNoStore(response);
       }
     }
     return response;
@@ -65,5 +78,14 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/tools', '/pricing', '/leagues/:path*', '/api/picks/upcoming', '/:locale(en|es|pt-br|id|tr|it|de|fr|vi|th)/:path*'],
+  matcher: [
+    '/',
+    '/tools',
+    '/pricing',
+    '/admin',
+    '/admin/:path*',
+    '/leagues/:path*',
+    '/api/picks/upcoming',
+    '/:locale(en|es|pt-br|id|tr|it|de|fr|vi|th)/:path*',
+  ],
 };

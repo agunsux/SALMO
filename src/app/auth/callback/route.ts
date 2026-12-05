@@ -7,6 +7,11 @@ import {
   resolvePublicOrigin,
   sanitizeNextPath,
 } from '@/lib/auth/magicLink';
+import {
+  computeDailyVisitorHash,
+  normalizeCountryCode,
+  resolveAnalyticsSalt,
+} from '@/lib/analytics/analyticsCore';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,17 +76,50 @@ export async function GET(request: NextRequest) {
         auth: { persistSession: false, autoRefreshToken: false },
       });
       // Idempotent enrollment: never re-subscribe opted-out users or overwrite an existing waitlist intent.
-      const result = await db.from('salmo_subscribers').upsert(
-        {
-          email: userEmail,
-          locale,
-          intent: 'weekly_digest',
-          is_active: true,
-          source_path: '/auth/callback',
-        },
-        { onConflict: 'email', ignoreDuplicates: true }
-      );
+      const result = await db
+        .from('salmo_subscribers')
+        .upsert(
+          {
+            email: userEmail,
+            locale,
+            intent: 'weekly_digest',
+            is_active: true,
+            source_path: '/auth/callback',
+          },
+          { onConflict: 'email', ignoreDuplicates: true }
+        )
+        .select('id');
       if (result.error) console.error('[auth] digest enrollment failed', result.error.code);
+
+      // Record privacy-first signup conversion event on first-time enrollment
+      if (!result.error && Array.isArray(result.data) && result.data.length > 0) {
+        const utcDate = new Date().toISOString().slice(0, 10);
+        const cfIp =
+          request.headers.get('cf-connecting-ip')?.trim() ||
+          request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+          request.headers.get('x-real-ip')?.trim() ||
+          '0.0.0.0';
+        const ua = request.headers.get('user-agent') || 'unknown';
+        const countryCode = normalizeCountryCode({
+          cfIpCountry: request.headers.get('cf-ipcountry'),
+          vercelIpCountry: request.headers.get('x-vercel-ip-country'),
+        });
+        const visitorHash = computeDailyVisitorHash({
+          ip: cfIp,
+          userAgent: ua,
+          utcDate,
+          salt: resolveAnalyticsSalt(process.env),
+        });
+        await db.from('salmo_analytics_events').insert({
+          event_date: utcDate,
+          event_type: 'signup',
+          visitor_hash: visitorHash,
+          path: safeNext,
+          country_code: countryCode,
+          source_group: 'Direct',
+          source_detail: 'magic_link',
+        });
+      }
     } catch {
       console.error('[auth] digest enrollment unavailable');
     }

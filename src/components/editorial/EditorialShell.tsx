@@ -25,6 +25,7 @@ import { APP_LOCALES, LOCALE_META, type AppLocale, type EditorialDictionary } fr
 import { ODDS_FORMATS, type OddsFormat } from '@/lib/odds/formatOdds';
 import { ACTIVE_10_LEAGUES } from '@/lib/leagues/leagueCatalog';
 import { TelegramLink } from './MemberAccess';
+import { AnalyticsBeacon } from './AnalyticsBeacon';
 import { useEditorial } from './EditorialContext';
 
 const SIDEBAR_STORAGE_KEY = 'salmo_sidebar_collapsed';
@@ -566,6 +567,7 @@ export function EditorialShell({
           </div>
         </div>
       )}
+      <AnalyticsBeacon />
     </div>
   );
 }

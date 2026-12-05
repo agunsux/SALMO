@@ -1,5 +1,6 @@
-import { softGate, isOpenPick } from '@/lib/ledger/softGate';
+import { softGate, isOpenPick, type LockedPick } from '@/lib/ledger/softGate';
 import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
+import { currentMember } from '@/lib/auth/supabaseServer';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { headers } from 'next/headers';
@@ -50,8 +51,16 @@ export default async function LocalizedHomePage({
   const countryCode = detectCountryFromHeaders((n) => hdrs.get(n), locale);
   const ppp = getPppPricing(countryCode);
 
-  const { upcomingPicks, overall, auditPreview } = await getSafeLedgerBundle();
   const openAccess = isPublicOpenAccess();
+  const [bundle, member] = await Promise.all([
+    getSafeLedgerBundle(),
+    openAccess ? Promise.resolve(null) : currentMember(),
+  ]);
+  const { upcomingPicks, overall, auditPreview } = bundle;
+  const fullSlateUnlocked = openAccess || Boolean(member);
+  const gatedUpcoming = softGate(upcomingPicks, fullSlateUnlocked);
+  const openUpcoming = gatedUpcoming.filter(isOpenPick);
+  const lockedUpcoming = gatedUpcoming.filter((p): p is LockedPick => p.isLocked);
   const hcCount = upcomingPicks.filter((p) => p.confidence_tier === 'HIGH_CONFIDENCE').length;
 
   const auditYield = auditPreview?.headlineStrategy.flatYieldPct ?? 6.63;
@@ -308,7 +317,14 @@ export default async function LocalizedHomePage({
           </Link>
         </div>
 
-        <EditorialPicksView locale={locale} dict={dict} picks={softGate(upcomingPicks, openAccess).filter(isOpenPick)} previewMode openAccess={openAccess} />
+        <EditorialPicksView
+          locale={locale}
+          dict={dict}
+          picks={openUpcoming}
+          lockedPicks={lockedUpcoming}
+          previewMode
+          openAccess={fullSlateUnlocked}
+        />
       </section>
 
       <LeadCaptureCard locale={locale} dict={dict} sourcePath={`/${locale}`} intent="weekly_digest" />

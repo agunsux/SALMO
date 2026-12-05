@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Check, CreditCard, Globe2, ShieldCheck, Sparkles } from 'lucide-react';
+import { AlertCircle, Check, Clock, CreditCard, Globe2, ShieldCheck, Sparkles } from 'lucide-react';
 import { MONETIZATION_ENABLED } from '@/config/entitlements';
 import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
 import { SELECTABLE_PPP_COUNTRIES, type PlanId } from '@/lib/pricing/pppEngine';
@@ -71,6 +71,124 @@ export function PricingSection({
 
   const proPrice = annual ? pricing.proPassAnnualMonthlyDisplay : pricing.proPassLocalDisplay;
   const proPeriod = annual ? dict.pricing.proPeriodAnnual : dict.pricing.proPeriod30d;
+
+  // Zero-payment Public Beta mode: no prices, no payment buttons, no checkout gateway
+  if (!MONETIZATION_ENABLED) {
+    return (
+      <section className="space-y-8" data-pricing-mode="coming-soon">
+        <div className="bento-card border-t-2 border-t-[var(--accent-terracotta)] p-6 sm:p-9">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--quant-positive-border)] bg-[var(--quant-positive-soft)] px-3.5 py-1 font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--quant-positive)]">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Public Beta · Zero Payment Active</span>
+          </div>
+
+          <h2 className="font-display mt-4 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            Pro Plans Coming Soon — 100% Free for Registered Members during Public Beta
+          </h2>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
+            Paid tiers, billing, and payment gateways are intentionally disabled while SALMO validates its live forward track record in public. Create a free account with a one-click Magic Link to unlock every active prematch pick — zero credit card, zero subscription, zero hidden paywall.
+          </p>
+
+          <div className="mt-7 grid gap-5 md:grid-cols-2">
+            {/* Active Free Member Card */}
+            <article className="rounded-2xl border border-[var(--quant-positive-border)] bg-[var(--bg-canvas)] p-6 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-quant text-xs font-semibold uppercase tracking-wider text-[var(--quant-positive)]">
+                    Registered Beta Member
+                  </p>
+                  <span className="rounded-full bg-[var(--quant-positive-soft)] px-2.5 py-0.5 font-quant text-[10px] font-semibold uppercase text-[var(--quant-positive)]">
+                    Active · Free
+                  </span>
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  Full access to SALMO&apos;s quantitative prematch intelligence at zero cost during Public Beta.
+                </p>
+                <ul className="mt-5 space-y-2.5 text-xs text-[var(--text-primary)]">
+                  {[
+                    '100% unlocked 7-day prematch +EV slate (ML, Quarter-Line AH, Asian O/U 0.75–4.25)',
+                    '100% open Verified Public 1-Unit Ledger, KPIs & Equity Curve (no login needed)',
+                    'SHA-256 pre-kickoff cryptographic seal verification on every signal',
+                    'Free De-Vig, 5-Outcome Asian Quarter-Line Calculators & League Efficiency Hubs',
+                  ].map((feat) => (
+                    <li key={feat} className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--quant-positive)]" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                <Link
+                  href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/picks`)}`}
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-full bg-[var(--accent-terracotta)] px-5 py-2 text-center text-xs font-bold text-white transition-colors hover:bg-[var(--accent-terracotta-hover)]"
+                >
+                  Sign up / Log in Free
+                </Link>
+                <Link
+                  href={`/${locale}/ledger`}
+                  className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta)]"
+                >
+                  {dict.nav.ledger} →
+                </Link>
+              </div>
+            </article>
+
+            {/* Future Pro Plans Card (Coming Soon, No Checkout) */}
+            <article className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 p-6 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-quant text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                    Pro & Quant Tiers
+                  </p>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-quant text-[10px] font-semibold uppercase text-[var(--text-secondary)]">
+                    <Clock className="h-3 w-3 text-[var(--accent-terracotta)]" aria-hidden="true" />
+                    Coming Soon
+                  </span>
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  Future optional plans will launch only after our live forward sample proves sustained positive CLV and yield — with fair regional pricing and zero auto-renew traps.
+                </p>
+                <ul className="mt-5 space-y-2.5 text-xs text-[var(--text-secondary)]">
+                  {[
+                    'Instant T-60m Starting-XI Lineup Shock alerts (Telegram & Email)',
+                    'Custom Sharp-vs-Soft EV threshold & league alert rules',
+                    'Full 1-Unit CSV ledger & CLV telemetry export',
+                    'Quantitative API access for independent researchers',
+                  ].map((feat) => (
+                    <li key={feat} className="flex items-start gap-2">
+                      <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-tertiary)]" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-6 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)]/70 px-4 py-3 text-center font-quant text-[11px] font-medium text-[var(--text-secondary)]">
+                Not available for purchase yet · No payment gateway active
+              </div>
+            </article>
+          </div>
+        </div>
+
+        {/* 18+ Informational & Analytical Disclaimer */}
+        <aside className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 text-xs text-[var(--text-secondary)]">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-terracotta)]" aria-hidden="true" />
+            <div className="space-y-1">
+              <p className="font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                18+ Informational & Quantitative Analytics Disclaimer
+              </p>
+              <p className="leading-relaxed">
+                SALMO is an independent sports analytics, statistical modeling, and data visualization platform strictly for informational, educational, and research purposes (18+). SALMO is NOT a bookmaker, does not accept or place wagers, does not handle gambling deposits, and holds zero bookmaker affiliation. Historical walk-forward backtests and prior CLV/ROI performance do not guarantee future outcomes.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </section>
+    );
+  }
 
   return (
     <section className="space-y-8">

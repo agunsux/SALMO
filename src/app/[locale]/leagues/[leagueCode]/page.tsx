@@ -1,5 +1,7 @@
-import { softGate, isOpenPick } from '@/lib/ledger/softGate';
+import { softGate, isOpenPick, type LockedPick } from '@/lib/ledger/softGate';
 import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
+import { currentMember } from '@/lib/auth/supabaseServer';
+import { BlurredLockedPicksOverlay } from '@/components/editorial/MemberAccess';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -48,6 +50,8 @@ function statusPillClasses(status: string): string {
   return 'bg-[var(--bg-subtle)] text-[var(--text-muted)]';
 }
 
+export const dynamic = 'force-dynamic';
+
 export default async function LocalizedLeagueHubPage({
   params,
 }: {
@@ -62,10 +66,17 @@ export default async function LocalizedLeagueHubPage({
   }
 
   const openAccess = isPublicOpenAccess();
-  const allUpcoming = softGate(await getSafeUpcomingPicks(), openAccess).filter(isOpenPick);
-  const leaguePicks = allUpcoming.filter(
+  const [rawUpcoming, member] = await Promise.all([
+    getSafeUpcomingPicks(),
+    openAccess ? Promise.resolve(null) : currentMember(),
+  ]);
+  const fullAccess = openAccess || Boolean(member);
+  const gatedAll = softGate(rawUpcoming, fullAccess);
+  const leagueGated = gatedAll.filter(
     (p) => p.league_code.toUpperCase() === league.code.toUpperCase()
   );
+  const leaguePicks = leagueGated.filter(isOpenPick);
+  const leagueLocked = leagueGated.filter((p): p is LockedPick => p.isLocked);
   const policies = getAuditPoliciesForLeague(league.code);
 
   const groupLabel =
@@ -164,7 +175,15 @@ export default async function LocalizedLeagueHubPage({
           </Link>
         </div>
 
-        <EditorialPicksView locale={locale} dict={dict} picks={leaguePicks} />
+        <EditorialPicksView locale={locale} dict={dict} picks={leaguePicks} openAccess={fullAccess} />
+        {leagueLocked.length > 0 && (
+          <BlurredLockedPicksOverlay
+            locale={locale}
+            dict={dict}
+            locked={leagueLocked}
+            nextPath={`/${locale}/leagues/${league.slug}`}
+          />
+        )}
       </section>
 
       {/* 2023-2026 Walk-Forward Market Efficiency Profile from edgePolicyConfig.ts */}
