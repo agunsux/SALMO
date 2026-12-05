@@ -1,7 +1,9 @@
 """Quota-guarded external API transport and Supabase DB connectivity for SALMO scanner."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from calendar import monthrange
+from dataclasses import dataclass
+from datetime import date, datetime, timezone
 import os
 import re
 from math import isfinite
@@ -12,7 +14,7 @@ from dotenv import load_dotenv
 from pipelines.archive.config import REPO_ROOT
 from pipelines.archive.db import get_connection
 from pipelines.scanner.admin_alert import send_admin_alert
-from pipelines.scanner.league_registry import LEAGUES
+from pipelines.scanner.league_registry import HIGH_DISPARITY, LEAGUES
 
 ODDSPAPI_ALLOWED_ENDPOINTS = frozenset(
     {"/account", "/tournaments", "/odds-by-tournaments", "/historical-odds", "/scores"}
@@ -30,6 +32,203 @@ THE_ODDS_API_MIN_REMAINING = 15
 THE_ODDS_API_MONTHLY_LIMIT = 500
 THE_ODDS_API_BOOSTER_MONTHLY_CAP = 380
 THE_ODDS_API_SAFE_MONTHLY_CAP = 460
+DEFAULT_QUOTA_HARD_STOP_PCT = 90
+
+
+@dataclass(frozen=True)
+class DynamicQuotaPolicy:
+    oddspapi_budget: int
+    the_odds_api_budget: int
+    hard_stop_pct: int
+    oddspapi_scanner_cap: int
+    oddspapi_settlement_cap: int
+    the_odds_api_scanner_cap: int
+    the_odds_api_settlement_cap: int
+    dynamic_env_active: bool
+
+
+@dataclass(frozen=True)
+class ThrottlePlan:
+    provider: str
+    mode: str  # normal | throttled_light | throttled_eco | hard_stop
+    skip_scan: bool
+    used: int
+    budget: int
+    scanner_cap: int
+    used_pct: float
+    days_remaining: int
+    burn_ratio: float
+    effective_max_calls: int
+    selected_leagues: tuple[str, ...]
+    reason: str
+
+
+def _parse_positive_int_env(env: dict[str, str], name: str, default: int, *, min_val: int = 1) -> tuple[int, bool]:
+    raw = (env.get(name) or "").strip()
+    if not raw:
+        return default, False
+    try:
+        parsed = int(raw)
+        if parsed >= min_val:
+            return parsed, True
+    except ValueError:
+        pass
+    return default, False
+
+
+def resolve_quota_policy(env: dict[str, str] | None = None) -> DynamicQuotaPolicy:
+    """Resolve dynamic monthly budgets & 90%/10% scanner-vs-settlement caps from GitHub Vars / env."""
+    source = os.environ if env is None else env
+    op_budget, op_set = _parse_positive_int_env(source, "ODDSPAPI_MONTHLY_BUDGET", ODDSPAPI_MONTHLY_LIMIT, min_val=20)
+    toa_budget, toa_set = _parse_positive_int_env(
+        source, "THE_ODDS_API_MONTHLY_BUDGET", THE_ODDS_API_MONTHLY_LIMIT, min_val=50
+    )
+    pct_raw, pct_set = _parse_positive_int_env(source, "QUOTA_HARD_STOP_PCT", DEFAULT_QUOTA_HARD_STOP_PCT, min_val=50)
+    hard_stop_pct = min(95, max(50, pct_raw))
+
+    # OddsPapi: when dynamic vars are configured (always set in GitHub Actions), 90% scanner hard-stop (225/250)
+    # reserves 10% (25 req) exclusively for settlement; when unset in legacy unit tests, preserve 230/250.
+    if op_set or pct_set:
+        op_scanner_cap = (op_budget * hard_stop_pct) // 100
+        op_reserve_floor = max(5, (op_budget * 2) // 100)
+        op_settlement_cap = max(op_scanner_cap, op_budget - op_reserve_floor)
+    else:
+        op_scanner_cap = ODDSPAPI_SAFE_MONTHLY_CAP
+        op_settlement_cap = ODDSPAPI_SAFE_MONTHLY_CAP
+
+    # The Odds API: when dynamic vars are configured, 90% scanner hard-stop (450/500) reserves 10% (50) for settlement;
+    # when unset in legacy unit tests, preserve exact 380 booster / 460 settlement caps.
+    if toa_set or pct_set:
+        toa_scanner_cap = (toa_budget * hard_stop_pct) // 100
+        toa_settlement_cap = max(toa_scanner_cap, toa_budget - THE_ODDS_API_MIN_REMAINING)
+    else:
+        toa_scanner_cap = THE_ODDS_API_BOOSTER_MONTHLY_CAP
+        toa_settlement_cap = THE_ODDS_API_SAFE_MONTHLY_CAP
+
+    return DynamicQuotaPolicy(
+        oddspapi_budget=op_budget,
+        the_odds_api_budget=toa_budget,
+        hard_stop_pct=hard_stop_pct,
+        oddspapi_scanner_cap=op_scanner_cap,
+        oddspapi_settlement_cap=op_settlement_cap,
+        the_odds_api_scanner_cap=toa_scanner_cap,
+        the_odds_api_settlement_cap=toa_settlement_cap,
+        dynamic_env_active=op_set or toa_set or pct_set,
+    )
+
+
+def _prioritize_leagues_for_throttle(leagues: list[str], limit: int) -> tuple[str, ...]:
+    """Keep High-Disparity / Core-5 leagues first when auto-throttling reduces per-run capacity."""
+    ordered = sorted(
+        leagues,
+        key=lambda c: (0 if LEAGUES[c].group == HIGH_DISPARITY else 1, leagues.index(c)),
+    )
+    return tuple(ordered[:limit])
+
+
+def compute_throttle_plan(
+    used: int,
+    budget: int,
+    hard_stop_pct: int,
+    *,
+    provider: str = "oddspapi",
+    scanner_cap: int | None = None,
+    today_utc: date | None = None,
+    base_max_calls: int = 12,
+    leagues: list[str] | None = None,
+) -> ThrottlePlan:
+    """Compute calendar-aware auto-throttling & 90% hard-stop plan for a scanner run."""
+    today = today_utc or datetime.now(timezone.utc).date()
+    days_in_month = monthrange(today.year, today.month)[1]
+    days_remaining = max(1, days_in_month - today.day + 1)
+    elapsed_pct = (today.day / days_in_month) * 100.0
+
+    safe_budget = max(1, int(budget))
+    effective_scanner_cap = scanner_cap if scanner_cap is not None else (safe_budget * hard_stop_pct) // 100
+    used_pct = round((used / safe_budget) * 100.0, 2)
+    burn_ratio = round(used_pct / max(elapsed_pct, 10.0), 3)
+    league_list = list(leagues) if leagues is not None else list(LEAGUES.keys())
+
+    if used >= effective_scanner_cap or used_pct >= float(hard_stop_pct):
+        return ThrottlePlan(
+            provider=provider,
+            mode="hard_stop",
+            skip_scan=True,
+            used=used,
+            budget=safe_budget,
+            scanner_cap=effective_scanner_cap,
+            used_pct=used_pct,
+            days_remaining=days_remaining,
+            burn_ratio=burn_ratio,
+            effective_max_calls=0,
+            selected_leagues=(),
+            reason=(
+                f"{provider} hard-stop reached ({used}/{safe_budget} = {used_pct:.1f}% >= {hard_stop_pct}%); "
+                "skipping scanner gracefully to preserve 10% settlement reserve"
+            ),
+        )
+
+    remaining_before_cap = max(0, effective_scanner_cap - used)
+
+    # Aggressive eco throttle: >= 75% monthly budget used OR fast burn rate (> 65% with >= 6 days left)
+    if used_pct >= 75.0 or (used_pct >= 65.0 and burn_ratio >= 1.25 and days_remaining >= 6):
+        eco_calls = min(base_max_calls, 6 if provider == "oddspapi" else 5, remaining_before_cap)
+        eco_leagues = _prioritize_leagues_for_throttle(league_list, 5)
+        return ThrottlePlan(
+            provider=provider,
+            mode="throttled_eco",
+            skip_scan=eco_calls <= 0,
+            used=used,
+            budget=safe_budget,
+            scanner_cap=effective_scanner_cap,
+            used_pct=used_pct,
+            days_remaining=days_remaining,
+            burn_ratio=burn_ratio,
+            effective_max_calls=eco_calls,
+            selected_leagues=eco_leagues,
+            reason=(
+                f"{provider} eco-throttle active ({used}/{safe_budget} = {used_pct:.1f}%, "
+                f"{days_remaining}d left): capping run to {eco_calls} calls across top {len(eco_leagues)} leagues"
+            ),
+        )
+
+    # Light throttle: >= 60% used with elevated burn rate early/mid-month
+    if used_pct >= 60.0 and burn_ratio >= 1.20 and days_remaining >= 8:
+        light_calls = min(base_max_calls, 8 if provider == "oddspapi" else 7, remaining_before_cap)
+        light_leagues = tuple(league_list) if provider == "oddspapi" else _prioritize_leagues_for_throttle(league_list, 7)
+        return ThrottlePlan(
+            provider=provider,
+            mode="throttled_light",
+            skip_scan=light_calls <= 0,
+            used=used,
+            budget=safe_budget,
+            scanner_cap=effective_scanner_cap,
+            used_pct=used_pct,
+            days_remaining=days_remaining,
+            burn_ratio=burn_ratio,
+            effective_max_calls=light_calls,
+            selected_leagues=light_leagues,
+            reason=(
+                f"{provider} light-throttle active ({used}/{safe_budget} = {used_pct:.1f}%, "
+                f"burn_ratio={burn_ratio:.2f}x): capping run to {light_calls} calls"
+            ),
+        )
+
+    normal_calls = min(base_max_calls, remaining_before_cap)
+    return ThrottlePlan(
+        provider=provider,
+        mode="normal",
+        skip_scan=normal_calls <= 0,
+        used=used,
+        budget=safe_budget,
+        scanner_cap=effective_scanner_cap,
+        used_pct=used_pct,
+        days_remaining=days_remaining,
+        burn_ratio=burn_ratio,
+        effective_max_calls=normal_calls,
+        selected_leagues=tuple(league_list),
+        reason=f"{provider} quota healthy ({used}/{safe_budget} = {used_pct:.1f}%)",
+    )
 
 
 def configure() -> None:
@@ -77,14 +276,38 @@ def odds_papi_quota_alert(used, limit):
         send_admin_alert(f"OddsPapi monthly quota {level}", f"Recorded/projected usage: {used} / {limit}.")
 
 
-def quota_available(usage, since, consumed, held, monthly, limit, safe_limit, cost) -> bool:
-    """Hard monthly guard: refuse OddsPapi billable calls past 230/250 (20-req safety buffer)."""
-    hard_cap = min(ODDSPAPI_SAFE_MONTHLY_CAP, limit - 20, safe_limit)
+def quota_available(
+    usage,
+    since,
+    consumed,
+    held,
+    monthly,
+    limit,
+    safe_limit,
+    cost,
+    *,
+    is_settlement: bool = False,
+) -> bool:
+    """Hard monthly guard honoring dynamic ODDSPAPI_MONTHLY_BUDGET & 90%/10% settlement reserve."""
+    policy = resolve_quota_policy()
+    if is_settlement:
+        policy_cap = policy.oddspapi_settlement_cap
+        if policy.dynamic_env_active:
+            hard_cap = min(policy_cap, max(policy_cap, limit - 5))
+        else:
+            hard_cap = min(ODDSPAPI_SAFE_MONTHLY_CAP, limit - 20, safe_limit)
+    else:
+        policy_cap = policy.oddspapi_scanner_cap
+        if policy.dynamic_env_active:
+            hard_cap = min(policy_cap, (limit * policy.hard_stop_pct) // 100 if limit > 0 else policy_cap)
+        else:
+            hard_cap = min(policy_cap, ODDSPAPI_SAFE_MONTHLY_CAP, limit - 20, safe_limit)
     return max(usage + since + held, consumed + held, monthly) + cost <= hard_cap
 
 
-def check_local_oddspapi_quota(conn):
-    """Skip even /account if the current local ledger already blocks billable work."""
+def check_local_oddspapi_quota(conn, *, is_settlement: bool = False) -> tuple[int, int]:
+    """Skip even /account if the current local ledger already blocks billable work; return (used, budget)."""
+    policy = resolve_quota_policy()
     with conn.transaction():
         monthly, limit, usage, since, consumed, held, safe_limit = conn.execute(
             """WITH utc AS (SELECT (statement_timestamp() AT TIME ZONE 'UTC')::date AS today),
@@ -106,9 +329,17 @@ def check_local_oddspapi_quota(conn):
                    ORDER BY period_start DESC LIMIT 1
                ) q ON true"""
         ).fetchone()
-    if not quota_available(usage, since, consumed, held, monthly, limit, safe_limit, 1):
-        raise OddsPapiQuotaStop("OddsPapi local monthly safety cap reached",
-                               max(usage + since + held, monthly, consumed + held), limit)
+    effective_limit = policy.oddspapi_budget if policy.dynamic_env_active else int(limit)
+    effective_used = int(max(usage + since + held, monthly, consumed + held))
+    if not quota_available(
+        usage, since, consumed, held, monthly, effective_limit, safe_limit, 1, is_settlement=is_settlement
+    ):
+        raise OddsPapiQuotaStop(
+            f"OddsPapi local monthly safety cap reached ({effective_used}/{effective_limit})",
+            effective_used,
+            effective_limit,
+        )
+    return effective_used, effective_limit
 
 
 def the_odds_api_quota_available(
@@ -116,26 +347,34 @@ def the_odds_api_quota_available(
     reported_used: int,
     cost: int = 2,
     *,
-    monthly_cap: int = THE_ODDS_API_SAFE_MONTHLY_CAP,
+    monthly_cap: int | None = None,
 ) -> bool:
-    """Hard monthly guard: refuse The Odds API calls past monthly_cap (460/500 hard cap, 380/500 booster)."""
-    return max(monthly_used, reported_used) + cost <= monthly_cap
+    """Hard monthly guard: refuse The Odds API calls past monthly_cap."""
+    cap = monthly_cap if monthly_cap is not None else resolve_quota_policy().the_odds_api_settlement_cap
+    return max(monthly_used, reported_used) + cost <= cap
 
 
 def the_odds_api_booster_quota_available(monthly_used: int, reported_used: int, cost: int = 1) -> bool:
-    """ML booster guard: allow /odds only while usage < 380/500 (reserves >= 120 credits for daily settlement)."""
+    """ML booster guard: allow /odds only within scanner cap (preserving settlement reserve)."""
     return the_odds_api_quota_available(
-        monthly_used, reported_used, cost, monthly_cap=THE_ODDS_API_BOOSTER_MONTHLY_CAP
+        monthly_used, reported_used, cost, monthly_cap=resolve_quota_policy().the_odds_api_scanner_cap
     )
 
 
 def check_local_the_odds_api_quota(
     conn,
     *,
-    monthly_cap: int = THE_ODDS_API_BOOSTER_MONTHLY_CAP,
+    monthly_cap: int | None = None,
     cost: int = 1,
+    is_settlement: bool = False,
 ) -> tuple[int, int]:
     """Check UTC YYYY-MM The Odds API usage before any network calls; raise TheOddsApiQuotaStop if capped."""
+    policy = resolve_quota_policy()
+    effective_cap = (
+        monthly_cap
+        if monthly_cap is not None
+        else (policy.the_odds_api_settlement_cap if is_settlement else policy.the_odds_api_scanner_cap)
+    )
     with conn.transaction():
         row = conn.execute(
             """WITH utc AS (SELECT (statement_timestamp() AT TIME ZONE 'UTC')::date AS today),
@@ -150,11 +389,14 @@ def check_local_the_odds_api_quota(
                       (SELECT reported_limit FROM latest)"""
         ).fetchone()
     monthly_used, reported_used, reported_limit = int(row[0]), int(row[1]), row[2]
+    budget_limit = policy.the_odds_api_budget if policy.dynamic_env_active else (
+        int(reported_limit) if reported_limit is not None else THE_ODDS_API_MONTHLY_LIMIT
+    )
     if reported_limit is not None and (int(reported_limit) - reported_used < THE_ODDS_API_MIN_REMAINING):
         raise TheOddsApiQuotaStop("The Odds API remaining credits below 15")
-    if not the_odds_api_quota_available(monthly_used, reported_used, cost, monthly_cap=monthly_cap):
+    if not the_odds_api_quota_available(monthly_used, reported_used, cost, monthly_cap=effective_cap):
         raise TheOddsApiQuotaStop(
-            f"The Odds API monthly safety cap reached ({monthly_cap}/{THE_ODDS_API_MONTHLY_LIMIT})"
+            f"The Odds API monthly safety cap reached ({effective_cap}/{budget_limit})"
         )
     return monthly_used, reported_used
 
@@ -209,9 +451,15 @@ def reserve(conn, provider: str, endpoint: str, run, cap: int, cost: int = 1, *,
                     (provider, month),
                 ).fetchone()[0]
 
-                if not quota_available(usage, since, consumed, held, monthly, limit, safe_limit, cost):
+                policy = resolve_quota_policy()
+                is_settlement_call = endpoint == "/scores"
+                effective_limit = policy.oddspapi_budget if policy.dynamic_env_active else limit
+                if not quota_available(
+                    usage, since, consumed, held, monthly, effective_limit, safe_limit, cost,
+                    is_settlement=is_settlement_call,
+                ):
                     effective_used = max(usage + since + held, consumed + held, monthly)
-                    raise OddsPapiQuotaStop("OddsPapi monthly safety cap reached", effective_used, limit)
+                    raise OddsPapiQuotaStop("OddsPapi monthly safety cap reached", effective_used, effective_limit)
 
                 if legacy:
                     conn.execute(
@@ -225,15 +473,17 @@ def reserve(conn, provider: str, endpoint: str, run, cap: int, cost: int = 1, *,
                         (usage + since, cost, provider, provider, now.date()),
                     )
         elif provider == "the_odds_api":
+            policy = resolve_quota_policy()
             effective_cap = (
                 monthly_cap
                 if monthly_cap is not None
                 else (
-                    THE_ODDS_API_BOOSTER_MONTHLY_CAP
+                    policy.the_odds_api_scanner_cap
                     if endpoint in THE_ODDS_API_ODDS_ENDPOINTS
-                    else THE_ODDS_API_SAFE_MONTHLY_CAP
+                    else policy.the_odds_api_settlement_cap
                 )
             )
+            budget_limit = policy.the_odds_api_budget if policy.dynamic_env_active else THE_ODDS_API_MONTHLY_LIMIT
             if cost > 0:
                 calls = conn.execute(
                     "SELECT COUNT(*) FROM public.api_quota_ledger WHERE provider=%s AND scan_id=%s AND cost_units > 0",
@@ -261,7 +511,7 @@ def reserve(conn, provider: str, endpoint: str, run, cap: int, cost: int = 1, *,
                     raise TheOddsApiQuotaStop("The Odds API remaining credits below 15")
                 if not the_odds_api_quota_available(int(monthly_used), reported_used, cost, monthly_cap=effective_cap):
                     raise TheOddsApiQuotaStop(
-                        f"The Odds API monthly safety cap reached ({effective_cap}/{THE_ODDS_API_MONTHLY_LIMIT})"
+                        f"The Odds API monthly safety cap reached ({effective_cap}/{budget_limit})"
                     )
         else:
             raise ValueError(f"Unsupported provider: {provider}")
@@ -419,7 +669,7 @@ class TheOddsApiProvider:
             if isinstance(item, dict) and item.get("active") is True and isinstance(item.get("key"), str)
         }
 
-    def has_upcoming_events(
+    def upcoming_events(
         self,
         conn,
         code: str,
@@ -428,15 +678,16 @@ class TheOddsApiProvider:
         *,
         start: datetime | None = None,
         end: datetime | None = None,
-    ) -> bool:
-        """Zero-credit GET /v4/sports/{sport_key}/events check to avoid spending 1 credit on idle leagues."""
+    ) -> list[dict]:
+        """Zero-credit GET /v4/sports/{sport_key}/events returning in-window events for empty & dedup checks."""
         payload, _ = request(
             conn, "the_odds_api", f"/sports/{LEAGUES[code].sport_key}/events", run, cap, {}, self.key
         )
         if not isinstance(payload, list) or not payload:
-            return False
+            return []
         if start is None and end is None:
-            return True
+            return [e for e in payload if isinstance(e, dict)]
+        matched: list[dict] = []
         for event in payload:
             if not isinstance(event, dict):
                 continue
@@ -450,8 +701,21 @@ class TheOddsApiProvider:
             except ValueError:
                 continue
             if (start is None or ko >= start) and (end is None or ko < end):
-                return True
-        return False
+                matched.append(event)
+        return matched
+
+    def has_upcoming_events(
+        self,
+        conn,
+        code: str,
+        run,
+        cap: int,
+        *,
+        start: datetime | None = None,
+        end: datetime | None = None,
+    ) -> bool:
+        """Zero-credit GET /v4/sports/{sport_key}/events check to avoid spending 1 credit on idle leagues."""
+        return len(self.upcoming_events(conn, code, run, cap, start=start, end=end)) > 0
 
     def fetch(self, conn, code, run, cap):
         if self.buffer_reached:
@@ -459,7 +723,7 @@ class TheOddsApiProvider:
         payload, _, self.remaining = request(
             conn, "the_odds_api", f"/sports/{LEAGUES[code].sport_key}/odds", run, cap,
             THE_ODDS_API_ODDS_PARAMS, self.key, include_remaining=True,
-            monthly_cap=THE_ODDS_API_BOOSTER_MONTHLY_CAP,
+            monthly_cap=resolve_quota_policy().the_odds_api_scanner_cap,
         )
         return self.normalize(code, payload)
 

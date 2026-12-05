@@ -60,11 +60,13 @@ from pipelines.scanner.providers import (
     TheOddsApiQuotaStop,
     check_local_oddspapi_quota,
     check_local_the_odds_api_quota,
+    compute_throttle_plan,
     configure,
     connect,
     odds_key,
     quota_available,
     request,
+    resolve_quota_policy,
     the_odds_api_key,
 )
 from pipelines.scanner.seal import digest, insert_pick
@@ -730,6 +732,78 @@ def evaluate(
     }
 
 
+def _all_events_already_sealed(
+    conn,
+    code: str,
+    events: List[dict],
+    *,
+    start: Optional[datetime],
+    end: Optional[datetime],
+) -> bool:
+    """Return True if every upcoming in-window event for `code` already has a sealed PENDING ML pick."""
+    if not events:
+        return False
+    event_keys = [
+        f"the_odds_api:{e['id']}"
+        for e in events
+        if isinstance(e, dict) and isinstance(e.get("id"), str) and e["id"].strip()
+    ]
+    if not event_keys:
+        return False
+
+    with conn.transaction():
+        same_rows = conn.execute(
+            """SELECT fixture_key, market, selection FROM public.salmo_picks_ledger
+               WHERE fixture_key = ANY(%s) AND settlement_status = 'PENDING'""",
+            (event_keys,),
+        ).fetchall()
+        same_sealed = {fk for fk, mkt, _ in same_rows if mkt == "ML"}
+
+        if len(same_sealed) >= len(set(event_keys)):
+            return True
+
+        window_lo = (start or datetime.now(timezone.utc)) - timedelta(hours=12)
+        window_hi = (end or (datetime.now(timezone.utc) + timedelta(days=7))) + timedelta(hours=12)
+        cross_rows = conn.execute(
+            """SELECT league_code, kickoff_utc, home_team, away_team, market, selection
+               FROM public.salmo_picks_ledger
+               WHERE league_code = %s AND settlement_status = 'PENDING'
+                 AND kickoff_utc >= %s AND kickoff_utc <= %s""",
+            (code, window_lo, window_hi),
+        ).fetchall()
+
+    cross_ml: List[Tuple[datetime, str, str]] = []
+    for _, ko_db, h_db, a_db, mkt, _ in cross_rows:
+        if mkt != "ML" or ko_db is None:
+            continue
+        ko_utc = ko_db.replace(tzinfo=timezone.utc) if ko_db.tzinfo is None else ko_db.astimezone(timezone.utc)
+        cross_ml.append((ko_utc, _norm_team(str(h_db or "")), _norm_team(str(a_db or ""))))
+
+    for ev in events:
+        eid = ev.get("id")
+        if not isinstance(eid, str) or not eid.strip():
+            return False
+        fk = f"the_odds_api:{eid}"
+        if fk in same_sealed:
+            continue
+        raw_ko = ev.get("commence_time")
+        home_n = _norm_team(str(ev.get("home_team") or ""))
+        away_n = _norm_team(str(ev.get("away_team") or ""))
+        if not isinstance(raw_ko, str) or not home_n or not away_n:
+            return False
+        try:
+            ko_ev = timestamp(raw_ko)
+        except ValueError:
+            return False
+        matched_cross = any(
+            abs((ko_ev - ko_db).total_seconds()) <= 43_200 and h_db == home_n and a_db == away_n
+            for ko_db, h_db, a_db in cross_ml
+        )
+        if not matched_cross:
+            return False
+    return True
+
+
 def fetch_scan_boards(
     conn,
     run,
@@ -741,6 +815,8 @@ def fetch_scan_boards(
     start: Optional[datetime] = None,
     end: Optional[datetime] = None,
 ):
+    policy = resolve_quota_policy()
+    asof_date = (start or datetime.now(timezone.utc)).date()
     effective_provider = "the_odds_api" if mode == "ml-booster" else provider
     report: Dict[str, Any] = {
         "scan_id": str(run),
@@ -749,6 +825,13 @@ def fetch_scan_boards(
         "billable_calls_used": 0,
         "quota_stopped": False,
         "failed_calls": [],
+        "quota_policy": {
+            "oddspapi_budget": policy.oddspapi_budget,
+            "oddspapi_scanner_cap": policy.oddspapi_scanner_cap,
+            "the_odds_api_budget": policy.the_odds_api_budget,
+            "the_odds_api_scanner_cap": policy.the_odds_api_scanner_cap,
+            "hard_stop_pct": policy.hard_stop_pct,
+        },
     }
     if effective_provider != "the_odds_api":
         report["data_provider"] = "oddspapi"
@@ -757,17 +840,45 @@ def fetch_scan_boards(
                 key = odds_key()
             except RuntimeError as exc:
                 raise OddsPapiUnavailable(str(exc)) from None
-            check_local_oddspapi_quota(conn)
+            op_used, op_budget = check_local_oddspapi_quota(conn)
+            op_throttle = compute_throttle_plan(
+                op_used,
+                op_budget,
+                policy.hard_stop_pct,
+                provider="oddspapi",
+                scanner_cap=policy.oddspapi_scanner_cap,
+                today_utc=asof_date,
+                base_max_calls=cap,
+                leagues=list(leagues),
+            )
+            report["throttle"] = {
+                "mode": op_throttle.mode,
+                "used": op_throttle.used,
+                "budget": op_throttle.budget,
+                "used_pct": op_throttle.used_pct,
+                "days_remaining": op_throttle.days_remaining,
+                "burn_ratio": op_throttle.burn_ratio,
+                "effective_max_calls": op_throttle.effective_max_calls,
+                "reason": op_throttle.reason,
+            }
+            if op_throttle.skip_scan:
+                raise OddsPapiQuotaStop(op_throttle.reason, op_used, op_budget)
+
+            scan_leagues = list(op_throttle.selected_leagues) or list(leagues)
+            op_effective_cap = max(1, min(cap, op_throttle.effective_max_calls))
+
             # The canonical tournament IDs are already in LEAGUES; no paid metadata call on a cold runner.
-            info = probe(conn, run, cap=cap, ensure_tournament_cache=False)
+            info = probe(conn, run, cap=op_effective_cap, ensure_tournament_cache=False)
             roster = info["roster"]
-            batches = build_batches(leagues, batch_size=5)
-            scan_books = roster["all_scan_slugs"][:cap // len(batches)]
+            batches = build_batches(scan_leagues, batch_size=5)
+            scan_books = roster["all_scan_slugs"][: max(1, op_effective_cap // len(batches))]
             if not scan_books or (not roster["sharp_slug"] and len(scan_books) < 4):
                 raise OddsPapiUnavailable("No sharp bookmaker or >=4 soft bookmakers within budget")
             planned_calls = len(scan_books) * len(batches)
             # Avoid paying for partial boards when the fresh account snapshot cannot cover the batch.
-            if not quota_available(info["used"], 0, 0, 0, 0, info["limit"], ODDSPAPI_SAFE_MONTHLY_CAP, planned_calls):
+            if not quota_available(
+                info["used"], 0, 0, 0, op_used, info["limit"], policy.oddspapi_scanner_cap, planned_calls
+            ):
                 raise OddsPapiQuotaStop("OddsPapi monthly quota cannot cover the planned scan")
 
             snap_dir = DEFAULT_CACHE_DIR / "oddspapi_scans" / str(run)
@@ -780,7 +891,7 @@ def fetch_scan_boards(
                 for book in scan_books:
                     try:
                         data, _ = request(
-                            conn, "oddspapi", "/odds-by-tournaments", run, cap,
+                            conn, "oddspapi", "/odds-by-tournaments", run, op_effective_cap,
                             {"tournamentIds": t_ids, "bookmaker": book, "language": "en", "verbosity": 3}, key,
                         )
                     except OddsPapiQuotaStop:
@@ -814,6 +925,7 @@ def fetch_scan_boards(
                 "fallback_reason": reason,
                 "oddspapi_attempt": report,
                 "failed_calls": [],
+                "quota_policy": report["quota_policy"],
             }
 
     # Never merge odds from different providers; that would mix event identities and provenance.
@@ -821,6 +933,7 @@ def fetch_scan_boards(
     report["effective_mode"] = "ml-booster"
     report["skipped_off_season_leagues"] = []
     report["skipped_empty_schedule_leagues"] = []
+    report["skipped_deduplicated_leagues"] = []
     key = the_odds_api_key()
     if not key:
         if effective_provider == "the_odds_api":
@@ -828,18 +941,47 @@ def fetch_scan_boards(
         logger.warning("Provider fallback unavailable: THE_ODDS_API_KEY is not configured")
         return [], dict(report, quota_stopped=True, reason="The Odds API key not configured")
 
-    # Enforce < 380/500 ML booster cap BEFORE any external network calls (reserves >= 120 credits for daily settlement).
+    # Enforce scanner monthly cap BEFORE any external network calls (reserves >= 10% for daily settlement).
     try:
-        check_local_the_odds_api_quota(conn, monthly_cap=THE_ODDS_API_BOOSTER_MONTHLY_CAP, cost=1)
+        toa_monthly_used, toa_reported_used = check_local_the_odds_api_quota(
+            conn, monthly_cap=policy.the_odds_api_scanner_cap, cost=1
+        )
     except TheOddsApiQuotaStop as exc:
         report.update(quota_stopped=True, reason=str(exc))
         logger.warning("The Odds API scan stopped: %s", report["reason"])
         return [], report
 
-    effective_cap = min(cap, len(LEAGUES))
-    asof_date = (start or datetime.now(timezone.utc)).date()
+    toa_used = max(toa_monthly_used, toa_reported_used)
+    toa_throttle = compute_throttle_plan(
+        toa_used,
+        policy.the_odds_api_budget,
+        policy.hard_stop_pct,
+        provider="the_odds_api",
+        scanner_cap=policy.the_odds_api_scanner_cap,
+        today_utc=asof_date,
+        base_max_calls=min(cap, len(LEAGUES)),
+        leagues=list(leagues),
+    )
+    report["throttle"] = {
+        "mode": toa_throttle.mode,
+        "used": toa_throttle.used,
+        "budget": toa_throttle.budget,
+        "used_pct": toa_throttle.used_pct,
+        "days_remaining": toa_throttle.days_remaining,
+        "burn_ratio": toa_throttle.burn_ratio,
+        "effective_max_calls": toa_throttle.effective_max_calls,
+        "reason": toa_throttle.reason,
+    }
+    if toa_throttle.skip_scan:
+        report.update(quota_stopped=True, reason=toa_throttle.reason)
+        logger.warning("The Odds API scan stopped: %s", report["reason"])
+        return [], report
+
+    effective_cap = max(1, min(cap, len(LEAGUES), toa_throttle.effective_max_calls))
+    target_leagues = list(toa_throttle.selected_leagues) or list(leagues)
+
     in_season_leagues: List[str] = []
-    for code in leagues:
+    for code in target_leagues:
         if is_league_in_season(code, asof_date):
             in_season_leagues.append(code)
         else:
@@ -873,9 +1015,10 @@ def fetch_scan_boards(
     for code in candidate_leagues:
         if report["billable_calls_used"] >= effective_cap:
             break
-        # Free (0-credit) empty-schedule guard via GET /v4/sports/{sport_key}/events.
+        # Free (0-credit) empty-schedule + pre-API fixture deduplication guard via GET /v4/sports/{sport_key}/events.
+        events: Optional[List[dict]] = None
         try:
-            has_fixtures = source.has_upcoming_events(
+            events = source.upcoming_events(
                 conn, code, run, effective_cap, start=window_start, end=end
             )
         except TheOddsApiQuotaStop as exc:
@@ -883,9 +1026,12 @@ def fetch_scan_boards(
             break
         except RuntimeError as exc:
             logger.warning("The Odds API /events check failed for %s; proceeding with /odds: %s", code, exc)
-            has_fixtures = True
-        if not has_fixtures:
+            events = None
+        if events is not None and not events:
             report["skipped_empty_schedule_leagues"].append(code)
+            continue
+        if events and _all_events_already_sealed(conn, code, events, start=window_start, end=end):
+            report["skipped_deduplicated_leagues"].append(code)
             continue
         try:
             boards.append(source.fetch(conn, code, run, effective_cap))
@@ -966,6 +1112,10 @@ def main() -> int:
             boards, quota_report = fetch_scan_boards(
                 conn, run, leagues, effective_cap, effective_provider, mode=a.mode, start=start, end=end
             )
+
+        if not boards and quota_report.get("quota_stopped"):
+            print(json.dumps({"quota": quota_report, "scan": {"inserted_count": 0, "fixtures_scanned": 0}}, indent=2))
+            return 0
 
         with conn.transaction():
             if not publish:

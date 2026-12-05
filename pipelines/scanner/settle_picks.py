@@ -46,6 +46,7 @@ from pipelines.scanner.providers import (
     odds_papi_quota_alert,
     quota_available,
     request,
+    resolve_quota_policy,
     the_odds_api_key,
 )
 from pipelines.scanner.run_7day_scan import MARKET_ID_LOOKUP, timestamp
@@ -481,6 +482,10 @@ def _ensure_oddspapi_account_snapshot(
     state["checked"] = True
     state["allowed"] = False
 
+    policy = resolve_quota_policy()
+    settlement_cap = policy.oddspapi_settlement_cap
+    budget_limit = policy.oddspapi_budget
+
     # Pre-check local monthly api_quota_ledger before making even an unmetered /account call
     with conn.transaction():
         monthly_used = conn.execute(
@@ -488,8 +493,8 @@ def _ensure_oddspapi_account_snapshot(
                WHERE provider = 'oddspapi'
                  AND month_key = date_trunc('month', clock_timestamp() AT TIME ZONE 'UTC')::date"""
         ).fetchone()[0]
-    if int(monthly_used) >= 230:
-        odds_papi_quota_alert(int(monthly_used), 250)
+    if int(monthly_used) >= settlement_cap:
+        odds_papi_quota_alert(int(monthly_used), budget_limit)
         return False
     try:
         data, ledger_id = req_fn(conn, "oddspapi", "/account", run, 12, {}, op_key)
@@ -515,8 +520,11 @@ def _ensure_oddspapi_account_snapshot(
             (used, limit, ledger_id),
         )
 
-    odds_papi_quota_alert(max(used, int(monthly_used)), limit)
-    state["allowed"] = quota_available(used, 0, 0, 0, int(monthly_used), limit, 230, 1)
+    effective_limit = budget_limit if policy.dynamic_env_active else limit
+    odds_papi_quota_alert(max(used, int(monthly_used)), effective_limit)
+    state["allowed"] = quota_available(
+        used, 0, 0, 0, int(monthly_used), effective_limit, settlement_cap, 1, is_settlement=True
+    )
     return bool(state["allowed"])
 
 
