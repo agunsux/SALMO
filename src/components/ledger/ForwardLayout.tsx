@@ -1,28 +1,13 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
-import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from 'next/font/google';
+import type { CSSProperties, ReactNode } from 'react';
 import { ShieldCheck } from 'lucide-react';
 
-const displaySerif = Newsreader({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-salmo-serif',
-  display: 'swap',
-});
-
-const bodySans = IBM_Plex_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-salmo-sans',
-  display: 'swap',
-});
-
-const mono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-salmo-mono',
-  display: 'swap',
-});
+// Reuse root editorial typography variables from app/layout.tsx to avoid flaky extra next/font/google fetches during CI/VPS builds.
+const forwardFontVars: CSSProperties = {
+  '--font-salmo-serif': 'var(--font-jakarta), Georgia, serif',
+  '--font-salmo-sans': 'var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif',
+  '--font-salmo-mono': 'var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace',
+} as CSSProperties;
 
 export function ForwardLayout({
   active,
@@ -39,8 +24,9 @@ export function ForwardLayout({
 }) {
   return (
     <div
-      className={`${displaySerif.variable} ${bodySans.variable} ${mono.variable} min-h-screen bg-[#07090D] text-[#EEF2F6] selection:bg-emerald-500/25 selection:text-emerald-200`}
+      className="min-h-screen bg-[#07090D] text-[#EEF2F6] selection:bg-emerald-500/25 selection:text-emerald-200"
       style={{
+        ...forwardFontVars,
         fontFamily: 'var(--font-salmo-sans), sans-serif',
         backgroundImage:
           'radial-gradient(circle at 15% 0%, rgba(16,185,129,0.08), transparent 36%), radial-gradient(circle at 88% 8%, rgba(56,189,248,0.07), transparent 32%), radial-gradient(rgba(148,163,184,0.08) 1px, transparent 1px)',
