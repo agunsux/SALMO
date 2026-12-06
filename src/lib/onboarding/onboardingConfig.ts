@@ -13,6 +13,7 @@ export const DISCOVERY_SOURCE_OPTIONS: ReadonlyArray<SurveyOption> = [
   { value: 'X / Twitter', labelEn: 'X / Twitter', labelId: 'X / Twitter' },
   { value: 'Google Search', labelEn: 'Google Search', labelId: 'Google Search' },
   { value: 'Friend / Group', labelEn: 'Friend / Group', labelId: 'Teman / Grup' },
+  { value: 'AI / LLM', labelEn: 'AI / LLM (ChatGPT, Gemini, etc.)', labelId: 'AI / LLM (ChatGPT, Gemini, dsb.)' },
   { value: 'Other', labelEn: 'Other', labelId: 'Lainnya' },
 ];
 

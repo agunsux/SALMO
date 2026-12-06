@@ -31,6 +31,38 @@ const gtmAnalytics = loadTs('src/lib/onboarding/gtmAnalytics.ts', {
   '@/lib/pppTier': pppTier,
 });
 
+test('Q1: AI / LLM is localized and persists as the same analytics and CSV category', () => {
+  const { DISCOVERY_SOURCE_OPTIONS, validateOnboardingPayload } = onboardingConfig;
+  assert.deepEqual(DISCOVERY_SOURCE_OPTIONS.slice(-2), [
+    { value: 'AI / LLM', labelEn: 'AI / LLM (ChatGPT, Gemini, etc.)', labelId: 'AI / LLM (ChatGPT, Gemini, dsb.)' },
+    { value: 'Other', labelEn: 'Other', labelId: 'Lainnya' },
+  ]);
+  const result = validateOnboardingPayload({
+    action: 'submit',
+    discovery_source: 'AI / LLM',
+    favorite_market: 'Asian Handicap',
+    experience_level: 'Weekly Regular',
+    primary_goal: 'Daily Picks',
+    willingness_to_pay: 'T4: Free only',
+  }, 4);
+  assert.equal(result.ok, true);
+  assert.equal(result.action, 'submit');
+  assert.equal(result.answers.discovery_source, 'AI / LLM');
+
+  const profile = {
+    ...result.answers,
+    email: 'member@example.com',
+    country_code: 'ID',
+    ppp_tier: 4,
+    onboarding_completed_at: '2026-12-06T10:00:00Z',
+  };
+  const [category] = gtmAnalytics.aggregateMemberGtmIntelligence([profile]).q1Discovery;
+  assert.equal(category.label, 'AI / LLM');
+  assert.equal(category.count, 1);
+  const [header, row] = gtmAnalytics.buildMemberProfilesCsv([profile]).split('\r\n');
+  assert.equal(row.split(',')[header.split(',').indexOf('discovery_source')], 'AI / LLM');
+});
+
 // ---------------------------------------------------------------------------
 // 1. PPP Tier Mapping, Geo & Device Detection Tests
 // ---------------------------------------------------------------------------
