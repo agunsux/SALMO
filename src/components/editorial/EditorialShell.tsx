@@ -672,7 +672,7 @@ export function EditorialShell({
           </div>
         </div>
       )}
-      <AnalyticsBeacon />
+      <AnalyticsBeacon isAdmin={isAdmin} />
       <OnboardingSurveyModal locale={locale} member={member} isAdmin={isAdmin} />
     </div>
   );

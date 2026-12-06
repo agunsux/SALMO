@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { supabaseServer } from '@/lib/auth/supabaseServer';
+import { isAdminUser } from '@/lib/auth/adminIdentity';
 import {
   extractLocaleFromPath,
   normalizeEmailOtpType,
@@ -49,6 +50,7 @@ export async function GET(request: NextRequest) {
   let userId: string | undefined;
   let userEmail: string | undefined;
   let emailConfirmedAt: string | undefined | null;
+  let userAppMetadata: Record<string, unknown> | null | undefined;
   let authError: unknown = null;
 
   if (tokenHash) {
@@ -61,16 +63,23 @@ export async function GET(request: NextRequest) {
     userId = data.user?.id;
     userEmail = data.user?.email?.trim().toLowerCase();
     emailConfirmedAt = data.user?.email_confirmed_at;
+    userAppMetadata = data.user?.app_metadata;
   } else if (code) {
     const { data, error } = await client.auth.exchangeCodeForSession(code);
     authError = error;
     userId = data.user?.id;
     userEmail = data.user?.email?.trim().toLowerCase();
     emailConfirmedAt = data.user?.email_confirmed_at;
+    userAppMetadata = data.user?.app_metadata;
   }
 
   if (authError || !userId || !userEmail || !emailConfirmedAt) {
     return failed();
+  }
+
+  // Never pollute member onboarding or signup conversion analytics with internal admin logins.
+  if (isAdminUser({ id: userId, email: userEmail, app_metadata: userAppMetadata })) {
+    return redirect(safeNext);
   }
 
   // Always record/update member geo, PPP tier, device, last_login_at, and login_count on Magic Link callback.

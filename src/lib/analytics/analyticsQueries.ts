@@ -13,6 +13,7 @@ import {
 } from './analyticsCore';
 import { listAllMemberProfiles } from '@/lib/onboarding/memberProfileService';
 import { aggregateMemberGtmIntelligence } from '@/lib/onboarding/gtmAnalytics';
+import { parseAdminEmails } from '@/lib/auth/adminIdentity';
 
 let analyticsPool: Pool | null = null;
 
@@ -48,7 +49,11 @@ function formatShortLabel(isoDate: string): string {
   return `${months[idx] ?? month} ${Number(day)}`;
 }
 
-async function queryViaPg(range: AnalyticsRange, nowMs: number): Promise<AnalyticsDashboardSummary> {
+async function queryViaPg(
+  range: AnalyticsRange,
+  nowMs: number,
+  adminEmails: string[]
+): Promise<AnalyticsDashboardSummary> {
   const pool = getAnalyticsPool();
   if (!pool) {
     throw new Error('PG pool unavailable');
@@ -56,6 +61,7 @@ async function queryViaPg(range: AnalyticsRange, nowMs: number): Promise<Analyti
 
   const sinceIso = rangeStartUtc(range, nowMs).toISOString();
   const daysCount = range === '24h' ? 2 : range === '7d' ? 7 : 30;
+  const smokeFilter = `COALESCE(utm_source, '') NOT ILIKE '%rollout_smoke%' AND COALESCE(source_detail, '') NOT ILIKE '%rollout_smoke%'`;
 
   const [kpiRes, dailyRes, countryRes, sourceRes, detailRes, pageRes, authSignupsRes] =
     await Promise.all([
@@ -65,7 +71,8 @@ async function queryViaPg(range: AnalyticsRange, nowMs: number): Promise<Analyti
            COUNT(DISTINCT visitor_hash) FILTER (WHERE event_type = 'pageview')::int AS unique_visitors,
            COUNT(*) FILTER (WHERE event_type = 'signup')::int AS event_signups
          FROM public.salmo_analytics_events
-         WHERE created_at >= $1::timestamptz`,
+         WHERE created_at >= $1::timestamptz
+           AND ${smokeFilter}`,
         [sinceIso]
       ),
       pool.query(
@@ -76,6 +83,7 @@ async function queryViaPg(range: AnalyticsRange, nowMs: number): Promise<Analyti
            COUNT(*) FILTER (WHERE event_type = 'signup')::int AS signups
          FROM public.salmo_analytics_events
          WHERE created_at >= $1::timestamptz
+           AND ${smokeFilter}
          GROUP BY 1
          ORDER BY 1 ASC`,
         [sinceIso]
@@ -83,7 +91,9 @@ async function queryViaPg(range: AnalyticsRange, nowMs: number): Promise<Analyti
       pool.query(
         `SELECT country_code, COUNT(*)::int AS cnt
          FROM public.salmo_analytics_events
-         WHERE event_type = 'pageview' AND created_at >= $1::timestamptz
+         WHERE event_type = 'pageview'
+           AND created_at >= $1::timestamptz
+           AND ${smokeFilter}
          GROUP BY country_code
          ORDER BY cnt DESC, country_code ASC
          LIMIT 15`,
@@ -92,7 +102,9 @@ async function queryViaPg(range: AnalyticsRange, nowMs: number): Promise<Analyti
       pool.query(
         `SELECT source_group, COUNT(*)::int AS cnt
          FROM public.salmo_analytics_events
-         WHERE event_type = 'pageview' AND created_at >= $1::timestamptz
+         WHERE event_type = 'pageview'
+           AND created_at >= $1::timestamptz
+           AND ${smokeFilter}
          GROUP BY source_group
          ORDER BY cnt DESC, source_group ASC`,
         [sinceIso]
@@ -103,6 +115,7 @@ async function queryViaPg(range: AnalyticsRange, nowMs: number): Promise<Analyti
          WHERE event_type = 'pageview'
            AND source_detail IS NOT NULL
            AND created_at >= $1::timestamptz
+           AND ${smokeFilter}
          GROUP BY source_group, source_detail
          ORDER BY source_group ASC, cnt DESC`,
         [sinceIso]
@@ -110,7 +123,9 @@ async function queryViaPg(range: AnalyticsRange, nowMs: number): Promise<Analyti
       pool.query(
         `SELECT path, COUNT(*)::int AS cnt
          FROM public.salmo_analytics_events
-         WHERE event_type = 'pageview' AND created_at >= $1::timestamptz
+         WHERE event_type = 'pageview'
+           AND created_at >= $1::timestamptz
+           AND ${smokeFilter}
          GROUP BY path
          ORDER BY cnt DESC, path ASC
          LIMIT 15`,
@@ -123,9 +138,11 @@ async function queryViaPg(range: AnalyticsRange, nowMs: number): Promise<Analyti
            FROM auth.users
            WHERE email_confirmed_at IS NOT NULL
              AND created_at >= $1::timestamptz
+             AND NOT (LOWER(COALESCE(email, '')) = ANY($2::text[]))
+             AND LOWER(COALESCE(raw_app_meta_data->>'role', '')) NOT IN ('admin', 'superadmin')
            GROUP BY 1
            ORDER BY 1 ASC`,
-          [sinceIso]
+          [sinceIso, adminEmails]
         )
         .catch(() => ({ rows: [] as Array<{ day_str: string; cnt: number }> })),
     ]);
@@ -263,7 +280,7 @@ async function queryViaSupabaseRest(range: AnalyticsRange, nowMs: number): Promi
 
   const { data } = await db
     .from('salmo_analytics_events')
-    .select('created_at,event_date,event_type,visitor_hash,path,country_code,source_group,source_detail')
+    .select('created_at,event_date,event_type,visitor_hash,path,country_code,source_group,source_detail,utm_source')
     .gte('created_at', sinceIso)
     .order('created_at', { ascending: false })
     .limit(10000);
@@ -277,11 +294,14 @@ async function queryViaSupabaseRest(range: AnalyticsRange, nowMs: number): Promi
 
 export async function getAdminAnalyticsSummary(range: AnalyticsRange): Promise<AnalyticsDashboardSummary> {
   const nowMs = Date.now();
+  const adminEmails = parseAdminEmails(process.env.ADMIN_EMAILS);
+  const adminEmailSet = new Set(adminEmails);
+
   const [traffic, profiles] = await Promise.all([
     (async () => {
       try {
         if (process.env.SUPABASE_DB_URL?.trim()) {
-          return await queryViaPg(range, nowMs);
+          return await queryViaPg(range, nowMs, adminEmails);
         }
       } catch (err) {
         console.error('[analytics] pg aggregation failed, falling back to REST:', err instanceof Error ? err.message : 'unknown');
@@ -294,8 +314,12 @@ export async function getAdminAnalyticsSummary(range: AnalyticsRange): Promise<A
     }),
   ]);
 
+  const nonAdminProfiles = profiles.filter(
+    (p) => !adminEmailSet.has((p.email || '').trim().toLowerCase())
+  );
+
   return {
     ...traffic,
-    gtm: aggregateMemberGtmIntelligence(profiles),
+    gtm: aggregateMemberGtmIntelligence(nonAdminProfiles),
   };
 }

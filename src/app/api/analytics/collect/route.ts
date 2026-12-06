@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { currentMember } from '@/lib/auth/supabaseServer';
+import { isAdminUser } from '@/lib/auth/adminIdentity';
 import { SlidingWindowRateLimiter } from '@/lib/gtm/subscribeValidation';
 import {
   classifyTrafficSource,
   computeDailyVisitorHash,
   isBotUserAgent,
+  isInternalOrSmokeTraffic,
   normalizeAnalyticsPath,
   normalizeCountryCode,
   resolveAnalyticsSalt,
@@ -80,6 +83,22 @@ export async function POST(request: NextRequest) {
     utmContent: typeof body.utm_content === 'string' ? body.utm_content : null,
     siteHostname,
   });
+
+  if (
+    isInternalOrSmokeTraffic({
+      utmSource: traffic.utmSource,
+      utmCampaign: traffic.utmCampaign,
+      sourceDetail: traffic.sourceDetail,
+      bodySourceDetail: typeof body.source_detail === 'string' ? body.source_detail : null,
+    })
+  ) {
+    return NextResponse.json({ ok: true, tracked: false }, { status: 202, headers: NO_STORE_HEADERS });
+  }
+
+  const member = await currentMember().catch(() => null);
+  if (isAdminUser(member)) {
+    return NextResponse.json({ ok: true, tracked: false }, { status: 202, headers: NO_STORE_HEADERS });
+  }
 
   const utcDate = new Date().toISOString().slice(0, 10);
   const visitorHash = computeDailyVisitorHash({

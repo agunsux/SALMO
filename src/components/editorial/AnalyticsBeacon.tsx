@@ -9,12 +9,12 @@ import { usePathname } from 'next/navigation';
  * preserving Cloudflare `CF-IPCountry` and original `document.referrer` / UTM parameters
  * even when the HTML page itself is served from Cloudflare Edge Cache.
  */
-export function AnalyticsBeacon() {
+export function AnalyticsBeacon({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname();
   const lastTrackedRef = useRef<string>('');
 
   useEffect(() => {
-    if (!pathname || typeof window === 'undefined') return;
+    if (!pathname || typeof window === 'undefined' || isAdmin) return;
     if (pathname.startsWith('/admin') || pathname.startsWith('/api') || pathname.startsWith('/auth')) {
       return;
     }
@@ -25,6 +25,16 @@ export function AnalyticsBeacon() {
     lastTrackedRef.current = dedupeKey;
 
     const params = new URLSearchParams(search);
+    const smokeMarkers = [
+      params.get('utm_source'),
+      params.get('utm_campaign'),
+      params.get('utm_content'),
+      params.get('source_detail'),
+    ];
+    if (smokeMarkers.some((val) => typeof val === 'string' && val.toLowerCase().includes('rollout_smoke'))) {
+      return;
+    }
+
     const payload = JSON.stringify({
       path: pathname,
       referrer: document.referrer || '',
@@ -45,12 +55,12 @@ export function AnalyticsBeacon() {
         headers: { 'Content-Type': 'application/json' },
         body: payload,
         keepalive: true,
-        credentials: 'omit',
+        credentials: 'same-origin',
       }).catch(() => {});
     } catch {
       // Never block or disturb user navigation
     }
-  }, [pathname]);
+  }, [pathname, isAdmin]);
 
   return null;
 }

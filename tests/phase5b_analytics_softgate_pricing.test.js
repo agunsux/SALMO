@@ -225,3 +225,181 @@ test('Soft-Gate 2-pick preview, unified Magic Link login, Pricing Coming Soon, a
   assert.match(read('src/app/signup/page.tsx'), /redirect\('\/en\/login'\)/);
   assert.match(read('src/app/pricing/page.tsx'), /redirect\('\/en\/pricing'\)/);
 });
+
+test('Analytics collect & KPIs exclude admin logins and rollout_smoke traffic while keeping real geo pageviews', async () => {
+  assert.equal(analytics.isInternalOrSmokeTraffic({ utmSource: 'rollout_smoke' }), true);
+  assert.equal(analytics.isInternalOrSmokeTraffic({ sourceDetail: 'ROLLOUT_SMOKE_CHECK' }), true);
+  assert.equal(analytics.isInternalOrSmokeTraffic({ utmSource: 'reddit', sourceDetail: 'r/soccer' }), false);
+
+  const nowMs = Date.UTC(2026, 11, 6, 12, 0, 0);
+  const filteredSummary = analytics.aggregateAnalyticsEvents({
+    range: '7d',
+    nowMs,
+    events: [
+      { created_at: '2026-12-06T10:00:00Z', event_date: '2026-12-06', event_type: 'pageview', visitor_hash: 'v-smoke', path: '/en', country_code: 'ID', source_group: 'Other', source_detail: 'rollout_smoke', utm_source: 'rollout_smoke' },
+      { created_at: '2026-12-06T11:00:00Z', event_date: '2026-12-06', event_type: 'pageview', visitor_hash: 'v-real', path: '/en/picks', country_code: 'ID', source_group: 'Reddit', source_detail: 'r/soccerbetting' },
+    ],
+  });
+  assert.equal(filteredSummary.kpis.totalPageviews, 1);
+  assert.equal(filteredSummary.kpis.uniqueVisitors, 1);
+  assert.equal(filteredSummary.countries[0].code, 'ID');
+
+  // Test /api/analytics/collect handler behavior
+  const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const prevKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const prevAdmins = process.env.ADMIN_EMAILS;
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://example.supabase.co';
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'dummy-service-role-key-for-test';
+  process.env.ADMIN_EMAILS = 'admin@salmo.dev';
+
+  let currentUser = null;
+  const insertedRows = [];
+
+  try {
+    const collectRoute = loadTs('src/app/api/analytics/collect/route.ts', {
+      'next/server': {
+        NextResponse: Object.assign(Response, {
+          json: (body, init = {}) =>
+            new Response(JSON.stringify(body), {
+              status: init.status || 200,
+              headers: { 'content-type': 'application/json', ...(init.headers || {}) },
+            }),
+        }),
+      },
+      '@supabase/supabase-js': {
+        createClient: () => ({
+          from: () => ({
+            insert: async (row) => {
+              insertedRows.push(row);
+              return { error: null };
+            },
+          }),
+        }),
+      },
+      '@/lib/auth/supabaseServer': { currentMember: async () => currentUser },
+      '@/lib/auth/adminIdentity': loadTs('src/lib/auth/adminIdentity.ts'),
+      '@/lib/gtm/subscribeValidation': loadTs('src/lib/gtm/subscribeValidation.ts', {
+        '@/i18n/locales': { normalizeLocale: (l) => l || 'en' },
+      }),
+      '@/lib/analytics/analyticsCore': analytics,
+    });
+
+    const makeCollectReq = (body, extraHeaders = {}) => ({
+      headers: new Headers({
+        'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36',
+        'cf-connecting-ip': '203.0.113.55',
+        'cf-ipcountry': 'ID',
+        ...extraHeaders,
+      }),
+      text: async () => JSON.stringify(body),
+    });
+
+    // 1. Admin visitor must record 0 pageviews
+    currentUser = { email: 'admin@salmo.dev', app_metadata: { role: 'admin' } };
+    const adminRes = await collectRoute.POST(makeCollectReq({ path: '/en' }));
+    assert.equal(adminRes.status, 202);
+    assert.equal((await adminRes.json()).tracked, false);
+    assert.equal(insertedRows.length, 0);
+
+    // 2. Guest with rollout_smoke utm_source or source_detail must record 0 pageviews
+    currentUser = null;
+    const smokeRes1 = await collectRoute.POST(makeCollectReq({ path: '/en', utm_source: 'rollout_smoke' }));
+    const smokeRes2 = await collectRoute.POST(makeCollectReq({ path: '/en', source_detail: 'rollout_smoke' }));
+    assert.equal((await smokeRes1.json()).tracked, false);
+    assert.equal((await smokeRes2.json()).tracked, false);
+    assert.equal(insertedRows.length, 0);
+
+    // 3. Incognito guest visitor must record exact 1 pageview with real CF-IPCountry
+    const guestRes = await collectRoute.POST(makeCollectReq({ path: '/en', utm_source: 'reddit', utm_campaign: 'r/soccerbetting' }));
+    assert.equal(guestRes.status, 202);
+    assert.equal((await guestRes.json()).tracked, true);
+    assert.equal(insertedRows.length, 1);
+    assert.equal(insertedRows[0].country_code, 'ID');
+    assert.equal(insertedRows[0].source_group, 'Reddit');
+    assert.equal(insertedRows[0].source_detail, 'r/soccerbetting');
+  } finally {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
+    process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
+    process.env.ADMIN_EMAILS = prevAdmins;
+  }
+
+  // Test analyticsQueries PG query excludes ADMIN_EMAILS & rollout_smoke and GTM filters admin profiles
+  const prevDbUrl = process.env.SUPABASE_DB_URL;
+  process.env.SUPABASE_DB_URL = 'postgres://user:pass@localhost:5432/db';
+  process.env.ADMIN_EMAILS = 'admin@salmo.dev';
+  const capturedQueries = [];
+
+  try {
+    const queriesMod = loadTs('src/lib/analytics/analyticsQueries.ts', {
+      '@supabase/supabase-js': { createClient: () => ({}) },
+      pg: {
+        Pool: class MockPool {
+          async query(sql, params) {
+            capturedQueries.push({ sql, params });
+            if (sql.includes('FROM auth.users')) {
+              return { rows: [{ day_str: '2026-12-06', cnt: 0 }] };
+            }
+            if (sql.includes('total_pageviews')) {
+              return { rows: [{ total_pageviews: 1, unique_visitors: 1, event_signups: 0 }] };
+            }
+            return { rows: [] };
+          }
+        },
+      },
+      './analyticsCore': analytics,
+      '@/lib/onboarding/memberProfileService': {
+        listAllMemberProfiles: async () => [
+          {
+            user_id: 'u-admin',
+            email: 'admin@salmo.dev',
+            country_code: 'ID',
+            city: null,
+            ppp_tier: 4,
+            device_type: 'desktop',
+            discovery_source: 'Reddit',
+            favorite_market: null,
+            experience_level: null,
+            primary_goal: null,
+            willingness_to_pay: null,
+            login_count: 2,
+            last_login_at: '2026-12-06T12:00:00Z',
+            onboarding_completed_at: '2026-12-06T12:00:00Z',
+            onboarding_skipped: false,
+            created_at: '2026-12-06T12:00:00Z',
+            updated_at: '2026-12-06T12:00:00Z',
+          },
+        ],
+      },
+      '@/lib/onboarding/gtmAnalytics': loadTs('src/lib/onboarding/gtmAnalytics.ts', {
+        '@/lib/analytics/analyticsCore': analytics,
+        '@/lib/pppTier': loadTs('src/lib/pppTier.ts'),
+      }),
+      '@/lib/auth/adminIdentity': loadTs('src/lib/auth/adminIdentity.ts'),
+    });
+
+    const summary = await queriesMod.getAdminAnalyticsSummary('7d');
+    assert.equal(summary.kpis.freeSignups, 0);
+    assert.equal(summary.kpis.conversionRatePct, 0);
+    assert.equal(summary.gtm.kpis.totalMembers, 0);
+
+    const authQuery = capturedQueries.find((q) => q.sql.includes('FROM auth.users'));
+    assert.ok(authQuery);
+    assert.match(authQuery.sql, /NOT \(LOWER\(COALESCE\(email, ''\)\) = ANY\(\$2::text\[\]\)\)/);
+    assert.deepEqual(authQuery.params[1], ['admin@salmo.dev']);
+
+    const pageviewQuery = capturedQueries.find((q) => q.sql.includes('total_pageviews'));
+    assert.ok(pageviewQuery);
+    assert.match(pageviewQuery.sql, /rollout_smoke/);
+  } finally {
+    process.env.SUPABASE_DB_URL = prevDbUrl;
+    process.env.ADMIN_EMAILS = prevAdmins;
+  }
+
+  // Static wiring checks on AnalyticsBeacon, EditorialShell, and Auth Callback
+  const beaconSrc = read('src/components/editorial/AnalyticsBeacon.tsx');
+  assert.match(beaconSrc, /isAdmin = false/);
+  assert.match(beaconSrc, /rollout_smoke/);
+  assert.match(beaconSrc, /credentials:\s*'same-origin'/);
+  assert.match(read('src/components/editorial/EditorialShell.tsx'), /<AnalyticsBeacon isAdmin=\{isAdmin\} \/>/);
+  assert.match(read('src/app/auth/callback/route.ts'), /isAdminUser/);
+});

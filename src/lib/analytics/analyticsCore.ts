@@ -150,6 +150,23 @@ export function normalizeCountryCode(input: {
   return 'XX';
 }
 
+export function isInternalOrSmokeTraffic(input: {
+  utmSource?: string | null;
+  utmCampaign?: string | null;
+  sourceDetail?: string | null;
+  bodySourceDetail?: string | null;
+}): boolean {
+  const candidates = [
+    input.utmSource,
+    input.utmCampaign,
+    input.sourceDetail,
+    input.bodySourceDetail,
+  ];
+  return candidates.some(
+    (value) => typeof value === 'string' && value.toLowerCase().includes('rollout_smoke')
+  );
+}
+
 export function normalizeAnalyticsPath(rawPath: string | null | undefined): string | null {
   if (typeof rawPath !== 'string') return null;
   const trimmed = rawPath.trim();
@@ -426,6 +443,15 @@ export function aggregateAnalyticsEvents(input: {
   const pageCounts = new Map<string, number>();
 
   for (const row of input.events) {
+    if (
+      isInternalOrSmokeTraffic({
+        utmSource: row.utm_source,
+        utmCampaign: row.utm_campaign,
+        sourceDetail: row.source_detail,
+      })
+    ) {
+      continue;
+    }
     const ts = Date.parse(row.created_at);
     if (Number.isFinite(ts) && ts < startMs) continue;
 
