@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
+  BarChart3,
   BookOpen,
   Calculator,
   Compass,
@@ -40,11 +41,13 @@ export function EditorialShell({
   dict,
   children,
   member,
+  isAdmin = false,
 }: {
   locale: AppLocale;
   dict: EditorialDictionary;
   children: React.ReactNode;
   member: boolean;
+  isAdmin?: boolean;
 }) {
   const pathname = usePathname() || `/${locale}`;
   const router = useRouter();
@@ -242,6 +245,26 @@ export function EditorialShell({
         {/* Subtle Bottom Rail Utility Links */}
         <div className={`border-t border-[var(--border-hairline)] py-4 ${collapsed ? 'px-2.5' : 'px-3.5'}`}>
           <div className="flex flex-col gap-1">
+            {isAdmin && (
+              <Link
+                href="/admin/analytics"
+                data-testid="sidebar-admin-panel-link"
+                title={collapsed ? 'Admin Panel' : undefined}
+                className={`flex min-h-[38px] items-center justify-between gap-2 rounded-xl border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-terracotta)] transition-colors hover:bg-[var(--accent-terracotta)] hover:text-white ${
+                  collapsed ? 'justify-center px-0' : ''
+                }`}
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <BarChart3 className="h-4 w-4 shrink-0" />
+                  {!collapsed && <span className="truncate">Admin Panel</span>}
+                </span>
+                {!collapsed && (
+                  <span className="rounded px-1 py-0.5 font-quant text-[9px] font-bold uppercase tracking-wider">
+                    ADMIN
+                  </span>
+                )}
+              </Link>
+            )}
             <Link
               href={`/${locale}/pricing`}
               title={collapsed ? dict.nav.pricing : undefined}
@@ -332,6 +355,25 @@ export function EditorialShell({
               >
                 {theme === 'light' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
               </button>
+
+              {isAdmin && (
+                <>
+                  <span
+                    data-testid="admin-role-badge"
+                    className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-2.5 py-1 font-quant text-[10px] font-bold uppercase tracking-wider text-[var(--accent-terracotta)]"
+                  >
+                    ADMIN
+                  </span>
+                  <Link
+                    href="/admin/analytics"
+                    data-testid="admin-panel-link"
+                    className="hidden sm:inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta)]"
+                  >
+                    <BarChart3 className="h-3.5 w-3.5 text-[var(--accent-terracotta)]" aria-hidden="true" />
+                    Admin Panel
+                  </Link>
+                </>
+              )}
 
               {authPill}
 
@@ -532,8 +574,32 @@ export function EditorialShell({
               </button>
             </div>
 
-            <div className="mt-4 flex flex-col items-start gap-3">{authPill}<TelegramLink dict={dict} /></div>
+            <div className="mt-4 flex flex-col items-start gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {authPill}
+                {isAdmin && (
+                  <span
+                    data-testid="mobile-admin-role-badge"
+                    className="inline-flex items-center rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-2.5 py-1 font-quant text-[10px] font-bold uppercase tracking-wider text-[var(--accent-terracotta)]"
+                  >
+                    ADMIN
+                  </span>
+                )}
+              </div>
+              <TelegramLink dict={dict} />
+            </div>
             <div className="mt-4 flex flex-col gap-1">
+              {isAdmin && (
+                <Link
+                  href="/admin/analytics"
+                  data-testid="mobile-admin-panel-link"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-[44px] items-center gap-3 rounded-xl border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-3 py-2 text-sm font-semibold text-[var(--accent-terracotta)]"
+                >
+                  <BarChart3 className="h-4 w-4 shrink-0" />
+                  Admin Panel
+                </Link>
+              )}
               {[
                 { href: `/${locale}/tools`, label: dict.nav.tools, icon: Calculator },
                 { href: `/${locale}/guides`, label: dict.nav.guides, icon: BookOpen },
@@ -607,7 +673,7 @@ export function EditorialShell({
         </div>
       )}
       <AnalyticsBeacon />
-      <OnboardingSurveyModal locale={locale} member={member} />
+      <OnboardingSurveyModal locale={locale} member={member} isAdmin={isAdmin} />
     </div>
   );
 }

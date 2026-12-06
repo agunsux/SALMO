@@ -5,17 +5,52 @@ export interface AdminUserLike {
   app_metadata?: Record<string, unknown> | null;
 }
 
+function stripOuterQuoteIfWholeWrapper(value: string): string {
+  const trimmed = value.trim();
+  if (trimmed.length >= 2) {
+    const first = trimmed[0];
+    const last = trimmed[trimmed.length - 1];
+    if ((first === '"' || first === "'") && first === last) {
+      const inner = trimmed.slice(1, -1);
+      if (!inner.includes(first)) {
+        return inner.trim();
+      }
+    }
+  }
+  return trimmed;
+}
+
+function stripWrappingQuotes(value: string): string {
+  let out = value.trim();
+  while (
+    out.length >= 2 &&
+    ((out.startsWith('"') && out.endsWith('"')) || (out.startsWith("'") && out.endsWith("'")))
+  ) {
+    out = out.slice(1, -1).trim();
+  }
+  return out;
+}
+
+export function parseAdminEmails(raw: string | undefined | null): string[] {
+  const cleaned = stripOuterQuoteIfWholeWrapper(raw || '');
+  if (!cleaned) return [];
+  return cleaned
+    .split(',')
+    .map((entry) => stripWrappingQuotes(entry).toLowerCase())
+    .filter(Boolean);
+}
+
 export function isAdminUser(
   user: AdminUserLike | null | undefined,
   env: Record<string, string | undefined> = process.env
 ): boolean {
   if (!user) return false;
-  const role = typeof user.app_metadata?.role === 'string'
-    ? user.app_metadata.role.trim().toLowerCase()
-    : '';
+  const role =
+    typeof user.app_metadata?.role === 'string'
+      ? stripWrappingQuotes(user.app_metadata.role).toLowerCase()
+      : '';
   if (role === 'admin' || role === 'superadmin') return true;
   const email = user.email?.trim().toLowerCase();
   if (!email) return false;
-  return (env.ADMIN_EMAILS || '').split(',')
-    .some((entry) => entry.trim().toLowerCase() === email);
+  return parseAdminEmails(env.ADMIN_EMAILS).includes(email);
 }

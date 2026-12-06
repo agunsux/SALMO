@@ -1,4 +1,5 @@
 import { currentMember } from '@/lib/auth/supabaseServer';
+import { isAdminUser } from '@/lib/auth/adminIdentity';
 import { getSafeUpcomingPicks } from './safeLedgerData';
 import { isPublicOpenAccess } from './openAccess';
 import { softGate } from './softGate';
@@ -11,9 +12,11 @@ export async function getMemberSlate() {
     openAccess ? Promise.resolve(null) : currentMember(),
   ]);
   const member = Boolean(memberUser);
+  const isAdmin = isAdminUser(memberUser);
   return {
-    picks: softGate(picks, openAccess || member),
+    picks: softGate(picks, openAccess || member || isAdmin),
     member,
+    isAdmin,
     openAccess,
   };
 }

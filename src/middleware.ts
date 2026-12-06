@@ -44,7 +44,7 @@ export async function middleware(request: NextRequest) {
       });
       const auth = await client?.auth.getUser().catch(() => null);
       const user = auth && !auth.error ? auth.data.user : null;
-      if (pathname === '/admin/analytics' && user?.email_confirmed_at
+      if (isAdminPath && user?.email_confirmed_at
           && !isAdminUser(user, { ADMIN_EMAILS: process.env.ADMIN_EMAILS })) {
         const denied = new NextResponse('403 — Admin Access Required', {
           status: 403,

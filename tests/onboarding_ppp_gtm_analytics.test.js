@@ -207,6 +207,7 @@ test('API /api/onboarding: enforces 401 unauthenticated, returns dynamic PPP opt
     '@/lib/auth/supabaseServer': {
       currentMember: async () => authedUser,
     },
+    '@/lib/auth/adminIdentity': loadTs('src/lib/auth/adminIdentity.ts'),
     '@/lib/pppTier': pppTier,
     '@/lib/onboarding/onboardingConfig': onboardingConfig,
     '@/lib/onboarding/memberProfileService': {
@@ -259,6 +260,20 @@ test('API /api/onboarding: enforces 401 unauthenticated, returns dynamic PPP opt
 
   const unauthPost = await route.POST(makeReq({ action: 'skip' }));
   assert.equal(unauthPost.status, 401);
+
+  // Admin account skips onboarding automatically without creating a pending survey
+  authedUser = {
+    id: 'u-admin',
+    email: 'admin@salmo.dev',
+    app_metadata: { role: 'admin' },
+  };
+  const adminGetRes = await route.GET(makeReq(null, { 'cf-ipcountry': 'ID' }));
+  assert.equal(adminGetRes.status, 200);
+  assert.match(adminGetRes.headers.get('cache-control'), /private, no-store/);
+  const adminGetJson = await adminGetRes.json();
+  assert.equal(adminGetJson.ok, true);
+  assert.equal(adminGetJson.needsOnboarding, false);
+  assert.equal(adminGetJson.isAdmin, true);
 
   // Authenticated Indonesian mobile user -> Tier 4, needsOnboarding = true
   authedUser = { id: 'u-1', email: 'member@salmo.dev' };

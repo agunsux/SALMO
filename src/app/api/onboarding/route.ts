@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { currentMember } from '@/lib/auth/supabaseServer';
+import { isAdminUser } from '@/lib/auth/adminIdentity';
 import {
   extractGeoAndDeviceFromHeaders,
   getWtpOptionsForTier,
@@ -27,6 +28,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       { ok: false, error: 'UNAUTHENTICATED' },
       { status: 401, headers: PRIVATE_NO_STORE }
+    );
+  }
+
+  if (isAdminUser(user)) {
+    return NextResponse.json(
+      { ok: true, needsOnboarding: false, isAdmin: true },
+      { status: 200, headers: PRIVATE_NO_STORE }
     );
   }
 

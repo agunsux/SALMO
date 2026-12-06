@@ -25,9 +25,11 @@ const TOTAL_STEPS = 5;
 export function OnboardingSurveyModal({
   locale,
   member,
+  isAdmin = false,
 }: {
   locale: AppLocale;
   member: boolean;
+  isAdmin?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(1);
@@ -48,7 +50,7 @@ export function OnboardingSurveyModal({
   const copy = getOnboardingCopy(locale);
 
   useEffect(() => {
-    if (!member) {
+    if (!member || isAdmin) {
       checkedRef.current = false;
       setOpen(false);
       return;
@@ -84,9 +86,9 @@ export function OnboardingSurveyModal({
     return () => {
       cancelled = true;
     };
-  }, [member]);
+  }, [member, isAdmin]);
 
-  if (!member || !open) return null;
+  if (!member || isAdmin || !open) return null;
 
   async function handleSkip() {
     if (submitting) return;

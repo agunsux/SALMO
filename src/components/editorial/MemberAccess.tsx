@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Lock, Send, ShieldCheck } from 'lucide-react';
+import { BarChart3, Lock, Send, ShieldCheck } from 'lucide-react';
 import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
 import type { GatedPick, LockedPick } from '@/lib/ledger/softGate';
 import { isOpenPick } from '@/lib/ledger/softGate';
@@ -117,17 +117,39 @@ export function BlurredLockedPicksOverlay({
   );
 }
 
-export function MemberSlate({ locale, dict, picks, member, openAccess = false, settledByLeague }: Localized & {
-  picks: GatedPick[]; member: boolean; openAccess?: boolean; settledByLeague: Record<string, number>;
+export function MemberSlate({ locale, dict, picks, member, isAdmin = false, openAccess = false, settledByLeague }: Localized & {
+  picks: GatedPick[]; member: boolean; isAdmin?: boolean; openAccess?: boolean; settledByLeague: Record<string, number>;
 }) {
   const locked = openAccess ? [] : picks.filter((p): p is LockedPick => p.isLocked);
   return <div className="space-y-5">
     {(member || openAccess) && <div className="bento-card flex flex-wrap items-center justify-between gap-3 p-4">
-      <strong className="inline-flex items-center gap-2 text-[var(--quant-positive)]">
-        <ShieldCheck className="size-4" />
-        {openAccess ? '100% Free Public Access · Full Slate Unlocked' : dict.member.active}
-      </strong>
-      <TelegramLink dict={dict} />
+      <div className="flex flex-wrap items-center gap-2">
+        <strong className="inline-flex items-center gap-2 text-[var(--quant-positive)]">
+          <ShieldCheck className="size-4" />
+          {openAccess ? '100% Free Public Access · Full Slate Unlocked' : dict.member.active}
+        </strong>
+        {isAdmin && (
+          <span
+            data-testid="member-slate-admin-badge"
+            className="inline-flex items-center rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-2.5 py-0.5 font-quant text-[10px] font-bold uppercase tracking-wider text-[var(--accent-terracotta)]"
+          >
+            ADMIN
+          </span>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        {isAdmin && (
+          <Link
+            href="/admin/analytics"
+            data-testid="member-slate-admin-link"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-3 py-1 font-quant text-xs font-semibold text-[var(--accent-terracotta)] transition-colors hover:bg-[var(--accent-terracotta)] hover:text-white"
+          >
+            <BarChart3 className="size-3.5" aria-hidden="true" />
+            Admin Panel →
+          </Link>
+        )}
+        <TelegramLink dict={dict} />
+      </div>
     </div>}
     {!member && !openAccess && locked.length > 0 && (
       <div className="bento-card flex flex-wrap items-center justify-between gap-3 border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)]/50 px-4 py-3 text-xs">
