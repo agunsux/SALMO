@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import type { GtmMemberIntelligenceSummary } from '@/lib/onboarding/gtmAnalytics';
 
 export const SOURCE_GROUPS = [
   'Reddit',
@@ -60,6 +61,7 @@ export interface AnalyticsDashboardSummary {
     count: number;
     pct: number;
   }>;
+  gtm?: GtmMemberIntelligenceSummary;
 }
 
 const BOT_UA_RE =

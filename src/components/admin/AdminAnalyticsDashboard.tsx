@@ -5,8 +5,13 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   BarChart3,
+  CheckCircle2,
+  Coins,
+  Compass,
+  Download,
   Eye,
   Globe2,
+  Layers,
   Percent,
   RefreshCw,
   Share2,
@@ -15,12 +20,102 @@ import {
   Users,
 } from 'lucide-react';
 import type { AnalyticsDashboardSummary, AnalyticsRange } from '@/lib/analytics/analyticsCore';
+import type {
+  GtmDistributionItem,
+  GtmMemberIntelligenceSummary,
+} from '@/lib/onboarding/gtmAnalytics';
 
 const RANGES: Array<{ id: AnalyticsRange; label: string }> = [
   { id: '24h', label: 'Last 24h' },
   { id: '7d', label: 'Last 7 days' },
   { id: '30d', label: 'Last 30 days' },
 ];
+
+const EMPTY_GTM: GtmMemberIntelligenceSummary = {
+  kpis: {
+    totalMembers: 0,
+    completedOnboarding: 0,
+    skippedOnboarding: 0,
+    pendingOnboarding: 0,
+    completionRatePct: 0,
+    topCountry: null,
+    topAcquisitionChannel: null,
+    wtpRespondents: 0,
+    willingToPayCount: 0,
+    willingToPayPct: 0,
+  },
+  q1Discovery: [],
+  q2Market: [],
+  q3Experience: [],
+  q4Goal: [],
+  countries: [],
+  pppTiers: [
+    { tier: 1, label: 'Tier 1', count: 0, pct: 0 },
+    { tier: 2, label: 'Tier 2', count: 0, pct: 0 },
+    { tier: 3, label: 'Tier 3', count: 0, pct: 0 },
+    { tier: 4, label: 'Tier 4', count: 0, pct: 0 },
+  ],
+  wtpByTier: [],
+  members: [],
+};
+
+function DistributionCard({
+  title,
+  tag,
+  items,
+  barColorClass = 'bg-[var(--accent-terracotta)]',
+}: {
+  title: string;
+  tag: string;
+  items: GtmDistributionItem[];
+  barColorClass?: string;
+}) {
+  return (
+    <div className="bento-card p-5">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="font-display text-base font-bold text-[var(--text-primary)]">{title}</h3>
+        <span className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-tertiary)]">
+          {tag}
+        </span>
+      </div>
+      {items.length === 0 ? (
+        <p className="mt-4 text-xs text-[var(--text-secondary)]">No survey responses yet.</p>
+      ) : (
+        <ul className="mt-4 space-y-3">
+          {items.map((item) => (
+            <li key={item.label} className="space-y-1">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="truncate font-medium text-[var(--text-primary)]">{item.label}</span>
+                <span className="shrink-0 font-quant text-[var(--text-secondary)]">
+                  {item.count.toLocaleString('en-US')} ({item.pct.toFixed(1)}%)
+                </span>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                <div
+                  className={`h-full rounded-full ${barColorClass}`}
+                  style={{ width: `${Math.max(3, item.pct)}%` }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function formatShortUtc(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString('en-GB', {
+    timeZone: 'UTC',
+    month: 'short',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
 
 export function AdminAnalyticsDashboard({
   initialData,
@@ -59,6 +154,7 @@ export function AdminAnalyticsDashboard({
 
   const maxDailyViews = Math.max(1, ...data.dailyTrend.map((d) => d.pageviews));
   const maxDailySignups = Math.max(1, ...data.dailyTrend.map((d) => d.signups));
+  const gtm = data.gtm ?? EMPTY_GTM;
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
@@ -71,10 +167,10 @@ export function AdminAnalyticsDashboard({
               <span>SALMO Studio · Private Admin Analytics</span>
             </div>
             <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Traffic, Geo & Sign-up Overview
+              Traffic, Geo & GTM Intelligence
             </h1>
             <p className="font-quant text-xs text-[var(--text-secondary)]">
-              Signed in as {adminEmail} · Privacy-first daily hashes (zero raw IP / zero PII)
+              Signed in as {adminEmail} · Admin-only access (`ADMIN_EMAILS`)
             </p>
           </div>
 
@@ -107,6 +203,15 @@ export function AdminAnalyticsDashboard({
               Refresh
             </button>
 
+            <a
+              href="/api/admin/analytics/members-csv"
+              download
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-terracotta)] px-3.5 py-2 font-quant text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-terracotta-hover)]"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </a>
+
             <Link
               href="/en/picks"
               className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3.5 py-2 font-quant text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
@@ -123,7 +228,7 @@ export function AdminAnalyticsDashboard({
           </div>
         )}
 
-        {/* 4 KPI Cards */}
+        {/* 4 Traffic KPI Cards */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="bento-card p-5">
             <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
@@ -170,7 +275,7 @@ export function AdminAnalyticsDashboard({
           </div>
         </section>
 
-        {/* Daily Trend Bar Chart (Pure SVG / CSS — zero chart library bloat) */}
+        {/* Daily Trend Bar Chart */}
         <section className="bento-card p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -232,12 +337,11 @@ export function AdminAnalyticsDashboard({
 
         {/* Geo-Location + Traffic Sources Grid */}
         <section className="grid gap-5 lg:grid-cols-2">
-          {/* Geo-Location (Countries from CF-IPCountry) */}
           <div className="bento-card p-6">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Globe2 className="h-4 w-4 text-[var(--accent-terracotta)]" />
-                <h2 className="font-display text-lg font-bold">Top Countries (Geo-Location)</h2>
+                <h2 className="font-display text-lg font-bold">Top Countries (Traffic Geo)</h2>
               </div>
               <span className="font-quant text-[11px] text-[var(--text-tertiary)]">CF-IPCountry</span>
             </div>
@@ -271,7 +375,6 @@ export function AdminAnalyticsDashboard({
             )}
           </div>
 
-          {/* Traffic Sources */}
           <div className="bento-card p-6">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -349,6 +452,361 @@ export function AdminAnalyticsDashboard({
               </table>
             </div>
           )}
+        </section>
+
+        {/* ================================================================= */}
+        {/* GTM & AUDIENCE INTELLIGENCE (Onboarding Survey + PPP WTP Pricing) */}
+        {/* ================================================================= */}
+        <section className="space-y-6 border-t border-[var(--border-strong)] pt-8" id="gtm-audience-intelligence">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 font-quant text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--quant-positive)]">
+                <Compass className="h-3.5 w-3.5" />
+                <span>Member Survey & Dynamic PPP Research</span>
+              </div>
+              <h2 className="font-display text-2xl font-extrabold tracking-tight">
+                GTM & Audience Intelligence
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Aggregated from <code className="font-quant">public.salmo_member_profiles</code> (all-time member cohort, zero paywall active).
+              </p>
+            </div>
+
+            <a
+              href="/api/admin/analytics/members-csv"
+              download
+              className="inline-flex items-center justify-center gap-2 self-start rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-4 py-2 font-quant text-xs font-semibold text-[var(--accent-terracotta)] transition-colors hover:bg-[var(--accent-terracotta)] hover:text-white sm:self-auto"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export Members CSV ({gtm.kpis.totalMembers})
+            </a>
+          </div>
+
+          {/* 5 GTM KPI Cards */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="bento-card p-5">
+              <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                <span className="font-quant uppercase tracking-wider">Total Members</span>
+                <Users className="h-4 w-4 text-[var(--accent-terracotta)]" />
+              </div>
+              <p className="mt-3 font-quant text-3xl font-bold text-[var(--text-primary)]">
+                {gtm.kpis.totalMembers.toLocaleString('en-US')}
+              </p>
+              <p className="mt-1 text-[11px] text-[var(--text-tertiary)]">
+                {gtm.kpis.completedOnboarding} done · {gtm.kpis.skippedOnboarding} skipped · {gtm.kpis.pendingOnboarding} pending
+              </p>
+            </div>
+
+            <div className="bento-card p-5">
+              <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                <span className="font-quant uppercase tracking-wider">Onboarding Rate</span>
+                <CheckCircle2 className="h-4 w-4 text-[var(--quant-positive)]" />
+              </div>
+              <p className="mt-3 font-quant text-3xl font-bold text-[var(--quant-positive)]">
+                {gtm.kpis.completionRatePct.toFixed(1)}%
+              </p>
+              <p className="mt-1 text-[11px] text-[var(--text-tertiary)]">
+                {gtm.kpis.completedOnboarding} / {gtm.kpis.totalMembers} completed survey
+              </p>
+            </div>
+
+            <div className="bento-card p-5">
+              <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                <span className="font-quant uppercase tracking-wider">Top Country</span>
+                <Globe2 className="h-4 w-4 text-[var(--accent-terracotta)]" />
+              </div>
+              <p className="mt-3 truncate font-display text-xl font-bold text-[var(--text-primary)]">
+                {gtm.kpis.topCountry ? `${gtm.kpis.topCountry.code} · ${gtm.kpis.topCountry.name}` : '—'}
+              </p>
+              <p className="mt-1 text-[11px] text-[var(--text-tertiary)]">
+                {gtm.kpis.topCountry
+                  ? `${gtm.kpis.topCountry.count} members (${gtm.kpis.topCountry.pct.toFixed(1)}%)`
+                  : 'Waiting for sign-ins'}
+              </p>
+            </div>
+
+            <div className="bento-card p-5">
+              <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                <span className="font-quant uppercase tracking-wider">Top Channel</span>
+                <Share2 className="h-4 w-4 text-[var(--accent-terracotta)]" />
+              </div>
+              <p className="mt-3 truncate font-display text-xl font-bold text-[var(--text-primary)]">
+                {gtm.kpis.topAcquisitionChannel ? gtm.kpis.topAcquisitionChannel.label : '—'}
+              </p>
+              <p className="mt-1 text-[11px] text-[var(--text-tertiary)]">
+                {gtm.kpis.topAcquisitionChannel
+                  ? `${gtm.kpis.topAcquisitionChannel.count} picks (${gtm.kpis.topAcquisitionChannel.pct.toFixed(1)}%)`
+                  : 'Q1 discovery source'}
+              </p>
+            </div>
+
+            <div className="bento-card p-5">
+              <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                <span className="font-quant uppercase tracking-wider">Willing to Pay</span>
+                <Coins className="h-4 w-4 text-[var(--quant-positive)]" />
+              </div>
+              <p className="mt-3 font-quant text-3xl font-bold text-[var(--quant-positive)]">
+                {gtm.kpis.willingToPayPct.toFixed(1)}%
+              </p>
+              <p className="mt-1 text-[11px] text-[var(--text-tertiary)]">
+                {gtm.kpis.willingToPayCount} / {gtm.kpis.wtpRespondents} non-free Q5 responses
+              </p>
+            </div>
+          </div>
+
+          {/* Q1 - Q4 Breakdown Bar Lists */}
+          <div className="grid gap-5 lg:grid-cols-2">
+            <DistributionCard
+              title="Q1 · Acquisition Channel"
+              tag="discovery_source"
+              items={gtm.q1Discovery}
+              barColorClass="bg-[var(--accent-terracotta)]"
+            />
+            <DistributionCard
+              title="Q2 · Favorite Market"
+              tag="favorite_market"
+              items={gtm.q2Market}
+              barColorClass="bg-[var(--quant-positive)]"
+            />
+            <DistributionCard
+              title="Q3 · Experience Level"
+              tag="experience_level"
+              items={gtm.q3Experience}
+              barColorClass="bg-[var(--accent-terracotta)]"
+            />
+            <DistributionCard
+              title="Q4 · Primary Goal"
+              tag="primary_goal"
+              items={gtm.q4Goal}
+              barColorClass="bg-[var(--quant-positive)]"
+            />
+          </div>
+
+          {/* Member Countries + PPP Tier Distribution */}
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="bento-card p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Globe2 className="h-4 w-4 text-[var(--accent-terracotta)]" />
+                  <h3 className="font-display text-base font-bold">Member Countries</h3>
+                </div>
+                <span className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-tertiary)]">
+                  CF-IPCountry
+                </span>
+              </div>
+              {gtm.countries.length === 0 ? (
+                <p className="mt-4 text-xs text-[var(--text-secondary)]">No member records yet.</p>
+              ) : (
+                <ul className="mt-4 space-y-3">
+                  {gtm.countries.map((c) => (
+                    <li key={c.code} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          <span className="mr-2 inline-block w-14 font-quant text-[11px] text-[var(--text-tertiary)]">
+                            {c.code}
+                          </span>
+                          {c.name}
+                        </span>
+                        <span className="font-quant text-[var(--text-secondary)]">
+                          {c.count.toLocaleString('en-US')} ({c.pct.toFixed(1)}%)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                        <div
+                          className="h-full rounded-full bg-[var(--accent-terracotta)]"
+                          style={{ width: `${Math.max(3, c.pct)}%` }}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="bento-card p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Layers className="h-4 w-4 text-[var(--quant-positive)]" />
+                  <h3 className="font-display text-base font-bold">PPP Tier Distribution</h3>
+                </div>
+                <span className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-tertiary)]">
+                  Server Auto-Mapped
+                </span>
+              </div>
+              <ul className="mt-4 space-y-3">
+                {gtm.pppTiers.map((t) => (
+                  <li key={t.tier} className="space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-[var(--text-primary)]">
+                        PPP {t.label}
+                      </span>
+                      <span className="font-quant text-[var(--text-secondary)]">
+                        {t.count.toLocaleString('en-US')} ({t.pct.toFixed(1)}%)
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                      <div
+                        className="h-full rounded-full bg-[var(--quant-positive)]"
+                        style={{ width: `${t.count > 0 ? Math.max(4, t.pct) : 0}%` }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* WTP Breakdown per PPP Tier */}
+          <div className="bento-card p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Coins className="h-4 w-4 text-[var(--quant-positive)]" />
+                <h3 className="font-display text-lg font-bold">
+                  Q5 · Willingness-to-Pay Breakdown per PPP Tier
+                </h3>
+              </div>
+              <span className="font-quant text-[11px] text-[var(--text-tertiary)]">
+                30-Day Pro Pass Pricing Research
+              </span>
+            </div>
+
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              {gtm.wtpByTier.map((tierBlock) => (
+                <div
+                  key={tierBlock.tier}
+                  className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4"
+                >
+                  <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-2.5">
+                    <span className="font-display text-sm font-bold text-[var(--text-primary)]">
+                      PPP Tier {tierBlock.tier}
+                    </span>
+                    <span className="font-quant text-[11px] text-[var(--text-secondary)]">
+                      {tierBlock.totalRespondents} resp ·{' '}
+                      <strong className="text-[var(--quant-positive)]">
+                        {tierBlock.paidPct.toFixed(0)}% non-free
+                      </strong>
+                    </span>
+                  </div>
+
+                  <ul className="mt-3 space-y-2.5">
+                    {tierBlock.options.map((opt) => (
+                      <li key={opt.value} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className={opt.isPaid ? 'font-medium text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}>
+                            {opt.label}
+                          </span>
+                          <span className="font-quant text-[11px] text-[var(--text-secondary)]">
+                            {opt.count} ({opt.pct.toFixed(1)}%)
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                          <div
+                            className={`h-full rounded-full ${
+                              opt.isPaid ? 'bg-[var(--quant-positive)]' : 'bg-[var(--text-tertiary)]/50'
+                            }`}
+                            style={{ width: `${opt.count > 0 ? Math.max(4, opt.pct) : 0}%` }}
+                          />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Member Table per Email */}
+          <div className="bento-card p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="font-display text-lg font-bold">Member Directory (Per Email)</h3>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Showing {gtm.members.length.toLocaleString('en-US')} member profile(s) ordered by most recent login.
+                </p>
+              </div>
+              <a
+                href="/api/admin/analytics/members-csv"
+                download
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-1.5 font-quant text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta)]"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download CSV
+              </a>
+            </div>
+
+            {gtm.members.length === 0 ? (
+              <p className="mt-5 text-xs text-[var(--text-secondary)]">
+                No member profiles recorded yet. Sign in with Magic Link to populate your first row.
+              </p>
+            ) : (
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[960px] text-left text-xs">
+                  <thead className="border-b border-[var(--border-hairline)] font-quant text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                    <tr>
+                      <th className="py-2.5 pr-3">Email</th>
+                      <th className="px-3 py-2.5">Country / City</th>
+                      <th className="px-3 py-2.5">PPP</th>
+                      <th className="px-3 py-2.5">Device</th>
+                      <th className="px-3 py-2.5">Source (Q1)</th>
+                      <th className="px-3 py-2.5">Market (Q2)</th>
+                      <th className="px-3 py-2.5">Level (Q3)</th>
+                      <th className="px-3 py-2.5">Goal (Q4)</th>
+                      <th className="px-3 py-2.5">WTP (Q5)</th>
+                      <th className="px-3 py-2.5 text-right">Logins</th>
+                      <th className="py-2.5 pl-3 text-right">Last Active (UTC)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-hairline)]">
+                    {gtm.members.map((m) => (
+                      <tr key={m.user_id} className="hover:bg-[var(--bg-subtle)]/40">
+                        <td className="py-2.5 pr-3 font-quant font-medium text-[var(--text-primary)]">
+                          <div>{m.email}</div>
+                          <span
+                            className={`mt-0.5 inline-block rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase ${
+                              m.onboarding_completed_at
+                                ? 'bg-[var(--quant-positive-soft)] text-[var(--quant-positive)]'
+                                : m.onboarding_skipped
+                                  ? 'bg-[var(--bg-subtle)] text-[var(--text-tertiary)]'
+                                  : 'bg-[var(--accent-terracotta-soft)] text-[var(--accent-terracotta)]'
+                            }`}
+                          >
+                            {m.onboarding_completed_at ? 'Completed' : m.onboarding_skipped ? 'Skipped' : 'Pending'}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2.5 text-[var(--text-primary)]">
+                          <span className="font-quant font-semibold">{m.country_code}</span>
+                          {m.city && (
+                            <span className="block text-[11px] text-[var(--text-tertiary)]">{m.city}</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 py-0.5 font-quant text-[10px] font-semibold text-[var(--text-primary)]">
+                            T{m.ppp_tier}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2.5 font-quant text-[11px] capitalize text-[var(--text-secondary)]">
+                          {m.device_type}
+                        </td>
+                        <td className="px-3 py-2.5 text-[var(--text-primary)]">{m.discovery_source || '—'}</td>
+                        <td className="px-3 py-2.5 text-[var(--text-primary)]">{m.favorite_market || '—'}</td>
+                        <td className="px-3 py-2.5 text-[var(--text-primary)]">{m.experience_level || '—'}</td>
+                        <td className="px-3 py-2.5 text-[var(--text-primary)]">{m.primary_goal || '—'}</td>
+                        <td className="px-3 py-2.5 font-quant text-[11px] text-[var(--quant-positive)]">
+                          {m.willingness_to_pay || '—'}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-quant font-semibold text-[var(--text-primary)]">
+                          {m.login_count}
+                        </td>
+                        <td className="py-2.5 pl-3 text-right font-quant text-[11px] text-[var(--text-secondary)]">
+                          {formatShortUtc(m.last_login_at)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         </section>
       </div>
     </div>

@@ -12,6 +12,8 @@ import {
   normalizeCountryCode,
   resolveAnalyticsSalt,
 } from '@/lib/analytics/analyticsCore';
+import { extractGeoAndDeviceFromHeaders } from '@/lib/pppTier';
+import { recordMemberLogin } from '@/lib/onboarding/memberProfileService';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,6 +46,7 @@ export async function GET(request: NextRequest) {
   const tokenHash = query.get('token_hash')?.trim() || null;
   if (!client || (!code && !tokenHash)) return failed();
 
+  let userId: string | undefined;
   let userEmail: string | undefined;
   let emailConfirmedAt: string | undefined | null;
   let authError: unknown = null;
@@ -55,17 +58,31 @@ export async function GET(request: NextRequest) {
       type: otpType,
     });
     authError = error;
+    userId = data.user?.id;
     userEmail = data.user?.email?.trim().toLowerCase();
     emailConfirmedAt = data.user?.email_confirmed_at;
   } else if (code) {
     const { data, error } = await client.auth.exchangeCodeForSession(code);
     authError = error;
+    userId = data.user?.id;
     userEmail = data.user?.email?.trim().toLowerCase();
     emailConfirmedAt = data.user?.email_confirmed_at;
   }
 
-  if (authError || !userEmail || !emailConfirmedAt) {
+  if (authError || !userId || !userEmail || !emailConfirmedAt) {
     return failed();
+  }
+
+  // Always record/update member geo, PPP tier, device, last_login_at, and login_count on Magic Link callback.
+  try {
+    const geo = extractGeoAndDeviceFromHeaders((name) => request.headers.get(name));
+    await recordMemberLogin({
+      userId,
+      email: userEmail,
+      ...geo,
+    });
+  } catch {
+    console.error('[auth] member profile login tracking unavailable');
   }
 
   const supabaseUrl = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL)?.trim();

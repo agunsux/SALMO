@@ -30,6 +30,7 @@ import {
 } from '@/lib/leagues/leagueCatalog';
 import { TelegramLink } from './MemberAccess';
 import { AnalyticsBeacon } from './AnalyticsBeacon';
+import { OnboardingSurveyModal } from './OnboardingSurveyModal';
 import { useEditorial } from './EditorialContext';
 
 const SIDEBAR_STORAGE_KEY = 'salmo_sidebar_collapsed';
@@ -606,6 +607,7 @@ export function EditorialShell({
         </div>
       )}
       <AnalyticsBeacon />
+      <OnboardingSurveyModal locale={locale} member={member} />
     </div>
   );
 }

@@ -11,6 +11,8 @@ import {
   type RawAnalyticsEventRow,
   type SourceGroup,
 } from './analyticsCore';
+import { listAllMemberProfiles } from '@/lib/onboarding/memberProfileService';
+import { aggregateMemberGtmIntelligence } from '@/lib/onboarding/gtmAnalytics';
 
 let analyticsPool: Pool | null = null;
 
@@ -275,12 +277,25 @@ async function queryViaSupabaseRest(range: AnalyticsRange, nowMs: number): Promi
 
 export async function getAdminAnalyticsSummary(range: AnalyticsRange): Promise<AnalyticsDashboardSummary> {
   const nowMs = Date.now();
-  try {
-    if (process.env.SUPABASE_DB_URL?.trim()) {
-      return await queryViaPg(range, nowMs);
-    }
-  } catch (err) {
-    console.error('[analytics] pg aggregation failed, falling back to REST:', err instanceof Error ? err.message : 'unknown');
-  }
-  return queryViaSupabaseRest(range, nowMs);
+  const [traffic, profiles] = await Promise.all([
+    (async () => {
+      try {
+        if (process.env.SUPABASE_DB_URL?.trim()) {
+          return await queryViaPg(range, nowMs);
+        }
+      } catch (err) {
+        console.error('[analytics] pg aggregation failed, falling back to REST:', err instanceof Error ? err.message : 'unknown');
+      }
+      return queryViaSupabaseRest(range, nowMs);
+    })(),
+    listAllMemberProfiles().catch((err) => {
+      console.error('[analytics] member profiles query failed:', err instanceof Error ? err.message : 'unknown');
+      return [];
+    }),
+  ]);
+
+  return {
+    ...traffic,
+    gtm: aggregateMemberGtmIntelligence(profiles),
+  };
 }
