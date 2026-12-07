@@ -55,7 +55,7 @@ class _QuotaConn:
         if "SELECT clock_timestamp() AT TIME ZONE 'UTC'" in norm:
             return _FakeCursor([(datetime.now(timezone.utc).replace(tzinfo=None),)])
         if "FROM public.api_quota_ledger" in norm and "provider='oddspapi'" in norm and "WITH utc" in norm:
-            return _FakeCursor([(self.op_used, 250, self.op_used, 0, 0, 0, 230)])
+            return _FakeCursor([(self.op_used, 250, self.op_used, 0, 0, 0, 212)])
         if "FROM public.api_quota_ledger" in norm and "provider = 'oddspapi'" in norm and "SUM(cost_units)" in norm:
             return _FakeCursor([(self.op_used,)])
         if "FROM public.api_quota_ledger" in norm and "provider='the_odds_api'" in norm and "WITH utc" in norm:
@@ -106,7 +106,7 @@ def test_oddspapi_skips_entire_scan_during_empty_week_with_zero_requests(monkeyp
     monkeypatch.setattr(scan.time, "sleep", lambda _: None)
     monkeypatch.setattr(providers, "send_admin_alert", lambda *_: False)
 
-    now = datetime(2026, 12, 8, 9, 0, tzinfo=timezone.utc)  # Tuesday midweek
+    now = datetime.now(timezone.utc) + timedelta(minutes=30)
     conn = _QuotaConn(op_used=36, toa_used=40)
     oddspapi_calls: list[str] = []
 
@@ -143,7 +143,7 @@ def test_oddspapi_packs_only_active_unsealed_leagues_into_single_batch(monkeypat
     monkeypatch.setattr(scan.time, "sleep", lambda _: None)
     monkeypatch.setattr(providers, "send_admin_alert", lambda *_: False)
 
-    now = datetime(2026, 12, 8, 9, 0, tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc) + timedelta(minutes=30)
     ko = now + timedelta(hours=30)
 
     conn = _QuotaConn(
@@ -209,7 +209,7 @@ def test_the_odds_api_cross_provider_normalized_dedup_skips_with_zero_credits(mo
     monkeypatch.setenv("THE_ODDS_API_KEY", "mock-toa")
     monkeypatch.setattr(providers, "send_admin_alert", lambda *_: False)
 
-    now = datetime(2026, 12, 9, 9, 0, tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc) + timedelta(minutes=30)
     ko = now + timedelta(hours=10)
     conn = _QuotaConn(
         toa_used=60,
@@ -261,8 +261,8 @@ def test_30_day_full_month_quota_simulation_never_exhausts_and_protects_settleme
     """
     Simulate an entire 30/31-day calendar month under BOTH realistic operation AND high-burn stress
     (extra manual dispatches mid-month), proving:
-      1. OddsPapi scanner strictly stays <= 225/250 (reserving >= 25 req for daily settlement).
-      2. The Odds API scanner strictly stays <= 450/500 (reserving >= 50 credits for daily settlement).
+      1. OddsPapi scanner strictly stays <= 200/250 (80%), settlement <= 212/250 (85%), preserving >=15% buffer (38 req).
+      2. The Odds API scanner strictly stays <= 400/500 (80%), settlement <= 425/500 (85%), preserving >=15% buffer (75 credits).
       3. Published leagues (6 GO + 1 Pilot) are strictly prioritized over Shadow leagues during throttling.
     """
     days_in_month = monthrange(year, month)[1]
@@ -279,7 +279,7 @@ def test_30_day_full_month_quota_simulation_never_exhausts_and_protects_settleme
         wd = day.weekday()
         if wd in providers.ODDSPAPI_SCHEDULED_WEEKDAYS:
             plan = providers.compute_throttle_plan(
-                op_used, 250, 90, provider="oddspapi", today_utc=day, base_max_calls=12, leagues=all_leagues
+                op_used, 250, 80, provider="oddspapi", today_utc=day, base_max_calls=12, leagues=all_leagues
             )
             if not plan.skip_scan:
                 # Realistic pre-flight: alternate Tue empty (0 req) vs partial midweek (6 req); Fri/Sat full up to plan cap
@@ -292,7 +292,7 @@ def test_30_day_full_month_quota_simulation_never_exhausts_and_protects_settleme
                 op_scanner_total += cost
         if wd in providers.THE_ODDS_API_SCHEDULED_WEEKDAYS:
             plan = providers.compute_throttle_plan(
-                toa_used, 500, 90, provider="the_odds_api", today_utc=day, base_max_calls=10, leagues=all_leagues
+                toa_used, 500, 80, provider="the_odds_api", today_utc=day, base_max_calls=10, leagues=all_leagues
             )
             if not plan.skip_scan:
                 # Realistic pre-flight: Wed ~3 leagues, Thu ~8 leagues, Sun ~5 leagues (capped by plan)
@@ -305,23 +305,23 @@ def test_30_day_full_month_quota_simulation_never_exhausts_and_protects_settleme
             toa_used += 2
             toa_settlement_total += 2
 
-    assert op_scanner_total <= 225
-    assert op_used <= 245
-    assert toa_scanner_total <= 450
-    assert toa_used <= 485
+    assert op_scanner_total <= 200
+    assert op_used <= 212
+    assert toa_scanner_total <= 400
+    assert toa_used <= 425
     # Verify realistic monthly savings stay comfortably well below caps
     assert op_scanner_total <= 156
     assert toa_used <= 220
 
-    # Scenario B: Heavy-burn stress test (manual spike injects +140 OddsPapi & +320 TOA early in the month)
-    op_stress, toa_stress = 140, 320
+    # Scenario B: Heavy-burn stress test (manual spike injects +130 OddsPapi & +280 TOA early in the month)
+    op_stress, toa_stress = 130, 280
     saw_op_pacing, saw_toa_pacing = False, False
     for d in range(8, days_in_month + 1):
         day = date(year, month, d)
         wd = day.weekday()
         if wd in providers.ODDSPAPI_SCHEDULED_WEEKDAYS:
             plan = providers.compute_throttle_plan(
-                op_stress, 250, 90, provider="oddspapi", today_utc=day, base_max_calls=12, leagues=all_leagues
+                op_stress, 250, 80, provider="oddspapi", today_utc=day, base_max_calls=12, leagues=all_leagues
             )
             if plan.mode in ("throttled_eco", "throttled_light"):
                 saw_op_pacing = True
@@ -330,7 +330,7 @@ def test_30_day_full_month_quota_simulation_never_exhausts_and_protects_settleme
                 op_stress += plan.effective_max_calls
         if wd in providers.THE_ODDS_API_SCHEDULED_WEEKDAYS:
             plan = providers.compute_throttle_plan(
-                toa_stress, 500, 90, provider="the_odds_api", today_utc=day, base_max_calls=10, leagues=all_leagues
+                toa_stress, 500, 80, provider="the_odds_api", today_utc=day, base_max_calls=10, leagues=all_leagues
             )
             if plan.mode in ("throttled_eco", "throttled_light"):
                 saw_toa_pacing = True
@@ -340,8 +340,8 @@ def test_30_day_full_month_quota_simulation_never_exhausts_and_protects_settleme
 
     assert saw_op_pacing is True
     assert saw_toa_pacing is True
-    # Hard-stop MUST cap scanner strictly at or below 90% (225 & 450), leaving full 10% for settlement!
-    assert op_stress <= 225, f"OddsPapi scanner exceeded 90% cap: {op_stress}/250"
-    assert toa_stress <= 450, f"The Odds API scanner exceeded 90% cap: {toa_stress}/500"
+    # Hard-stop MUST cap scanner strictly at or below 80% (200 & 400), leaving 80-85% settlement slot + >=15% untouched buffer!
+    assert op_stress <= 200, f"OddsPapi scanner exceeded 80% cap: {op_stress}/250"
+    assert toa_stress <= 400, f"The Odds API scanner exceeded 80% cap: {toa_stress}/500"
     assert op_settlement_total == 0
     assert toa_settlement_total > 0

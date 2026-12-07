@@ -403,3 +403,106 @@ test('Analytics collect & KPIs exclude admin logins and rollout_smoke traffic wh
   assert.match(read('src/components/editorial/EditorialShell.tsx'), /<AnalyticsBeacon isAdmin=\{isAdmin\} \/>/);
   assert.match(read('src/app/auth/callback/route.ts'), /isAdminUser/);
 });
+
+test('AI / LLM source classification, magic_link funnel tracking, campaigns, retention metrics, and dashboard UI', () => {
+  const aiFromChatgpt = analytics.classifyTrafficSource({
+    referrer: 'https://chatgpt.com/?q=salmo',
+    utmCampaign: 'ai_discovery',
+  });
+  assert.equal(aiFromChatgpt.sourceGroup, 'AI / LLM');
+  assert.equal(aiFromChatgpt.utmCampaign, 'ai_discovery');
+
+  const aiFromPerplexity = analytics.classifyTrafficSource({
+    referrer: 'https://www.perplexity.ai/search/123',
+  });
+  assert.equal(aiFromPerplexity.sourceGroup, 'AI / LLM');
+
+  const aiFromUtm = analytics.classifyTrafficSource({
+    referrer: '',
+    utmSource: 'claude',
+    utmCampaign: 'launch_promo',
+  });
+  assert.equal(aiFromUtm.sourceGroup, 'AI / LLM');
+  assert.equal(aiFromUtm.utmCampaign, 'launch_promo');
+
+  const nowMs = Date.parse('2026-12-08T12:00:00Z');
+  const agg = analytics.aggregateAnalyticsEvents({
+    range: '7d',
+    nowMs,
+    events: [
+      {
+        created_at: '2026-12-08T09:00:00Z',
+        event_date: '2026-12-08',
+        event_type: 'pageview',
+        visitor_hash: 'v_1234567890abcdef',
+        path: '/en/ledger',
+        country_code: 'ID',
+        source_group: 'AI / LLM',
+        source_detail: 'launch_promo',
+        utm_source: 'claude',
+        utm_campaign: 'launch_promo',
+      },
+      {
+        created_at: '2026-12-08T09:05:00Z',
+        event_date: '2026-12-08',
+        event_type: 'pageview',
+        visitor_hash: 'v_1234567890abcdef',
+        path: '/en/login',
+        country_code: 'ID',
+        source_group: 'Direct',
+        source_detail: null,
+      },
+      {
+        created_at: '2026-12-08T09:06:00Z',
+        event_date: '2026-12-08',
+        event_type: 'magic_link',
+        visitor_hash: 'v_1234567890abcdef',
+        path: '/en/login',
+        country_code: 'ID',
+        source_group: 'Direct',
+        source_detail: null,
+      },
+      {
+        created_at: '2026-12-08T09:08:00Z',
+        event_date: '2026-12-08',
+        event_type: 'signup',
+        visitor_hash: 'v_1234567890abcdef',
+        path: '/en/picks',
+        country_code: 'ID',
+        source_group: 'Direct',
+        source_detail: null,
+      },
+    ],
+  });
+
+  // magic_link must NOT inflate pageviews or uniqueVisitors
+  assert.equal(agg.kpis.totalPageviews, 2);
+  assert.equal(agg.kpis.uniqueVisitors, 1);
+  assert.equal(agg.funnel.visitors, 1);
+  assert.equal(agg.funnel.loginPageVisitors, 1);
+  assert.equal(agg.funnel.magicLinkRequests, 1);
+  assert.equal(agg.funnel.freeSignups, 1);
+  assert.equal(agg.funnel.ledgerBeforeSignupPct, 100);
+  assert.equal(agg.campaigns[0].campaign, 'launch_promo');
+  assert.equal(agg.campaigns[0].sourceGroup, 'AI / LLM');
+
+  const retention = analytics.computeMemberRetentionMetrics(
+    [
+      { login_count: 3, last_login_at: '2026-12-08T08:00:00Z', onboarding_completed_at: '2026-12-07T08:00:00Z' },
+      { login_count: 1, last_login_at: '2026-11-20T08:00:00Z', onboarding_completed_at: null },
+    ],
+    nowMs
+  );
+  assert.equal(retention.nonAdminMembers, 2);
+  assert.equal(retention.returningMembers, 1);
+  assert.equal(retention.returningRatePct, 50.0);
+  assert.equal(retention.active7dMembers, 1);
+  assert.equal(retention.avgLoginsPerMember, 2.0);
+  assert.equal(retention.onboardingCompleted, 1);
+
+  const dashboardSrc = read('src/components/admin/AdminAnalyticsDashboard.tsx');
+  assert.match(dashboardSrc, /admin-conversion-funnel/);
+  assert.match(dashboardSrc, /admin-retention-metrics/);
+  assert.match(dashboardSrc, /Promo Campaigns \(utm_campaign\)/);
+  assert.match(read('src/app/api/auth/magic-link/route.ts'), /event_type:\s*'magic_link'/);
+});

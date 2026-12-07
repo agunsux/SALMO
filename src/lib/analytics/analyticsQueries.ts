@@ -2,10 +2,12 @@ import { createClient } from '@supabase/supabase-js';
 import { Pool } from 'pg';
 import {
   aggregateAnalyticsEvents,
+  computeMemberRetentionMetrics,
   countryCodeToName,
   normalizeCountryCode,
   rangeStartUtc,
   SOURCE_GROUPS,
+  type AnalyticsCampaignRow,
   type AnalyticsDashboardSummary,
   type AnalyticsRange,
   type RawAnalyticsEventRow,
@@ -63,8 +65,17 @@ async function queryViaPg(
   const daysCount = range === '24h' ? 2 : range === '7d' ? 7 : 30;
   const smokeFilter = `COALESCE(utm_source, '') NOT ILIKE '%rollout_smoke%' AND COALESCE(source_detail, '') NOT ILIKE '%rollout_smoke%'`;
 
-  const [kpiRes, dailyRes, countryRes, sourceRes, detailRes, pageRes, authSignupsRes] =
-    await Promise.all([
+  const [
+    kpiRes,
+    dailyRes,
+    countryRes,
+    sourceRes,
+    detailRes,
+    pageRes,
+    authSignupsRes,
+    funnelRes,
+    campaignRes,
+  ] = await Promise.all([
       pool.query(
         `SELECT
            COUNT(*) FILTER (WHERE event_type = 'pageview')::int AS total_pageviews,
@@ -145,6 +156,53 @@ async function queryViaPg(
           [sinceIso, adminEmails]
         )
         .catch(() => ({ rows: [] as Array<{ day_str: string; cnt: number }> })),
+      pool
+        .query(
+          `SELECT
+             COUNT(DISTINCT visitor_hash) FILTER (WHERE event_type = 'pageview' AND path ~ '/login(?:$|\\?)')::int AS login_page_visitors,
+             COUNT(*) FILTER (WHERE event_type = 'magic_link')::int AS magic_link_requests,
+             COUNT(DISTINCT visitor_hash) FILTER (WHERE event_type = 'signup')::int AS signup_visitors,
+             COUNT(DISTINCT visitor_hash) FILTER (
+               WHERE event_type = 'signup'
+                 AND visitor_hash IN (
+                   SELECT DISTINCT visitor_hash
+                   FROM public.salmo_analytics_events
+                   WHERE event_type = 'pageview'
+                     AND path LIKE '%/ledger%'
+                     AND created_at >= $1::timestamptz
+                     AND ${smokeFilter}
+                 )
+             )::int AS ledger_before_signup_visitors
+           FROM public.salmo_analytics_events
+           WHERE created_at >= $1::timestamptz
+             AND ${smokeFilter}`,
+          [sinceIso]
+        )
+        .catch(() => ({
+          rows: [] as Array<{
+            login_page_visitors: number;
+            magic_link_requests: number;
+            signup_visitors: number;
+            ledger_before_signup_visitors: number;
+          }>,
+        })),
+      pool
+        .query(
+          `SELECT utm_campaign, source_group, COUNT(*)::int AS cnt
+           FROM public.salmo_analytics_events
+           WHERE event_type = 'pageview'
+             AND utm_campaign IS NOT NULL
+             AND BTRIM(utm_campaign) <> ''
+             AND created_at >= $1::timestamptz
+             AND ${smokeFilter}
+           GROUP BY utm_campaign, source_group
+           ORDER BY cnt DESC, utm_campaign ASC
+           LIMIT 10`,
+          [sinceIso]
+        )
+        .catch(() => ({
+          rows: [] as Array<{ utm_campaign: string; source_group: string; cnt: number }>,
+        })),
     ]);
 
   const kpiRow = kpiRes.rows[0] ?? { total_pageviews: 0, unique_visitors: 0, event_signups: 0 };
@@ -250,6 +308,31 @@ async function queryViaPg(
     };
   });
 
+  const campaigns: AnalyticsCampaignRow[] = (campaignRes.rows ?? []).map((r) => {
+    const rawGroup = String(r.source_group || 'Other');
+    const sourceGroup: SourceGroup = (SOURCE_GROUPS as readonly string[]).includes(rawGroup)
+      ? (rawGroup as SourceGroup)
+      : 'Other';
+    const count = Number(r.cnt) || 0;
+    return {
+      campaign: String(r.utm_campaign || ''),
+      sourceGroup,
+      count,
+      pct: totalPageviews > 0 ? Number(((count / totalPageviews) * 100).toFixed(1)) : 0,
+    };
+  });
+
+  const funnelRow = funnelRes.rows?.[0] ?? {
+    login_page_visitors: 0,
+    magic_link_requests: 0,
+    signup_visitors: 0,
+    ledger_before_signup_visitors: 0,
+  };
+  const signupVisitors = Number(funnelRow.signup_visitors) || 0;
+  const ledgerBeforeSignupVisitors = Number(funnelRow.ledger_before_signup_visitors) || 0;
+  const ledgerBeforeSignupPct =
+    signupVisitors > 0 ? Number(((ledgerBeforeSignupVisitors / signupVisitors) * 100).toFixed(1)) : 0;
+
   return {
     range,
     generatedAtUtc: new Date(nowMs).toISOString(),
@@ -263,6 +346,15 @@ async function queryViaPg(
     countries,
     sources,
     topPages,
+    campaigns,
+    funnel: {
+      visitors: uniqueVisitors,
+      loginPageVisitors: Number(funnelRow.login_page_visitors) || 0,
+      magicLinkRequests: Number(funnelRow.magic_link_requests) || 0,
+      freeSignups,
+      onboardingCompleted: 0,
+      ledgerBeforeSignupPct,
+    },
   };
 }
 
@@ -280,7 +372,7 @@ async function queryViaSupabaseRest(range: AnalyticsRange, nowMs: number): Promi
 
   const { data } = await db
     .from('salmo_analytics_events')
-    .select('created_at,event_date,event_type,visitor_hash,path,country_code,source_group,source_detail,utm_source')
+    .select('created_at,event_date,event_type,visitor_hash,path,country_code,source_group,source_detail,utm_source,utm_campaign')
     .gte('created_at', sinceIso)
     .order('created_at', { ascending: false })
     .limit(10000);
@@ -317,9 +409,25 @@ export async function getAdminAnalyticsSummary(range: AnalyticsRange): Promise<A
   const nonAdminProfiles = profiles.filter(
     (p) => !adminEmailSet.has((p.email || '').trim().toLowerCase())
   );
+  const retentionStats = computeMemberRetentionMetrics(nonAdminProfiles, nowMs);
 
   return {
     ...traffic,
+    funnel: {
+      visitors: traffic.funnel?.visitors ?? traffic.kpis.uniqueVisitors,
+      loginPageVisitors: traffic.funnel?.loginPageVisitors ?? 0,
+      magicLinkRequests: traffic.funnel?.magicLinkRequests ?? 0,
+      freeSignups: traffic.kpis.freeSignups,
+      onboardingCompleted: retentionStats.onboardingCompleted,
+      ledgerBeforeSignupPct: traffic.funnel?.ledgerBeforeSignupPct ?? 0,
+    },
+    retention: {
+      nonAdminMembers: retentionStats.nonAdminMembers,
+      returningMembers: retentionStats.returningMembers,
+      returningRatePct: retentionStats.returningRatePct,
+      active7dMembers: retentionStats.active7dMembers,
+      avgLoginsPerMember: retentionStats.avgLoginsPerMember,
+    },
     gtm: aggregateMemberGtmIntelligence(nonAdminProfiles),
   };
 }

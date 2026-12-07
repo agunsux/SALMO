@@ -7,6 +7,7 @@ export const SOURCE_GROUPS = [
   'Discord',
   'X / Twitter',
   'Google Search',
+  'AI / LLM',
   'Direct',
   'Other',
 ] as const;
@@ -17,7 +18,7 @@ export type AnalyticsRange = '24h' | '7d' | '30d';
 export interface RawAnalyticsEventRow {
   created_at: string;
   event_date: string;
-  event_type: 'pageview' | 'signup';
+  event_type: 'pageview' | 'signup' | 'magic_link';
   visitor_hash: string;
   path: string;
   country_code: string;
@@ -26,6 +27,30 @@ export interface RawAnalyticsEventRow {
   utm_source?: string | null;
   utm_medium?: string | null;
   utm_campaign?: string | null;
+}
+
+export interface AnalyticsCampaignRow {
+  campaign: string;
+  sourceGroup: SourceGroup;
+  count: number;
+  pct: number;
+}
+
+export interface AnalyticsFunnelSummary {
+  visitors: number;
+  loginPageVisitors: number;
+  magicLinkRequests: number;
+  freeSignups: number;
+  onboardingCompleted: number;
+  ledgerBeforeSignupPct: number;
+}
+
+export interface MemberRetentionSummary {
+  nonAdminMembers: number;
+  returningMembers: number;
+  returningRatePct: number;
+  active7dMembers: number;
+  avgLoginsPerMember: number;
 }
 
 export interface AnalyticsDashboardSummary {
@@ -61,6 +86,9 @@ export interface AnalyticsDashboardSummary {
     count: number;
     pct: number;
   }>;
+  campaigns?: AnalyticsCampaignRow[];
+  funnel?: AnalyticsFunnelSummary;
+  retention?: MemberRetentionSummary;
   gtm?: GtmMemberIntelligenceSummary;
 }
 
@@ -352,6 +380,47 @@ export function classifyTrafficSource(input: {
     };
   }
 
+  // 5b. AI / LLM Referrers & UTM Attribution
+  const AI_LLM_HOSTS = [
+    'chatgpt.com',
+    'chat.openai.com',
+    'openai.com',
+    'perplexity.ai',
+    'claude.ai',
+    'gemini.google.com',
+    'copilot.microsoft.com',
+    'grok.com',
+    'x.ai',
+    'poe.com',
+    'deepseek.com',
+  ];
+  const isAiRef = AI_LLM_HOSTS.some((h) => refHost === h || refHost.endsWith(`.${h}`));
+  const isAiUtm =
+    utmSrcLower === 'chatgpt' ||
+    utmSrcLower === 'openai' ||
+    utmSrcLower === 'perplexity' ||
+    utmSrcLower === 'claude' ||
+    utmSrcLower === 'gemini' ||
+    utmSrcLower === 'ai' ||
+    utmSrcLower === 'llm' ||
+    utmSrcLower === 'ai_llm' ||
+    utmSrcLower === 'copilot' ||
+    utmSrcLower === 'grok' ||
+    utmSrcLower === 'deepseek' ||
+    utmSrcLower.startsWith('chatgpt') ||
+    utmSrcLower.startsWith('perplexity') ||
+    utmSrcLower.startsWith('claude') ||
+    utmSrcLower.startsWith('gemini');
+  if (isAiUtm || isAiRef) {
+    return {
+      sourceGroup: 'AI / LLM',
+      sourceDetail: utmCampaign || utmSource || (!isSelfReferral ? refHost : null) || null,
+      utmSource,
+      utmMedium,
+      utmCampaign,
+    };
+  }
+
   // 6. Direct (no external referrer and no UTM source)
   if ((!refHost || isSelfReferral) && !utmSource) {
     return {
@@ -413,6 +482,46 @@ function formatShortLabel(isoDate: string): string {
   return `${months[idx] ?? month} ${Number(day)}`;
 }
 
+export function computeMemberRetentionMetrics(
+  profiles: ReadonlyArray<{
+    login_count: number;
+    last_login_at: string;
+    onboarding_completed_at: string | null;
+  }>,
+  nowMs = Date.now()
+): MemberRetentionSummary & { onboardingCompleted: number } {
+  const nonAdminMembers = profiles.length;
+  const activeCutoffMs = nowMs - 7 * 86_400_000;
+  let returningMembers = 0;
+  let active7dMembers = 0;
+  let onboardingCompleted = 0;
+  let totalLogins = 0;
+
+  for (const p of profiles) {
+    const logins = Math.max(0, Number(p.login_count) || 0);
+    totalLogins += logins;
+    if (logins >= 2) returningMembers += 1;
+    const lastTs = Date.parse(p.last_login_at || '');
+    if (Number.isFinite(lastTs) && lastTs >= activeCutoffMs) {
+      active7dMembers += 1;
+    }
+    if (p.onboarding_completed_at) {
+      onboardingCompleted += 1;
+    }
+  }
+
+  return {
+    nonAdminMembers,
+    returningMembers,
+    returningRatePct:
+      nonAdminMembers > 0 ? Number(((returningMembers / nonAdminMembers) * 100).toFixed(1)) : 0,
+    active7dMembers,
+    avgLoginsPerMember:
+      nonAdminMembers > 0 ? Number((totalLogins / nonAdminMembers).toFixed(2)) : 0,
+    onboardingCompleted,
+  };
+}
+
 export function aggregateAnalyticsEvents(input: {
   events: RawAnalyticsEventRow[];
   authSignupTimestampsUtc?: string[];
@@ -436,11 +545,16 @@ export function aggregateAnalyticsEvents(input: {
 
   let totalPageviews = 0;
   let eventSignupsTotal = 0;
+  let magicLinkRequests = 0;
   const uniqueVisitorSet = new Set<string>();
+  const loginVisitorSet = new Set<string>();
+  const ledgerVisitorSet = new Set<string>();
+  const signupVisitorSet = new Set<string>();
   const countryCounts = new Map<string, number>();
   const sourceCounts = new Map<SourceGroup, number>();
   const sourceDetails = new Map<SourceGroup, Map<string, number>>();
   const pageCounts = new Map<string, number>();
+  const campaignCounts = new Map<string, { campaign: string; sourceGroup: SourceGroup; count: number }>();
 
   for (const row of input.events) {
     if (
@@ -455,6 +569,11 @@ export function aggregateAnalyticsEvents(input: {
     const ts = Date.parse(row.created_at);
     if (Number.isFinite(ts) && ts < startMs) continue;
 
+    if (row.event_type === 'magic_link') {
+      magicLinkRequests += 1;
+      continue;
+    }
+
     const dayKey = (row.event_date || row.created_at.slice(0, 10)).slice(0, 10);
     if (!dailyMap.has(dayKey)) {
       dailyMap.set(dayKey, { pageviews: 0, visitors: new Set<string>(), eventSignups: 0, authSignups: 0 });
@@ -464,11 +583,18 @@ export function aggregateAnalyticsEvents(input: {
     if (row.event_type === 'signup') {
       eventSignupsTotal += 1;
       dayBucket.eventSignups += 1;
+      if (row.visitor_hash) signupVisitorSet.add(row.visitor_hash);
       continue;
     }
 
     totalPageviews += 1;
     uniqueVisitorSet.add(row.visitor_hash);
+    if (/\/login(?:$|\?)/.test(row.path)) {
+      loginVisitorSet.add(row.visitor_hash);
+    }
+    if (row.path.includes('/ledger')) {
+      ledgerVisitorSet.add(row.visitor_hash);
+    }
     dayBucket.pageviews += 1;
     dayBucket.visitors.add(row.visitor_hash);
 
@@ -487,6 +613,18 @@ export function aggregateAnalyticsEvents(input: {
         sourceDetails.set(group, detailMap);
       }
       detailMap.set(row.source_detail, (detailMap.get(row.source_detail) ?? 0) + 1);
+    }
+
+    const cleanCampaign = (row.utm_campaign || '').trim();
+    if (cleanCampaign) {
+      const cKey = `${cleanCampaign}||${group}`;
+      const existing = campaignCounts.get(cKey) ?? {
+        campaign: cleanCampaign,
+        sourceGroup: group,
+        count: 0,
+      };
+      existing.count += 1;
+      campaignCounts.set(cKey, existing);
     }
 
     pageCounts.set(row.path, (pageCounts.get(row.path) ?? 0) + 1);
@@ -553,6 +691,23 @@ export function aggregateAnalyticsEvents(input: {
       pct: totalPageviews > 0 ? Number(((count / totalPageviews) * 100).toFixed(1)) : 0,
     }));
 
+  const campaigns: AnalyticsCampaignRow[] = Array.from(campaignCounts.values())
+    .sort((a, b) => b.count - a.count || a.campaign.localeCompare(b.campaign))
+    .slice(0, 10)
+    .map((c) => ({
+      ...c,
+      pct: totalPageviews > 0 ? Number(((c.count / totalPageviews) * 100).toFixed(1)) : 0,
+    }));
+
+  let ledgerBeforeSignupCount = 0;
+  for (const vh of signupVisitorSet) {
+    if (ledgerVisitorSet.has(vh)) ledgerBeforeSignupCount += 1;
+  }
+  const ledgerBeforeSignupPct =
+    signupVisitorSet.size > 0
+      ? Number(((ledgerBeforeSignupCount / signupVisitorSet.size) * 100).toFixed(1))
+      : 0;
+
   return {
     range: input.range,
     generatedAtUtc: new Date(nowMs).toISOString(),
@@ -566,5 +721,14 @@ export function aggregateAnalyticsEvents(input: {
     countries,
     sources,
     topPages,
+    campaigns,
+    funnel: {
+      visitors: uniqueVisitors,
+      loginPageVisitors: loginVisitorSet.size,
+      magicLinkRequests,
+      freeSignups,
+      onboardingCompleted: 0,
+      ledgerBeforeSignupPct,
+    },
   };
 }

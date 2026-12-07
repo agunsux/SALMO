@@ -38,6 +38,7 @@ LEAGUE_TOTAL_MATCHWEEKS: Dict[str, int] = {
     "E0": 38,
     "E1": 46,
     "E2": 46,
+    "E3": 46,
     "SP1": 38,
     "SP2": 42,
     "D1": 34,
@@ -52,6 +53,11 @@ LEAGUE_TOTAL_MATCHWEEKS: Dict[str, int] = {
     "T1": 36,
     "G1": 26,
     "SC0": 38,
+    "USA": 34,
+    "BRA": 38,
+    "SWE": 30,
+    "NOR": 30,
+    "DNK": 32,
 }
 
 # Columns STRICTLY forbidden as pre-match predictive features (LeakageGuard contract)

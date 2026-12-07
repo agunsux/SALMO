@@ -31,8 +31,10 @@ on:
         default: true
   schedule:
     # Dynamic Quota-Aware Schedule (Controlled via GitHub Repository Variables):
-    #   ODDSPAPI_MONTHLY_BUDGET=250, THE_ODDS_API_MONTHLY_BUDGET=500, QUOTA_HARD_STOP_PCT=90
-    #   Scanner stops gracefully (exit 0) at 90% so >= 10% is always reserved for daily Auto-Settlement.
+    #   ODDSPAPI_MONTHLY_BUDGET=250, THE_ODDS_API_MONTHLY_BUDGET=500,
+    #   SCANNER_HARD_STOP_PCT=80, QUOTA_HARD_STOP_PCT=85
+    #   Scanner stops gracefully (exit 0) at 80% (200/250 & 400/500); settlement can use
+    #   the 80-85% slot (201-212 & 401-425) and stops at 85% so >= 15% buffer stays intact.
     # Full Multi-Market Scan (OddsPapi, <=12 req/scan, 3x/wk = ~156/250 req/mo, auto-throttle & failover to ml-booster)
     # Tuesday 09:00 UTC (16:00 WIB): Midweek slate (ML + AH + Asian O/U + BTTS)
     - cron: '0 9 * * 2'
@@ -47,7 +49,7 @@ on:
     - cron: '0 9 * * 4'
     # Sunday 06:00 UTC (13:00 WIB): Sunday/Monday ML line-shopping
     - cron: '0 6 * * 0'
-    # Daily H+1 Auto-Settlement (23:00 UTC = 06:00 WIB) -> 3-Tier Score Resolver (dedicated 10% reserve) + zero-quota Pinnacle CLV
+    # Daily H+1 Auto-Settlement (23:00 UTC = 06:00 WIB) -> 3-Tier Score Resolver (80-85% reserve; stops at 85%) + zero-quota Pinnacle CLV
     - cron: '0 23 * * *'
 
 permissions:
@@ -69,7 +71,8 @@ jobs:
       THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
       ODDSPAPI_MONTHLY_BUDGET: ${{ vars.ODDSPAPI_MONTHLY_BUDGET || '250' }}
       THE_ODDS_API_MONTHLY_BUDGET: ${{ vars.THE_ODDS_API_MONTHLY_BUDGET || '500' }}
-      QUOTA_HARD_STOP_PCT: ${{ vars.QUOTA_HARD_STOP_PCT || '90' }}
+      SCANNER_HARD_STOP_PCT: ${{ vars.SCANNER_HARD_STOP_PCT || '80' }}
+      QUOTA_HARD_STOP_PCT: ${{ vars.QUOTA_HARD_STOP_PCT || '85' }}
       ADMIN_SMTP_HOST: ${{ vars.ADMIN_SMTP_HOST }}
       ADMIN_SMTP_PORT: ${{ vars.ADMIN_SMTP_PORT }}
       ADMIN_SMTP_USER: ${{ secrets.ADMIN_SMTP_USER }}
@@ -131,7 +134,8 @@ jobs:
       THE_ODDS_API_KEY: ${{ secrets.SALMO_PREVIEW_THE_ODDS_API_KEY }}
       ODDSPAPI_MONTHLY_BUDGET: ${{ vars.ODDSPAPI_MONTHLY_BUDGET || '250' }}
       THE_ODDS_API_MONTHLY_BUDGET: ${{ vars.THE_ODDS_API_MONTHLY_BUDGET || '500' }}
-      QUOTA_HARD_STOP_PCT: ${{ vars.QUOTA_HARD_STOP_PCT || '90' }}
+      SCANNER_HARD_STOP_PCT: ${{ vars.SCANNER_HARD_STOP_PCT || '80' }}
+      QUOTA_HARD_STOP_PCT: ${{ vars.QUOTA_HARD_STOP_PCT || '85' }}
       SCAN_MODE: ${{ inputs.scan_mode }}
       SCAN_PROVIDER: ${{ inputs.provider }}
       SCAN_DAYS: ${{ inputs.days }}

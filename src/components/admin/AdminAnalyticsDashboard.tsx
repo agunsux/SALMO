@@ -275,6 +275,105 @@ export function AdminAnalyticsDashboard({
           </div>
         </section>
 
+        {/* 5-Stage Conversion Funnel + Member Retention Strip */}
+        <section className="grid gap-5 lg:grid-cols-2">
+          <div data-testid="admin-conversion-funnel" className="bento-card p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-bold">Conversion Funnel (Non-Admin)</h2>
+              <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-0.5 font-quant text-[10px] text-[var(--text-secondary)]">
+                Ledger-before-Signup: {(data.funnel?.ledgerBeforeSignupPct ?? 0).toFixed(1)}%
+              </span>
+            </div>
+            {(() => {
+              const funnel = data.funnel ?? {
+                visitors: data.kpis.uniqueVisitors,
+                loginPageVisitors: 0,
+                magicLinkRequests: 0,
+                freeSignups: data.kpis.freeSignups,
+                onboardingCompleted: gtm.kpis.completedOnboarding,
+                ledgerBeforeSignupPct: 0,
+              };
+              const stages = [
+                { label: 'Visitors', count: funnel.visitors },
+                { label: 'Login Page', count: funnel.loginPageVisitors },
+                { label: 'Magic Link Sent', count: funnel.magicLinkRequests },
+                { label: 'Confirmed Sign-Up', count: funnel.freeSignups },
+                { label: 'Onboarding Done', count: funnel.onboardingCompleted },
+              ];
+              const maxStage = Math.max(1, ...stages.map((s) => s.count));
+              return (
+                <ul className="mt-4 space-y-2.5">
+                  {stages.map((stage) => {
+                    const widthPct = stage.count > 0 ? Math.max(4, Math.round((stage.count / maxStage) * 100)) : 2;
+                    return (
+                      <li key={stage.label} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-medium text-[var(--text-primary)]">{stage.label}</span>
+                          <span className="font-quant font-semibold text-[var(--text-secondary)]">
+                            {stage.count.toLocaleString('en-US')}
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                          <div
+                            className="h-full rounded-full bg-[var(--accent-terracotta)]"
+                            style={{ width: `${widthPct}%` }}
+                          />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              );
+            })()}
+          </div>
+
+          <div data-testid="admin-retention-metrics" className="bento-card p-6">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-bold">Member Retention & Habit</h2>
+              <span className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-tertiary)]">
+                Non-Admin Cohort
+              </span>
+            </div>
+            {(() => {
+              const ret = data.retention ?? {
+                nonAdminMembers: gtm.kpis.totalMembers,
+                returningMembers: 0,
+                returningRatePct: 0,
+                active7dMembers: 0,
+                avgLoginsPerMember: 0,
+              };
+              return (
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5">
+                    <p className="font-quant text-[10px] uppercase text-[var(--text-tertiary)]">Non-Admin Members</p>
+                    <p className="mt-1 font-quant text-2xl font-bold text-[var(--text-primary)]">
+                      {ret.nonAdminMembers.toLocaleString('en-US')}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5">
+                    <p className="font-quant text-[10px] uppercase text-[var(--text-tertiary)]">Returning (2+ Logins)</p>
+                    <p className="mt-1 font-quant text-2xl font-bold text-[var(--quant-positive)]">
+                      {ret.returningMembers} <span className="text-xs font-normal text-[var(--text-secondary)]">({ret.returningRatePct.toFixed(1)}%)</span>
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5">
+                    <p className="font-quant text-[10px] uppercase text-[var(--text-tertiary)]">Active Last 7d</p>
+                    <p className="mt-1 font-quant text-2xl font-bold text-[var(--text-primary)]">
+                      {ret.active7dMembers.toLocaleString('en-US')}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5">
+                    <p className="font-quant text-[10px] uppercase text-[var(--text-tertiary)]">Avg Logins / Member</p>
+                    <p className="mt-1 font-quant text-2xl font-bold text-[var(--text-primary)]">
+                      {ret.avgLoginsPerMember.toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </section>
+
         {/* Daily Trend Bar Chart */}
         <section className="bento-card p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -417,6 +516,24 @@ export function AdminAnalyticsDashboard({
                   </li>
                 ))}
               </ul>
+            )}
+
+            {(data.campaigns ?? []).length > 0 && (
+              <div className="mt-5 border-t border-[var(--border-hairline)] pt-4">
+                <p className="font-quant text-[10px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  Promo Campaigns (utm_campaign)
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {(data.campaigns ?? []).map((c) => (
+                    <span
+                      key={`${c.campaign}-${c.sourceGroup}`}
+                      className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-0.5 font-quant text-[11px] text-[var(--text-primary)]"
+                    >
+                      {c.campaign} ({c.sourceGroup}) · {c.count}
+                    </span>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
         </section>

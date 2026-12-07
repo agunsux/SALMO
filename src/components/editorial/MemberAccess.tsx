@@ -3,6 +3,7 @@ import { BarChart3, Lock, Send, ShieldCheck } from 'lucide-react';
 import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
 import type { GatedPick, LockedPick } from '@/lib/ledger/softGate';
 import { isOpenPick } from '@/lib/ledger/softGate';
+import type { MarketDriftRow, WeeklySettlementRecap } from '@/lib/ledger/marketIntelligence';
 import { telegramHandle, telegramUrl } from '@/lib/config/community';
 import { EditorialPicksView } from './EditorialPicksView';
 
@@ -117,8 +118,24 @@ export function BlurredLockedPicksOverlay({
   );
 }
 
-export function MemberSlate({ locale, dict, picks, member, isAdmin = false, openAccess = false, settledByLeague }: Localized & {
-  picks: GatedPick[]; member: boolean; isAdmin?: boolean; openAccess?: boolean; settledByLeague: Record<string, number>;
+export function MemberSlate({
+  locale,
+  dict,
+  picks,
+  member,
+  isAdmin = false,
+  openAccess = false,
+  settledByLeague,
+  marketDrift = [],
+  weeklyRecap,
+}: Localized & {
+  picks: GatedPick[];
+  member: boolean;
+  isAdmin?: boolean;
+  openAccess?: boolean;
+  settledByLeague: Record<string, number>;
+  marketDrift?: MarketDriftRow[];
+  weeklyRecap?: WeeklySettlementRecap;
 }) {
   const locked = openAccess ? [] : picks.filter((p): p is LockedPick => p.isLocked);
   return <div className="space-y-5">
@@ -170,6 +187,8 @@ export function MemberSlate({ locale, dict, picks, member, isAdmin = false, open
       picks={picks.filter(isOpenPick)}
       settledByLeague={settledByLeague}
       openAccess={openAccess}
+      marketDrift={marketDrift}
+      weeklyRecap={weeklyRecap}
     />
     {locked.length > 0 && (
       <BlurredLockedPicksOverlay

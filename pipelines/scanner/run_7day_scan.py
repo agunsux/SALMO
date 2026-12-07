@@ -948,8 +948,11 @@ def fetch_scan_boards(
         "quota_policy": {
             "oddspapi_budget": policy.oddspapi_budget,
             "oddspapi_scanner_cap": policy.oddspapi_scanner_cap,
+            "oddspapi_settlement_cap": policy.oddspapi_settlement_cap,
             "the_odds_api_budget": policy.the_odds_api_budget,
             "the_odds_api_scanner_cap": policy.the_odds_api_scanner_cap,
+            "the_odds_api_settlement_cap": policy.the_odds_api_settlement_cap,
+            "scanner_hard_stop_pct": policy.scanner_hard_stop_pct,
             "hard_stop_pct": policy.hard_stop_pct,
         },
     }
@@ -964,9 +967,10 @@ def fetch_scan_boards(
             op_throttle = compute_throttle_plan(
                 op_used,
                 op_budget,
-                policy.hard_stop_pct,
+                policy.scanner_hard_stop_pct,
                 provider="oddspapi",
                 scanner_cap=policy.oddspapi_scanner_cap,
+                scanner_hard_stop_pct=policy.scanner_hard_stop_pct,
                 today_utc=asof_date,
                 base_max_calls=cap,
                 leagues=list(leagues),
@@ -1108,9 +1112,10 @@ def fetch_scan_boards(
     toa_throttle = compute_throttle_plan(
         toa_used,
         policy.the_odds_api_budget,
-        policy.hard_stop_pct,
+        policy.scanner_hard_stop_pct,
         provider="the_odds_api",
         scanner_cap=policy.the_odds_api_scanner_cap,
+        scanner_hard_stop_pct=policy.scanner_hard_stop_pct,
         today_utc=asof_date,
         base_max_calls=min(cap, len(LEAGUES)),
         leagues=list(leagues),

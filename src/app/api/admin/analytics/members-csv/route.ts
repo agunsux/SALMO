@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminSessionStatus } from '@/lib/auth/adminSession';
+import { parseAdminEmails } from '@/lib/auth/adminIdentity';
 import { listAllMemberProfiles } from '@/lib/onboarding/memberProfileService';
 import { buildMemberProfilesCsv } from '@/lib/onboarding/gtmAnalytics';
 
@@ -33,7 +34,11 @@ export async function GET(request: NextRequest) {
 
   try {
     const profiles = await listAllMemberProfiles();
-    const csv = buildMemberProfilesCsv(profiles);
+    const adminEmailSet = new Set(parseAdminEmails(process.env.ADMIN_EMAILS));
+    const nonAdminProfiles = profiles.filter(
+      (p) => !adminEmailSet.has((p.email || '').trim().toLowerCase())
+    );
+    const csv = buildMemberProfilesCsv(nonAdminProfiles);
     const today = new Date().toISOString().slice(0, 10);
     return new NextResponse(csv, {
       status: 200,

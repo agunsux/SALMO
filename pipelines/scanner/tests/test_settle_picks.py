@@ -150,9 +150,9 @@ def test_all_10_target_league_sport_keys_and_provider_guards():
         assert THE_ODDS_API_SCORES_RE.fullmatch(f"/sports/{sk}/scores/")
 
     assert "/scores" in ODDSPAPI_ALLOWED_ENDPOINTS
-    assert the_odds_api_quota_available(458, 0, 2) is True
-    assert the_odds_api_quota_available(459, 0, 2) is False
-    assert the_odds_api_quota_available(100, 459, 2) is False
+    assert the_odds_api_quota_available(423, 0, 2) is True
+    assert the_odds_api_quota_available(424, 0, 2) is False
+    assert the_odds_api_quota_available(100, 424, 2) is False
 
     # API-Football must be completely rejected by transport layer
     with pytest.raises(ValueError, match="not permitted"):

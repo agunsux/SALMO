@@ -3,11 +3,11 @@ SALMO / HandicapLab — Multi-Source Zero-Cost Auto-Settlement & Zero-Quota Pinn
 
 3-Tier Score Resolver (zero API-Football dependency):
 - Tier 1 (Primary): The Odds API `GET /v4/sports/{sport_key}/scores/?daysFrom=3`
-  - Grouped by `league_code` (at most 1 request per active league, 2 credits/call, 460/500 monthly hard cap).
+  - Grouped by `league_code` (at most 1 request per active league, 2 credits/call, 425/500 = 85% hard ceiling).
   - Strictly settles `completed === true` fixtures with normalized team-name matching.
 - Tier 2 (Fallback): Supabase `archive.matches_canonical` / Football-Data.co.uk (0 API cost).
   - Handles matches older than 3 days or missed by Tier 1 via canonical IDs, aliases, and fuzzy normalization.
-- Tier 3 (Final Fallback): OddsPapi `GET /v4/scores?fixtureId=...` (1 unit/call, < 230/250 hard cap, >= 1.1s sleep).
+- Tier 3 (Final Fallback): OddsPapi `GET /v4/scores?fixtureId=...` (1 unit/call, <= 212/250 = 85% hard ceiling, >= 1.1s sleep).
   - Invoked ONLY when Tier 1 & Tier 2 miss AND an OddsPapi fixture ID is present AND quota permits.
 
 Zero-Quota CLV:
@@ -476,7 +476,7 @@ def _ensure_oddspapi_account_snapshot(
 ) -> bool:
     """
     Lazily fetch unmetered OddsPapi `/account` (0 quota) before any Tier 3 `/scores` call.
-    Returns True if quota snapshot succeeded and reported usage is below 230/250, else False.
+    Returns True if quota snapshot succeeded and reported usage is below settlement cap (default 212/250 = 85%), else False.
     """
     if state.get("checked"):
         return bool(state.get("allowed"))

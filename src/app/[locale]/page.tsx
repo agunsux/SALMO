@@ -9,6 +9,10 @@ import { getDictionary, normalizeLocale } from '@/i18n/locales';
 import { detectCountryFromHeaders, getPppPricing } from '@/lib/pricing/pppEngine';
 import { getSafeLedgerBundle } from '@/lib/ledger/safeLedgerData';
 import {
+  computeWeeklySettlementRecap,
+  extractRecentMarketDrift,
+} from '@/lib/ledger/marketIntelligence';
+import {
   PUBLIC_PUBLISHED_LEAGUES,
   SHADOW_OBSERVATION_LEAGUES,
 } from '@/lib/leagues/leagueCatalog';
@@ -59,7 +63,9 @@ export default async function LocalizedHomePage({
     getSafeLedgerBundle(),
     openAccess ? Promise.resolve(null) : currentMember(),
   ]);
-  const { upcomingPicks, overall, auditPreview, latestSealedAtUtc } = bundle;
+  const { upcomingPicks, settledRows, overall, auditPreview, latestSealedAtUtc } = bundle;
+  const marketDrift = extractRecentMarketDrift(settledRows, 5);
+  const weeklyRecap = computeWeeklySettlementRecap(settledRows);
   const fullSlateUnlocked = openAccess || Boolean(member);
   const gatedUpcoming = softGate(upcomingPicks, fullSlateUnlocked);
   const openUpcoming = gatedUpcoming.filter(isOpenPick);
@@ -353,6 +359,8 @@ export default async function LocalizedHomePage({
           lockedPicks={lockedUpcoming}
           previewMode
           openAccess={fullSlateUnlocked}
+          marketDrift={marketDrift}
+          weeklyRecap={weeklyRecap}
         />
       </section>
 

@@ -4,7 +4,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ShieldCheck } from 'lucide-react';
 import { getDictionary, normalizeLocale } from '@/i18n/locales';
-import { forwardTrackRecords } from '@/lib/ledger/ledgerQueries';
+import { forwardTrackRecords, settled } from '@/lib/ledger/ledgerQueries';
+import {
+  computeWeeklySettlementRecap,
+  extractRecentMarketDrift,
+} from '@/lib/ledger/marketIntelligence';
 import { buildLocalizedMetadata } from '@/lib/seo/metadata';
 
 export const dynamic = 'force-dynamic';
@@ -33,9 +37,13 @@ export default async function LocalizedPicksPage({
   const { locale: rawLocale } = await params;
   const locale = normalizeLocale(rawLocale);
   const dict = getDictionary(locale);
-  const [{ picks: upcomingPicks, member, isAdmin, openAccess }, settledByLeague] = await Promise.all([
-    getMemberSlate(), forwardTrackRecords().catch(() => ({})),
+  const [{ picks: upcomingPicks, member, isAdmin, openAccess }, settledByLeague, settledPage] = await Promise.all([
+    getMemberSlate(),
+    forwardTrackRecords().catch(() => ({})),
+    settled(0).catch(() => ({ rows: [], count: 0 })),
   ]);
+  const marketDrift = extractRecentMarketDrift(settledPage.rows, 5);
+  const weeklyRecap = computeWeeklySettlementRecap(settledPage.rows);
   const hcCount = upcomingPicks.filter((p) => p.confidence_tier === 'HIGH_CONFIDENCE').length;
 
   return (
@@ -67,7 +75,17 @@ export default async function LocalizedPicksPage({
         </div>
       </header>
 
-      <MemberSlate locale={locale} dict={dict} picks={upcomingPicks} member={member} isAdmin={isAdmin} openAccess={openAccess} settledByLeague={settledByLeague} />
+      <MemberSlate
+        locale={locale}
+        dict={dict}
+        picks={upcomingPicks}
+        member={member}
+        isAdmin={isAdmin}
+        openAccess={openAccess}
+        settledByLeague={settledByLeague}
+        marketDrift={marketDrift}
+        weeklyRecap={weeklyRecap}
+      />
     </div>
   );
 }

@@ -24,8 +24,10 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from pipelines.archive.config import (
     FOOTBALL_DATA_BASE_URL,
     FOOTBALL_DATA_DELAY_SEC,
+    FOOTBALL_DATA_EXTRA_BASE_URL,
     HTTP_MAX_RETRIES,
     HTTP_TIMEOUT_SEC,
+    POLITE_SCRAPE_MIN_DELAY_SEC,
     USER_AGENT,
 )
 
@@ -46,6 +48,22 @@ class FootballDataFetchResult:
 
 def build_football_data_url(league_code: str, season_code: str) -> str:
     return f"{FOOTBALL_DATA_BASE_URL}/{season_code}/{league_code}.csv"
+
+
+def build_football_data_extra_url(league_code: str) -> str:
+    return f"{FOOTBALL_DATA_EXTRA_BASE_URL}/{league_code.upper()}.csv"
+
+
+def normalize_extra_season_code(raw_season: Optional[str], match_date: date) -> str:
+    """Normalize `/new/*.csv` Season column ('2025/2026' -> '2526', '2025' -> '2025') cleanly."""
+    val = (raw_season or "").strip()
+    if "/" in val:
+        parts = [p.strip() for p in val.split("/", 1)]
+        if len(parts[0]) == 4 and len(parts[1]) == 4 and parts[0].isdigit() and parts[1].isdigit():
+            return f"{parts[0][2:]}{parts[1][2:]}"
+    if len(val) == 4 and val.isdigit():
+        return val
+    return str(match_date.year)
 
 
 def compute_sha256(data: bytes) -> str:
@@ -389,3 +407,249 @@ def fetch_football_data_csv(
         )
 
     raise RuntimeError(f"Failed to fetch Football-Data CSV {url} after {HTTP_MAX_RETRIES} attempts: {last_error}")
+
+
+def parse_football_data_extra_csv(
+    raw_bytes: bytes,
+    league_code: str,
+    *,
+    min_year: int = 2020,
+) -> List[Dict[str, Any]]:
+    """
+    Parse Football-Data.co.uk `/new/{CODE}.csv` multi-season files (USA, BRA, SWE, NOR, DNK)
+    into normalized dicts compatible with `archive.raw_football_data` & `build_canonical_records`.
+    Note: `/new/*.csv` publishes closing 1X2 odds (`PSCH`, `BFECH`, `MaxCH`, `AvgCH`, `B365CH`);
+    opening odds fields remain `None`.
+    """
+    text = decode_csv_bytes(raw_bytes)
+    reader = csv.DictReader(io.StringIO(text))
+    if not reader.fieldnames:
+        return []
+
+    parsed_rows: List[Dict[str, Any]] = []
+    lg_upper = league_code.upper()
+    for raw_row in reader:
+        if not raw_row:
+            continue
+        row: Dict[str, str] = {}
+        for k, v in raw_row.items():
+            if k is None:
+                continue
+            row[k.lstrip("\ufeff").strip()] = v.strip() if isinstance(v, str) else ""
+
+        match_date = parse_fd_date(_get_first(row, ("Date",)))
+        home_team = (_get_first(row, ("Home", "HomeTeam")) or "").strip()
+        away_team = (_get_first(row, ("Away", "AwayTeam")) or "").strip()
+        if not match_date or match_date.year < min_year or not home_team or not away_team:
+            continue
+
+        season_code = normalize_extra_season_code(_get_first(row, ("Season",)), match_date)
+        fthg = parse_int(_get_first(row, ("HG", "FTHG")))
+        ftag = parse_int(_get_first(row, ("AG", "FTAG")))
+        ftr_raw = (_get_first(row, ("Res", "FTR")) or "").upper()
+        ftr = ftr_raw if ftr_raw in {"H", "D", "A"} else None
+        if ftr is None and fthg is not None and ftag is not None:
+            ftr = "H" if fthg > ftag else ("A" if ftag > fthg else "D")
+
+        parsed_rows.append(
+            {
+                "league_code": lg_upper,
+                "season_code": season_code,
+                "match_date": match_date,
+                "match_time": parse_fd_time(_get_first(row, ("Time",))),
+                "home_team_raw": home_team,
+                "away_team_raw": away_team,
+                "referee": None,
+                "fthg": fthg,
+                "ftag": ftag,
+                "ftr": ftr,
+                "hthg": None,
+                "htag": None,
+                "htr": None,
+                "hs": None,
+                "as_shots": None,
+                "hst": None,
+                "ast": None,
+                "hf": None,
+                "af": None,
+                "hc": None,
+                "ac": None,
+                "hy": None,
+                "ay": None,
+                "hr": None,
+                "ar": None,
+                # `/new/*.csv` does not carry opening odds
+                "psh": None,
+                "psd": None,
+                "psa": None,
+                "p_over_25": None,
+                "p_under_25": None,
+                "ah_line_open": None,
+                "pahh": None,
+                "paha": None,
+                # Pinnacle Closing 1X2 Odds
+                "psch": parse_float(_get_first(row, ("PSCH",))),
+                "pscd": parse_float(_get_first(row, ("PSCD",))),
+                "psca": parse_float(_get_first(row, ("PSCA",))),
+                "pc_over_25": None,
+                "pc_under_25": None,
+                "ah_line_close": None,
+                "pcahh": None,
+                "pcaha": None,
+                # Bet365 & Market Closing Benchmarks
+                "b365h": None,
+                "b365d": None,
+                "b365a": None,
+                "b365_over_25": None,
+                "b365_under_25": None,
+                "b365ahh": None,
+                "b365aha": None,
+                "b365ch": parse_float(_get_first(row, ("B365CH",))),
+                "b365cd": parse_float(_get_first(row, ("B365CD",))),
+                "b365ca": parse_float(_get_first(row, ("B365CA",))),
+                "max_h": None,
+                "max_d": None,
+                "max_a": None,
+                "avg_h": None,
+                "avg_d": None,
+                "avg_a": None,
+                "max_over_25": None,
+                "max_under_25": None,
+                "avg_over_25": None,
+                "avg_under_25": None,
+                "max_ahh": None,
+                "max_aha": None,
+                "avg_ahh": None,
+                "avg_aha": None,
+                "bfeh": None,
+                "bfed": None,
+                "bfea": None,
+                "bfe_over_25": None,
+                "bfe_under_25": None,
+                "bfeahh": None,
+                "bfeaha": None,
+                "bfech": parse_float(_get_first(row, ("BFECH",))),
+                "bfecd": parse_float(_get_first(row, ("BFECD",))),
+                "bfeca": parse_float(_get_first(row, ("BFECA",))),
+                "bfec_over_25": None,
+                "bfec_under_25": None,
+                "bfecahh": None,
+                "bfecaha": None,
+                "max_ch": parse_float(_get_first(row, ("MaxCH",))),
+                "max_cd": parse_float(_get_first(row, ("MaxCD",))),
+                "max_ca": parse_float(_get_first(row, ("MaxCA",))),
+                "avg_ch": parse_float(_get_first(row, ("AvgCH",))),
+                "avg_cd": parse_float(_get_first(row, ("AvgCD",))),
+                "avg_ca": parse_float(_get_first(row, ("AvgCA",))),
+                "b365c_over_25": None,
+                "b365c_under_25": None,
+                "max_c_over_25": None,
+                "max_c_under_25": None,
+                "avg_c_over_25": None,
+                "avg_c_under_25": None,
+                "b365cahh": None,
+                "b365caha": None,
+                "max_cahh": None,
+                "max_caha": None,
+                "avg_cahh": None,
+                "avg_caha": None,
+                "fd_hxg": None,
+                "fd_axg": None,
+                "raw_extra": None,
+            }
+        )
+
+    return parsed_rows
+
+
+def fetch_football_data_extra_csv(
+    league_code: str,
+    *,
+    local_dir: Optional[Path] = None,
+    cache_dir: Optional[Path] = None,
+    prefer_local: bool = False,
+    polite_delay: float = POLITE_SCRAPE_MIN_DELAY_SEC,
+) -> Optional[FootballDataFetchResult]:
+    """Download a Football-Data.co.uk `/new/{CODE}.csv` file politely or load from local cache."""
+    lg_upper = league_code.upper()
+    url = build_football_data_extra_url(lg_upper)
+    cached_file = (cache_dir / "football_data_extra" / f"{lg_upper}.csv") if cache_dir is not None else None
+    local_candidates = []
+    if local_dir is not None:
+        local_candidates.extend([local_dir / f"{lg_upper}.csv", local_dir / "new" / f"{lg_upper}.csv"])
+    if cached_file is not None:
+        local_candidates.append(cached_file)
+
+    if prefer_local:
+        for cand in local_candidates:
+            if cand.is_file():
+                raw_bytes = cand.read_bytes()
+                return FootballDataFetchResult(
+                    league_code=lg_upper,
+                    season_code="extra",
+                    source_url=str(cand),
+                    raw_bytes=raw_bytes,
+                    content_sha256=compute_sha256(raw_bytes),
+                    from_local=True,
+                )
+
+    import httpx  # type: ignore
+
+    headers = {"User-Agent": USER_AGENT, "Accept": "text/csv,*/*;q=0.8"}
+    effective_delay = max(POLITE_SCRAPE_MIN_DELAY_SEC, polite_delay) if polite_delay > 0 else 0.0
+    last_error: Optional[Exception] = None
+
+    for attempt in range(1, HTTP_MAX_RETRIES + 1):
+        try:
+            with httpx.Client(timeout=HTTP_TIMEOUT_SEC, follow_redirects=True, headers=headers) as client:
+                resp = client.get(url)
+            if resp.status_code in {403, 404, 429}:
+                logger.warning("Football-Data extra CSV %s stopped gracefully (HTTP %d)", url, resp.status_code)
+                for cand in local_candidates:
+                    if cand.is_file():
+                        raw_bytes = cand.read_bytes()
+                        return FootballDataFetchResult(
+                            league_code=lg_upper,
+                            season_code="extra",
+                            source_url=str(cand),
+                            raw_bytes=raw_bytes,
+                            content_sha256=compute_sha256(raw_bytes),
+                            from_local=True,
+                        )
+                return None
+            if resp.status_code in {500, 502, 503, 504}:
+                wait = (2 ** (attempt - 1)) * 2.0
+                time.sleep(wait)
+                continue
+            resp.raise_for_status()
+            raw_bytes = resp.content
+            if cached_file is not None:
+                cached_file.parent.mkdir(parents=True, exist_ok=True)
+                cached_file.write_bytes(raw_bytes)
+            if effective_delay > 0:
+                time.sleep(effective_delay)
+            return FootballDataFetchResult(
+                league_code=lg_upper,
+                season_code="extra",
+                source_url=url,
+                raw_bytes=raw_bytes,
+                content_sha256=compute_sha256(raw_bytes),
+                from_local=False,
+            )
+        except Exception as exc:
+            last_error = exc
+            if attempt < HTTP_MAX_RETRIES:
+                time.sleep((2 ** (attempt - 1)) * 2.0)
+
+    for cand in local_candidates:
+        if cand.is_file():
+            raw_bytes = cand.read_bytes()
+            return FootballDataFetchResult(
+                league_code=lg_upper,
+                season_code="extra",
+                source_url=str(cand),
+                raw_bytes=raw_bytes,
+                content_sha256=compute_sha256(raw_bytes),
+                from_local=True,
+            )
+    raise RuntimeError(f"Failed to fetch Football-Data extra CSV {url}: {last_error}")

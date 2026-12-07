@@ -406,6 +406,7 @@ test('Admin CSV export: enforces admin-only access and neutralizes spreadsheet f
   const csvRoute = loadTs('src/app/api/admin/analytics/members-csv/route.ts', {
     'next/server': { NextResponse: MockNextResponse },
     '@/lib/auth/adminSession': { getAdminSessionStatus: async () => ({ state }) },
+    '@/lib/auth/adminIdentity': loadTs('src/lib/auth/adminIdentity.ts'),
     '@/lib/onboarding/memberProfileService': {
       listAllMemberProfiles: async () => {
         dbReads += 1;

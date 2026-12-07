@@ -21,7 +21,8 @@ ODDSPAPI_ALLOWED_ENDPOINTS = frozenset(
 )
 ODDSPAPI_ZERO_COST_ENDPOINTS = frozenset({"/account", "/historical-odds"})
 ODDSPAPI_MONTHLY_LIMIT = 250
-ODDSPAPI_SAFE_MONTHLY_CAP = 230
+ODDSPAPI_SCANNER_MONTHLY_CAP = 200
+ODDSPAPI_SAFE_MONTHLY_CAP = 212
 
 THE_ODDS_API_SCORES_RE = re.compile(r"^/sports/[a-z0-9_]+/scores/?$")
 THE_ODDS_API_EVENTS_RE = re.compile(r"^/sports/[a-z0-9_]+/events/?$")
@@ -30,9 +31,10 @@ THE_ODDS_API_ODDS_ENDPOINTS = frozenset(f"/sports/{league.sport_key}/odds" for l
 THE_ODDS_API_ODDS_PARAMS = {"regions": "eu", "markets": "h2h", "oddsFormat": "decimal"}
 THE_ODDS_API_MIN_REMAINING = 15
 THE_ODDS_API_MONTHLY_LIMIT = 500
-THE_ODDS_API_BOOSTER_MONTHLY_CAP = 380
-THE_ODDS_API_SAFE_MONTHLY_CAP = 460
-DEFAULT_QUOTA_HARD_STOP_PCT = 90
+THE_ODDS_API_BOOSTER_MONTHLY_CAP = 400
+THE_ODDS_API_SAFE_MONTHLY_CAP = 425
+DEFAULT_SCANNER_HARD_STOP_PCT = 80
+DEFAULT_QUOTA_HARD_STOP_PCT = 85
 
 # Scheduled scan weekdays in UTC (Monday=0 .. Sunday=6), mirroring salmo-prematch-scan-and-settle.yml
 ODDSPAPI_SCHEDULED_WEEKDAYS = frozenset({1, 4, 5})  # Tue, Fri, Sat
@@ -79,6 +81,7 @@ class DynamicQuotaPolicy:
     the_odds_api_scanner_cap: int
     the_odds_api_settlement_cap: int
     dynamic_env_active: bool
+    scanner_hard_stop_pct: int = DEFAULT_SCANNER_HARD_STOP_PCT
 
 
 @dataclass(frozen=True)
@@ -113,7 +116,12 @@ def _parse_positive_int_env(env: dict[str, str], name: str, default: int, *, min
 
 
 def resolve_quota_policy(env: dict[str, str] | None = None) -> DynamicQuotaPolicy:
-    """Resolve dynamic monthly budgets & 90%/10% scanner-vs-settlement caps from GitHub Vars / env."""
+    """
+    Resolve dynamic monthly budgets & scanner (80%) vs settlement (85%) hard ceilings.
+    Defaults guarantee >= 15% safety buffer untouched until month-end:
+      - OddsPapi (250): scanner <= 200 (80%), settlement <= 212 (85%), buffer >= 38 req (15.2%).
+      - The Odds API (500): scanner <= 400 (80%), settlement <= 425 (85%), buffer >= 75 credits (15.0%).
+    """
     source = os.environ if env is None else env
     op_budget, op_set = _parse_positive_int_env(source, "ODDSPAPI_MONTHLY_BUDGET", ODDSPAPI_MONTHLY_LIMIT, min_val=20)
     toa_budget, toa_set = _parse_positive_int_env(
@@ -122,34 +130,28 @@ def resolve_quota_policy(env: dict[str, str] | None = None) -> DynamicQuotaPolic
     pct_raw, pct_set = _parse_positive_int_env(source, "QUOTA_HARD_STOP_PCT", DEFAULT_QUOTA_HARD_STOP_PCT, min_val=50)
     hard_stop_pct = min(95, max(50, pct_raw))
 
-    # OddsPapi: when dynamic vars are configured (always set in GitHub Actions), 90% scanner hard-stop (225/250)
-    # reserves 10% (25 req) exclusively for settlement; when unset in legacy unit tests, preserve 230/250.
-    if op_set or pct_set:
-        op_scanner_cap = (op_budget * hard_stop_pct) // 100
-        op_reserve_floor = max(5, (op_budget * 2) // 100)
-        op_settlement_cap = max(op_scanner_cap, op_budget - op_reserve_floor)
-    else:
-        op_scanner_cap = ODDSPAPI_SAFE_MONTHLY_CAP
-        op_settlement_cap = ODDSPAPI_SAFE_MONTHLY_CAP
+    scan_pct_raw, scan_pct_set = _parse_positive_int_env(
+        source, "SCANNER_HARD_STOP_PCT", DEFAULT_SCANNER_HARD_STOP_PCT, min_val=40
+    )
+    # Keep scanner ceiling strictly at or below overall hard_stop_pct (if QUOTA_HARD_STOP_PCT < 80, follow it cleanly)
+    scanner_hard_stop_pct = min(hard_stop_pct, max(40, scan_pct_raw))
 
-    # The Odds API: when dynamic vars are configured, 90% scanner hard-stop (450/500) reserves 10% (50) for settlement;
-    # when unset in legacy unit tests, preserve exact 380 booster / 460 settlement caps.
-    if toa_set or pct_set:
-        toa_scanner_cap = (toa_budget * hard_stop_pct) // 100
-        toa_settlement_cap = max(toa_scanner_cap, toa_budget - THE_ODDS_API_MIN_REMAINING)
-    else:
-        toa_scanner_cap = THE_ODDS_API_BOOSTER_MONTHLY_CAP
-        toa_settlement_cap = THE_ODDS_API_SAFE_MONTHLY_CAP
+    op_scanner_cap = (op_budget * scanner_hard_stop_pct) // 100
+    op_settlement_cap = max(op_scanner_cap, (op_budget * hard_stop_pct) // 100)
+
+    toa_scanner_cap = (toa_budget * scanner_hard_stop_pct) // 100
+    toa_settlement_cap = max(toa_scanner_cap, (toa_budget * hard_stop_pct) // 100)
 
     return DynamicQuotaPolicy(
         oddspapi_budget=op_budget,
         the_odds_api_budget=toa_budget,
         hard_stop_pct=hard_stop_pct,
+        scanner_hard_stop_pct=scanner_hard_stop_pct,
         oddspapi_scanner_cap=op_scanner_cap,
         oddspapi_settlement_cap=op_settlement_cap,
         the_odds_api_scanner_cap=toa_scanner_cap,
         the_odds_api_settlement_cap=toa_settlement_cap,
-        dynamic_env_active=op_set or toa_set or pct_set,
+        dynamic_env_active=op_set or toa_set or pct_set or scan_pct_set,
     )
 
 
@@ -173,22 +175,26 @@ def _prioritize_leagues_for_throttle(leagues: list[str], limit: int) -> tuple[st
 def compute_throttle_plan(
     used: int,
     budget: int,
-    hard_stop_pct: int,
+    hard_stop_pct: int = DEFAULT_SCANNER_HARD_STOP_PCT,
     *,
     provider: str = "oddspapi",
     scanner_cap: int | None = None,
+    scanner_hard_stop_pct: int | None = None,
     today_utc: date | None = None,
     base_max_calls: int = 12,
     leagues: list[str] | None = None,
 ) -> ThrottlePlan:
-    """Compute 30-day calendar-paced auto-throttling & 90% hard-stop plan for a scanner run."""
+    """Compute 30-day calendar-paced auto-throttling & 80% scanner hard-stop plan (preserving >=15% total buffer)."""
     today = today_utc or datetime.now(timezone.utc).date()
     days_in_month = monthrange(today.year, today.month)[1]
     days_remaining = max(1, days_in_month - today.day + 1)
     elapsed_pct = (today.day / days_in_month) * 100.0
 
     safe_budget = max(1, int(budget))
-    effective_scanner_cap = scanner_cap if scanner_cap is not None else (safe_budget * hard_stop_pct) // 100
+    effective_stop_pct = scanner_hard_stop_pct if scanner_hard_stop_pct is not None else hard_stop_pct
+    effective_scanner_cap = (
+        scanner_cap if scanner_cap is not None else (safe_budget * effective_stop_pct) // 100
+    )
     used_pct = round((used / safe_budget) * 100.0, 2)
     burn_ratio = round(used_pct / max(elapsed_pct, 10.0), 3)
     league_list = list(leagues) if leagues is not None else list(LEAGUES.keys())
@@ -196,7 +202,7 @@ def compute_throttle_plan(
     remaining_before_cap = max(0, effective_scanner_cap - used)
     safe_budget_per_run = remaining_before_cap // remaining_runs
 
-    if used >= effective_scanner_cap or used_pct >= float(hard_stop_pct):
+    if used >= effective_scanner_cap or used_pct >= float(effective_stop_pct):
         return ThrottlePlan(
             provider=provider,
             mode="hard_stop",
@@ -212,18 +218,18 @@ def compute_throttle_plan(
             remaining_runs_this_month=remaining_runs,
             safe_budget_per_run=0,
             reason=(
-                f"{provider} hard-stop reached ({used}/{safe_budget} = {used_pct:.1f}% >= {hard_stop_pct}%); "
-                "skipping scanner gracefully to preserve 10% settlement reserve"
+                f"{provider} scanner hard-stop reached ({used}/{safe_budget} = {used_pct:.1f}% >= {effective_stop_pct}%); "
+                "skipping scanner gracefully to preserve settlement slot & >=15% buffer"
             ),
         )
 
-    # Aggressive eco throttle: >= 75% monthly budget used OR fast burn rate (> 65% with >= 6 days left)
+    # Eco throttle: >= 70% monthly budget used OR fast burn rate (> 62% with >= 6 days left)
     # OR 30-day pacing indicates safe_budget_per_run can no longer sustain full multi-batch/all-league runs.
     eco_pacing_triggered = (
         (provider == "oddspapi" and safe_budget_per_run < min(base_max_calls, 12))
         or (provider != "oddspapi" and safe_budget_per_run <= 5)
     )
-    if used_pct >= 75.0 or (used_pct >= 65.0 and burn_ratio >= 1.25 and days_remaining >= 6) or eco_pacing_triggered:
+    if used_pct >= 70.0 or (used_pct >= 62.0 and burn_ratio >= 1.25 and days_remaining >= 6) or eco_pacing_triggered:
         if provider == "oddspapi":
             eco_calls = min(base_max_calls, 6, remaining_before_cap)
             eco_leagues = _prioritize_leagues_for_throttle(league_list, 5)
@@ -252,9 +258,9 @@ def compute_throttle_plan(
             ),
         )
 
-    # Light throttle: >= 60% used with elevated burn rate early/mid-month OR TOA pacing < base_max_calls
+    # Light throttle: >= 55% used with burn rate >= 1.15x early/mid-month OR TOA pacing < base_max_calls
     light_pacing_triggered = provider != "oddspapi" and safe_budget_per_run < base_max_calls
-    if (used_pct >= 60.0 and burn_ratio >= 1.20 and days_remaining >= 8) or light_pacing_triggered:
+    if (used_pct >= 55.0 and burn_ratio >= 1.15 and days_remaining >= 8) or light_pacing_triggered:
         if provider == "oddspapi":
             light_calls = min(base_max_calls, 8, remaining_before_cap)
             light_leagues = tuple(league_list)
@@ -345,7 +351,7 @@ class TheOddsApiQuotaStop(RuntimeError):
 
 def odds_papi_quota_alert(used, limit):
     if used * 100 >= limit * 80:
-        level = "hard stop" if used * 100 >= limit * 90 else "warning"
+        level = "hard stop" if used * 100 >= limit * 85 else "warning"
         send_admin_alert(f"OddsPapi monthly quota {level}", f"Recorded/projected usage: {used} / {limit}.")
 
 
@@ -361,20 +367,16 @@ def quota_available(
     *,
     is_settlement: bool = False,
 ) -> bool:
-    """Hard monthly guard honoring dynamic ODDSPAPI_MONTHLY_BUDGET & 90%/10% settlement reserve."""
+    """Hard monthly guard enforcing 80% scanner stop & 85% settlement hard ceiling (>=15% buffer intact)."""
     policy = resolve_quota_policy()
     if is_settlement:
         policy_cap = policy.oddspapi_settlement_cap
-        if policy.dynamic_env_active:
-            hard_cap = min(policy_cap, limit) if limit > 0 else policy_cap
-        else:
-            hard_cap = min(ODDSPAPI_SAFE_MONTHLY_CAP, limit - 20, safe_limit)
+        limit_cap = (limit * policy.hard_stop_pct) // 100 if limit > 0 else policy_cap
+        hard_cap = min(policy_cap, limit, limit_cap if limit == policy.oddspapi_budget else limit)
     else:
         policy_cap = policy.oddspapi_scanner_cap
-        if policy.dynamic_env_active:
-            hard_cap = min(policy_cap, (limit * policy.hard_stop_pct) // 100 if limit > 0 else policy_cap)
-        else:
-            hard_cap = min(policy_cap, ODDSPAPI_SAFE_MONTHLY_CAP, limit - 20, safe_limit)
+        limit_cap = (limit * policy.scanner_hard_stop_pct) // 100 if limit > 0 else policy_cap
+        hard_cap = min(policy_cap, limit_cap, safe_limit)
     return max(usage + since + held, consumed + held, monthly) + cost <= hard_cap
 
 
@@ -597,7 +599,7 @@ def reserve(conn, provider: str, endpoint: str, run, cap: int, cost: int = 1, *,
     if provider == "oddspapi" and cost > 0:
         before = max(usage + since + held, consumed + held, monthly)
         after = before + cost
-        if any(before * 100 < limit * threshold <= after * 100 for threshold in (80, 90)):
+        if any(before * 100 < limit * threshold <= after * 100 for threshold in (80, 85)):
             odds_papi_quota_alert(after, limit)
     return reservation
 

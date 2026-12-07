@@ -29,8 +29,10 @@ CURRENT_SEASON: str = "2627"
 
 # Rate limits & batching
 FOOTBALL_DATA_BASE_URL = "https://www.football-data.co.uk/mmz4281"
+FOOTBALL_DATA_EXTRA_BASE_URL = "https://www.football-data.co.uk/new"
 UNDERSTAT_BASE_URL = "https://understat.com"
 FOOTBALL_DATA_DELAY_SEC = 0.6
+POLITE_SCRAPE_MIN_DELAY_SEC = 2.0
 UNDERSTAT_MIN_DELAY_SEC = 2.5
 UNDERSTAT_MAX_DELAY_SEC = 4.0
 HTTP_TIMEOUT_SEC = 30.0
@@ -53,12 +55,14 @@ class LeagueSpec:
     understat_slug: Optional[str]
     api_football_league_id: Optional[int]
     is_active: bool = True
+    source_kind: str = "standard"
 
 
 LEAGUE_REGISTRY: Dict[str, LeagueSpec] = {
     "E0": LeagueSpec("E0", "Premier League", "England", 1, "EPL", 39),
     "E1": LeagueSpec("E1", "Championship", "England", 2, None, 40),
     "E2": LeagueSpec("E2", "League One", "England", 2, None, 41),
+    "E3": LeagueSpec("E3", "League Two", "England", 2, None, 42),
     "SP1": LeagueSpec("SP1", "La Liga", "Spain", 1, "La_liga", 140),
     "SP2": LeagueSpec("SP2", "Segunda Division", "Spain", 2, None, 141),
     "D1": LeagueSpec("D1", "Bundesliga", "Germany", 1, "Bundesliga", 78),
@@ -73,7 +77,16 @@ LEAGUE_REGISTRY: Dict[str, LeagueSpec] = {
     "T1": LeagueSpec("T1", "Super Lig", "Turkey", 1, None, 203),
     "G1": LeagueSpec("G1", "Super League Greece", "Greece", 1, None, 197),
     "SC0": LeagueSpec("SC0", "Scottish Premiership", "Scotland", 1, None, 179),
+    # Free Football-Data /new/*.csv Summer & Cross-Calendar Expansion Candidates (0 paid API cost)
+    "USA": LeagueSpec("USA", "Major League Soccer", "USA", 1, None, 253, source_kind="extra"),
+    "BRA": LeagueSpec("BRA", "Serie A", "Brazil", 1, None, 71, source_kind="extra"),
+    "SWE": LeagueSpec("SWE", "Allsvenskan", "Sweden", 1, None, 113, source_kind="extra"),
+    "NOR": LeagueSpec("NOR", "Eliteserien", "Norway", 1, None, 103, source_kind="extra"),
+    "DNK": LeagueSpec("DNK", "Superliga", "Denmark", 1, None, 119, source_kind="extra"),
 }
+
+SUMMER_AND_EXTRA_LEAGUES: List[str] = ["USA", "BRA", "SWE", "NOR", "DNK"]
+EXPANSION_CANDIDATE_LEAGUES: List[str] = ["E3", *SUMMER_AND_EXTRA_LEAGUES]
 
 TOP5_LEAGUES: List[str] = ["E0", "SP1", "D1", "I1", "F1"]
 DEFAULT_BACKFILL_LEAGUES: List[str] = [

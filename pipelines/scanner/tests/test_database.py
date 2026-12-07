@@ -11,10 +11,12 @@ from pipelines.scanner.admin_alert import record_run
 
 
 def test_quota_cap():
-    assert quota_available(229, 0, 0, 0, 0, 250, 250, 1)
-    assert not quota_available(230, 0, 0, 0, 0, 250, 250, 1)
+    assert quota_available(199, 0, 0, 0, 0, 250, 250, 1)
+    assert not quota_available(200, 0, 0, 0, 0, 250, 250, 1)
+    assert quota_available(211, 0, 0, 0, 0, 250, 250, 1, is_settlement=True)
+    assert not quota_available(212, 0, 0, 0, 0, 250, 250, 1, is_settlement=True)
     assert not quota_available(195, 2, 100, 3, 0, 250, 200, 1)
-    assert not quota_available(0, 0, 0, 0, 230, 250, 250, 1)
+    assert not quota_available(0, 0, 0, 0, 200, 250, 250, 1)
 
 
 @pytest.mark.skipif(not os.getenv("SALMO_LEDGER_TEST_DB_URL"), reason="requires migrated test database")

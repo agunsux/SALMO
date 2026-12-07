@@ -66,7 +66,7 @@ class _QuotaLedgerConn:
         if "SELECT clock_timestamp() AT TIME ZONE 'UTC'" in norm:
             return _FakeCursor([(datetime.now(timezone.utc).replace(tzinfo=None),)])
         if "FROM public.api_quota_ledger" in norm and "provider='oddspapi'" in norm:
-            return _FakeCursor([(self.oddspapi_used, 250, self.oddspapi_reported, 0, 0, 0, 230)])
+            return _FakeCursor([(self.oddspapi_used, 250, self.oddspapi_reported, 0, 0, 0, 212)])
         if "FROM public.api_quota_ledger" in norm and "provider='the_odds_api'" in norm and "WITH utc" in norm:
             return _FakeCursor([(self.the_odds_api_used, self.the_odds_api_reported, self.the_odds_api_limit)])
         if "SELECT COUNT(*) FROM public.api_quota_ledger WHERE provider=%s AND scan_id=%s AND cost_units > 0" in norm:
@@ -377,54 +377,54 @@ def test_oddspapi_230_cap_triggers_automatic_fallback_to_ml_booster(monkeypatch,
     assert any(u.endswith("/odds") for u in urls_called)
 
 
-def test_the_odds_api_380_blocks_booster_while_preserving_460_settlement_reserve(monkeypatch):
+def test_the_odds_api_400_blocks_booster_while_preserving_425_settlement_reserve(monkeypatch):
     now = datetime.now(timezone.utc)
     monkeypatch.setenv("THE_ODDS_API_KEY", "test-toa")
     monkeypatch.setattr(providers, "send_admin_alert", lambda *_: False)
 
-    # Pure unit boundary checks
-    assert providers.the_odds_api_booster_quota_available(379, 0, 1) is True
-    assert providers.the_odds_api_booster_quota_available(380, 0, 1) is False
-    assert providers.the_odds_api_booster_quota_available(100, 380, 1) is False
-    assert providers.the_odds_api_quota_available(380, 380, 2) is True  # Settlement reserve intact!
-    assert providers.the_odds_api_quota_available(458, 458, 2) is True
-    assert providers.the_odds_api_quota_available(459, 0, 2) is False
-    assert providers.the_odds_api_quota_available(0, 460, 2) is False
+    # Pure unit boundary checks (80% scanner = 400/500, 85% settlement = 425/500, >=15% buffer untouched)
+    assert providers.the_odds_api_booster_quota_available(399, 0, 1) is True
+    assert providers.the_odds_api_booster_quota_available(400, 0, 1) is False
+    assert providers.the_odds_api_booster_quota_available(100, 400, 1) is False
+    assert providers.the_odds_api_quota_available(400, 400, 2) is True  # Settlement reserve intact!
+    assert providers.the_odds_api_quota_available(423, 423, 2) is True
+    assert providers.the_odds_api_quota_available(424, 0, 2) is False
+    assert providers.the_odds_api_quota_available(0, 425, 2) is False
 
-    # Booster at 380/500 -> blocked with ZERO network calls
-    conn_380 = _QuotaLedgerConn(the_odds_api_used=380, the_odds_api_reported=380, the_odds_api_limit=500)
+    # Booster at 400/500 -> blocked with ZERO network calls
+    conn_400 = _QuotaLedgerConn(the_odds_api_used=400, the_odds_api_reported=400, the_odds_api_limit=500)
 
     def fail_if_called(*args, **kwargs):
-        raise AssertionError("No HTTP call allowed when ml-booster cap 380/500 is reached")
+        raise AssertionError("No HTTP call allowed when ml-booster cap 400/500 is reached")
 
     monkeypatch.setattr(providers.httpx, "get", fail_if_called)
     boards, report = scan.fetch_scan_boards(
-        conn_380, uuid4(), ["I1", "E0"], 10, "the_odds_api", mode="ml-booster", start=now, end=now + timedelta(days=7)
+        conn_400, uuid4(), ["I1", "E0"], 10, "the_odds_api", mode="ml-booster", start=now, end=now + timedelta(days=7)
     )
     assert boards == []
     assert report["quota_stopped"] is True
     assert report["billable_calls_used"] == 0
-    assert "380/500" in report["reason"]
+    assert "400/500" in report["reason"]
 
-    # Meanwhile at 380/500 (and up to 458/500), settlement `/scores` (cost 2) MUST STILL SUCCEED!
+    # Meanwhile at 400/500 (and up to 423/500), settlement `/scores` (cost 2) MUST STILL SUCCEED!
     scores_calls = []
 
     def fake_scores(url, **_):
         scores_calls.append(url)
-        return httpx.Response(200, json=[], headers={"x-requests-used": "382", "x-requests-remaining": "118"})
+        return httpx.Response(200, json=[], headers={"x-requests-used": "402", "x-requests-remaining": "98"})
 
     monkeypatch.setattr(providers.httpx, "get", fake_scores)
     payload, _ = providers.request(
-        conn_380, "the_odds_api", "/sports/soccer_epl/scores/", uuid4(), 10, {"daysFrom": 3}, "test-toa"
+        conn_400, "the_odds_api", "/sports/soccer_epl/scores/", uuid4(), 10, {"daysFrom": 3}, "test-toa"
     )
     assert payload == []
     assert len(scores_calls) == 1
 
-    # And at 459/500, settlement `/scores` (cost 2 -> 461 > 460) MUST BE BLOCKED!
-    conn_459 = _QuotaLedgerConn(the_odds_api_used=459, the_odds_api_reported=459, the_odds_api_limit=500)
-    with pytest.raises(providers.TheOddsApiQuotaStop, match="460/500"):
+    # And at 424/500, settlement `/scores` (cost 2 -> 426 > 425) MUST BE BLOCKED!
+    conn_424 = _QuotaLedgerConn(the_odds_api_used=424, the_odds_api_reported=424, the_odds_api_limit=500)
+    with pytest.raises(providers.TheOddsApiQuotaStop, match="425/500"):
         providers.request(
-            conn_459, "the_odds_api", "/sports/soccer_epl/scores/", uuid4(), 10, {"daysFrom": 3}, "test-toa"
+            conn_424, "the_odds_api", "/sports/soccer_epl/scores/", uuid4(), 10, {"daysFrom": 3}, "test-toa"
         )
 
 

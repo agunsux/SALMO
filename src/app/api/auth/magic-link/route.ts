@@ -9,6 +9,12 @@ import {
   sendPurelymailMagicLink,
   validateMagicLinkRequest,
 } from '@/lib/auth/magicLink';
+import { isAdminUser } from '@/lib/auth/adminIdentity';
+import {
+  computeDailyVisitorHash,
+  normalizeCountryCode,
+  resolveAnalyticsSalt,
+} from '@/lib/analytics/analyticsCore';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -111,6 +117,34 @@ export async function POST(request: NextRequest) {
         locale,
         env: process.env,
       });
+
+      // Best-effort conversion funnel tracking (never fail magic link delivery if analytics insert fails)
+      if (!isAdminUser({ email })) {
+        try {
+          const utcDate = new Date().toISOString().slice(0, 10);
+          const visitorHash = computeDailyVisitorHash({
+            ip,
+            userAgent: request.headers.get('user-agent') || 'unknown',
+            utcDate,
+            salt: resolveAnalyticsSalt(process.env),
+          });
+          const countryCode = normalizeCountryCode({
+            cfIpCountry: request.headers.get('cf-ipcountry'),
+            vercelIpCountry: request.headers.get('x-vercel-ip-country'),
+          });
+          await supabaseAdmin.from('salmo_analytics_events').insert({
+            event_date: utcDate,
+            event_type: 'magic_link',
+            visitor_hash: visitorHash,
+            path: `/${locale}/login`,
+            country_code: countryCode,
+            source_group: 'Direct',
+            source_detail: null,
+          });
+        } catch {
+          // Non-fatal analytics write
+        }
+      }
 
       return NextResponse.json(
         { ok: true, delivery: 'purelymail' },

@@ -107,11 +107,15 @@ test('Admin analytics API and CSV export enforce 401/403/200 and private no-stor
       }),
     },
     '@/lib/auth/adminSession': { getAdminSessionStatus: async () => ({ state }) },
+    '@/lib/auth/adminIdentity': adminIdentity,
     '@/lib/onboarding/memberProfileService': {
-      listAllMemberProfiles: async () => [{ email: 'a@salmo.dev' }],
+      listAllMemberProfiles: async () => [
+        { email: 'admin@salmo.dev' },
+        { email: 'a@salmo.dev' },
+      ],
     },
     '@/lib/onboarding/gtmAnalytics': {
-      buildMemberProfilesCsv: () => 'email\na@salmo.dev\n',
+      buildMemberProfilesCsv: (rows) => `email\n${rows.map((r) => r.email).join('\n')}\n`,
     },
   });
 
@@ -138,14 +142,23 @@ test('Admin analytics API and CSV export enforce 401/403/200 and private no-stor
   assert.match(deniedCsv.headers.get('cache-control'), /private, no-store/);
   assert.equal(reads, 0);
 
-  // Admin -> 200
-  state = 'authorized';
-  const okJson = await analyticsRoute.GET(reqAnalytics);
-  const okCsv = await csvRoute.GET(reqCsv);
-  assert.equal(okJson.status, 200);
-  assert.equal(okCsv.status, 200);
-  assert.match(okCsv.headers.get('content-type'), /text\/csv/);
-  assert.equal(reads, 1);
+  // Admin -> 200 (and admin@salmo.dev is excluded from CSV export)
+  const prevAdmins = process.env.ADMIN_EMAILS;
+  process.env.ADMIN_EMAILS = 'admin@salmo.dev';
+  try {
+    state = 'authorized';
+    const okJson = await analyticsRoute.GET(reqAnalytics);
+    const okCsv = await csvRoute.GET(reqCsv);
+    assert.equal(okJson.status, 200);
+    assert.equal(okCsv.status, 200);
+    assert.match(okCsv.headers.get('content-type'), /text\/csv/);
+    const csvText = await okCsv.text();
+    assert.doesNotMatch(csvText, /admin@salmo\.dev/);
+    assert.match(csvText, /a@salmo\.dev/);
+    assert.equal(reads, 1);
+  } finally {
+    process.env.ADMIN_EMAILS = prevAdmins;
+  }
 });
 
 test('Admin analytics page enforces guest redirect, non-admin 403 UI, and admin dashboard load', async () => {

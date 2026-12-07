@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpDown, Flame, Lock, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { ArrowUpDown, Flame, Lock, SlidersHorizontal } from 'lucide-react';
 import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
 import type { LockedPick } from '@/lib/ledger/softGate';
 import { buildMatchSlug } from '@/lib/ledger/matchSlug';
@@ -14,6 +14,20 @@ import { PickSealDrawer } from './PickSealDrawer';
 import { ExecutionStrip, MyBookmakers, useBookmakerPreferences } from './LineShopping';
 import { ForwardTrackRecord } from './ForwardTrackRecord';
 import { TermTooltip } from './TermTooltip';
+import { NoSignalMarketIntelligence } from './NoSignalMarketIntelligence';
+import type { MarketDriftRow, WeeklySettlementRecap } from '@/lib/ledger/marketIntelligence';
+
+const DEFAULT_WEEKLY_RECAP: WeeklySettlementRecap = {
+  window_days: 7,
+  settled_count: 0,
+  wins: 0,
+  losses: 0,
+  voids: 0,
+  net_pnl_units: 0,
+  win_rate_pct: 0,
+  mean_clv_pct: null,
+  by_league: [],
+};
 
 type TierMode = 'HIGH_CONFIDENCE' | 'ALL';
 type MarketTab = 'ALL' | 'ML' | 'AH' | 'OU' | 'BTTS';
@@ -53,6 +67,8 @@ export function EditorialPicksView({
   settledByLeague = {},
   previewMode = false,
   openAccess = false,
+  marketDrift = [],
+  weeklyRecap = DEFAULT_WEEKLY_RECAP,
 }: {
   locale: AppLocale;
   dict: EditorialDictionary;
@@ -61,6 +77,8 @@ export function EditorialPicksView({
   settledByLeague?: Record<string, number>;
   previewMode?: boolean;
   openAccess?: boolean;
+  marketDrift?: MarketDriftRow[];
+  weeklyRecap?: WeeklySettlementRecap;
 }) {
   const { oddsFormat } = useEditorial();
   const [tier, setTier] = useState<TierMode>('ALL');
@@ -189,15 +207,12 @@ export function EditorialPicksView({
 
       {/* Simplified OddsJam Scannable Rows (Desktop Table + Mobile Cards) */}
       {!unlockedRows.length ? (
-        <div className="bento-card px-6 py-12 text-center">
-          <ShieldCheck className="mx-auto h-7 w-7 text-[var(--accent-terracotta)]" />
-          <p className="font-display mt-3 text-base font-bold text-[var(--text-primary)]">
-            {dict.picks.emptyTitle}
-          </p>
-          <p className="mx-auto mt-1.5 max-w-lg text-xs text-[var(--text-secondary)]">
-            {dict.picks.emptyDesc}
-          </p>
-        </div>
+        <NoSignalMarketIntelligence
+          locale={locale}
+          marketDrift={marketDrift}
+          weeklyRecap={weeklyRecap}
+          isFilteredEmpty={picks.length > 0}
+        />
       ) : (
         <div className="bento-card overflow-hidden">
           {/* Desktop Header */}

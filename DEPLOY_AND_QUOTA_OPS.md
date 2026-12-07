@@ -53,9 +53,10 @@ Buka **GitHub Repo → Settings → Secrets and variables → Actions → Variab
 | `SALMO_FORWARD_ENABLED` | Unset = off | `true` | Explicit opt-in for the production workflow |
 | `ODDSPAPI_MONTHLY_BUDGET` | `250` | `2000` | Batas request bulanan OddsPapi |
 | `THE_ODDS_API_MONTHLY_BUDGET` | `500` | `20000` | Batas kredit bulanan The Odds API |
-| `QUOTA_HARD_STOP_PCT` | `90` | `90` | Ambang stop scanner (menyisakan 10% khusus settlement) |
+| `SCANNER_HARD_STOP_PCT` | `80` | `80` | Ambang stop scanner (`200/250` OddsPapi, `400/500` The Odds API) |
+| `QUOTA_HARD_STOP_PCT` | `85` | `85` | Plafon keras total termasuk settlement (`212/250` & `425/500`), menyisakan **≥ 15%** buffer |
 
-> **Zero edit kode saat upgrade paket:** Cukup naikkan angka pada `ODDSPAPI_MONTHLY_BUDGET` / `THE_ODDS_API_MONTHLY_BUDGET` di GitHub Variables — seluruh batas auto-throttling, hard-stop 90%, dan cadangan 10% settlement otomatis menyesuaikan pada run berikutnya.
+> **Zero edit kode saat upgrade paket:** Cukup naikkan angka pada `ODDSPAPI_MONTHLY_BUDGET` / `THE_ODDS_API_MONTHLY_BUDGET` di GitHub Variables — seluruh batas auto-throttling, stop scanner 80%, plafon 85%, dan cadangan buffer ≥ 15% otomatis menyesuaikan pada run berikutnya.
 
 ---
 
@@ -71,9 +72,11 @@ Buka **GitHub Repo → Settings → Secrets and variables → Actions → Variab
 2. **30-Day Calendar Monthly Pacing (`remaining_safe_budget / remaining_runs_this_month`):**
    - Menghitung sisa jadwal run aktual di kalender bulan berjalan (`Tue/Fri/Sat` untuk OddsPapi; `Wed/Thu/Sun` untuk The Odds API) sehingga jatah aman `safe_budget_per_run` terdistribusi mulus dari tanggal 1 sampai tanggal 30/31.
    - **Normal:** Menjalankan kapasitas penuh (OddsPapi ≤ 12 req/run, The Odds API ≤ 10 kredit/run) bila `safe_budget_per_run` mencukupi.
-   - **Light Throttle:** Menyesuaikan kapasitas dan memprioritaskan 7 liga publik (`I1, T1, E1, I2, E2, E0, D1`) di atas 3 liga Shadow (`SC0, P1, G1`).
-   - **Eco Throttle:** Memangkas kapasitas ke 1 batch teratas (OddsPapi ≤ 6 req untuk Batch 1 `I1, T1, E1, I2, E2`; The Odds API ≤ 5 kredit) agar kuota tidak pernah habis di tengah bulan.
-   - **Hard-Stop (`>= QUOTA_HARD_STOP_PCT`, default `90%`):** Scanner berhenti elegan (**exit code `0`**, `0` panggilan API) di `225/250` (OddsPapi) dan `450/500` (The Odds API), menyisakan **10% cadangan eksklusif (`25` req / `50` kredit)** untuk **Auto-Settlement harian** (`settle_picks.py`, dengan emergency buffer di `245` & `485`).
+   - **Light Throttle (`>= 55%` & burn rate `>= 1.15x`):** Menyesuaikan kapasitas dan memprioritaskan 7 liga publik (`I1, T1, E1, I2, E2, E0, D1`) di atas 3 liga Shadow (`SC0, P1, G1`).
+   - **Eco Throttle (`>= 70%`):** Memangkas kapasitas ke 1 batch teratas (OddsPapi ≤ 6 req untuk Batch 1 `I1, T1, E1, I2, E2`; The Odds API ≤ 5 kredit) agar kuota tidak pernah habis di tengah bulan.
+   - **Scanner Hard-Stop (`>= SCANNER_HARD_STOP_PCT`, default `80%`) & Total Ceiling (`>= QUOTA_HARD_STOP_PCT`, default `85%`):**
+     - Scanner (`run_7day_scan.py`) berhenti elegan (**exit code `0`**, `0` panggilan API) di **`200/250` OddsPapi** dan **`400/500` The Odds API**.
+     - Auto-Settlement (`settle_picks.py`) hanya boleh memakai slot `80–85%` (`201–212` OddsPapi, `401–425` The Odds API) dan berhenti mutlak di **85%** (`212/250` & `425/500`), sehingga minimal **`38` req (`15,2%`)** OddsPapi dan **`75` kredit (`15,0%`)** The Odds API selalu utuh hingga akhir bulan.
 
 ---
 
@@ -89,8 +92,8 @@ Jendela kickoff diperketat (**3 hari / 72 jam** untuk midweek & refresh akhir pe
 | Jumat 16:00 WIB | `0 9 * * 5` | **4 hari (96j)** | Full Weekend Main | OddsPapi (failover TOA) | 12 req / **12 req** |
 | Sabtu 13:00 WIB | `0 6 * * 6` | **3 hari (72j)** | Full Weekend Refresh | OddsPapi (failover TOA) | 12 req / **6–12 req** |
 | Minggu 13:00 WIB | `0 6 * * 0` | **3 hari (72j)** | ML-Booster Weekend Final | The Odds API (EU h2h) | 10 kredit / **3–7 kredit** |
-| Harian 06:00 WIB | `0 23 * * *` | H+1 | Auto-Settlement + CLV | 3-Tier (10% reserve) | 0–4 kredit / **0–1 req** |
+| Harian 06:00 WIB | `0 23 * * *` | H+1 | Auto-Settlement + CLV | 3-Tier (slot 80–85%, stop 85%) | 0–4 kredit / **0–1 req** |
 
 **Estimasi total 30 hari penuh (4–4,3 pekan):**
-- **OddsPapi:** Worst-case tanpa skip = `13 × 12 = 156 / 250` (`62,4%`). Realistis dengan 0-credit radar (skip Selasa kosong & batch dedup) = **`~102–132 / 250` (`41%–53%`)**, menyisakan margin sangat lebar sebelum Hard-Stop `225/250`.
-- **The Odds API:** Scanner realistis **`~75–115` kredit** + Settlement harian **`~35–65` kredit** = **`~110–180 / 500` (`22%–36%`)**, sangat aman di bawah Hard-Stop `450/500`.
+- **OddsPapi:** Worst-case tanpa skip = `13 × 12 = 156 / 250` (`62,4%`). Realistis dengan 0-credit radar = **`~102–132 / 250` (`41%–53%`)**, sangat jauh di bawah stop scanner `200/250` dan plafon keras `212/250`.
+- **The Odds API:** Scanner realistis **`~75–115` kredit** + Settlement harian **`~35–65` kredit** = **`~110–180 / 500` (`22%–36%`)**, sangat aman di bawah stop scanner `400/500` dan plafon keras `425/500`.
