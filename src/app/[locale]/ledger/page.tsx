@@ -9,6 +9,7 @@ import { getSafeLedgerBundle } from '@/lib/ledger/safeLedgerData';
 import { buildLedgerDatasetJsonLd, buildLocalizedMetadata } from '@/lib/seo/metadata';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { EditorialLedgerView } from '@/components/editorial/EditorialLedgerView';
+import { LedgerActiveSignalsCta } from '@/components/editorial/LedgerActiveSignalsCta';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +38,10 @@ export default async function LocalizedLedgerPage({
   const locale = normalizeLocale(rawLocale);
   const dict = getDictionary(locale);
   const bundle = await getSafeLedgerBundle();
+  const activeSignalCount = bundle.upcomingPicks.length;
+  const highConfidenceCount = bundle.upcomingPicks.filter(
+    (p) => p.confidence_tier === 'HIGH_CONFIDENCE'
+  ).length;
 
   return (
     <div className="space-y-8">
@@ -66,6 +71,12 @@ export default async function LocalizedLedgerPage({
           100% Unlocked · SHA-256 Trigger Guarded
         </div>
       </header>
+
+      <LedgerActiveSignalsCta
+        locale={locale}
+        activeSignalCount={activeSignalCount}
+        highConfidenceCount={highConfidenceCount}
+      />
 
       <EditorialLedgerView
         locale={locale}

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { currentMember } from '@/lib/auth/supabaseServer';
-import { isAdminUser } from '@/lib/auth/adminIdentity';
+import { isAnalyticsExcludedUser } from '@/lib/auth/adminIdentity';
 import { SlidingWindowRateLimiter } from '@/lib/gtm/subscribeValidation';
 import {
   classifyTrafficSource,
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
   }
 
   const member = await currentMember().catch(() => null);
-  if (isAdminUser(member)) {
+  if (isAnalyticsExcludedUser(member)) {
     return NextResponse.json({ ok: true, tracked: false }, { status: 202, headers: NO_STORE_HEADERS });
   }
 

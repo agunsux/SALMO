@@ -2,9 +2,9 @@ import { createClient } from '@supabase/supabase-js';
 import { Pool } from 'pg';
 import {
   aggregateAnalyticsEvents,
+  buildTopCountriesWithOther,
+  buildUtcDateBuckets,
   computeMemberRetentionMetrics,
-  countryCodeToName,
-  normalizeCountryCode,
   rangeStartUtc,
   SOURCE_GROUPS,
   type AnalyticsCampaignRow,
@@ -15,7 +15,7 @@ import {
 } from './analyticsCore';
 import { listAllMemberProfiles } from '@/lib/onboarding/memberProfileService';
 import { aggregateMemberGtmIntelligence } from '@/lib/onboarding/gtmAnalytics';
-import { parseAdminEmails } from '@/lib/auth/adminIdentity';
+import { parseAnalyticsExcludedEmails } from '@/lib/auth/adminIdentity';
 
 let analyticsPool: Pool | null = null;
 
@@ -40,10 +40,6 @@ function getAnalyticsPool(): Pool | null {
   }
 }
 
-function formatUtcDay(d: Date): string {
-  return d.toISOString().slice(0, 10);
-}
-
 function formatShortLabel(isoDate: string): string {
   const [, month, day] = isoDate.split('-');
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -54,7 +50,7 @@ function formatShortLabel(isoDate: string): string {
 async function queryViaPg(
   range: AnalyticsRange,
   nowMs: number,
-  adminEmails: string[]
+  excludedEmails: string[]
 ): Promise<AnalyticsDashboardSummary> {
   const pool = getAnalyticsPool();
   if (!pool) {
@@ -62,7 +58,6 @@ async function queryViaPg(
   }
 
   const sinceIso = rangeStartUtc(range, nowMs).toISOString();
-  const daysCount = range === '24h' ? 2 : range === '7d' ? 7 : 30;
   const smokeFilter = `COALESCE(utm_source, '') NOT ILIKE '%rollout_smoke%' AND COALESCE(source_detail, '') NOT ILIKE '%rollout_smoke%'`;
 
   const [
@@ -106,8 +101,7 @@ async function queryViaPg(
            AND created_at >= $1::timestamptz
            AND ${smokeFilter}
          GROUP BY country_code
-         ORDER BY cnt DESC, country_code ASC
-         LIMIT 15`,
+         ORDER BY cnt DESC, country_code ASC`,
         [sinceIso]
       ),
       pool.query(
@@ -153,7 +147,7 @@ async function queryViaPg(
              AND LOWER(COALESCE(raw_app_meta_data->>'role', '')) NOT IN ('admin', 'superadmin')
            GROUP BY 1
            ORDER BY 1 ASC`,
-          [sinceIso, adminEmails]
+          [sinceIso, excludedEmails]
         )
         .catch(() => ({ rows: [] as Array<{ day_str: string; cnt: number }> })),
       pool
@@ -226,32 +220,21 @@ async function queryViaPg(
     string,
     { pageviews: number; uniqueVisitors: number; eventSignups: number; authSignups: number }
   >();
-  for (let i = daysCount - 1; i >= 0; i--) {
-    const dayStr = formatUtcDay(new Date(nowMs - i * 86_400_000));
+  for (const dayStr of buildUtcDateBuckets(range, nowMs)) {
     dailyMap.set(dayStr, { pageviews: 0, uniqueVisitors: 0, eventSignups: 0, authSignups: 0 });
   }
   for (const r of dailyRes.rows) {
-    const key = String(r.day_str);
-    const existing = dailyMap.get(key) ?? {
-      pageviews: 0,
-      uniqueVisitors: 0,
-      eventSignups: 0,
-      authSignups: 0,
-    };
+    const key = String(r.day_str).slice(0, 10);
+    const existing = dailyMap.get(key);
+    if (!existing) continue;
     existing.pageviews = Number(r.pageviews) || 0;
     existing.uniqueVisitors = Number(r.unique_visitors) || 0;
     existing.eventSignups = Number(r.signups) || 0;
-    dailyMap.set(key, existing);
   }
   for (const [dayStr, cnt] of authSignupByDay.entries()) {
-    const existing = dailyMap.get(dayStr) ?? {
-      pageviews: 0,
-      uniqueVisitors: 0,
-      eventSignups: 0,
-      authSignups: 0,
-    };
+    const existing = dailyMap.get(dayStr);
+    if (!existing) continue;
     existing.authSignups = cnt;
-    dailyMap.set(dayStr, existing);
   }
 
   const dailyTrend = Array.from(dailyMap.entries())
@@ -264,16 +247,11 @@ async function queryViaPg(
       signups: Math.max(b.eventSignups, b.authSignups),
     }));
 
-  const countries = countryRes.rows.map((r) => {
-    const code = normalizeCountryCode({ cfIpCountry: String(r.country_code || 'XX') });
-    const count = Number(r.cnt) || 0;
-    return {
-      code,
-      name: countryCodeToName(code),
-      count,
-      pct: totalPageviews > 0 ? Number(((count / totalPageviews) * 100).toFixed(1)) : 0,
-    };
-  });
+  const countries = buildTopCountriesWithOther(
+    countryRes.rows.map((r) => [String(r.country_code || 'XX'), Number(r.cnt) || 0]),
+    totalPageviews,
+    15
+  );
 
   const detailByGroup = new Map<string, Array<{ detail: string; count: number }>>();
   for (const r of detailRes.rows) {
@@ -386,14 +364,14 @@ async function queryViaSupabaseRest(range: AnalyticsRange, nowMs: number): Promi
 
 export async function getAdminAnalyticsSummary(range: AnalyticsRange): Promise<AnalyticsDashboardSummary> {
   const nowMs = Date.now();
-  const adminEmails = parseAdminEmails(process.env.ADMIN_EMAILS);
-  const adminEmailSet = new Set(adminEmails);
+  const excludedEmails = parseAnalyticsExcludedEmails(process.env);
+  const excludedEmailSet = new Set(excludedEmails);
 
   const [traffic, profiles] = await Promise.all([
     (async () => {
       try {
         if (process.env.SUPABASE_DB_URL?.trim()) {
-          return await queryViaPg(range, nowMs, adminEmails);
+          return await queryViaPg(range, nowMs, excludedEmails);
         }
       } catch (err) {
         console.error('[analytics] pg aggregation failed, falling back to REST:', err instanceof Error ? err.message : 'unknown');
@@ -406,10 +384,16 @@ export async function getAdminAnalyticsSummary(range: AnalyticsRange): Promise<A
     }),
   ]);
 
-  const nonAdminProfiles = profiles.filter(
-    (p) => !adminEmailSet.has((p.email || '').trim().toLowerCase())
+  const nonExcludedProfiles = profiles.filter(
+    (p) => !excludedEmailSet.has((p.email || '').trim().toLowerCase())
   );
-  const retentionStats = computeMemberRetentionMetrics(nonAdminProfiles, nowMs);
+  const retentionStats = computeMemberRetentionMetrics(nonExcludedProfiles, nowMs);
+  const sinceMs = rangeStartUtc(range, nowMs).getTime();
+  const periodOnboardingCompleted = nonExcludedProfiles.filter((p) => {
+    if (!p.onboarding_completed_at) return false;
+    const ts = Date.parse(p.onboarding_completed_at);
+    return Number.isFinite(ts) && ts >= sinceMs;
+  }).length;
 
   return {
     ...traffic,
@@ -418,7 +402,7 @@ export async function getAdminAnalyticsSummary(range: AnalyticsRange): Promise<A
       loginPageVisitors: traffic.funnel?.loginPageVisitors ?? 0,
       magicLinkRequests: traffic.funnel?.magicLinkRequests ?? 0,
       freeSignups: traffic.kpis.freeSignups,
-      onboardingCompleted: retentionStats.onboardingCompleted,
+      onboardingCompleted: periodOnboardingCompleted,
       ledgerBeforeSignupPct: traffic.funnel?.ledgerBeforeSignupPct ?? 0,
     },
     retention: {
@@ -428,6 +412,6 @@ export async function getAdminAnalyticsSummary(range: AnalyticsRange): Promise<A
       active7dMembers: retentionStats.active7dMembers,
       avgLoginsPerMember: retentionStats.avgLoginsPerMember,
     },
-    gtm: aggregateMemberGtmIntelligence(nonAdminProfiles),
+    gtm: aggregateMemberGtmIntelligence(nonExcludedProfiles),
   };
 }

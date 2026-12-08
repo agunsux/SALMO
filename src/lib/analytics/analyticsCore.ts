@@ -466,13 +466,83 @@ export function parseAnalyticsRange(raw: string | null | undefined): AnalyticsRa
   return '7d';
 }
 
+function getUtcTodayMidnightMs(nowMs = Date.now()): number {
+  const nowDate = new Date(nowMs);
+  return Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate());
+}
+
 export function rangeStartUtc(range: AnalyticsRange, nowMs = Date.now()): Date {
-  const hours = range === '24h' ? 24 : range === '7d' ? 7 * 24 : 30 * 24;
-  return new Date(nowMs - hours * 3600_000);
+  if (range === '24h') {
+    return new Date(nowMs - 24 * 3600_000);
+  }
+  const todayUtcMidnight = getUtcTodayMidnightMs(nowMs);
+  const offsetDays = range === '7d' ? 6 : 29;
+  return new Date(todayUtcMidnight - offsetDays * 86_400_000);
 }
 
 function formatUtcDay(d: Date): string {
   return d.toISOString().slice(0, 10);
+}
+
+export function buildUtcDateBuckets(range: AnalyticsRange, nowMs = Date.now()): string[] {
+  const todayUtcMidnight = getUtcTodayMidnightMs(nowMs);
+  const daysCount = range === '24h' ? 2 : range === '7d' ? 7 : 30;
+  const buckets: string[] = [];
+  for (let i = daysCount - 1; i >= 0; i--) {
+    buckets.push(formatUtcDay(new Date(todayUtcMidnight - i * 86_400_000)));
+  }
+  return buckets;
+}
+
+export function buildTopCountriesWithOther(
+  entries: Iterable<[string, number]>,
+  totalPageviews: number,
+  maxVisible = 15
+): Array<{ code: string; name: string; count: number; pct: number }> {
+  const normalizedCounts = new Map<string, number>();
+  for (const [rawCode, rawCount] of entries) {
+    const count = Number(rawCount) || 0;
+    if (count <= 0) continue;
+    const code = normalizeCountryCode({ cfIpCountry: rawCode });
+    normalizedCounts.set(code, (normalizedCounts.get(code) ?? 0) + count);
+  }
+
+  const sorted = Array.from(normalizedCounts.entries()).sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
+  );
+
+  const toPct = (count: number): number =>
+    totalPageviews > 0 ? Number(((count / totalPageviews) * 100).toFixed(1)) : 0;
+
+  if (sorted.length <= maxVisible) {
+    return sorted.map(([code, count]) => ({
+      code,
+      name: countryCodeToName(code),
+      count,
+      pct: toPct(count),
+    }));
+  }
+
+  const topRows = sorted.slice(0, maxVisible).map(([code, count]) => ({
+    code,
+    name: countryCodeToName(code),
+    count,
+    pct: toPct(count),
+  }));
+
+  const otherCount = sorted.slice(maxVisible).reduce((sum, [, cnt]) => sum + cnt, 0);
+  const topPctSum = topRows.reduce((sum, row) => sum + row.pct, 0);
+  const otherPct = totalPageviews > 0 ? Math.max(0, Number((100 - topPctSum).toFixed(1))) : 0;
+
+  return [
+    ...topRows,
+    {
+      code: 'OTHER',
+      name: 'Other',
+      count: otherCount,
+      pct: otherPct,
+    },
+  ];
 }
 
 function formatShortLabel(isoDate: string): string {
@@ -532,14 +602,12 @@ export function aggregateAnalyticsEvents(input: {
   const start = rangeStartUtc(input.range, nowMs);
   const startMs = start.getTime();
 
-  const daysCount = input.range === '24h' ? 2 : input.range === '7d' ? 7 : 30;
   const dailyMap = new Map<
     string,
     { pageviews: number; visitors: Set<string>; eventSignups: number; authSignups: number }
   >();
 
-  for (let i = daysCount - 1; i >= 0; i--) {
-    const dayStr = formatUtcDay(new Date(nowMs - i * 86_400_000));
+  for (const dayStr of buildUtcDateBuckets(input.range, nowMs)) {
     dailyMap.set(dayStr, { pageviews: 0, visitors: new Set<string>(), eventSignups: 0, authSignups: 0 });
   }
 
@@ -575,14 +643,13 @@ export function aggregateAnalyticsEvents(input: {
     }
 
     const dayKey = (row.event_date || row.created_at.slice(0, 10)).slice(0, 10);
-    if (!dailyMap.has(dayKey)) {
-      dailyMap.set(dayKey, { pageviews: 0, visitors: new Set<string>(), eventSignups: 0, authSignups: 0 });
-    }
-    const dayBucket = dailyMap.get(dayKey)!;
+    const dayBucket = dailyMap.get(dayKey);
 
     if (row.event_type === 'signup') {
       eventSignupsTotal += 1;
-      dayBucket.eventSignups += 1;
+      if (dayBucket) {
+        dayBucket.eventSignups += 1;
+      }
       if (row.visitor_hash) signupVisitorSet.add(row.visitor_hash);
       continue;
     }
@@ -595,8 +662,10 @@ export function aggregateAnalyticsEvents(input: {
     if (row.path.includes('/ledger')) {
       ledgerVisitorSet.add(row.visitor_hash);
     }
-    dayBucket.pageviews += 1;
-    dayBucket.visitors.add(row.visitor_hash);
+    if (dayBucket) {
+      dayBucket.pageviews += 1;
+      dayBucket.visitors.add(row.visitor_hash);
+    }
 
     const country = normalizeCountryCode({ cfIpCountry: row.country_code });
     countryCounts.set(country, (countryCounts.get(country) ?? 0) + 1);
@@ -636,10 +705,10 @@ export function aggregateAnalyticsEvents(input: {
     if (!Number.isFinite(ts) || ts < startMs) continue;
     authSignupsTotal += 1;
     const dayKey = formatUtcDay(new Date(ts));
-    if (!dailyMap.has(dayKey)) {
-      dailyMap.set(dayKey, { pageviews: 0, visitors: new Set<string>(), eventSignups: 0, authSignups: 0 });
+    const dayBucket = dailyMap.get(dayKey);
+    if (dayBucket) {
+      dayBucket.authSignups += 1;
     }
-    dailyMap.get(dayKey)!.authSignups += 1;
   }
 
   const freeSignups = Math.max(eventSignupsTotal, authSignupsTotal);
@@ -657,15 +726,7 @@ export function aggregateAnalyticsEvents(input: {
       signups: Math.max(bucket.eventSignups, bucket.authSignups),
     }));
 
-  const countries = Array.from(countryCounts.entries())
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 15)
-    .map(([code, count]) => ({
-      code,
-      name: countryCodeToName(code),
-      count,
-      pct: totalPageviews > 0 ? Number(((count / totalPageviews) * 100).toFixed(1)) : 0,
-    }));
+  const countries = buildTopCountriesWithOther(countryCounts.entries(), totalPageviews, 15);
 
   const sources = Array.from(sourceCounts.entries())
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))

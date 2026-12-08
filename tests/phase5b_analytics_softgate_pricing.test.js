@@ -22,6 +22,7 @@ function loadTs(file, mocks = {}) {
 }
 
 const analytics = loadTs('src/lib/analytics/analyticsCore.ts');
+const chartMetrics = loadTs('src/lib/analytics/chartMetrics.ts');
 const adminSession = loadTs('src/lib/auth/adminSession.ts', {
   './supabaseServer': { currentMember: async () => null },
   './adminIdentity': loadTs('src/lib/auth/adminIdentity.ts'),
@@ -505,4 +506,277 @@ test('AI / LLM source classification, magic_link funnel tracking, campaigns, ret
   assert.match(dashboardSrc, /admin-retention-metrics/);
   assert.match(dashboardSrc, /Promo Campaigns \(utm_campaign\)/);
   assert.match(read('src/app/api/auth/magic-link/route.ts'), /event_type:\s*'magic_link'/);
+});
+
+test('Daily trend: exact 7d/30d UTC buckets, proportional Pageviews vs Sign-ups bar metrics, and Top Countries Other row', () => {
+  const nowMs = Date.parse('2026-12-08T16:43:00Z');
+  const buckets7d = analytics.buildUtcDateBuckets('7d', nowMs);
+  assert.equal(buckets7d.length, 7);
+  assert.equal(buckets7d[0], '2026-12-02');
+  assert.equal(buckets7d[6], '2026-12-08');
+
+  const buckets30d = analytics.buildUtcDateBuckets('30d', nowMs);
+  assert.equal(buckets30d.length, 30);
+  assert.equal(buckets30d[0], '2026-11-09');
+  assert.equal(buckets30d[29], '2026-12-08');
+
+  // Build 18 distinct countries totaling 71 pageviews (21 on Dec 7, 50 on Dec 8) + 1 pre-window Dec 1 signup
+  const countryCodes18 = [
+    'PT', 'US', 'DE', 'CA', 'CH', 'ID', 'HK', 'GR', 'CZ', 'SE',
+    'AU', 'ES', 'MY', 'PL', 'FI', 'BE', 'RS', 'NG',
+  ];
+  const counts18 = [14, 14, 7, 5, 5, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1]; // sum = 71
+  const events = [];
+  let idx = 0;
+  for (let c = 0; c < countryCodes18.length; c++) {
+    for (let k = 0; k < counts18[c]; k++) {
+      const isDec7 = idx < 21;
+      events.push({
+        created_at: isDec7 ? '2026-12-07T14:00:00Z' : '2026-12-08T10:00:00Z',
+        event_date: isDec7 ? '2026-12-07' : '2026-12-08',
+        event_type: 'pageview',
+        visitor_hash: `v-${idx}`,
+        path: '/en/ledger',
+        country_code: countryCodes18[c],
+        source_group: 'Reddit',
+        source_detail: 'r/soccerbetting',
+      });
+      idx += 1;
+    }
+  }
+  events.push({
+    created_at: '2026-12-08T11:00:00Z',
+    event_date: '2026-12-08',
+    event_type: 'signup',
+    visitor_hash: 'v-new',
+    path: '/en/picks',
+    country_code: 'PT',
+    source_group: 'Direct',
+    source_detail: 'magic_link',
+  });
+
+  const summary = analytics.aggregateAnalyticsEvents({
+    range: '7d',
+    nowMs,
+    events,
+    authSignupTimestampsUtc: ['2026-12-01T18:05:29Z', '2026-12-08T11:00:00Z'],
+  });
+
+  assert.equal(summary.dailyTrend.length, 7);
+  assert.equal(summary.kpis.totalPageviews, 71);
+  assert.equal(summary.kpis.freeSignups, 1);
+
+  const barMetrics = chartMetrics.computeDailyTrendBarMetrics(summary.dailyTrend, 136);
+  assert.equal(barMetrics.length, 7);
+  const dec2 = barMetrics.find((b) => b.date === '2026-12-02');
+  const dec7 = barMetrics.find((b) => b.date === '2026-12-07');
+  const dec8 = barMetrics.find((b) => b.date === '2026-12-08');
+  assert.equal(dec2.pvHeightPx, 2);
+  assert.equal(dec2.suHeightPx, 0);
+  assert.equal(dec7.pageviews, 21);
+  assert.equal(dec7.pvHeightPx, Math.round((21 / 50) * 136));
+  assert.equal(dec8.pageviews, 50);
+  assert.equal(dec8.pvHeightPx, 136);
+  assert.equal(dec8.signups, 1);
+  assert.equal(dec8.suHeightPx, Math.round(136 * 0.78));
+  assert.match(dec8.tooltip, /2026-12-08: 50 pageviews, 50 unique, 1 sign-ups/);
+
+  // Top 15 + 1 "Other" row = 16 rows, summing to 71 pageviews and ~100%
+  assert.equal(summary.countries.length, 16);
+  const otherRow = summary.countries[15];
+  assert.equal(otherRow.code, 'OTHER');
+  assert.equal(otherRow.name, 'Other');
+  assert.equal(otherRow.count, 3);
+  const countrySum = summary.countries.reduce((s, r) => s + r.count, 0);
+  const pctSum = summary.countries.reduce((s, r) => s + r.pct, 0);
+  assert.equal(countrySum, 71);
+  assert.ok(Math.abs(pctSum - 100) <= 0.1, `Expected country pct sum ~100, got ${pctSum}`);
+
+  // Regression guard: Tailwind v3 drops bg-[var(--...)]/85 opacity suffixes
+  const dashboardSrc = read('src/components/admin/AdminAnalyticsDashboard.tsx');
+  assert.match(dashboardSrc, /computeDailyTrendBarMetrics/);
+  assert.match(dashboardSrc, /data-testid="daily-trend-pv-bar"/);
+  assert.match(dashboardSrc, /data-testid="daily-trend-su-bar"/);
+  assert.doesNotMatch(dashboardSrc, /bg-\[var\(--[^\]]+\)\]\/\d+/);
+});
+
+test('ANALYTICS_EXCLUDED_EMAILS excludes internal test accounts from KPIs, funnel, retention, GTM, CSV, and collect', async () => {
+  const adminIdentity = loadTs('src/lib/auth/adminIdentity.ts');
+  assert.deepEqual(
+    adminIdentity.parseAnalyticsExcludedEmails({
+      ADMIN_EMAILS: '"Admin@Salmo.dev"',
+      ANALYTICS_EXCLUDED_EMAILS: 'agunsux@outlook.com, "hello.shinerva@gmail.com", admin@salmo.dev',
+    }),
+    ['admin@salmo.dev', 'agunsux@outlook.com', 'hello.shinerva@gmail.com']
+  );
+
+  assert.equal(
+    adminIdentity.isAnalyticsExcludedUser(
+      { email: 'Hello.Shinerva@Gmail.Com', app_metadata: {} },
+      { ADMIN_EMAILS: 'admin@salmo.dev', ANALYTICS_EXCLUDED_EMAILS: 'hello.shinerva@gmail.com' }
+    ),
+    true
+  );
+  assert.equal(
+    adminIdentity.isAnalyticsExcludedUser(
+      { email: 'organic.user@example.com', app_metadata: {} },
+      { ADMIN_EMAILS: 'admin@salmo.dev', ANALYTICS_EXCLUDED_EMAILS: 'hello.shinerva@gmail.com' }
+    ),
+    false
+  );
+
+  const prevDbUrl = process.env.SUPABASE_DB_URL;
+  const prevAdmins = process.env.ADMIN_EMAILS;
+  const prevExcluded = process.env.ANALYTICS_EXCLUDED_EMAILS;
+  process.env.SUPABASE_DB_URL = 'postgres://user:pass@localhost:5432/db';
+  process.env.ADMIN_EMAILS = 'admin@salmo.dev';
+  process.env.ANALYTICS_EXCLUDED_EMAILS = 'agunsux@outlook.com,hello.shinerva@gmail.com';
+
+  const capturedQueries = [];
+  const mockProfiles = [
+    {
+      user_id: 'u-test',
+      email: 'hello.shinerva@gmail.com',
+      country_code: 'UNKNOWN',
+      city: null,
+      ppp_tier: 4,
+      device_type: 'desktop',
+      discovery_source: 'Direct',
+      favorite_market: '1X2',
+      experience_level: 'Casual',
+      primary_goal: 'Check Accuracy',
+      willingness_to_pay: 'T4: Free only',
+      login_count: 1,
+      last_login_at: '2026-12-06T09:52:01Z',
+      onboarding_completed_at: '2026-12-06T09:53:26Z',
+      onboarding_skipped: false,
+      created_at: '2026-12-06T09:52:01Z',
+      updated_at: '2026-12-06T09:53:26Z',
+    },
+    {
+      user_id: 'u-real-old',
+      email: 'early.organic@example.com',
+      country_code: 'PT',
+      city: 'Lisbon',
+      ppp_tier: 2,
+      device_type: 'mobile',
+      discovery_source: 'Reddit',
+      favorite_market: 'Asian Handicap',
+      experience_level: 'Serious',
+      primary_goal: 'Daily Picks',
+      willingness_to_pay: 'T2: $10–$20 / 30d',
+      login_count: 2,
+      last_login_at: new Date().toISOString(),
+      onboarding_completed_at: new Date(Date.now() - 4 * 86_400_000).toISOString(),
+      onboarding_skipped: false,
+      created_at: new Date(Date.now() - 4 * 86_400_000).toISOString(),
+      updated_at: new Date().toISOString(),
+    },
+    {
+      user_id: 'u-real-new',
+      email: 'today.organic@example.com',
+      country_code: 'DE',
+      city: 'Berlin',
+      ppp_tier: 1,
+      device_type: 'desktop',
+      discovery_source: 'Reddit',
+      favorite_market: 'Over / Under',
+      experience_level: 'Weekly Regular',
+      primary_goal: 'Daily Picks',
+      willingness_to_pay: 'T1: $15–$25 / 30d',
+      login_count: 1,
+      last_login_at: new Date().toISOString(),
+      onboarding_completed_at: new Date().toISOString(),
+      onboarding_skipped: false,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    },
+  ];
+
+  try {
+    const queriesMod = loadTs('src/lib/analytics/analyticsQueries.ts', {
+      '@supabase/supabase-js': { createClient: () => ({}) },
+      pg: {
+        Pool: class MockPool {
+          async query(sql, params) {
+            capturedQueries.push({ sql, params });
+            if (sql.includes('FROM auth.users')) {
+              return { rows: [] };
+            }
+            if (sql.includes('total_pageviews')) {
+              return { rows: [{ total_pageviews: 10, unique_visitors: 5, event_signups: 0 }] };
+            }
+            return { rows: [] };
+          }
+        },
+      },
+      './analyticsCore': analytics,
+      '@/lib/onboarding/memberProfileService': {
+        listAllMemberProfiles: async () => mockProfiles,
+      },
+      '@/lib/onboarding/gtmAnalytics': loadTs('src/lib/onboarding/gtmAnalytics.ts', {
+        '@/lib/analytics/analyticsCore': analytics,
+        '@/lib/pppTier': loadTs('src/lib/pppTier.ts'),
+      }),
+      '@/lib/auth/adminIdentity': adminIdentity,
+    });
+
+    const summary7d = await queriesMod.getAdminAnalyticsSummary('7d');
+    assert.equal(summary7d.gtm.kpis.totalMembers, 2);
+    assert.equal(summary7d.retention.nonAdminMembers, 2);
+    assert.equal(summary7d.funnel.onboardingCompleted, 2);
+    assert.equal(
+      summary7d.gtm.members.some((m) => m.email === 'hello.shinerva@gmail.com'),
+      false
+    );
+
+    const summary24h = await queriesMod.getAdminAnalyticsSummary('24h');
+    assert.equal(summary24h.funnel.onboardingCompleted, 1);
+
+    const authQuery = capturedQueries.find((q) => q.sql.includes('FROM auth.users'));
+    assert.ok(authQuery);
+    assert.deepEqual(authQuery.params[1], [
+      'admin@salmo.dev',
+      'agunsux@outlook.com',
+      'hello.shinerva@gmail.com',
+    ]);
+
+    const csvRoute = loadTs('src/app/api/admin/analytics/members-csv/route.ts', {
+      'next/server': { NextResponse: Response },
+      '@/lib/auth/adminSession': { getAdminSessionStatus: async () => ({ state: 'authorized' }) },
+      '@/lib/auth/adminIdentity': adminIdentity,
+      '@/lib/onboarding/memberProfileService': {
+        listAllMemberProfiles: async () => mockProfiles,
+      },
+      '@/lib/onboarding/gtmAnalytics': loadTs('src/lib/onboarding/gtmAnalytics.ts', {
+        '@/lib/analytics/analyticsCore': analytics,
+        '@/lib/pppTier': loadTs('src/lib/pppTier.ts'),
+      }),
+    });
+
+    const csvRes = await csvRoute.GET({
+      nextUrl: new URL('https://salmo.dev/api/admin/analytics/members-csv'),
+    });
+    assert.equal(csvRes.status, 200);
+    const csvText = await csvRes.text();
+    assert.doesNotMatch(csvText, /hello\.shinerva@gmail\.com/);
+    assert.match(csvText, /early\.organic@example\.com/);
+    assert.match(csvText, /today\.organic@example\.com/);
+  } finally {
+    process.env.SUPABASE_DB_URL = prevDbUrl;
+    process.env.ADMIN_EMAILS = prevAdmins;
+    process.env.ANALYTICS_EXCLUDED_EMAILS = prevExcluded;
+  }
+});
+
+test('Ledger page renders lightweight active-signal CTA linking to /[locale]/picks', () => {
+  const ctaSrc = read('src/components/editorial/LedgerActiveSignalsCta.tsx');
+  assert.match(ctaSrc, /View Active \+EV Signals — Free Account/);
+  assert.match(ctaSrc, /href=\{`\/\$\{locale\}\/picks`\}/);
+  assert.match(ctaSrc, /activeSignalCount/);
+  assert.doesNotMatch(ctaSrc, /\[var\(--[^\]]+\)\]\/\d+/);
+
+  const ledgerPageSrc = read('src/app/[locale]/ledger/page.tsx');
+  assert.match(ledgerPageSrc, /LedgerActiveSignalsCta/);
+  assert.match(ledgerPageSrc, /bundle\.upcomingPicks\.length/);
 });

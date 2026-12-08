@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { supabaseServer } from '@/lib/auth/supabaseServer';
-import { isAdminUser } from '@/lib/auth/adminIdentity';
+import { isAdminUser, isAnalyticsExcludedUser } from '@/lib/auth/adminIdentity';
 import {
   extractLocaleFromPath,
   normalizeEmailOtpType,
@@ -77,8 +77,9 @@ export async function GET(request: NextRequest) {
     return failed();
   }
 
+  const userIdentity = { id: userId, email: userEmail, app_metadata: userAppMetadata };
   // Never pollute member onboarding or signup conversion analytics with internal admin logins.
-  if (isAdminUser({ id: userId, email: userEmail, app_metadata: userAppMetadata })) {
+  if (isAdminUser(userIdentity)) {
     return redirect(safeNext);
   }
 
@@ -117,8 +118,13 @@ export async function GET(request: NextRequest) {
         .select('id');
       if (result.error) console.error('[auth] digest enrollment failed', result.error.code);
 
-      // Record privacy-first signup conversion event on first-time enrollment
-      if (!result.error && Array.isArray(result.data) && result.data.length > 0) {
+      // Record privacy-first signup conversion event on first-time enrollment for non-excluded accounts
+      if (
+        !result.error &&
+        Array.isArray(result.data) &&
+        result.data.length > 0 &&
+        !isAnalyticsExcludedUser(userIdentity)
+      ) {
         const utcDate = new Date().toISOString().slice(0, 10);
         const cfIp =
           request.headers.get('cf-connecting-ip')?.trim() ||

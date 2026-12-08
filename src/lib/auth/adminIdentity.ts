@@ -40,6 +40,17 @@ export function parseAdminEmails(raw: string | undefined | null): string[] {
     .filter(Boolean);
 }
 
+export function parseAnalyticsExcludedEmails(
+  env: Record<string, string | undefined> = process.env
+): string[] {
+  return Array.from(
+    new Set([
+      ...parseAdminEmails(env.ADMIN_EMAILS),
+      ...parseAdminEmails(env.ANALYTICS_EXCLUDED_EMAILS),
+    ])
+  );
+}
+
 export function isAdminUser(
   user: AdminUserLike | null | undefined,
   env: Record<string, string | undefined> = process.env
@@ -53,4 +64,14 @@ export function isAdminUser(
   const email = user.email?.trim().toLowerCase();
   if (!email) return false;
   return parseAdminEmails(env.ADMIN_EMAILS).includes(email);
+}
+
+export function isAnalyticsExcludedUser(
+  user: AdminUserLike | null | undefined,
+  env: Record<string, string | undefined> = process.env
+): boolean {
+  if (isAdminUser(user, env)) return true;
+  const email = user?.email?.trim().toLowerCase();
+  if (!email) return false;
+  return parseAnalyticsExcludedEmails(env).includes(email);
 }

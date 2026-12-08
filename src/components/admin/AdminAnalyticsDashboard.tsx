@@ -20,6 +20,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { AnalyticsDashboardSummary, AnalyticsRange } from '@/lib/analytics/analyticsCore';
+import { computeDailyTrendBarMetrics } from '@/lib/analytics/chartMetrics';
 import type {
   GtmDistributionItem,
   GtmMemberIntelligenceSummary,
@@ -152,8 +153,7 @@ export function AdminAnalyticsDashboard({
     }
   }
 
-  const maxDailyViews = Math.max(1, ...data.dailyTrend.map((d) => d.pageviews));
-  const maxDailySignups = Math.max(1, ...data.dailyTrend.map((d) => d.signups));
+  const trendBars = computeDailyTrendBarMetrics(data.dailyTrend, 136);
   const gtm = data.gtm ?? EMPTY_GTM;
 
   return (
@@ -170,7 +170,7 @@ export function AdminAnalyticsDashboard({
               Traffic, Geo & GTM Intelligence
             </h1>
             <p className="font-quant text-xs text-[var(--text-secondary)]">
-              Signed in as {adminEmail} · Admin-only access (`ADMIN_EMAILS`)
+              Signed in as {adminEmail} · Admin-only access (`ADMIN_EMAILS`) · Excluded test accounts via `ANALYTICS_EXCLUDED_EMAILS`
             </p>
           </div>
 
@@ -393,41 +393,68 @@ export function AdminAnalyticsDashboard({
             </div>
           </div>
 
-          {data.dailyTrend.length === 0 ? (
+          {trendBars.length === 0 ? (
             <p className="mt-6 text-xs text-[var(--text-secondary)]">No traffic recorded in this window yet.</p>
           ) : (
             <div className="mt-6 overflow-x-auto">
-              <div className="flex min-w-[460px] items-end gap-2 border-b border-[var(--border-hairline)] pb-2" style={{ height: 180 }}>
-                {data.dailyTrend.map((day) => {
-                  const pvHeightPct = day.pageviews > 0 ? Math.max(6, Math.round((day.pageviews / maxDailyViews) * 100)) : 2;
-                  const suHeightPct = day.signups > 0 ? Math.max(8, Math.round((day.signups / maxDailySignups) * 75)) : 0;
-                  return (
-                    <div
-                      key={day.date}
-                      className="group relative flex h-full flex-1 flex-col items-center justify-end gap-1"
-                      title={`${day.date}: ${day.pageviews} pageviews, ${day.uniqueVisitors} unique, ${day.signups} sign-ups`}
-                    >
-                      <div className="flex h-[145px] w-full max-w-[34px] items-end justify-center gap-0.5">
-                        <div
-                          className="w-full rounded-t bg-[var(--accent-terracotta)]/85 transition-opacity group-hover:opacity-100"
-                          style={{ height: `${pvHeightPct}%` }}
-                        />
-                        {day.signups > 0 && (
-                          <div
-                            className="w-1/2 rounded-t bg-[var(--quant-positive)]"
-                            style={{ height: `${suHeightPct}%` }}
-                          />
-                        )}
-                      </div>
-                      <span className="font-quant text-[10px] text-[var(--text-tertiary)]">
-                        {data.dailyTrend.length > 14 ? day.date.slice(8) : day.label}
-                      </span>
+              <div
+                data-testid="daily-trend-chart"
+                className="flex min-w-[460px] items-end gap-2 border-b border-[var(--border-hairline)] pb-2 pt-8"
+                style={{ height: 210 }}
+              >
+                {trendBars.map((bar) => (
+                  <div
+                    key={bar.date}
+                    className="group relative flex h-full flex-1 flex-col items-center justify-end gap-1"
+                    title={bar.tooltip}
+                  >
+                    {/* Hover Tooltip */}
+                    <div className="pointer-events-none absolute -top-2 z-20 hidden whitespace-nowrap rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 font-quant text-[10px] text-[var(--text-primary)] shadow-md group-hover:block">
+                      {bar.date}: {bar.pageviews} pv · {bar.uniqueVisitors} uniq · {bar.signups} su
                     </div>
-                  );
-                })}
+
+                    {/* Daily Numeric Readout */}
+                    <div className="flex h-4 items-center justify-center gap-1 font-quant text-[10px] leading-none">
+                      {bar.pageviews > 0 && (
+                        <span className="font-semibold text-[var(--accent-terracotta)]">
+                          {bar.pageviews}
+                        </span>
+                      )}
+                      {bar.signups > 0 && (
+                        <span className="font-semibold text-[var(--quant-positive)]">
+                          +{bar.signups}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Explicit-height Bar Plot Container */}
+                    <div className="flex h-[144px] w-full max-w-[38px] items-end justify-center gap-1">
+                      <div
+                        data-testid="daily-trend-pv-bar"
+                        className={`w-full max-w-[24px] rounded-t transition-opacity ${
+                          bar.pageviews > 0
+                            ? 'bg-[var(--accent-terracotta)] opacity-90 group-hover:opacity-100'
+                            : 'bg-[var(--border-strong)] opacity-60'
+                        }`}
+                        style={{ height: `${bar.pvHeightPx}px` }}
+                      />
+                      {bar.signups > 0 && (
+                        <div
+                          data-testid="daily-trend-su-bar"
+                          className="w-3 shrink-0 rounded-t bg-[var(--quant-positive)] opacity-95 group-hover:opacity-100"
+                          style={{ height: `${bar.suHeightPx}px` }}
+                        />
+                      )}
+                    </div>
+
+                    <span className="font-quant text-[10px] text-[var(--text-tertiary)]">
+                      {trendBars.length > 14 ? bar.date.slice(8) : bar.label}
+                    </span>
+                  </div>
+                ))}
               </div>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-quant text-[11px] text-[var(--text-tertiary)]">
-                <span>Peak day: {Math.max(0, ...data.dailyTrend.map((d) => d.pageviews))} pageviews</span>
+                <span>Peak day: {Math.max(0, ...trendBars.map((d) => d.pageviews))} pageviews</span>
                 <span>Updated: {new Date(data.generatedAtUtc).toLocaleString('en-GB', { timeZone: 'UTC' })} UTC</span>
               </div>
             </div>
@@ -448,29 +475,41 @@ export function AdminAnalyticsDashboard({
             {data.countries.length === 0 ? (
               <p className="mt-5 text-xs text-[var(--text-secondary)]">No country data recorded yet.</p>
             ) : (
-              <ul className="mt-4 space-y-3">
-                {data.countries.map((c) => (
-                  <li key={c.code} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[var(--text-primary)]">
-                        <span className="mr-2 inline-block w-6 font-quant text-[11px] text-[var(--text-tertiary)]">
-                          {c.code}
-                        </span>
-                        {c.name}
-                      </span>
-                      <span className="font-quant text-[var(--text-secondary)]">
-                        {c.count.toLocaleString('en-US')} ({c.pct.toFixed(1)}%)
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-                      <div
-                        className="h-full rounded-full bg-[var(--accent-terracotta)]"
-                        style={{ width: `${Math.max(2, c.pct)}%` }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <>
+                <ul className="mt-4 space-y-3">
+                  {data.countries.map((c) => {
+                    const isOther = c.code === 'OTHER';
+                    return (
+                      <li key={c.code} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-medium text-[var(--text-primary)]">
+                            <span className="mr-2 inline-block w-7 font-quant text-[11px] text-[var(--text-tertiary)]">
+                              {isOther ? '···' : c.code}
+                            </span>
+                            {c.name}
+                          </span>
+                          <span className="font-quant text-[var(--text-secondary)]">
+                            {c.count.toLocaleString('en-US')} ({c.pct.toFixed(1)}%)
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                          <div
+                            className={`h-full rounded-full ${
+                              isOther
+                                ? 'bg-[var(--text-tertiary)] opacity-70'
+                                : 'bg-[var(--accent-terracotta)]'
+                            }`}
+                            style={{ width: `${Math.max(2, c.pct)}%` }}
+                          />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="mt-4 border-t border-[var(--border-hairline)] pt-2.5 text-right font-quant text-[11px] text-[var(--text-tertiary)]">
+                  Total: {data.kpis.totalPageviews.toLocaleString('en-US')} pageviews (100%)
+                </p>
+              </>
             )}
           </div>
 
@@ -819,7 +858,7 @@ export function AdminAnalyticsDashboard({
                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                           <div
                             className={`h-full rounded-full ${
-                              opt.isPaid ? 'bg-[var(--quant-positive)]' : 'bg-[var(--text-tertiary)]/50'
+                              opt.isPaid ? 'bg-[var(--quant-positive)]' : 'bg-[var(--text-tertiary)] opacity-50'
                             }`}
                             style={{ width: `${opt.count > 0 ? Math.max(4, opt.pct) : 0}%` }}
                           />
@@ -875,7 +914,7 @@ export function AdminAnalyticsDashboard({
                   </thead>
                   <tbody className="divide-y divide-[var(--border-hairline)]">
                     {gtm.members.map((m) => (
-                      <tr key={m.user_id} className="hover:bg-[var(--bg-subtle)]/40">
+                      <tr key={m.user_id} className="transition-colors hover:bg-[var(--bg-subtle)]">
                         <td className="py-2.5 pr-3 font-quant font-medium text-[var(--text-primary)]">
                           <div>{m.email}</div>
                           <span
