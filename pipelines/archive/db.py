@@ -584,6 +584,8 @@ def batch_upsert_canonical_matches(
     conn: Any,
     rows: List[Dict[str, Any]],
     batch_size: int = UPSERT_BATCH_SIZE,
+    *,
+    commit: bool = True,
 ) -> int:
     """Idempotently batch-upsert canonical matches into `archive.matches_canonical`."""
     if not rows:
@@ -609,7 +611,8 @@ def batch_upsert_canonical_matches(
             params = [tuple(r.get(col) for col in CANONICAL_COLUMNS) for r in batch]
             cur.executemany(sql, params)
             total += len(batch)
-    conn.commit()
+    if commit:
+        conn.commit()
     return total
 
 

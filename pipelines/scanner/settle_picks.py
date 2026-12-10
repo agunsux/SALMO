@@ -32,7 +32,6 @@ from uuid import uuid4
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from rapidfuzz import fuzz
 
 from pipelines.archive.transform.team_matcher import TeamMatcher, normalize_team_name
 from pipelines.scanner.league_registry import LEAGUES, SETTLEMENT_LEAGUES
@@ -83,7 +82,7 @@ def _single_team_matches(
     league_code: str,
     matcher: Optional[TeamMatcher] = None,
 ) -> bool:
-    """Deterministic team-name comparator using archive TeamMatcher aliases + ASCII normalization + fuzzy >= 82."""
+    """Compare team names by exact equality, normalization or explicit aliases."""
     cand_raw = (candidate or "").strip()
     targ_raw = (target or "").strip()
     if not cand_raw or not targ_raw:
@@ -107,11 +106,7 @@ def _single_team_matches(
         ):
             return True
 
-    if league_code == "E3":
-        return False
-    if norm_cand and norm_targ and fuzz.token_sort_ratio(norm_cand, norm_targ) >= 82:
-        return True
-    return fuzz.token_sort_ratio(cand_raw.casefold(), targ_raw.casefold()) >= 82
+    return False
 
 
 def teams_match(

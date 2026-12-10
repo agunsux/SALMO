@@ -26,6 +26,18 @@ from pipelines.archive.transform.team_matcher import TeamMatcher
 logger = logging.getLogger(__name__)
 
 
+def _resolve_fixture(matcher, source, league, fixture_date, home, away):
+    resolutions = [matcher.resolve(source, str(name), league) for name in (home, away)]
+    for name, resolution in zip((home, away), resolutions):
+        if resolution.match_method == "unresolved_fallback":
+            logger.warning(
+                "Unresolved team alias: source=%s league=%s date=%s fixture=%r vs %r "
+                "team=%r provisional_id=%s; retaining the fixture for audit",
+                source, league, fixture_date, home, away, name, resolution.canonical_team_id,
+            )
+    return resolutions
+
+
 @dataclass
 class CanonicalizeSummary:
     raw_football_data_rows: int
@@ -109,14 +121,16 @@ def build_canonical_records(
 
     for us in us_rows:
         lg = str(us["league_code"]).upper()
-        h_res = matcher.resolve("understat", str(us["home_team_raw"]), lg)
-        a_res = matcher.resolve("understat", str(us["away_team_raw"]), lg)
+        h_res, a_res = _resolve_fixture(
+            matcher, "understat", lg, us["kickoff_utc"], us["home_team_raw"], us["away_team_raw"],
+        )
         key = (lg, h_res.canonical_team_id, a_res.canonical_team_id)
         us_index.setdefault(key, []).append(us)
         us_resolved_list.append((us, h_res.canonical_team_id, a_res.canonical_team_id))
 
     matched_us_ids = set()
     canonical_rows: List[Dict[str, Any]] = []
+    seen_uids: set[str] = set()
     pinnacle_close_count = 0
     sharp_close_count = 0
 
@@ -124,15 +138,22 @@ def build_canonical_records(
         fthg = fd.get("fthg")
         ftag = fd.get("ftag")
         if fthg is None or ftag is None:
-            # Skip unplayed fixtures (strict zero look-ahead / completed matches only)
+            # Only completed fixtures are canonical; a partial score is not normal.
+            if fthg is not None or ftag is not None or fd.get("ftr") is not None:
+                logger.warning(
+                    "Skipping incomplete score: Football-Data %s %s %s %r vs %r (%r:%r)",
+                    fd["league_code"], fd["season_code"], fd["match_date"],
+                    fd["home_team_raw"], fd["away_team_raw"], fthg, ftag,
+                )
             continue
 
         lg = str(fd["league_code"]).upper()
         season_code = str(fd["season_code"])
         match_date: date = fd["match_date"]
 
-        h_res = matcher.resolve("football_data", str(fd["home_team_raw"]), lg)
-        a_res = matcher.resolve("football_data", str(fd["away_team_raw"]), lg)
+        h_res, a_res = _resolve_fixture(
+            matcher, "football_data", lg, match_date, fd["home_team_raw"], fd["away_team_raw"],
+        )
 
         # Find matching Understat fixture within +/- 1 day tolerance
         us_match: Optional[Dict[str, Any]] = None
@@ -221,6 +242,12 @@ def build_canonical_records(
             h_res.canonical_team_id,
             a_res.canonical_team_id,
         )
+        if match_uid in seen_uids or h_res.canonical_team_id == a_res.canonical_team_id:
+            raise ValueError(
+                f"Canonical fixture identity collision: {lg} {season_code} {match_date} "
+                f"{fd['home_team_raw']!r} vs {fd['away_team_raw']!r} ({match_uid})"
+            )
+        seen_uids.add(match_uid)
 
         canonical_rows.append(
             {
@@ -471,20 +498,19 @@ def canonicalize_database(
     canonical_rows, summary = build_canonical_records(fd_rows, us_rows, matcher)
 
     if not dry_run:
-        # Remove stale match_uid rows within the canonicalized scope (e.g. after team alias cleanup)
+        # Only replace seasons for which we built rows, never an empty input scope.
         if canonical_rows:
             valid_uids = [r["match_uid"] for r in canonical_rows]
+            scopes = sorted({(r["league_code"], r["season_code"]) for r in canonical_rows})
             with conn.cursor() as cur:
-                del_clauses = list(fd_clauses) + ["NOT (match_uid = ANY(%s))"]
-                del_params = list(fd_params) + [valid_uids]
                 cur.execute(
-                    f"DELETE FROM archive.matches_canonical WHERE {' AND '.join(del_clauses)};",
-                    del_params,
+                    """DELETE FROM archive.matches_canonical
+                       WHERE (league_code, season_code) IN (SELECT * FROM unnest(%s::text[], %s::text[]))
+                         AND NOT (match_uid = ANY(%s));""",
+                    ([lg for lg, _ in scopes], [sc for _, sc in scopes], valid_uids),
                 )
+            summary.canonical_rows_upserted = batch_upsert_canonical_matches(conn, canonical_rows, commit=False)
             conn.commit()
-
-        upserted = batch_upsert_canonical_matches(conn, canonical_rows)
-        summary.canonical_rows_upserted = upserted
 
         # Refresh unmapped_team_aliases for re-canonicalized leagues so resolved entries drop cleanly
         with conn.cursor() as cur:

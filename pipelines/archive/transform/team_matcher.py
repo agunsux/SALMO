@@ -3,10 +3,8 @@ SALMO / HandicapLab — Deterministic Team Alias Matcher & Unresolved Queue.
 
 Resolution hierarchy:
 1. Exact match in `(source, source_team_name, league_code)` table/dictionary.
-2. Normalized ASCII/punctuation/club-affix match within the same league.
-3. Fuzzy fallback (rapidfuzz if installed, else difflib) >= threshold (0.86),
-   logged for auditability.
-4. Unresolved alias queue: recorded cleanly for `cli.py export-unmapped` while
+2. Unambiguous normalized alias within the same league.
+3. Unresolved alias queue: recorded cleanly for `cli.py export-unmapped` while
    emitting a deterministic fallback canonical ID so pipelines never silently drop rows.
 """
 
@@ -16,7 +14,6 @@ import logging
 import re
 import unicodedata
 from dataclasses import dataclass
-from difflib import SequenceMatcher
 from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
@@ -293,6 +290,29 @@ DEFAULT_ALIAS_SEEDS: List[Tuple[str, str, str, str, str]] = [
     ("ger_st_pauli", "FC St. Pauli", "football_data", "St Pauli", "D1"),
     ("ger_st_pauli", "FC St. Pauli", "understat", "St. Pauli", "D1"),
     # I1
+    # Phase 8B aliases are mirrored by 20261211000009_fix_i1_cagliari_archive_aliases.sql.
+    *[
+        (cid, full, source, alias, league)
+        for cid, full, short in (
+            ("ita_cagliari", "Cagliari Calcio", "Cagliari"),
+            ("ita_venezia", "Venezia FC", "Venezia"),
+        )
+        for league in ("I1", "I2")
+        for source in ("football_data", "oddspapi", "the_odds_api")
+        for alias in (short, full)
+    ],
+    ("ita_cagliari", "Cagliari Calcio", "understat", "Cagliari", "I1"),
+    ("ita_venezia", "Venezia FC", "understat", "Venezia", "I1"),
+    ("ita_inter_milan", "Inter Milan", "oddspapi", "Inter Milan", "I1"),
+    ("ita_inter_milan", "Inter Milan", "oddspapi", "FC Internazionale Milano", "I1"),
+    ("ita_inter_milan", "Inter Milan", "the_odds_api", "Inter Milan", "I1"),
+    ("ita_brescia", "Brescia Calcio", "football_data", "Brescia", "I1"),
+    ("ita_chievo", "Chievo Verona", "football_data", "Chievo", "I1"),
+    ("ita_spal", "SPAL", "football_data", "Spal", "I1"),
+    ("tur_besiktas", "Besiktas", "football_data", "Besiktas", "T1"),
+    ("tur_besiktas", "Besiktas", "the_odds_api", "Beşiktaş JK", "T1"),
+    ("tur_galatasaray", "Galatasaray", "football_data", "Galatasaray", "T1"),
+    ("tur_galatasaray", "Galatasaray", "the_odds_api", "Galatasaray SK", "T1"),
     ("ita_ac_milan", "AC Milan", "football_data", "Milan", "I1"),
     ("ita_ac_milan", "AC Milan", "understat", "AC Milan", "I1"),
     ("ita_inter_milan", "Inter Milan", "football_data", "Inter", "I1"),
@@ -390,75 +410,48 @@ def make_fallback_team_id(league_code: str, raw_name: str) -> str:
     return f"{prefix}_{slug or 'unknown'}"
 
 
-def _similarity(a: str, b: str) -> float:
-    try:
-        from rapidfuzz import fuzz  # type: ignore
-
-        return float(fuzz.WRatio(a, b)) / 100.0
-    except ImportError:
-        return SequenceMatcher(None, a, b).ratio()
-
-
 @dataclass(frozen=True)
 class TeamResolution:
     canonical_team_id: str
     canonical_name: str
-    match_method: str  # 'exact' | 'normalized' | 'fuzzy' | 'unresolved_fallback'
+    match_method: str  # 'exact' | 'normalized' | 'unresolved_fallback'
     score: float
 
 
 class TeamMatcher:
-    """Deterministic team resolver backed by `archive.team_aliases` + normalized/fuzzy fallback."""
+    """Resolve explicit aliases without guessing between similar club names."""
 
     def __init__(
         self,
         aliases: Optional[List[Tuple[str, str, str, str, str]]] = None,
-        fuzzy_threshold: float = 0.86,
     ):
-        self.fuzzy_threshold = fuzzy_threshold
         self._exact: Dict[Tuple[str, str, str], Tuple[str, str]] = {}
-        self._by_league_norm: Dict[Tuple[str, str], Tuple[str, str]] = {}
-        self._league_candidates: Dict[str, Dict[str, Tuple[str, str]]] = {}
+        self._by_league_norm: Dict[Tuple[str, str], Dict[str, str]] = {}
         self._unresolved: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
 
         seed_rows = aliases if aliases is not None else DEFAULT_ALIAS_SEEDS
         for cid, cname, source, src_name, lg in seed_rows:
-            self.register_alias(cid, cname, source, src_name, lg)
+            self._exact[(source.lower(), src_name.strip().lower(), lg.upper())] = (cid, cname)
+        for (_, src_name, lg), (cid, cname) in sorted(self._exact.items()):
+            for name in (src_name, cname):
+                normalized = normalize_team_name(name)
+                if normalized:
+                    self._by_league_norm.setdefault((lg, normalized), {}).setdefault(cid, cname)
 
     @classmethod
-    def from_database(cls, conn: Any, fuzzy_threshold: float = 0.86) -> "TeamMatcher":
+    def from_database(cls, conn: Any) -> "TeamMatcher":
         with conn.cursor() as cur:
             cur.execute(
                 """
                 SELECT canonical_team_id, canonical_name, source, source_team_name, league_code
-                FROM archive.team_aliases;
+                FROM archive.team_aliases
+                ORDER BY source, source_team_name, league_code;
                 """
             )
             rows = cur.fetchall()
         # Merge DB rows with embedded defaults so DB overrides/extends cleanly
         combined = list(DEFAULT_ALIAS_SEEDS) + [tuple(r) for r in rows]
-        return cls(aliases=combined, fuzzy_threshold=fuzzy_threshold)
-
-    def register_alias(
-        self,
-        canonical_team_id: str,
-        canonical_name: str,
-        source: str,
-        source_team_name: str,
-        league_code: str,
-    ) -> None:
-        lg = league_code.upper()
-        src = source.lower()
-        key = (src, source_team_name.strip().lower(), lg)
-        self._exact[key] = (canonical_team_id, canonical_name)
-
-        norm_src = normalize_team_name(source_team_name)
-        norm_can = normalize_team_name(canonical_name)
-        self._by_league_norm[(lg, norm_src)] = (canonical_team_id, canonical_name)
-        self._by_league_norm[(lg, norm_can)] = (canonical_team_id, canonical_name)
-
-        self._league_candidates.setdefault(lg, {})[norm_src] = (canonical_team_id, canonical_name)
-        self._league_candidates[lg][norm_can] = (canonical_team_id, canonical_name)
+        return cls(aliases=combined)
 
     def resolve(self, source: str, raw_name: str, league_code: str) -> TeamResolution:
         lg = league_code.upper()
@@ -472,32 +465,12 @@ class TeamMatcher:
 
         # 2. Normalized string lookup within league (cross-source canonical bridge)
         norm_raw = normalize_team_name(clean_raw)
-        norm_hit = self._by_league_norm.get((lg, norm_raw))
-        if norm_hit:
-            return TeamResolution(norm_hit[0], norm_hit[1], "normalized", 0.99)
+        hits = self._by_league_norm.get((lg, norm_raw), {})
+        if len(hits) == 1:
+            cid, cname = next(iter(hits.items()))
+            return TeamResolution(cid, cname, "normalized", 0.99)
 
-        # 3. Fuzzy fallback within league
-        candidates = self._league_candidates.get(lg, {}) if lg != "E3" else {}
-        best_score = 0.0
-        best_target: Optional[Tuple[str, str]] = None
-        for cand_norm, target in candidates.items():
-            sim = _similarity(norm_raw, cand_norm)
-            if sim > best_score:
-                best_score = sim
-                best_target = target
-
-        if best_target and best_score >= self.fuzzy_threshold:
-            logger.debug(
-                "Fuzzy matched (%s, %s, %r) -> %s (score=%.3f)",
-                src,
-                lg,
-                clean_raw,
-                best_target[0],
-                best_score,
-            )
-            return TeamResolution(best_target[0], best_target[1], "fuzzy", round(best_score, 4))
-
-        # 4. Unresolved -> record in queue and emit deterministic fallback slug
+        # Unresolved -> record in queue and keep the fixture under a provisional ID.
         fallback_id = make_fallback_team_id(lg, clean_raw)
         ukey = (src, lg, clean_raw)
         if ukey not in self._unresolved:
@@ -505,11 +478,11 @@ class TeamMatcher:
                 "source": src,
                 "league_code": lg,
                 "source_team_name": clean_raw,
-                "suggested_id": best_target[0] if best_target else fallback_id,
-                "suggested_name": best_target[1] if best_target else clean_raw,
-                "similarity_score": round(best_score, 4) if best_target else 0.0,
+                "suggested_id": fallback_id,
+                "suggested_name": clean_raw,
+                "similarity_score": 0.0,
             }
-        return TeamResolution(fallback_id, clean_raw, "unresolved_fallback", round(best_score, 4))
+        return TeamResolution(fallback_id, clean_raw, "unresolved_fallback", 0.0)
 
     def get_unresolved_aliases(self) -> List[Dict[str, Any]]:
         return sorted(

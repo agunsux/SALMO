@@ -177,8 +177,13 @@ def parse_football_data_csv(
         home_team = (_get_first(row, ("HomeTeam", "Home")) or "").strip()
         away_team = (_get_first(row, ("AwayTeam", "Away")) or "").strip()
 
-        # Skip trailing empty rows or unplayed/malformed headers
+        # Ignore trailing empty padding, but do not silently lose malformed fixtures.
         if not match_date or not home_team or not away_team:
+            if any(row.values()):
+                logger.warning(
+                    "Skipping malformed Football-Data fixture: %s %s CSV line %d date=%r home=%r away=%r",
+                    league_code, season_code, reader.line_num, row.get("Date"), home_team, away_team,
+                )
             continue
 
         fthg = parse_int(_get_first(row, ("FTHG", "HG")))

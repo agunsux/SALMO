@@ -29,7 +29,6 @@ from zoneinfo import ZoneInfo
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from rapidfuzz import fuzz
 
 from pipelines.archive.config import DEFAULT_CACHE_DIR, LEAGUE_REGISTRY, REPO_ROOT
 from pipelines.archive.transform.team_matcher import normalize_team_name
@@ -194,24 +193,9 @@ def _norm_team(name: str) -> str:
     return "".join(c for c in name.casefold() if c.isalnum())
 
 
-def _resolve_team_id(name: str, aliases: Dict[str, set], *, allow_fuzzy: bool = True) -> Optional[str]:
-    key = _norm_team(name)
-    if key in aliases and len(aliases[key]) == 1:
-        return next(iter(aliases[key]))
-    if not allow_fuzzy:
-        return None
-    # Fuzzy match within same league via rapidfuzz token_sort_ratio >= 85
-    best_score = 0.0
-    best_id: Optional[str] = None
-    lower = name.casefold().strip()
-    for alias_key, ids in aliases.items():
-        if len(ids) != 1:
-            continue
-        score = fuzz.token_sort_ratio(lower, alias_key)
-        if score > best_score:
-            best_score = score
-            best_id = next(iter(ids))
-    return best_id if best_score >= 85.0 else None
+def _resolve_team_id(name: str, aliases: Dict[str, set]) -> Optional[str]:
+    ids = aliases.get(_norm_team(name), set())
+    return next(iter(ids)) if len(ids) == 1 else None
 
 
 def _calendar_regime_fallback(kickoff: datetime) -> str:
@@ -234,7 +218,9 @@ def archive_anchor(history, team_aliases, code: str, kickoff: datetime, teams: T
         return None, _calendar_regime_fallback(kickoff)
 
     aliases: Dict[str, set] = defaultdict(set)
+    historical_ids = set()
     for h_id, a_id, _, __, hn, an, ___ in rows:
+        historical_ids.update((h_id, a_id))
         aliases[_norm_team(hn)].add(h_id)
         aliases[_norm_team(an)].add(a_id)
     for alias_name, team_id in team_aliases:
@@ -246,9 +232,10 @@ def archive_anchor(history, team_aliases, code: str, kickoff: datetime, teams: T
     league_median_md = int(median(games.values())) + 1 if games else None
     fallback_regime = classify_regime(league_median_md, code) if league_median_md else _calendar_regime_fallback(kickoff)
 
-    h = _resolve_team_id(teams[0], aliases, allow_fuzzy=code != "E3")
-    a = _resolve_team_id(teams[1], aliases, allow_fuzzy=code != "E3")
-    if not h or not a or h == a:
+    h = _resolve_team_id(teams[0], aliases)
+    a = _resolve_team_id(teams[1], aliases)
+    if h not in historical_ids or a not in historical_ids or h == a:
+        logger.warning("Archive anchor cannot resolve both teams to history: %s %r (%s, %s)", code, teams, h, a)
         return None, fallback_regime
 
     min_played = min(games[h], games[a])

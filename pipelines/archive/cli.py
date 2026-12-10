@@ -283,8 +283,10 @@ def _run_ingestion(
                         )
 
         canon_summary = None
-        if not skip_canonicalize:
+        if not skip_canonicalize and not errors:
             canon_summary = canonicalize_database(conn, leagues=leagues, seasons=seasons, dry_run=False)
+        elif errors and not skip_canonicalize:
+            logger.warning("Skipping canonicalization because ingestion failed; retry after resolving errors.")
 
     print("=== INGESTION SUMMARY ===")
     print(f"Football-Data: upserted={fd_upserted_total}, skipped_unchanged={fd_skipped_total}")
