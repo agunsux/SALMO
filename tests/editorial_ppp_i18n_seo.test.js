@@ -345,7 +345,7 @@ test('Schema.org JSON-LD builders emit valid Organization, SoftwareApplication (
   assert.equal(faq.mainEntity[0].acceptedAnswer['@type'], 'Answer');
 });
 
-test('ACTIVE_10_LEAGUES catalog covers all 10 Phase 7C active leagues and connects to walk-forward edge policies', () => {
+test('ACTIVE_10_LEAGUES catalog covers all 10 Phase 7D active leagues and connects to walk-forward edge policies', () => {
   const {
     isLeaguePilot,
     isPocketProductionEligible,
@@ -359,10 +359,10 @@ test('ACTIVE_10_LEAGUES catalog covers all 10 Phase 7C active leagues and connec
   assert.equal(pop.length, 2);
 
   const activeCodes = new Set(ACTIVE_10_LEAGUES.map((l) => l.code));
-  for (const code of ['I1', 'T1', 'E1', 'I2', 'E2', 'E0', 'D1', 'SC0', 'P1', 'G1']) {
+  for (const code of ['I1', 'T1', 'E1', 'I2', 'E2', 'E0', 'D1', 'SC0', 'E3', 'G1']) {
     assert.ok(activeCodes.has(code), `Expected ${code} in ACTIVE_10_LEAGUES`);
   }
-  for (const retired of ['B1', 'SP1', 'F1']) {
+  for (const retired of ['B1', 'SP1', 'F1', 'P1']) {
     assert.ok(!activeCodes.has(retired), `Retired league ${retired} must not be in ACTIVE_10_LEAGUES`);
     assert.equal(findLeagueBySlugOrCode(retired)?.policyTier, 'ARCHIVED');
   }
@@ -384,6 +384,12 @@ test('ACTIVE_10_LEAGUES catalog covers all 10 Phase 7C active leagues and connec
   assert.equal(isPocketProductionEligible('E2', 'ML'), false);
   assert.equal(isPocketPublishedEligible('E2', 'ML'), true);
   assert.equal(isLeaguePilot('E2'), true);
+  assert.equal(findLeagueBySlugOrCode('league-two')?.code, 'E3');
+  assert.equal(isLeaguePilot('E3'), true);
+  for (const market of ['ML', 'AH', 'OU25', 'BTTS']) {
+    assert.equal(isPocketProductionEligible('E3', market), false);
+    assert.equal(isPocketPublishedEligible('E3', market), market === 'ML');
+  }
 
   assert.equal(isPocketProductionEligible('G1', 'ML'), false);
   assert.equal(isPocketPublishedEligible('G1', 'ML'), false);

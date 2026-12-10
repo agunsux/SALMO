@@ -19,6 +19,8 @@ export interface LeagueMarketEdgePolicy {
   oosMeanClvPct: number | null;
   oosFlatYieldPct: number;
   oosYieldPValue: number;
+  oosEce?: number;
+  oosSeasons?: string[];
 }
 
 export interface EdgePolicyGuardrails {
@@ -33,7 +35,7 @@ export interface EdgePolicyGuardrails {
 }
 
 export const EDGE_POLICY_GENERATED_AT_UTC = "2026-12-05T15:30:00.000000+00:00";
-export const POLICY_VERSION = "2026-12-05-phase7c-10league-swap";
+export const POLICY_VERSION = "2026-12-11-phase7d-e3-swap";
 
 export const EDGE_POLICY_GUARDRAILS: EdgePolicyGuardrails = {
   minDecimalOdds: 1.45,
@@ -139,7 +141,7 @@ export const AGGREGATE_MARKET_EDGE_POLICIES: LeagueMarketEdgePolicy[] = [
 //   - E2 (England League One) ML -> PILOT_WATCHLIST (public with transparent Pilot badge): n=156, +1.674% CLV, +7.20% ROI, p=0.2557.
 //   - G1 (Greece Super League) ML -> SHADOW (private forward CLV observation): n=90, +1.473% CLV, +4.50% ROI, p=0.4076.
 // F1 and SP1 remain SHADOW (retired from active scanner); B1 and unverified AH/OU25 pockets remain DISABLED.
-// P1 and SC0 remain SHADOW. OOS evidence is not a verified forward track record.
+// P1 retains historical SHADOW policies; E3 replaces its active slot (ML pilot only). OOS evidence is not a verified forward track record.
 export const LEAGUE_MARKET_EDGE_POLICIES: LeagueMarketEdgePolicy[] = [
   {"leagueCode":"B1","market":"BTTS","status":"DISABLED","recommendedStrategy":"NONE","recommendedVenue":"NONE","minEvPct":3,"oosBets":0,"oosMeanClvPct":null,"oosFlatYieldPct":0,"oosYieldPValue":1},
   {"leagueCode":"P1","market":"BTTS","status":"SHADOW","recommendedStrategy":"RESEARCH_ONLY","recommendedVenue":"NONE","minEvPct":3,"oosBets":0,"oosMeanClvPct":null,"oosFlatYieldPct":0,"oosYieldPValue":1},
@@ -334,6 +336,10 @@ export const LEAGUE_MARKET_EDGE_POLICIES: LeagueMarketEdgePolicy[] = [
     "oosFlatYieldPct": 13.62,
     "oosYieldPValue": 0.1658
   },
+  {"leagueCode":"E3","market":"ML","status":"PILOT_WATCHLIST","recommendedStrategy":"M4_TopDown_SharpOpen","recommendedVenue":"market_max_open","minEvPct":2.0,"oosBets":159,"oosMeanClvPct":2.307,"oosFlatYieldPct":5.868,"oosYieldPValue":0.3247,"oosEce":0.01664,"oosSeasons":["2324","2425","2526","2627"]},
+  {"leagueCode":"E3","market":"AH","status":"DISABLED","recommendedStrategy":"M4_TopDown_SharpOpen","recommendedVenue":"market_max_open","minEvPct":2.0,"oosBets":48,"oosMeanClvPct":2.715,"oosFlatYieldPct":10.604,"oosYieldPValue":0.2148,"oosEce":0.02755,"oosSeasons":["2324","2425","2526","2627"]},
+  {"leagueCode":"E3","market":"OU25","status":"DISABLED","recommendedStrategy":"M4_TopDown_SharpOpen","recommendedVenue":"market_max_open","minEvPct":2.0,"oosBets":36,"oosMeanClvPct":0.829,"oosFlatYieldPct":16.139,"oosYieldPValue":0.1748,"oosEce":0.01201,"oosSeasons":["2324","2425","2526","2627"]},
+  {"leagueCode":"E3","market":"BTTS","status":"SHADOW","recommendedStrategy":"RESEARCH_ONLY","recommendedVenue":"NONE","minEvPct":3,"oosBets":0,"oosMeanClvPct":null,"oosFlatYieldPct":0,"oosYieldPValue":1},
   {
     "leagueCode": "F1",
     "market": "AH",

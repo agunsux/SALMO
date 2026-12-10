@@ -1,3 +1,4 @@
+import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { canReadPending } from '@/lib/ledger/memberSlate';
 import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
 import { UnlockCard } from '@/components/editorial/MemberAccess';
@@ -144,7 +145,7 @@ export default async function LocalizedMatchProofPage({
                 data-badge="pilot-track-record"
                 className="rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-2.5 py-0.5 font-quant text-[10px] font-semibold uppercase text-[var(--accent-terracotta)]"
               >
-                {locale === 'id' ? 'Pilot · Membangun Rekam Jejak' : 'Pilot · Building Track Record'}
+                {pilotTrackRecordLabel(locale)}
               </span>
             )}
           </div>

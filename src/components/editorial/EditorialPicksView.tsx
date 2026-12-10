@@ -1,5 +1,6 @@
 'use client';
 
+import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpDown, Flame, Lock, SlidersHorizontal } from 'lucide-react';
@@ -247,19 +248,19 @@ export function EditorialPicksView({
                       <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-quant text-[10px] font-semibold text-[var(--text-primary)]">
                         {p.league_code}
                       </span>
-                      {!previewMode && (
+                      {!previewMode && !isPocketPilotWatchlist(p.league_code, p.market) && (
                         <ForwardTrackRecord
                           locale={locale}
                           leagueCode={p.league_code}
                           settled={settledByLeague[p.league_code]}
                         />
                       )}
-                      {previewMode && isPocketPilotWatchlist(p.league_code, p.market) && (
+                      {isPocketPilotWatchlist(p.league_code, p.market) && (
                         <span
                           data-badge="pilot-track-record"
                           className="rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-2 py-0.5 font-quant text-[10px] font-semibold text-[var(--accent-terracotta)]"
                         >
-                          {locale === 'id' ? 'Pilot · Membangun Rekam Jejak' : 'Pilot · Building Track Record'}
+                          {pilotTrackRecordLabel(locale)}
                         </span>
                       )}
                       <span className="font-quant text-[11px] text-[var(--text-secondary)]">

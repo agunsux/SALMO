@@ -1,3 +1,4 @@
+import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { softGate, isOpenPick, type LockedPick } from '@/lib/ledger/softGate';
 import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
 import { currentMember } from '@/lib/auth/supabaseServer';
@@ -375,8 +376,8 @@ export default async function LocalizedHomePage({
             </span>
             <p className="font-quant text-[11px] text-[var(--text-tertiary)]">
               {locale === 'id'
-                ? '6 Liga Core GO + 1 Liga Publik Pilot · 3 Liga Shadow Observasi Privat'
-                : '6 Core GO Leagues + 1 Public Pilot League · 3 Private Shadow Observation Leagues'}
+                ? '6 Liga Core GO + 2 Liga Publik Pilot · 2 Liga Shadow Observasi Privat'
+                : '6 Core GO Leagues + 2 Public Pilot Leagues · 2 Private Shadow Observation Leagues'}
             </p>
           </div>
           <Link
@@ -387,7 +388,7 @@ export default async function LocalizedHomePage({
           </Link>
         </div>
 
-        {/* Live Published Leagues (6 Core GO + 1 Public Pilot) */}
+        {/* Live Published Leagues (6 Core GO + 2 Public Pilots) */}
         <div className="flex flex-wrap gap-2" data-testid="homepage-public-leagues">
           {PUBLIC_PUBLISHED_LEAGUES.map((lg) => {
             const isPilot = lg.policyTier === 'PILOT_WATCHLIST';
@@ -404,7 +405,7 @@ export default async function LocalizedHomePage({
                     data-badge="pilot-track-record"
                     className="ml-1.5 rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-2 py-0.5 font-quant text-[9px] font-bold uppercase text-[var(--accent-terracotta)]"
                   >
-                    {locale === 'id' ? 'Pilot · Membangun Rekam Jejak' : 'Pilot · Building Track Record'}
+                    {pilotTrackRecordLabel(locale)}
                   </span>
                 ) : (
                   <span className="ml-1.5 rounded bg-[var(--semantic-edge-soft)] px-1.5 py-0.5 font-quant text-[9px] font-bold uppercase text-[var(--semantic-edge)]">

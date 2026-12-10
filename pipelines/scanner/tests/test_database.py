@@ -103,8 +103,9 @@ def test_live_rls_seal_immutability_and_quota():
             visible = bool(
                 conn.execute("SELECT 1 FROM public.salmo_picks_ledger WHERE pick_id=%s", (pid,)).fetchone()
             )
-            assert visible is pub
-            assert conn.execute("SELECT count(*) FROM public.pick_bookmaker_offers WHERE pick_id=%s", (pid,)).fetchone()[0] == (3 if pub and code == "I1" else 0)
+            # Migration 20261202000017 leaves pending execution to the server-side soft gate.
+            assert visible is False
+            assert conn.execute("SELECT count(*) FROM public.pick_bookmaker_offers WHERE pick_id=%s", (pid,)).fetchone()[0] == 0
             with pytest.raises(errors.InsufficientPrivilege), conn.transaction():
                 conn.execute("UPDATE public.salmo_picks_ledger SET best_odds=2 WHERE pick_id=%s", (pid,))
             with pytest.raises(errors.InsufficientPrivilege), conn.transaction():

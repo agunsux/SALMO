@@ -14,9 +14,9 @@ export interface ActiveLeagueMeta {
   efficiencyNote: string;
 }
 
-// Phase 7C Zero-Quota 3-for-3 Slot Swap (10 active leagues across 2 OddsPapi batches x 5):
+// Phase 7D Zero-Quota Slot Swap (10 active leagues across 2 OddsPapi batches x 5):
 // Batch 1 (Published Core GO + Pilot): I1, T1, E1, I2, E2
-// Batch 2 (Core Popular GO + Shadow Observation): E0, D1, SC0, P1, G1
+// Batch 2 (Core Popular GO + Pilot + Shadow Observation): E0, D1, SC0, E3, G1
 export const ACTIVE_10_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = [
   {
     code: 'I1',
@@ -107,15 +107,15 @@ export const ACTIVE_10_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = [
     efficiencyNote: 'Shadow observation — high OOS yield (+37.74%, +1.95% CLV) on a small 12-team sample (n=46); accumulating forward CLV evidence before promotion.',
   },
   {
-    code: 'P1',
-    slug: 'primeira-liga',
-    name: 'Primeira Liga',
-    country: 'Portugal',
+    code: 'E3',
+    slug: 'league-two',
+    name: 'EFL League Two',
+    country: 'England',
     group: 'HIGH_DISPARITY',
-    policyTier: 'SHADOW',
+    policyTier: 'PILOT_WATCHLIST',
     minEvHcPct: 3.0,
     minEvStdPct: 2.5,
-    efficiencyNote: 'Shadow observation — monitoring forward closing-line value (-0.10% OOS CLV, n=61) privately before any public promotion.',
+    efficiencyNote: 'Historical walk-forward Moneyline: 159 bets, +2.307% mean CLV, +5.868% flat ROI, yield p=0.3247, ECE 0.01664; not a verified forward track record.',
   },
   {
     code: 'G1',
@@ -130,9 +130,20 @@ export const ACTIVE_10_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = [
   },
 ];
 
-// Retired leagues removed from active scanning in Phase 7C (negative historical OOS ML yield).
+// Leagues retired from active scanning in Phases 7C and 7D.
 // Retained strictly so historical immutable ledger entries and legacy league links resolve cleanly without 404.
 export const ARCHIVED_LEAGUES: ReadonlyArray<ActiveLeagueMeta> = [
+  {
+    code: 'P1',
+    slug: 'primeira-liga',
+    name: 'Primeira Liga',
+    country: 'Portugal',
+    group: 'HIGH_DISPARITY',
+    policyTier: 'ARCHIVED',
+    minEvHcPct: 3.0,
+    minEvStdPct: 2.5,
+    efficiencyNote: 'Retired from active scanning (−0.10% historical OOS ML CLV); historical records remain accessible.',
+  },
   {
     code: 'B1',
     slug: 'pro-league',

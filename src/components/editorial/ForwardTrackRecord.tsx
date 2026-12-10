@@ -1,3 +1,4 @@
+import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { isLeaguePilot } from '@/lib/archive/edgePolicyConfig';
 
 export function ForwardTrackRecord({
@@ -13,10 +14,7 @@ export function ForwardTrackRecord({
 }) {
   const pilot = isPilot ?? isLeaguePilot(leagueCode);
   if (pilot) {
-    const label =
-      locale === 'id'
-        ? 'Pilot · Membangun Rekam Jejak'
-        : 'Pilot · Building Track Record';
+    const label = pilotTrackRecordLabel(locale);
     return (
       <span
         data-badge="pilot-track-record"

@@ -1,5 +1,6 @@
 'use client';
 
+import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -480,7 +481,7 @@ export function EditorialShell({
                         className="hover:text-[var(--accent-terracotta)]"
                         title={
                           lg.policyTier === 'PILOT_WATCHLIST'
-                            ? 'Pilot · Building Track Record'
+                            ? pilotTrackRecordLabel(locale)
                             : 'Core GO · Live'
                         }
                       >
@@ -488,7 +489,7 @@ export function EditorialShell({
                       </Link>
                       {lg.policyTier === 'PILOT_WATCHLIST' && (
                         <span className="rounded bg-[var(--accent-terracotta-soft)] px-1 py-0.5 font-quant text-[9px] font-bold uppercase text-[var(--accent-terracotta)]">
-                          PILOT
+                          {pilotTrackRecordLabel(locale)}
                         </span>
                       )}
                     </li>
@@ -656,7 +657,7 @@ export function EditorialShell({
                       <span>{lg.name}</span>
                       {lg.policyTier === 'PILOT_WATCHLIST' && (
                         <span className="rounded bg-[var(--accent-terracotta-soft)] px-1 font-quant text-[9px] font-bold uppercase text-[var(--accent-terracotta)]">
-                          PILOT
+                          {pilotTrackRecordLabel(locale)}
                         </span>
                       )}
                       {lg.policyTier === 'SHADOW' && (

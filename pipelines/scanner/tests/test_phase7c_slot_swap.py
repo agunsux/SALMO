@@ -23,10 +23,10 @@ from pipelines.scanner.settle_picks import LEAGUE_SPORT_KEYS, settle_pending_pic
 
 def test_active_10_league_registry_and_exact_two_batches():
     assert len(LEAGUES) == 10
-    assert set(LEAGUES.keys()) == {"I1", "T1", "E1", "I2", "E2", "E0", "D1", "SC0", "P1", "G1"}
+    assert set(LEAGUES.keys()) == {"I1", "T1", "E1", "I2", "E2", "E0", "D1", "SC0", "E3", "G1"}
 
     # Retired leagues MUST NOT be scanned
-    for retired in ("B1", "SP1", "F1"):
+    for retired in ("B1", "SP1", "F1", "P1"):
         assert retired not in LEAGUES
         assert retired in RETIRED_LEAGUES
         assert retired in SETTLEMENT_LEAGUES
@@ -38,7 +38,7 @@ def test_active_10_league_registry_and_exact_two_batches():
     assert all(len(b) == 5 for b in batches)
     assert batches == [list(b) for b in TOURNAMENT_BATCHES]
     assert batches[0] == ["I1", "T1", "E1", "I2", "E2"]
-    assert batches[1] == ["E0", "D1", "SC0", "P1", "G1"]
+    assert batches[1] == ["E0", "D1", "SC0", "E3", "G1"]
 
 
 def test_verified_provider_mappings_for_i2_e2_g1():

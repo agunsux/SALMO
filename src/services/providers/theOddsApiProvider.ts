@@ -40,6 +40,8 @@ export class TheOddsApiProvider implements IFixtureProvider, IOddsProvider {
     'ENG-PL': 'soccer_epl',
     'ENG-CHAMP': 'soccer_efl_champ',
     'ENG-LEAGUE1': 'soccer_england_league1',
+    'ENG-LEAGUE2': 'soccer_england_league2',
+    E3: 'soccer_england_league2',
     'ESP-LALIGA': 'soccer_spain_la_liga',
     'DEU-BUNDESLIGA': 'soccer_germany_bundesliga',
     'ITA-SERIEA': 'soccer_italy_serie_a',

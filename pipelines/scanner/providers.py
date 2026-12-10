@@ -40,7 +40,7 @@ DEFAULT_QUOTA_HARD_STOP_PCT = 85
 ODDSPAPI_SCHEDULED_WEEKDAYS = frozenset({1, 4, 5})  # Tue, Fri, Sat
 THE_ODDS_API_SCHEDULED_WEEKDAYS = frozenset({2, 3, 6})  # Wed, Thu, Sun
 # Published league priority tiers for throttling (Core GO + Public Pilot before Shadow)
-_PUBLISHED_HIGH_DISPARITY = frozenset({"I1", "T1", "E1", "I2", "E2"})
+_PUBLISHED_HIGH_DISPARITY = frozenset({"I1", "T1", "E1", "I2", "E2", "E3"})
 _PUBLISHED_POPULAR = frozenset({"E0", "D1"})
 
 

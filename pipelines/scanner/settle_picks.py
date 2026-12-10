@@ -107,6 +107,8 @@ def _single_team_matches(
         ):
             return True
 
+    if league_code == "E3":
+        return False
     if norm_cand and norm_targ and fuzz.token_sort_ratio(norm_cand, norm_targ) >= 82:
         return True
     return fuzz.token_sort_ratio(cand_raw.casefold(), targ_raw.casefold()) >= 82

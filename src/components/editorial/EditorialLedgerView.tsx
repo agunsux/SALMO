@@ -1,5 +1,6 @@
 'use client';
 
+import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { useState } from 'react';
 import Link from 'next/link';
 import { Activity, BarChart3, CheckCircle2, Lock, ShieldCheck, X } from 'lucide-react';
@@ -415,7 +416,7 @@ export function EditorialLedgerView({
                       </span>{' '}
                       {isPocketPilotWatchlist(p.league_code, p.market) && (
                         <span className="mr-1 rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-1.5 py-0.5 font-quant text-[9px] font-semibold uppercase text-[var(--accent-terracotta)]">
-                          PILOT
+                          {pilotTrackRecordLabel(locale)}
                         </span>
                       )}
                       <Link

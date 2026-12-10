@@ -72,8 +72,8 @@ def test_insert_rejects_missing_seal_versions_before_sql(missing):
 @pytest.mark.parametrize(
     "code,expected,expected_policy_tier",
     [(c, "ACTIVE", "GO") for c in ("I1", "D1", "E0", "E1", "T1", "I2")]
-    + [("E2", "ACTIVE", "PILOT_WATCHLIST")]
-    + [(c, "SHADOW", "SHADOW") for c in ("P1", "SC0", "G1")],
+    + [(c, "ACTIVE", "PILOT_WATCHLIST") for c in ("E2", "E3")]
+    + [(c, "SHADOW", "SHADOW") for c in ("SC0", "G1")],
 )
 def test_versioned_seal_payload_and_explainability_metadata(monkeypatch, code, expected, expected_policy_tier):
     captured = {}
@@ -139,7 +139,7 @@ def test_versioned_seal_payload_and_explainability_metadata(monkeypatch, code, e
         "I2": (-0.0867, 0.0055),
         "E2": (-0.0113, 0.0),
         "G1": (-0.0805, 0.0),
-        "P1": (-0.07, 0.04),
+        "E3": (-0.0023, 0.0122),
         "SC0": (0.01, 0.05),
         **{c: (-0.05, 0.02) for c in ("D1", "E0", "E1", "T1")},
     }
@@ -161,7 +161,7 @@ def test_versioned_seal_payload_and_explainability_metadata(monkeypatch, code, e
     versions = res["versions"]
     assert versions["model_version"] == MODEL_VERSION
     assert versions["snapshot_hash"] == digest(json.dumps(boards, sort_keys=True, separators=(",", ":"), allow_nan=False))
-    assert versions["policy_version"] == "2026-12-05-phase7c-10league-swap"
+    assert versions["policy_version"] == "2026-12-11-phase7d-e3-swap"
     assert len(versions["git_sha"]) in (40, 64)
 
     params = captured["params"]

@@ -133,6 +133,7 @@ def test_all_10_target_league_sport_keys_and_provider_guards():
         "E0": "soccer_epl",
         "E1": "soccer_efl_champ",
         "E2": "soccer_england_league1",
+        "E3": "soccer_england_league2",
         "I1": "soccer_italy_serie_a",
         "I2": "soccer_italy_serie_b",
         "D1": "soccer_germany_bundesliga",

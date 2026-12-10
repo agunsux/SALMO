@@ -194,10 +194,12 @@ def _norm_team(name: str) -> str:
     return "".join(c for c in name.casefold() if c.isalnum())
 
 
-def _resolve_team_id(name: str, aliases: Dict[str, set]) -> Optional[str]:
+def _resolve_team_id(name: str, aliases: Dict[str, set], *, allow_fuzzy: bool = True) -> Optional[str]:
     key = _norm_team(name)
     if key in aliases and len(aliases[key]) == 1:
         return next(iter(aliases[key]))
+    if not allow_fuzzy:
+        return None
     # Fuzzy match within same league via rapidfuzz token_sort_ratio >= 85
     best_score = 0.0
     best_id: Optional[str] = None
@@ -244,8 +246,8 @@ def archive_anchor(history, team_aliases, code: str, kickoff: datetime, teams: T
     league_median_md = int(median(games.values())) + 1 if games else None
     fallback_regime = classify_regime(league_median_md, code) if league_median_md else _calendar_regime_fallback(kickoff)
 
-    h = _resolve_team_id(teams[0], aliases)
-    a = _resolve_team_id(teams[1], aliases)
+    h = _resolve_team_id(teams[0], aliases, allow_fuzzy=code != "E3")
+    a = _resolve_team_id(teams[1], aliases, allow_fuzzy=code != "E3")
     if not h or not a or h == a:
         return None, fallback_regime
 

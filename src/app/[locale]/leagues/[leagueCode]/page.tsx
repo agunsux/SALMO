@@ -1,3 +1,4 @@
+import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { softGate, isOpenPick, type LockedPick } from '@/lib/ledger/softGate';
 import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
 import { currentMember } from '@/lib/auth/supabaseServer';
@@ -36,7 +37,9 @@ export async function generateMetadata({
     locale,
     pathSuffix: `/leagues/${league.slug}`,
     title: `${league.name} (${league.country}) +EV Predictions & Market Efficiency — SALMO`,
-    description: `${league.efficiencyNote} Prematch Moneyline, quarter-line Asian Handicap, and Asian Goal Lines sealed with SHA-256.`,
+    description: `${league.efficiencyNote} ${league.policyTier === 'PILOT_WATCHLIST'
+      ? 'Public pilot: prematch Moneyline only, sealed with SHA-256.'
+      : 'Prematch Moneyline, quarter-line Asian Handicap, and Asian Goal Lines sealed with SHA-256.'}`,
   });
 }
 
@@ -59,7 +62,7 @@ function policyTierBadge(tier: string, locale: string): { label: string; cls: st
   }
   if (tier === 'PILOT_WATCHLIST') {
     return {
-      label: locale === 'id' ? 'PILOT · MEMBANGUN REKAM JEJAK' : 'PILOT · BUILDING TRACK RECORD',
+      label: pilotTrackRecordLabel(locale).toLocaleUpperCase(locale),
       cls: 'bg-[var(--accent-terracotta-soft)] text-[var(--accent-terracotta)] border border-[var(--accent-terracotta-border)]',
     };
   }

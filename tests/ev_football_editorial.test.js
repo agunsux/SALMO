@@ -32,6 +32,25 @@ const { SITE_ORIGIN } = require('../src/lib/seo/metadata.ts');
 const { ACTIVE_10_LEAGUES, PUBLIC_PUBLISHED_LEAGUES } = require('../src/lib/leagues/leagueCatalog.ts');
 const article = require('../src/app/[locale]/blog/[slug]/page.tsx');
 const sitemap = require('../src/app/sitemap.ts').default;
+const { findLeagueBySlugOrCode } = require('../src/lib/leagues/leagueCatalog.ts');
+const { pilotTrackRecordLabel } = require('../src/i18n/pilotTrackRecord.ts');
+
+test('Phase 7D lists the localized League Two canonical URLs without retiring the P1 archive route', async () => {
+  const e3 = findLeagueBySlugOrCode('E3');
+  assert.equal(e3.policyTier, 'PILOT_WATCHLIST');
+  assert.equal(findLeagueBySlugOrCode('league-two'), e3);
+  assert.ok(findLeagueBySlugOrCode('P1'));
+  assert.equal(ACTIVE_10_LEAGUES.some(({ code }) => code === 'P1'), false);
+  assert.equal(new Set(APP_LOCALES.map(pilotTrackRecordLabel)).size, APP_LOCALES.length);
+  const entries = await sitemap();
+  for (const locale of APP_LOCALES) {
+    const url = `${SITE_ORIGIN}/${locale}/leagues/league-two`;
+    const entry = entries.find((row) => row.url === url);
+    assert.ok(entry, `Missing ${url}`);
+    assert.equal(entry.priority, 0.8);
+    assert.equal(Object.keys(entry.alternates.languages).length, APP_LOCALES.length + 1);
+  }
+});
 const slug = 'ev-sports-trading-vs-sp500-and-exprysm';
 const post = LAUNCH_BLOG_POSTS[0];
 const suffix = `/blog/${slug}`;

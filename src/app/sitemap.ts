@@ -84,7 +84,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${SITE_ORIGIN}/${locale}${suffix}`,
         lastModified: now,
         changeFrequency: 'daily',
-        priority: league.group === 'HIGH_DISPARITY' ? 0.9 : 0.85,
+        priority: league.policyTier === 'PILOT_WATCHLIST' ? 0.8 : league.group === 'HIGH_DISPARITY' ? 0.9 : 0.85,
         alternates: { languages },
       });
     }

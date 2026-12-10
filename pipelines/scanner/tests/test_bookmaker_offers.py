@@ -46,13 +46,13 @@ def test_existing_payload_supplies_off_roster_exchange_and_partial_quotes_withou
             "marketActive": True, "outcomes": {str(101+i): {"players": {"0": {
                 "active": True, "price": price, "bookmakerChangedAt": ts}}} for i, price in enumerate(prices)}}}}
 
-    fixture = dict(fixtureId=1, tournamentId=scanner.LEAGUES["P1"].tournament, participant1Name="Home",
+    fixture = dict(fixtureId=1, tournamentId=scanner.LEAGUES["SC0"].tournament, participant1Name="Home",
                    participant2Name="Away", sportId=10, statusId=0, startTime=kickoff.isoformat())
     quotes = {"pinnacle": board(2.05, 3.50, 4.00), "22bet": board(2.20, 3.15, 3.60),
               "betfair-ex": board(2.31), "off-roster": board(2.60)}
     older = {"betfair-ex": board(2.00, ts=(now - timedelta(minutes=5)).isoformat())}
     scanner.evaluate(EmptyDb(), [[dict(fixture, bookmakerOdds=quotes)], [dict(fixture, bookmakerOdds=older)]],
-                     ["P1"], now, kickoff + timedelta(hours=1), publish=True)
+                     ["SC0"], now, kickoff + timedelta(hours=1), publish=True)
     assert len(saved) == 1
     pick = saved[0]
     assert pick["status"] == "SHADOW"

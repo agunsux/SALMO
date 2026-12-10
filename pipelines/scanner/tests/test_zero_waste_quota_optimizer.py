@@ -325,7 +325,7 @@ def test_30_day_full_month_quota_simulation_never_exhausts_and_protects_settleme
             )
             if plan.mode in ("throttled_eco", "throttled_light"):
                 saw_op_pacing = True
-                assert set(plan.selected_leagues) <= {"I1", "T1", "E1", "I2", "E2", "E0", "D1"}
+                assert set(plan.selected_leagues) <= {"I1", "T1", "E1", "I2", "E2", "E0", "D1", "E3"}
             if not plan.skip_scan:
                 op_stress += plan.effective_max_calls
         if wd in providers.THE_ODDS_API_SCHEDULED_WEEKDAYS:
@@ -334,7 +334,7 @@ def test_30_day_full_month_quota_simulation_never_exhausts_and_protects_settleme
             )
             if plan.mode in ("throttled_eco", "throttled_light"):
                 saw_toa_pacing = True
-                assert set(plan.selected_leagues) <= {"I1", "T1", "E1", "I2", "E2", "E0", "D1"}
+                assert set(plan.selected_leagues) <= {"I1", "T1", "E1", "I2", "E2", "E0", "D1", "E3"}
             if not plan.skip_scan:
                 toa_stress += plan.effective_max_calls
 

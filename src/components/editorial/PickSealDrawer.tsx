@@ -1,5 +1,6 @@
 'use client';
 
+import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { useState } from 'react';
 import { Check, Copy, Lock, ShieldCheck, X } from 'lucide-react';
 import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
@@ -76,7 +77,7 @@ export function PickSealDrawer({
   dict: EditorialDictionary;
   onClose: () => void;
 }) {
-  const { oddsFormat } = useEditorial();
+  const { oddsFormat, locale } = useEditorial();
   const [verifyState, setVerifyState] = useState<'idle' | 'ok' | 'fail'>('idle');
   const [copied, setCopied] = useState(false);
 
@@ -128,7 +129,7 @@ export function PickSealDrawer({
                   data-badge="pilot-track-record"
                   className="rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-2 py-0.5 font-quant text-[10px] font-semibold text-[var(--accent-terracotta)]"
                 >
-                  Pilot · Building Track Record
+                  {pilotTrackRecordLabel(locale)}
                 </span>
               )}
             </div>

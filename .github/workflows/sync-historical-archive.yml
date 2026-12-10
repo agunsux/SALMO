@@ -15,7 +15,7 @@ on:
       leagues:
         description: 'Comma-separated league codes (leave default for Top 5 + Tier 2 European leagues)'
         required: false
-        default: 'E0,E1,E2,SP1,D1,I1,I2,F1,N1,P1,B1,T1,G1,SC0'
+        default: 'E0,E1,E2,E3,SP1,D1,I1,I2,F1,N1,P1,B1,T1,G1,SC0'
       skip_understat:
         description: 'Skip Understat xG sync (Football-Data only)'
         required: false
@@ -64,7 +64,7 @@ jobs:
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
-          ARGS="--season ${{ inputs.season || '2627' }} --leagues ${{ inputs.leagues || 'E0,E1,E2,SP1,D1,I1,I2,F1,N1,P1,B1,T1,G1,SC0' }}"
+          ARGS="--season ${{ inputs.season || '2627' }} --leagues ${{ inputs.leagues || 'E0,E1,E2,E3,SP1,D1,I1,I2,F1,N1,P1,B1,T1,G1,SC0' }}"
           if [ "${{ inputs.skip_understat }}" = "true" ]; then
             ARGS="$ARGS --skip-understat"
           fi

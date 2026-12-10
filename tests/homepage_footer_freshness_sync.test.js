@@ -44,7 +44,7 @@ function loadTsModule(relPath) {
   return mod.exports;
 }
 
-test('Single source of truth: leagueCatalog separates 6 Core GO, 1 Public Pilot (E2), and 3 Shadow leagues with zero B1/SP1/F1 active', () => {
+test('Single source of truth: leagueCatalog separates 6 Core GO, 2 Public Pilots (E2, E3), and 2 Shadow leagues with zero B1/SP1/F1 active', () => {
   const catalog = loadTsModule('src/lib/leagues/leagueCatalog.ts');
 
   assert.equal(catalog.ACTIVE_10_LEAGUES.length, 10);
@@ -54,19 +54,19 @@ test('Single source of truth: leagueCatalog separates 6 Core GO, 1 Public Pilot 
   );
   assert.deepEqual(
     catalog.PUBLIC_PILOT_LEAGUES.map((l) => l.code),
-    ['E2']
+    ['E2', 'E3']
   );
   assert.deepEqual(
     catalog.PUBLIC_PUBLISHED_LEAGUES.map((l) => l.code),
-    ['I1', 'T1', 'E1', 'I2', 'E2', 'E0', 'D1']
+    ['I1', 'T1', 'E1', 'I2', 'E2', 'E0', 'D1', 'E3']
   );
   assert.deepEqual(
     catalog.SHADOW_OBSERVATION_LEAGUES.map((l) => l.code),
-    ['SC0', 'P1', 'G1']
+    ['SC0', 'G1']
   );
 
   const activeSet = new Set(catalog.ACTIVE_10_LEAGUES.map((l) => l.code));
-  for (const retired of ['B1', 'SP1', 'F1']) {
+  for (const retired of ['B1', 'SP1', 'F1', 'P1']) {
     assert.equal(activeSet.has(retired), false, `${retired} must not be in ACTIVE_10_LEAGUES`);
     assert.equal(catalog.findLeagueBySlugOrCode(retired)?.policyTier, 'ARCHIVED');
   }
@@ -80,7 +80,7 @@ test('Homepage and Footer sync from leagueCatalog with honest Pilot and Shadow b
   // Homepage must use catalog single source of truth & label Pilot + Shadow transparently
   assert.match(homeSrc, /PUBLIC_PUBLISHED_LEAGUES/);
   assert.match(homeSrc, /SHADOW_OBSERVATION_LEAGUES/);
-  assert.match(homeSrc, /Pilot · Building Track Record/);
+  assert.match(homeSrc, /pilotTrackRecordLabel\(locale\)/);
   assert.match(homeSrc, /Shadow · Private Observation/);
   assert.doesNotMatch(homeSrc, /La Liga|Ligue 1|Belgian Pro League/);
 
@@ -88,7 +88,7 @@ test('Homepage and Footer sync from leagueCatalog with honest Pilot and Shadow b
   assert.match(shellSrc, /PUBLIC_PUBLISHED_LEAGUES/);
   assert.match(shellSrc, /SHADOW_OBSERVATION_LEAGUES/);
   assert.match(shellSrc, /data-testid="footer-active-leagues"/);
-  assert.match(shellSrc, /Pilot · Building Track Record/);
+  assert.match(shellSrc, /pilotTrackRecordLabel\(locale\)/);
   assert.match(shellSrc, /Shadow · Private Observation/);
   assert.doesNotMatch(shellSrc, /La Liga|Ligue 1|Belgian Pro League/);
 
