@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Calculator, HelpCircle, ShieldCheck } from 'lucide-react';
-import { APP_LOCALES, getDictionary, normalizeLocale } from '@/i18n/locales';
+import { APP_LOCALES, getDictionary, LOCALE_META, normalizeLocale } from '@/i18n/locales';
 import { getBlogSections, getLaunchBlogPost, LAUNCH_BLOG_POSTS } from '@/lib/content/blogPosts';
 import {
   buildBreadcrumbJsonLd,
@@ -37,12 +37,17 @@ export async function generateMetadata({
     });
   }
   const meta = post.meta[locale] ?? post.meta.en;
-  return buildLocalizedMetadata({
+  const metadata = buildLocalizedMetadata({
     locale,
     pathSuffix: `/blog/${post.slug}`,
-    title: `${meta.title} — SALMO`,
-    description: meta.excerpt,
+    title: meta.seoTitle ?? `${meta.title} — SALMO`,
+    description: meta.description ?? meta.excerpt,
   });
+  if (meta.seoTitle) {
+    metadata.title = { absolute: meta.seoTitle };
+    metadata.openGraph = { ...metadata.openGraph, type: 'article', publishedTime: post.publishDate };
+  }
+  return metadata;
 }
 
 export default async function LocalizedBlogArticlePage({
@@ -77,8 +82,17 @@ export default async function LocalizedBlogArticlePage({
 
   return (
     <article className="mx-auto max-w-[68ch] space-y-10">
-      <JsonLd data={articleJsonLd} />
+      <JsonLd data={meta.faq ? { ...articleJsonLd, '@type': 'BlogPosting', datePublished: post.publishDate } : articleJsonLd} />
       <JsonLd data={breadcrumbsJsonLd} />
+      {meta.faq && <JsonLd data={{
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        inLanguage: LOCALE_META[locale].hreflang,
+        mainEntity: meta.faq.items.map(({ question, answer }) => ({
+          '@type': 'Question', name: question,
+          acceptedAnswer: { '@type': 'Answer', text: answer },
+        })),
+      }} />}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
@@ -109,7 +123,7 @@ export default async function LocalizedBlogArticlePage({
               {section.heading}
             </h2>
             {section.paragraphs.map((p) => (
-              <p key={p.slice(0, 32)} className="text-[15px] leading-[1.78] text-[var(--text-secondary)]">
+              <p key={p} className="text-[15px] leading-[1.78] text-[var(--text-secondary)]">
                 {p}
               </p>
             ))}
@@ -166,6 +180,32 @@ export default async function LocalizedBlogArticlePage({
           </section>
         ))}
       </div>
+
+      {meta.sources && (
+        <section className="space-y-2">
+          <h2 className="font-display text-xl font-bold">{meta.sources.heading}</h2>
+          <ul className="list-disc space-y-1 pl-5">
+            {meta.sources.items.map(({ href, label }) => <li key={href}><a className="underline" href={href}>{label}</a></li>)}
+          </ul>
+        </section>
+      )}
+      {meta.faq && (
+        <section className="space-y-4">
+          <h2 className="font-display text-xl font-bold">{meta.faq.heading}</h2>
+          {meta.faq.items.map(({ question, answer }) => (
+            <div key={question}>
+              <h3 className="font-semibold">{question}</h3>
+              <p className="mt-1 text-[var(--text-secondary)]">{answer}</p>
+            </div>
+          ))}
+        </section>
+      )}
+      {meta.links && (
+        <ul className="flex flex-wrap gap-4" aria-label={dict.blogPage.nextStepsTitle}>
+          {meta.links.map(({ href, label }) => <li key={href}><Link className="underline" href={`/${locale}${href}`}>{label}</Link></li>)}
+        </ul>
+      )}
+      {meta.disclaimer && <p className="text-sm text-[var(--text-secondary)]">{meta.disclaimer}</p>}
 
       {/* Calm Cross-Links to Glossary, Tools, Guides & Live Picks */}
       <section className="bento-subtle space-y-3 p-5">

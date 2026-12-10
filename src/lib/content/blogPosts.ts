@@ -1,6 +1,8 @@
 import type { AppLocale } from '@/i18n/locales';
+import { EV_BLOG_POST, EV_BLOG_SLUG } from './evFootballPost';
 
 export type LaunchBlogSlug =
+  | typeof EV_BLOG_SLUG
   | 'understanding-the-4-football-markets'
   | 'bankroll-and-risk-management-compounding'
   | 'independent-analytics-not-a-tipster';
@@ -27,17 +29,24 @@ export interface LocalizedBlogMeta {
   title: string;
   excerpt: string;
   readTime: string;
+  seoTitle?: string;
+  description?: string;
+  faq?: { heading: string; items: readonly { question: string; answer: string }[] };
+  links?: readonly { label: string; href: string }[];
+  sources?: { heading: string; items: readonly { label: string; href: string }[] };
+  disclaimer?: string;
 }
 
 export interface LaunchBlogPost {
   slug: LaunchBlogSlug;
   category: string;
-  publishDate: '2026-12-01';
+  publishDate: string;
   meta: Record<AppLocale, LocalizedBlogMeta>;
-  sections: { en: BlogSection[]; id: BlogSection[] };
+  sections: Partial<Record<AppLocale, BlogSection[]>> & Record<'en' | 'id', BlogSection[]>;
 }
 
 export const LAUNCH_BLOG_POSTS: ReadonlyArray<LaunchBlogPost> = [
+  EV_BLOG_POST,
   {
     slug: 'understanding-the-4-football-markets',
     category: 'MARKETS 101',
@@ -440,5 +449,5 @@ export function getLaunchBlogPost(slug: string): LaunchBlogPost | undefined {
 }
 
 export function getBlogSections(post: LaunchBlogPost, locale: AppLocale): BlogSection[] {
-  return locale === 'id' ? post.sections.id : post.sections.en;
+  return post.sections[locale] ?? post.sections.en;
 }
