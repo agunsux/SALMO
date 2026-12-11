@@ -8,6 +8,7 @@ import { ArrowUpDown, Flame, Lock, SlidersHorizontal } from 'lucide-react';
 import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
 import type { LockedPick } from '@/lib/ledger/softGate';
 import { buildMatchSlug } from '@/lib/ledger/matchSlug';
+import { formatKickoffWib } from '@/lib/ledger/formatKickoffWib';
 import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
 import { formatOdds } from '@/lib/odds/formatOdds';
 import { isPocketPilotWatchlist } from '@/lib/archive/edgePolicyConfig';
@@ -34,19 +35,6 @@ const DEFAULT_WEEKLY_RECAP: WeeklySettlementRecap = {
 type TierMode = 'HIGH_CONFIDENCE' | 'ALL';
 type MarketTab = 'ALL' | 'ML' | 'AH' | 'OU' | 'BTTS';
 type GroupTab = 'ALL' | 'HIGH_DISPARITY' | 'POPULAR';
-
-function fmtKickoff(iso: string): string {
-  return (
-    new Intl.DateTimeFormat('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-      timeZone: 'UTC',
-    }).format(new Date(iso)) + ' UTC'
-  );
-}
 
 export function EditorialPicksView({
   locale,
@@ -252,7 +240,7 @@ export function EditorialPicksView({
                         </span>
                       )}
                       <span className="font-quant text-[11px] text-[var(--text-secondary)]">
-                        {fmtKickoff(p.kickoff_utc)}
+                        <time dateTime={p.kickoff_utc}>{formatKickoffWib(p.kickoff_utc)}</time>
                       </span>
                       {isHc && (
                         <span className="rounded-full bg-[var(--accent-terracotta-soft)] px-2 py-0.5 font-quant text-[10px] font-semibold text-[var(--accent-terracotta)]">

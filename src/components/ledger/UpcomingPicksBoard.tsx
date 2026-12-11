@@ -1,5 +1,7 @@
 'use client';
 
+import { formatKickoffWib } from '@/lib/ledger/formatKickoffWib';
+
 import { formatMarketLabel, formatMarketSide } from '@/lib/markets/marketLabels';
 import { useMemo, useState } from 'react';
 import { ArrowUpDown, Flame, Layers, ShieldAlert, Sparkles } from 'lucide-react';
@@ -7,7 +9,7 @@ import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
 import { isPocketPilotWatchlist } from '@/lib/archive/edgePolicyConfig';
 import { PrematchClock } from './PrematchClock';
 import { SealBadge } from './SealBadge';
-import { desk, formatLine, number, wib } from './ForwardLayout';
+import { desk, formatLine, number } from './ForwardLayout';
 
 type TierTab = 'HIGH_CONFIDENCE' | 'ALL';
 type MarketFilter = 'ALL' | 'ML' | 'AH' | 'OU' | 'BTTS';
@@ -285,7 +287,8 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
                       className="mt-1 text-xs text-[#8B9BB0]"
                       style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
                     >
-                      {wib(pick.kickoff_utc)} · {pick.league_group === 'POPULAR' ? 'Popular Major' : 'High-Disparity'}
+                      <time dateTime={pick.kickoff_utc}>{formatKickoffWib(pick.kickoff_utc)}</time>
+                      {' · '}{pick.league_group === 'POPULAR' ? 'Popular Major' : 'High-Disparity'}
                     </p>
 
                     {/* Pricing Telemetry Box */}

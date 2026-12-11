@@ -10,6 +10,7 @@ import { useEditorial } from './EditorialContext';
 import { formatOdds } from '@/lib/odds/formatOdds';
 import { isPocketPilotWatchlist } from '@/lib/archive/edgePolicyConfig';
 import { settle, type Market } from '@/lib/ledger/settlement';
+import { formatKickoffWib } from '@/lib/ledger/formatKickoffWib';
 
 function buildSettlementExamples(pick: LedgerPick) {
   const m = pick.market as Market;
@@ -130,12 +131,8 @@ export function PickSealDrawer({
               {pick.home_team} vs {pick.away_team}
             </h2>
             <p className="font-quant mt-1 text-xs text-[var(--text-secondary)]">
-              {new Intl.DateTimeFormat('en-GB', {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-                timeZone: 'Asia/Jakarta',
-              }).format(new Date(pick.kickoff_utc))}{' '}
-              WIB · {pick.regime.replaceAll('_', ' ')}
+              <time dateTime={pick.kickoff_utc}>{formatKickoffWib(pick.kickoff_utc)}</time>
+              {' · '}{pick.regime.replaceAll('_', ' ')}
             </p>
           </div>
           <button
