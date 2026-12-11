@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import { useMemo, useState } from 'react';
 import { Calculator, Scale } from 'lucide-react';
 import type { EditorialDictionary } from '@/i18n/locales';
@@ -12,7 +13,7 @@ const ASIAN_TOTAL_LINES = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0
 const ASIAN_HCP_LINES = [-2.0, -1.75, -1.5, -1.25, -1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5];
 
 export function QuantToolsView({ dict }: { dict: EditorialDictionary }) {
-  const { oddsFormat } = useEditorial();
+  const { oddsFormat, locale } = useEditorial();
 
   // Tool 1: De-Vig & +EV State
   const [ways, setWays] = useState<'2way' | '3way'>('2way');
@@ -72,7 +73,7 @@ export function QuantToolsView({ dict }: { dict: EditorialDictionary }) {
               {dict.tools.devigTitle}
             </h2>
             <p className="font-quant text-[11px] text-[var(--text-secondary)]">
-              {ways === '2way' ? '2-Way Power Method (AH / Asian O/U)' : '3-Way Shin Method (1X2 Moneyline)'}
+              {ways === '2way' ? `2-Way Power Method (${formatMarketLabel('AH', locale)} / ${formatMarketLabel('OU', locale)})` : `3-Way Shin Method (${formatMarketLabel('ML', locale)})`}
             </p>
           </div>
         </div>
@@ -234,7 +235,7 @@ export function QuantToolsView({ dict }: { dict: EditorialDictionary }) {
               asianMarket === 'OU' ? 'bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-secondary)]'
             }`}
           >
-            Asian Goal Lines (0.75–4.25)
+            {formatMarketLabel('OU', locale)} (0.75–4.25)
           </button>
           <button
             type="button"
@@ -247,7 +248,7 @@ export function QuantToolsView({ dict }: { dict: EditorialDictionary }) {
               asianMarket === 'AH' ? 'bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)] shadow-sm' : 'text-[var(--text-secondary)]'
             }`}
           >
-            Asian Handicap (-2.0..+1.5)
+            {formatMarketLabel('AH', locale)} (-2.0..+1.5)
           </button>
         </div>
 

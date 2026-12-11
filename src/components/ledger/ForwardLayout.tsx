@@ -120,13 +120,6 @@ export function ForwardLayout({
 
 export const desk = 'rounded-lg border border-[#1B2432] bg-[#0D1219]/95 p-5 shadow-[0_8px_30px_rgba(0,0,0,0.32)]';
 
-export function marketName(s: string): string {
-  if (s === 'OU') return 'Asian O/U';
-  if (s === 'AH') return 'Asian Hcp';
-  if (s === 'ML') return 'Moneyline';
-  return s;
-}
-
 export function formatLine(market: string, line: number | null): string {
   if (line === null || line === undefined) return '';
   const n = Number(line);

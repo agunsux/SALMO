@@ -48,13 +48,13 @@ export default function MethodologyPage() {
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
             <div className="rounded-lg border border-terminal-border bg-terminal-panel p-3">
-              <div className="font-mono font-bold text-xs text-terminal-textPrimary">Asian Handicap (AH)</div>
+              <div className="font-mono font-bold text-xs text-terminal-textPrimary">Asian Handicap</div>
               <div className="text-[11px] text-terminal-textMuted mt-1">
                 Continuous & quarter lines eliminating the draw bias.
               </div>
             </div>
             <div className="rounded-lg border border-terminal-border bg-terminal-panel p-3">
-              <div className="font-mono font-bold text-xs text-terminal-textPrimary">Over / Under (O/U)</div>
+              <div className="font-mono font-bold text-xs text-terminal-textPrimary">Over/Under</div>
               <div className="text-[11px] text-terminal-textMuted mt-1">
                 Full-match total goals across 1.5, 2.5, and 3.5 boundaries.
               </div>

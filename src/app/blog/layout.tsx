@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Football Betting Intelligence Blog & Quantitative Guides | SALMO',
-  description: 'Explore deep quantitative football guides on Asian Handicap, Over/Under, BTTS, odds devigging, expected value (+EV), and verifiable pre-kickoff ledgers.',
+  description: 'Explore deep quantitative football guides on Asian Handicap, Over/Under, Both Teams to Score, odds devigging, expected value (+EV), and verifiable pre-kickoff ledgers.',
   alternates: {
     canonical: 'https://salmo.dev/blog',
   },

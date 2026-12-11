@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel, formatMarketSide, formatMarketLine } from '@/lib/markets/marketLabels';
 import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { useState } from 'react';
 import { Check, Copy, Lock, ShieldCheck, X } from 'lucide-react';
@@ -9,14 +10,6 @@ import { useEditorial } from './EditorialContext';
 import { formatOdds } from '@/lib/odds/formatOdds';
 import { isPocketPilotWatchlist } from '@/lib/archive/edgePolicyConfig';
 import { settle, type Market } from '@/lib/ledger/settlement';
-
-function formatLineLabel(market: string, line: number | null): string {
-  if (line === null || line === undefined) return '';
-  const n = Number(line);
-  const txt = n.toFixed(2).replace(/\.00$/, '.0').replace(/(\.\d)0$/, '$1');
-  if (market === 'AH' && n > 0) return `+${txt}`;
-  return txt;
-}
 
 function buildSettlementExamples(pick: LedgerPick) {
   const m = pick.market as Market;
@@ -86,7 +79,7 @@ export function PickSealDrawer({
   const scenarios = buildSettlementExamples(pick);
   const fairProbPct = (Number(pick.sharp_fair_prob) * 100).toFixed(2);
   const softImpliedPct = (100 / Number(pick.best_odds)).toFixed(2);
-  const marketDisplay = pick.market === 'OU' ? 'Asian O/U' : pick.market === 'AH' ? 'Asian Hcp' : pick.market;
+  const marketDisplay = formatMarketLabel(pick.market, locale);
 
   async function verifySha256() {
     if (!pick) return;
@@ -162,7 +155,7 @@ export function PickSealDrawer({
               {marketDisplay}
             </p>
             <p className="font-display mt-1 text-base font-bold text-[var(--text-primary)]">
-              {pick.selection} {formatLineLabel(pick.market, pick.line)}
+              {formatMarketSide(pick.selection, locale)} {formatMarketLine(pick.market, pick.line)}
             </p>
             <p className="font-quant mt-0.5 text-[11px] text-[var(--text-secondary)]">Flat Stake: 1.00 U</p>
           </div>

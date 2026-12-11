@@ -106,7 +106,7 @@ export function PricingSection({
                 </p>
                 <ul className="mt-5 space-y-2.5 text-xs text-[var(--text-primary)]">
                   {[
-                    '100% unlocked 7-day prematch +EV slate (ML, Quarter-Line AH, Asian O/U 0.75–4.25)',
+                    '100% unlocked 7-day prematch +EV slate (Moneyline, quarter-line Asian Handicap, Over/Under 0.75–4.25)',
                     '100% open Verified Public 1-Unit Ledger, KPIs & Equity Curve (no login needed)',
                     'SHA-256 pre-kickoff cryptographic seal verification on every signal',
                     'Free De-Vig, 5-Outcome Asian Quarter-Line Calculators & League Efficiency Hubs',
@@ -331,7 +331,7 @@ export function PricingSection({
             <ul className="mt-6 space-y-2.5 text-xs text-[var(--text-primary)]">
               {[
                 'Full 10-league 7-day prematch +EV slate',
-                'ML, quarter-line AH (-0.25/-0.75) & Asian Totals (0.75–4.25)',
+                'Moneyline, quarter-line Asian Handicap (-0.25/-0.75) & Asian Totals (0.75–4.25)',
                 'Pinnacle sharp fair odds vs. 5 non-clone soft bookmakers',
                 'Odds Format switcher (Decimal · HK · Indo · Malay · US)',
                 'Full Match & 5-Outcome Settlement Audit Drawer',

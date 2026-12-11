@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel, formatMarketSelection } from '@/lib/markets/marketLabels';
 import { useState } from 'react';
 import Link from 'next/link';
 import { Activity, BarChart3, CheckCircle2, Database, ShieldCheck, TrendingUp } from 'lucide-react';
@@ -11,7 +12,7 @@ import type {
 } from '@/lib/ledger/ledgerQueries';
 import { SealBadge } from './SealBadge';
 import { ForwardTrackRecord } from '../editorial/ForwardTrackRecord';
-import { desk, formatLine, marketName, number, signedNumber, wib } from './ForwardLayout';
+import { desk, number, signedNumber, wib } from './ForwardLayout';
 
 function outcomeStyle(status: string): string {
   if (status === 'WIN') return 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300';
@@ -361,7 +362,7 @@ export function VerifiedLedgerBoard({
                   <tbody>
                     {byMarket.map((row) => (
                       <tr key={row.market ?? 'm'} className="border-b border-[#141C27]">
-                        <td className="py-2.5 text-white">{marketName(row.market ?? '')}</td>
+                        <td className="py-2.5 text-white">{formatMarketLabel(row.market)}</td>
                         <td className="py-2.5 text-right">{row.total_settled_bets}</td>
                         <td className="py-2.5 text-right text-amber-300">{row.pending_bets}</td>
                         <td className="py-2.5 text-right">{signedNumber(row.net_profit_units, 2)}</td>
@@ -508,7 +509,7 @@ export function VerifiedLedgerBoard({
                             className="py-3 px-2 text-[#E2E8F0]"
                             style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
                           >
-                            {marketName(p.market)} · {p.selection} {formatLine(p.market, p.line)}
+                            {formatMarketSelection(p.market, 'en', p.selection, p.line)}
                           </td>
                           <td
                             className="py-3 px-2"
@@ -751,7 +752,7 @@ export function VerifiedLedgerBoard({
                     {auditPreview.marketVerdicts.map((v) => (
                       <tr key={`${v.strategy}:${v.market}`} className="border-b border-[#141C27]">
                         <td className="py-2.5 text-white">
-                          {v.strategy === 'M4_TopDown_SharpOpen' ? 'M4 Open' : 'M3 Hybrid'} · {v.market}
+                          {v.strategy === 'M4_TopDown_SharpOpen' ? 'M4 Open' : 'M3 Hybrid'} · {formatMarketLabel(v.market)}
                         </td>
                         <td className="py-2.5 text-right">{v.bets}</td>
                         <td className="py-2.5 text-right text-sky-300">

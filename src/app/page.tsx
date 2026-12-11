@@ -131,12 +131,12 @@ export default function HomePage() {
                 <span>Walk-Forward Benchmark:</span>
               </span>
               <div className="flex items-center gap-1">
-                <span className="text-terminal-textMuted">AH Edge:</span>
+                <span className="text-terminal-textMuted">Asian Handicap Edge:</span>
                 <span className="text-terminal-accentAmber font-semibold">+1.84% Net-CLV</span>
               </div>
               <span className="text-terminal-textMuted">•</span>
               <div className="flex items-center gap-1">
-                <span className="text-terminal-textMuted">O/U 2.5:</span>
+                <span className="text-terminal-textMuted">Over/Under 2.5:</span>
                 <span className="text-terminal-accentEmerald font-semibold">+2.15% Net-CLV</span>
               </div>
               <span className="text-terminal-textMuted">•</span>

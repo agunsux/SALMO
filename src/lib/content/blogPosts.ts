@@ -53,52 +53,52 @@ export const LAUNCH_BLOG_POSTS: ReadonlyArray<LaunchBlogPost> = [
     publishDate: '2026-12-01',
     meta: {
       en: {
-        title: 'The 4 Football Markets Explained Simply: Moneyline (ML), Asian Handicap (AH), Over/Under (O/U), and BTTS',
+        title: 'The 4 Football Markets Explained Simply: Moneyline, Asian Handicap, Over/Under, and Both Teams to Score',
         excerpt: 'A plain-English walkthrough with real match scores (1–0, 2–0, 2–1, 1–1), intuitive quarter-line math (-0.75, +0.25, O/U 2.25), and why SALMO ignores noisy novelty markets.',
         readTime: '6 min read',
       },
       id: {
-        title: 'Memahami 4 Pasar Sepak Bola Secara Sederhana: Moneyline (ML), Asian Handicap (AH), Over/Under (O/U), dan BTTS',
+        title: 'Memahami 4 Pasar Sepak Bola Secara Sederhana: Moneyline, Asian Handicap, Over/Under, dan Kedua Tim Mencetak Gol',
         excerpt: 'Penjelasan santai dengan contoh skor nyata (1–0, 2–0, 2–1, 1–1), cara kerja garis seperempat (-0.75, +0.25, O/U 2.25), dan alasan SALMO fokus hanya pada 4 pasar ini.',
         readTime: '6 mnt baca',
       },
       es: {
-        title: 'Los 4 Mercados de Fútbol Explicados Fácil: ML, Hándicap Asiático (AH), Over/Under (O/U) y BTTS',
+        title: 'Los 4 Mercados de Fútbol Explicados Fácil: Resultado del Partido, Hándicap Asiático, Over/Under y Ambos Equipos Marcan',
         excerpt: 'Ejemplos reales de marcadores (1–0, 2–0, 2–1, 1–1) y cómo funcionan las líneas asiáticas divididas.',
         readTime: '6 min',
       },
       'pt-br': {
-        title: 'Os 4 Mercados de Futebol Explicados de Forma Simples: ML, Handicap Asiático (AH), Over/Under (O/U) e BTTS',
+        title: 'Os 4 Mercados de Futebol Explicados de Forma Simples: Resultado da Partida, Handicap Asiático, Over/Under e Ambos os Times Marcam',
         excerpt: 'Exemplos práticos com placares reais (1–0, 2–0, 2–1, 1–1) e por que a SALMO foca apenas nesses 4 mercados.',
         readTime: '6 min',
       },
       tr: {
-        title: '4 Temel Futbol Piyasası Basitçe: Moneyline (ML), Asya Handikabı (AH), Alt/Üst (O/U) ve BTTS',
+        title: '4 Temel Futbol Piyasası Basitçe: Moneyline, Asya Handikabı, Alt/Üst ve Karşılıklı Gol',
         excerpt: 'Gerçek maç skorlarıyla (1–0, 2–0, 2–1, 1–1) çeyrek çizgiler ve SALMO’nun neden sadece 4 piyasaya odaklandığı.',
         readTime: '6 dk',
       },
       it: {
-        title: 'I 4 Mercati del Calcio Spiegati Semplicemente: ML, Asian Handicap (AH), Over/Under (O/U) e BTTS',
+        title: 'I 4 Mercati del Calcio Spiegati Semplicemente: Esito della Partita, Asian Handicap, Over/Under e Entrambe le Squadre Segnano',
         excerpt: 'Esempi concreti con risultati reali (1–0, 2–0, 2–1, 1–1) e spiegazione intuitiva delle linee di quarto.',
         readTime: '6 min',
       },
       de: {
-        title: 'Die 4 Fußballmärkte einfach erklärt: Moneyline (ML), Asian Handicap (AH), Over/Under (O/U) & BTTS',
+        title: 'Die 4 Fußballmärkte einfach erklärt: Moneyline, Asian Handicap, Over/Under & Beide Teams Treffen',
         excerpt: 'Mit echten Spielständen (1–0, 2–0, 2–1, 1–1), Viertellinien (-0.75, +0.25, O/U 2.25) und klarem Fokus.',
         readTime: '6 Min.',
       },
       fr: {
-        title: 'Les 4 Marchés du Football Expliqués Simplement : ML, Handicap Asiatique (AH), Over/Under (O/U) et BTTS',
+        title: 'Les 4 Marchés du Football Expliqués Simplement : Résultat du Match, Handicap Asiatique, Over/Under et Les Deux Équipes Marquent',
         excerpt: 'Exemples concrets avec scores réels (1–0, 2–0, 2–1, 1–1) et décryptage des lignes de quart asiatiques.',
         readTime: '6 min',
       },
       vi: {
-        title: 'Giải Thích Đơn Giản 4 Thị Trường Bóng Đá: ML, Kèo Chấp Châu Á (AH), Tài Xỉu (O/U) và BTTS',
+        title: 'Giải Thích Đơn Giản 4 Thị Trường Bóng Đá: Kết Quả Trận Đấu, Kèo Chấp Châu Á, Tài Xỉu và Cả Hai Đội Ghi Bàn',
         excerpt: 'Ví dụ tỷ số thực tế (1–0, 2–0, 2–1, 1–1), kèo 1/4 (-0.75, +0.25, O/U 2.25) và lý do SALMO chỉ tập trung 4 thị trường.',
         readTime: '6 phút',
       },
       th: {
-        title: 'เข้าใจ 4 ตลาดฟุตบอลแบบง่ายที่สุด: Moneyline (ML), Asian Handicap (AH), Over/Under (O/U) และ BTTS',
+        title: 'เข้าใจ 4 ตลาดฟุตบอลแบบง่ายที่สุด: Moneyline, Asian Handicap, Over/Under และ ทั้งสองทีมทำประตู',
         excerpt: 'อธิบายด้วยสกอร์จริง (1–0, 2–0, 2–1, 1–1) พร้อมวิธีอ่านราคาควบเอเชีย (-0.75, +0.25, O/U 2.25)',
         readTime: '6 นาที',
       },

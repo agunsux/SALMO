@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'SALMO FAQ: Football Betting Predictions, Value Bets, Asian Handicap, BTTS and Over/Under',
+  title: 'SALMO FAQ: Football Betting Predictions, Value Bets, Asian Handicap, Both Teams to Score and Over/Under',
   description: 'Everything you need to know about SALMO: markets, expected value formulas, Asian Handicap quarter-lines, pre-kickoff ledger, and competitor comparisons.',
   alternates: {
     canonical: 'https://salmo.dev/faq',

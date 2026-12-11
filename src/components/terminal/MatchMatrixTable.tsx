@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel, formatMarketSelection } from '@/lib/markets/marketLabels';
 import React, { useState } from 'react';
 import {
   Target,
@@ -37,7 +38,7 @@ export const MatchMatrixTable: React.FC<MatchMatrixTableProps> = ({
   canViewMatch,
   onUnlockClick
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { formatOddsValue } = useOddsFormat();
   const [filterPreset, setFilterPreset] = useState<PresetFilterType>('ALL');
 
@@ -97,7 +98,7 @@ export const MatchMatrixTable: React.FC<MatchMatrixTableProps> = ({
               }`}
             >
               <Target className="h-3 w-3" />
-              <span>{t.markets.asianHandicap}</span>
+              <span>{formatMarketLabel('AH', locale)}</span>
             </button>
             <button
               onClick={() => onMarketTabChange('OU')}
@@ -108,7 +109,7 @@ export const MatchMatrixTable: React.FC<MatchMatrixTableProps> = ({
               }`}
             >
               <TrendingUp className="h-3 w-3" />
-              <span>{t.markets.overUnder}</span>
+              <span>{formatMarketLabel('OU', locale)}</span>
             </button>
             <button
               onClick={() => onMarketTabChange('1X2')}
@@ -154,7 +155,7 @@ export const MatchMatrixTable: React.FC<MatchMatrixTableProps> = ({
                 : 'border-terminal-border bg-terminal-panel text-terminal-textMuted hover:text-terminal-textPrimary'
             }`}
           >
-            AH Cover &ge; 65%
+            {formatMarketLabel('AH', locale)} Cover &ge; 65%
           </button>
           <button
             onClick={() => setFilterPreset('HIGH_OU25')}
@@ -164,7 +165,7 @@ export const MatchMatrixTable: React.FC<MatchMatrixTableProps> = ({
                 : 'border-terminal-border bg-terminal-panel text-terminal-textMuted hover:text-terminal-textPrimary'
             }`}
           >
-            O/U 2.5 &ge; 65%
+            {formatMarketSelection('O/U 2.5', locale)} &ge; 65%
           </button>
           <button
             onClick={() => setFilterPreset('TOP_5')}
@@ -297,7 +298,7 @@ export const MatchMatrixTable: React.FC<MatchMatrixTableProps> = ({
                       <td className="py-2.5 px-3 whitespace-nowrap font-mono">
                         <div className="flex items-center gap-1.5">
                           <span className="font-semibold text-terminal-textPrimary text-[11px]">
-                            {displayLine}
+                            {formatMarketSelection(displayLine, locale)}
                           </span>
                           <span className="text-[10px] text-terminal-textMuted">@</span>
                           <span className="font-tabular font-bold text-terminal-textPrimary bg-terminal-panel px-1.5 py-0.5 rounded border border-terminal-border">

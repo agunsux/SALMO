@@ -39,12 +39,12 @@ export const TerminalFooter: React.FC = () => {
             <ul className="space-y-2 text-terminal-textSecondary text-[11px]">
               <li>
                 <Link href="/asian-handicap" className="hover:text-terminal-accentEmerald transition-colors">
-                  Asian Handicap (AH)
+                  Asian Handicap
                 </Link>
               </li>
               <li>
                 <Link href="/over-under" className="hover:text-terminal-accentEmerald transition-colors">
-                  Over / Under (O/U)
+                  Over/Under
                 </Link>
               </li>
               <li>

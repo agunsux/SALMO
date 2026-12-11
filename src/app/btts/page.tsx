@@ -67,7 +67,7 @@ export default function BttsPage() {
             <span>MARKET SPECIFIC INTELLIGENCE</span>
           </div>
           <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            Both Teams To Score (BTTS)
+            Both Teams to Score
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-[#8A93A0]">
             Binary goal distribution derived directly from bivariate score grid (1 - P(0,*) - P(*,0) + P(0,0)).
@@ -102,7 +102,7 @@ export default function BttsPage() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
-            <p className="mt-4 text-xs font-medium text-[#8A93A0]">Loading BTTS canonical intelligence...</p>
+            <p className="mt-4 text-xs font-medium text-[#8A93A0]">Loading Both Teams to Score canonical intelligence...</p>
           </div>
         ) : status === 'DATA_UNAVAILABLE' || filteredMatches.length === 0 ? (
           <div className="rounded-xl border border-[#232830] bg-[#111418] p-12 text-center">
@@ -114,8 +114,8 @@ export default function BttsPage() {
             </h3>
             <p className="mt-1 text-xs text-[#8A93A0] max-w-md mx-auto">
               {status === 'DATA_UNAVAILABLE'
-                ? 'SALMO BTTS feed is currently unavailable.'
-                : 'No BTTS fixtures match the selected horizon.'}
+                ? 'SALMO Both Teams to Score feed is currently unavailable.'
+                : 'No Both Teams to Score fixtures match the selected horizon.'}
             </p>
           </div>
         ) : (

@@ -7,8 +7,8 @@
   },
   "nav": {
     "todaySlate": "Jadwal Hari Ini",
-    "asianHandicap": "Handicap Asia (AH)",
-    "overUnder": "Atas / Bawah (O/U)",
+    "asianHandicap": "Handicap Asia",
+    "overUnder": "Atas / Bawah",
     "moneyline": "Pasaran 1X2",
     "valueScanner": "Pemindai Nilai (+EV)",
     "publicLedger": "Buku Kas Publik",
@@ -17,11 +17,11 @@
   },
   "markets": {
     "asianHandicap": "Handicap Asia",
-    "ahShort": "AH",
+    "ahShort": "Handikap Asia",
     "overUnder": "Atas / Bawah",
-    "ouShort": "O/U",
+    "ouShort": "Over/Under",
     "moneyline": "Pasaran 1X2",
-    "mlShort": "1X2",
+    "mlShort": "Moneyline",
     "splitLines": "Voor Seperempat (Split)",
     "noVigFair": "Odds Wajar (Bebas Kei)",
     "marketOdds": "Odds Pasar",
@@ -55,7 +55,7 @@
   "drawer": {
     "deepDiveTitle": "Pemantauan Pasar Pra-Pertandingan",
     "ahTab": "Matriks Handicap Asia",
-    "ouTab": "Total Gol (O/U) & xG",
+    "ouTab": "Total Gol & xG",
     "mlTab": "1X2 & Margin Bandar",
     "handicapLine": "Garis Voor",
     "fairProb": "Probabilitas Wajar",
@@ -71,7 +71,7 @@
   "filters": {
     "allMatches": "Semua Pertandingan",
     "valueOnly": "+EV >= 2.0%",
-    "highAhCover": "Cover AH >= 65%",
+    "highAhCover": "Cover Handikap Asia >= 65%",
     "highOu25": "Over 2.5 >= 65%",
     "top5Leagues": "Top 5 Liga Eropa",
     "searchPlaceholder": "Cari tim atau liga...",

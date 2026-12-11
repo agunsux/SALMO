@@ -19,7 +19,7 @@ export const Footer: React.FC = () => {
               </span>
             </Link>
             <p className="mt-3 text-xs leading-relaxed text-[#8A93A0] dark:text-[#8A93A0] light:text-[#5A6270] max-w-sm">
-              SALMO is a specialized football betting intelligence platform. We evaluate liquid Asian Handicap, Over/Under, and BTTS markets using goal-distribution models, devigged sharp odds, and immutable pre-kickoff ledgers.
+              SALMO is a specialized football betting intelligence platform. We evaluate liquid Asian Handicap, Over/Under, and Both Teams to Score markets using goal-distribution models, devigged sharp odds, and immutable pre-kickoff ledgers.
             </p>
             <div className="mt-4 flex items-center gap-2 text-xs text-emerald-400 font-medium">
               <ShieldCheck className="h-4 w-4 text-emerald-500" />
@@ -35,17 +35,17 @@ export const Footer: React.FC = () => {
             <ul className="mt-3 space-y-2 text-xs text-[#8A93A0] dark:text-[#8A93A0] light:text-[#5A6270]">
               <li>
                 <Link href="/asian-handicap" className="hover:text-emerald-400 transition-colors">
-                  Asian Handicap (AH)
+                  Asian Handicap
                 </Link>
               </li>
               <li>
                 <Link href="/over-under" className="hover:text-emerald-400 transition-colors">
-                  Over/Under Totals (O/U)
+                  Over/Under
                 </Link>
               </li>
               <li>
                 <Link href="/btts" className="hover:text-emerald-400 transition-colors">
-                  Both Teams To Score (BTTS)
+                  Both Teams to Score
                 </Link>
               </li>
               <li>

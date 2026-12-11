@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import { useState } from 'react';
 import Link from 'next/link';
 import {
@@ -86,7 +87,7 @@ function DistributionCard({
           {items.map((item) => (
             <li key={item.label} className="space-y-1">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="truncate font-medium text-[var(--text-primary)]">{item.label}</span>
+                <span className="min-w-0 break-words font-medium text-[var(--text-primary)]">{tag === 'favorite_market' ? formatMarketLabel(item.label) : item.label}</span>
                 <span className="shrink-0 font-quant text-[var(--text-secondary)]">
                   {item.count.toLocaleString('en-US')} ({item.pct.toFixed(1)}%)
                 </span>
@@ -944,7 +945,7 @@ export function AdminAnalyticsDashboard({
                           {m.device_type}
                         </td>
                         <td className="px-3 py-2.5 text-[var(--text-primary)]">{m.discovery_source || '—'}</td>
-                        <td className="px-3 py-2.5 text-[var(--text-primary)]">{m.favorite_market || '—'}</td>
+                        <td className="px-3 py-2.5 text-[var(--text-primary)]">{formatMarketLabel(m.favorite_market)}</td>
                         <td className="px-3 py-2.5 text-[var(--text-primary)]">{m.experience_level || '—'}</td>
                         <td className="px-3 py-2.5 text-[var(--text-primary)]">{m.primary_goal || '—'}</td>
                         <td className="px-3 py-2.5 font-quant text-[11px] text-[var(--quant-positive)]">

@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth/AuthContext';
@@ -431,7 +432,7 @@ export default function ShadowOperationsPage() {
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
               <div className="bg-[#171B20] border border-[#232830] rounded p-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#E6E9EE]">Asian Handicap (AH)</span>
+                  <span className="font-bold text-[#E6E9EE]">Asian Handicap</span>
                   <span className="text-[10px] text-emerald-400 font-semibold">PASS</span>
                 </div>
                 <div className="text-[10px] text-[#8A93A0] mt-1">Core Candidate (Prioritas 1)</div>
@@ -440,7 +441,7 @@ export default function ShadowOperationsPage() {
 
               <div className="bg-[#171B20] border border-[#232830] rounded p-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#E6E9EE]">Over/Under (OU)</span>
+                  <span className="font-bold text-[#E6E9EE]">Over/Under</span>
                   <span className="text-[10px] text-emerald-400 font-semibold">PASS</span>
                 </div>
                 <div className="text-[10px] text-[#8A93A0] mt-1">Core Candidate (Prioritas 3)</div>
@@ -458,7 +459,7 @@ export default function ShadowOperationsPage() {
 
               <div className="bg-[#171B20] border border-[#232830] rounded p-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#E6E9EE]">Both Teams Score (BTTS)</span>
+                  <span className="font-bold text-[#E6E9EE]">Both Teams to Score</span>
                   <span className="text-[10px] text-rose-400 font-semibold">RESEARCH ONLY</span>
                 </div>
                 <div className="text-[10px] text-[#8A93A0] mt-1">Quarantined (Prioritas 4)</div>
@@ -544,10 +545,10 @@ export default function ShadowOperationsPage() {
                   className="bg-[#171B20] border border-[#232830] rounded px-2 py-1 text-[#E6E9EE]"
                 >
                   <option value="ALL">All Markets</option>
-                  <option value="AH">Asian Handicap</option>
-                  <option value="OU">Over/Under</option>
+                  <option value="AH">{formatMarketLabel('AH')}</option>
+                  <option value="OU">{formatMarketLabel('OU')}</option>
                   <option value="1X2">Moneyline (1X2)</option>
-                  <option value="BTTS">BTTS</option>
+                  <option value="BTTS">{formatMarketLabel('BTTS')}</option>
                 </select>
 
                 <select
@@ -606,7 +607,7 @@ export default function ShadowOperationsPage() {
                         </td>
                         <td className="py-2 px-2.5">
                           <span className="px-1.5 py-0.5 rounded text-[10px] bg-[#232830] text-[#E6E9EE]">
-                            {r.market}
+                            {formatMarketLabel(r.market)}
                           </span>
                         </td>
                         <td className="py-2 px-2.5 text-[#E6E9EE] whitespace-nowrap">
@@ -690,7 +691,7 @@ export default function ShadowOperationsPage() {
             <div className="border-b border-[#232830] pb-3">
               <h2 className="text-sm font-bold font-mono uppercase text-[#E6E9EE]">Market-Segregated Performance &amp; Calibration</h2>
               <p className="text-xs text-[#8A93A0] mt-0.5">
-                Strict invariant: Unsettled bets and research markets (1X2 &amp; BTTS) are strictly quarantined from betting ROI.
+                Strict invariant: Unsettled bets and research markets (Moneyline &amp; Both Teams to Score) are strictly quarantined from betting ROI.
               </p>
             </div>
 
@@ -725,11 +726,11 @@ export default function ShadowOperationsPage() {
                 <div className="text-xs font-mono text-[#8A93A0]">Brier Calibration Scores</div>
                 <div className="text-sm font-mono space-y-1">
                   <div className="flex justify-between">
-                    <span className="text-[#8A93A0]">AH Brier Score:</span>
+                    <span className="text-[#8A93A0]">Asian Handicap Brier Score:</span>
                     <span className="font-bold text-[#E6E9EE]">{kpis?.ahBrierScore ?? 'N/A'}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#8A93A0]">OU Brier Score:</span>
+                    <span className="text-[#8A93A0]">Over/Under Brier Score:</span>
                     <span className="font-bold text-[#E6E9EE]">{kpis?.ouBrierScore ?? 'N/A'}</span>
                   </div>
                   <div className="text-[10px] text-[#5B6370] pt-1">

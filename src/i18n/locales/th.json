@@ -17,11 +17,11 @@
   },
   "markets": {
     "asianHandicap": "เอเชียนแฮนดิแคป",
-    "ahShort": "AH",
+    "ahShort": "แฮนดิแคปเอเชีย",
     "overUnder": "สูง / ต่ำ",
-    "ouShort": "O/U",
+    "ouShort": "สูง/ต่ำ",
     "moneyline": "1X2 ชนะเสมอ",
-    "mlShort": "1X2",
+    "mlShort": "ผลการแข่งขัน",
     "splitLines": "ราคาควบ (ปป/ครึ่งควบ)",
     "noVigFair": "ราคายุติธรรม (ไร้ค่าน้ำ)",
     "marketOdds": "ราคาตลาดปัจจุบัน",
@@ -71,7 +71,7 @@
   "filters": {
     "allMatches": "ทุกคู่แข่งขัน",
     "valueOnly": "+EV >= 2.0%",
-    "highAhCover": "ผ่านราคา AH >= 65%",
+    "highAhCover": "ผ่านราคา แฮนดิแคปเอเชีย >= 65%",
     "highOu25": "สูง 2.5 >= 65%",
     "top5Leagues": "5 ลีกใหญ่ยุโรป",
     "searchPlaceholder": "ค้นหาทีมหรือลีก...",

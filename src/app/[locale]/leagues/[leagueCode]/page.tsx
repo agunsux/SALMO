@@ -1,3 +1,4 @@
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { softGate, isOpenPick, type LockedPick } from '@/lib/ledger/softGate';
 import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
@@ -178,8 +179,8 @@ export default async function LocalizedLeagueHubPage({
             {league.policyTier === 'PILOT_WATCHLIST' && (
               <p className="rounded-lg border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-3.5 py-2 font-quant text-xs text-[var(--accent-terracotta)]">
                 {locale === 'id'
-                  ? 'Status Pilot: Pick ML dipublikasikan terbuka dengan segel SHA-256 untuk membangun rekam jejak forward nyata, terpisah secara transparan dari liga Core GO.'
-                  : 'Pilot Status: ML picks publish live with SHA-256 seals to build a transparent forward track record, clearly distinguished from Core GO leagues.'}
+                  ? 'Status Pilot: Pick Moneyline dipublikasikan terbuka dengan segel SHA-256 untuk membangun rekam jejak forward nyata, terpisah secara transparan dari liga Core GO.'
+                  : 'Pilot Status: Moneyline picks publish live with SHA-256 seals to build a transparent forward track record, clearly distinguished from Core GO leagues.'}
               </p>
             )}
           </div>
@@ -264,7 +265,7 @@ export default async function LocalizedLeagueHubPage({
             <div key={`${pol.leagueCode}-${pol.market}`} className="bento-card p-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-display text-lg font-bold text-[var(--text-primary)]">
-                  {pol.market}
+                  {formatMarketLabel(pol.market, locale)}
                 </span>
                 <span
                   className={`rounded-full px-2.5 py-0.5 font-quant text-[10px] font-semibold uppercase ${statusPillClasses(

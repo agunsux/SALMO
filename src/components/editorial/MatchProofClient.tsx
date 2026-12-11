@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel, formatMarketSide, formatMarketLine } from '@/lib/markets/marketLabels';
 import { useState } from 'react';
 import { Check, Copy, Lock, ShieldCheck } from 'lucide-react';
 import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
@@ -8,14 +9,6 @@ import { formatOdds } from '@/lib/odds/formatOdds';
 import { settle, type Market } from '@/lib/ledger/settlement';
 import { useEditorial } from './EditorialContext';
 import { TermTooltip } from './TermTooltip';
-
-function formatLineLabel(market: string, line: number | null): string {
-  if (line === null || line === undefined) return '';
-  const n = Number(line);
-  const txt = n.toFixed(2).replace(/\.00$/, '.0').replace(/(\.\d)0$/, '$1');
-  if (market === 'AH' && n > 0) return `+${txt}`;
-  return txt;
-}
 
 function buildSettlementMatrix(pick: LedgerPick) {
   const m = pick.market as Market;
@@ -87,8 +80,7 @@ export function MatchProofClient({
   const scenarios = buildSettlementMatrix(pick);
   const fairProbPct = (Number(pick.sharp_fair_prob) * 100).toFixed(2);
   const softImpliedPct = (100 / Number(pick.best_odds)).toFixed(2);
-  const marketLabel =
-    pick.market === 'OU' ? 'Asian Totals' : pick.market === 'AH' ? 'Asian Handicap' : pick.market;
+  const marketLabel = formatMarketLabel(pick.market, locale);
   const isSettled = pick.settlement_status !== 'PENDING';
 
   async function verifySha256() {
@@ -121,7 +113,7 @@ export function MatchProofClient({
             {dict.matchPage.marketCard}
           </p>
           <p className="font-display mt-2 text-xl font-extrabold text-[var(--text-primary)]">
-            {pick.selection} {formatLineLabel(pick.market, pick.line)}
+            {formatMarketSide(pick.selection, locale)} {formatMarketLine(pick.market, pick.line)}
           </p>
           <p className="font-quant mt-1 text-xs text-[var(--text-secondary)]">
             {marketLabel} ·{' '}

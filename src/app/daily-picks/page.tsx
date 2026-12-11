@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import React, { useState, useEffect } from 'react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -157,7 +158,7 @@ export default function DailyPicksPage() {
               { id: 'ALL', label: 'All' },
               { id: 'ASIAN_HANDICAP', label: 'Asian Handicap' },
               { id: 'OVER_UNDER', label: 'Over / Under' },
-              { id: 'BTTS', label: 'BTTS' },
+              { id: 'BTTS', label: formatMarketLabel('BTTS') },
             ].map(m => (
               <button
                 key={m.id}

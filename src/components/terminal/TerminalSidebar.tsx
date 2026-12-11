@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -333,7 +334,7 @@ export const TerminalSidebar: React.FC<TerminalSidebarProps> = ({
           }`}
         >
           <Target className="h-4 w-4 mb-0.5" />
-          <span>{t.markets.ahShort || 'AH'}</span>
+          <span>{formatMarketLabel('AH', locale)}</span>
         </Link>
 
         <Link
@@ -343,7 +344,7 @@ export const TerminalSidebar: React.FC<TerminalSidebarProps> = ({
           }`}
         >
           <TrendingUp className="h-4 w-4 mb-0.5" />
-          <span>{t.markets.ouShort || 'O/U'}</span>
+          <span>{formatMarketLabel('O/U', locale)}</span>
         </Link>
 
         <Link
@@ -353,7 +354,7 @@ export const TerminalSidebar: React.FC<TerminalSidebarProps> = ({
           }`}
         >
           <Percent className="h-4 w-4 mb-0.5" />
-          <span>{t.markets.mlShort || '1X2'}</span>
+          <span>{formatMarketLabel('1X2', locale)}</span>
         </Link>
 
         <Link

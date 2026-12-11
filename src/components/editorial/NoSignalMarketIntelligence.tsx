@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketSelection, formatMarketSide } from '@/lib/markets/marketLabels';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -101,9 +102,9 @@ export function NoSignalMarketIntelligence({
               <ul className="mt-3 divide-y divide-[var(--border-subtle)]">
                 {marketDrift.map(row => (
                   <li key={row.pick_id} className="py-2.5 first:pt-1 last:pb-0">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-mono text-[10px] font-semibold uppercase text-[var(--accent-terracotta)]">
-                        {row.league_code} • {row.selection}
+                        {row.league_code} • {formatMarketSide(formatMarketSelection(row.selection, locale), locale)}
                       </span>
                       <span className="inline-flex items-center gap-0.5 font-mono text-[11px] font-semibold text-[var(--text-primary)]">
                         {row.direction === 'steamed' && (
@@ -267,7 +268,7 @@ export function NoSignalMarketIntelligence({
               </label>
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between gap-2">
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[10px] uppercase text-[var(--text-muted)]">
                 {copy.kellyFractionLabel}
               </span>

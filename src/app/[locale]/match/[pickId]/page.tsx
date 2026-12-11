@@ -1,3 +1,4 @@
+import { formatMarketSelection } from '@/lib/markets/marketLabels';
 import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { canReadPending } from '@/lib/ledger/memberSlate';
 import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
@@ -45,8 +46,7 @@ export async function generateMetadata({
     title: `${pick.home_team} vs ${pick.away_team} — SALMO`,
     description: `${pick.league_name} · Quantitative football market analytics · 18+`,
   });
-  const lineStr = pick.line == null ? '' : ` ${Number(pick.line)}`;
-  const title = `${pick.home_team} vs ${pick.away_team} (${pick.market} ${pick.selection}${lineStr}) — SHA-256 Proof · SALMO`;
+  const title = `${pick.home_team} vs ${pick.away_team} (${formatMarketSelection(pick.market, locale, pick.selection, pick.line)}) — SHA-256 Proof · SALMO`;
   const description = `Pre-kickoff SHA-256 sealed ${pick.league_name} efficiency proof: Sharp Fair ${Number(
     pick.sharp_fair_odds
   ).toFixed(2)} vs ${pick.best_bookmaker} ${Number(pick.best_odds).toFixed(2)} (+${Number(

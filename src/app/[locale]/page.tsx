@@ -1,3 +1,4 @@
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { softGate, isOpenPick, type LockedPick } from '@/lib/ledger/softGate';
 import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
@@ -95,10 +96,10 @@ export default async function LocalizedHomePage({
   ];
 
   const fourMarkets = [
-    { code: 'ML', name: dict.homeAiry.mlName, desc: dict.homeAiry.mlDesc },
-    { code: 'AH', name: dict.homeAiry.ahName, desc: dict.homeAiry.ahDesc },
-    { code: 'O/U', name: dict.homeAiry.ouName, desc: dict.homeAiry.ouDesc },
-    { code: 'BTTS', name: dict.homeAiry.bttsName, desc: dict.homeAiry.bttsDesc },
+    { code: 'ML', desc: dict.homeAiry.mlDesc },
+    { code: 'AH', desc: dict.homeAiry.ahDesc },
+    { code: 'O/U', desc: dict.homeAiry.ouDesc },
+    { code: 'BTTS', desc: dict.homeAiry.bttsDesc },
   ];
 
   return (
@@ -302,11 +303,8 @@ export default async function LocalizedHomePage({
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {fourMarkets.map((m) => (
             <div key={m.code} className="bento-card p-5">
-              <span className="inline-block rounded-md bg-[var(--bg-subtle)] px-2 py-0.5 font-quant text-[11px] font-bold text-[var(--accent-terracotta)]">
-                {m.code}
-              </span>
-              <h3 className="font-display mt-3 text-base font-bold text-[var(--text-primary)]">
-                {m.name}
+              <h3 className="font-display text-base font-bold leading-snug text-[var(--text-primary)]">
+                {formatMarketLabel(m.code, locale)}
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{m.desc}</p>
             </div>

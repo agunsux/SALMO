@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { Header } from '@/components/layout/Header';
@@ -710,7 +711,7 @@ export default function ResearchPage() {
                                   : 'bg-[#F3E8FD] text-[#681DA8]'
                               }`}
                             >
-                              {row.market}
+                              {formatMarketLabel(row.market)}
                             </span>
                           </td>
                           <td className="px-3 py-3 text-[#14110F] font-semibold">
@@ -882,7 +883,7 @@ export default function ResearchPage() {
                         <div>
                           <span className="text-[10px] text-[#6B645C] block">Market / Line</span>
                           <span className="font-semibold text-[#14110F]">
-                            {row.market} {row.line !== null ? (row.line > 0 && row.market === 'AH' ? `+${row.line}` : row.line) : ''}
+                            {formatMarketLabel(row.market)} {row.line !== null ? (row.line > 0 && row.market === 'AH' ? `+${row.line}` : row.line) : ''}
                           </span>
                         </div>
                         <div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel, formatMarketSide, formatMarketLine } from '@/lib/markets/marketLabels';
 import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -33,19 +34,6 @@ const DEFAULT_WEEKLY_RECAP: WeeklySettlementRecap = {
 type TierMode = 'HIGH_CONFIDENCE' | 'ALL';
 type MarketTab = 'ALL' | 'ML' | 'AH' | 'OU' | 'BTTS';
 type GroupTab = 'ALL' | 'HIGH_DISPARITY' | 'POPULAR';
-
-function fmtMarket(m: string): string {
-  if (m === 'OU') return 'Asian O/U';
-  if (m === 'AH') return 'Asian Hcp';
-  return m;
-}
-
-function fmtLine(market: string, line: number | null): string {
-  if (line === null || line === undefined) return '';
-  const n = Number(line);
-  const s = n.toFixed(2).replace(/\.00$/, '.0').replace(/(\.\d)0$/, '$1');
-  return market === 'AH' && n > 0 ? `+${s}` : s;
-}
 
 function fmtKickoff(iso: string): string {
   return (
@@ -162,19 +150,19 @@ export function EditorialPicksView({
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Market Pills */}
-            <div className="inline-flex rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5 font-quant text-[11px]">
+            <div className="flex min-w-0 flex-wrap gap-2 font-quant text-[11px]">
               {(['ALL', 'ML', 'AH', 'OU', 'BTTS'] as MarketTab[]).map((m) => (
                 <button
                   key={m}
                   type="button"
                   onClick={() => setMarket(m)}
-                  className={`rounded-full px-2.5 py-1 transition-colors ${
+                  className={`whitespace-nowrap rounded-full px-2.5 py-1 transition-colors ${
                     market === m
                       ? 'bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)] shadow-sm'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  {m === 'ALL' ? dict.picks.filterAllMarkets : fmtMarket(m)}
+                  {m === 'ALL' ? dict.picks.filterAllMarkets : formatMarketLabel(m, locale)}
                 </button>
               ))}
             </div>
@@ -289,22 +277,22 @@ export function EditorialPicksView({
                   </div>
 
                   {/* Market & Line */}
-                  <div className="flex items-center justify-between md:col-span-2 md:block">
+                  <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 md:col-span-2 md:block">
                     <span className="font-quant text-[10px] uppercase text-[var(--text-secondary)] md:block">
                       <TermTooltip
                         termId={p.market === 'AH' ? 'ah' : p.market === 'OU' ? 'ou' : p.market === 'BTTS' ? 'btts' : 'ml'}
                         locale={locale}
-                        label={fmtMarket(p.market)}
+                        label={formatMarketLabel(p.market, locale)}
                         glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink}
                       />
                     </span>
                     <span className="font-quant text-xs font-semibold text-[var(--text-primary)]">
-                      {p.selection} {fmtLine(p.market, p.line)}
+                      {formatMarketSide(p.selection, locale)} {formatMarketLine(p.market, p.line)}
                     </span>
                   </div>
 
                   {/* Sharp Fair */}
-                  {previewMode && <div className="flex items-center justify-between md:col-span-2 md:block md:text-right">
+                  {previewMode && <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 md:col-span-2 md:block md:text-right">
                     <span className="text-[11px] text-[var(--text-secondary)] md:hidden">
                       {dict.picks.colSharpFair}
                     </span>
@@ -319,7 +307,7 @@ export function EditorialPicksView({
                   </div>}
 
                   {/* Best Soft */}
-                  {previewMode && <div className="flex items-center justify-between md:col-span-2 md:block md:text-right">
+                  {previewMode && <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 md:col-span-2 md:block md:text-right">
                     <span className="text-[11px] text-[var(--text-secondary)] md:hidden">
                       {dict.picks.colBestSoft}
                     </span>
@@ -388,7 +376,7 @@ export function EditorialPicksView({
                     <div className="col-span-4 font-bold">
                       {p.league_code} · {p.home_team} vs {p.away_team}
                     </div>
-                    <div className="col-span-2">{fmtMarket(p.market)}</div>
+                    <div className="col-span-2">{formatMarketLabel(p.market, locale)}</div>
                     <div className="col-span-2 text-right">•.••</div>
                     <div className="col-span-2 text-right">•.••</div>
                     <div className="col-span-2 text-right text-[var(--quant-positive)]">

@@ -1,12 +1,13 @@
 'use client';
 
+import { formatMarketLabel, formatMarketSide } from '@/lib/markets/marketLabels';
 import { useMemo, useState } from 'react';
 import { ArrowUpDown, Flame, Layers, ShieldAlert, Sparkles } from 'lucide-react';
 import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
 import { isPocketPilotWatchlist } from '@/lib/archive/edgePolicyConfig';
 import { PrematchClock } from './PrematchClock';
 import { SealBadge } from './SealBadge';
-import { desk, formatLine, marketName, number, wib } from './ForwardLayout';
+import { desk, formatLine, number, wib } from './ForwardLayout';
 
 type TierTab = 'HIGH_CONFIDENCE' | 'ALL';
 type MarketFilter = 'ALL' | 'ML' | 'AH' | 'OU' | 'BTTS';
@@ -170,17 +171,17 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
           className="flex flex-wrap items-center gap-2 text-xs"
           style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
         >
-          <div className="flex items-center gap-1 rounded-md border border-[#1E293B] bg-[#090D14] p-1">
-            {(['ALL', 'ML', 'AH', 'OU'] as MarketFilter[]).map((m) => (
+          <div className="flex flex-wrap items-center gap-2 rounded-md border border-[#1E293B] bg-[#090D14] p-1">
+            {(['ALL', 'ML', 'AH', 'OU', 'BTTS'] as MarketFilter[]).map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => setMarket(m)}
-                className={`rounded px-2.5 py-1 text-[11px] transition-colors ${
+                className={`whitespace-nowrap rounded px-2.5 py-1 text-[11px] transition-colors ${
                   market === m ? 'bg-[#1D283A] text-white' : 'text-[#8B9BB0] hover:text-white'
                 }`}
               >
-                {m === 'ALL' ? 'ALL MKTS' : marketName(m).toUpperCase()}
+                {m === 'ALL' ? 'All markets' : formatMarketLabel(m)}
               </button>
             ))}
           </div>
@@ -294,10 +295,10 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
                     >
                       <div className="col-span-2 sm:col-span-1">
                         <p className="text-[10px] uppercase tracking-wider text-[#64748B]">
-                          {marketName(pick.market)}
+                          {formatMarketLabel(pick.market)}
                         </p>
                         <p className="mt-1 text-sm font-semibold text-white">
-                          {pick.selection} {lineTxt}
+                          {formatMarketSide(pick.selection)} {lineTxt}
                         </p>
                       </div>
 

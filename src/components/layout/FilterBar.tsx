@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import React from 'react';
 import { useI18n } from '@/i18n/context';
 
@@ -26,7 +27,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   onQualityFilterChange,
   matchCount,
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   return (
     <div className="flex flex-col gap-3 border-y border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418]/60 dark:bg-[#111418]/60 light:bg-[#EFF1F5]/60 px-4 py-3 sm:px-6">
@@ -59,7 +60,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Market Selector Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex flex-wrap items-center gap-2 pb-1 sm:pb-0">
           <button
             onClick={() => onMarketFilterChange('ALL')}
             className={`rounded-md px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors ${
@@ -79,7 +80,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               : 'bg-[#171B20] dark:bg-[#171B20] light:bg-[#FFFFFF] text-[#8A93A0] hover:text-white dark:hover:text-white light:hover:text-[#14171C] border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7]'
           }`}
         >
-          {(t.filters as any).ah || t.markets.ahShort || 'AH'}
+          {formatMarketLabel('AH', locale)}
         </button>
 
         <button
@@ -90,7 +91,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               : 'bg-[#171B20] dark:bg-[#171B20] light:bg-[#FFFFFF] text-[#8A93A0] hover:text-white dark:hover:text-white light:hover:text-[#14171C] border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7]'
           }`}
         >
-          {(t.filters as any).btts || 'BTTS'}
+          {formatMarketLabel('BTTS', locale)}
         </button>
 
         <button
@@ -101,7 +102,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               : 'bg-[#171B20] dark:bg-[#171B20] light:bg-[#FFFFFF] text-[#8A93A0] hover:text-white dark:hover:text-white light:hover:text-[#14171C] border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7]'
           }`}
         >
-          {(t.filters as any).ou || t.markets.ouShort || 'O/U'}
+          {formatMarketLabel('OU', locale)}
         </button>
       </div>
 

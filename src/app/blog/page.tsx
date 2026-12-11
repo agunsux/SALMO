@@ -86,7 +86,7 @@ export default function BlogIndexPage() {
                 Football Betting Intelligence & Methodology
               </h1>
               <p className="max-w-3xl text-sm sm:text-base leading-relaxed text-[#8A93A0] dark:text-[#8A93A0] light:text-[#5A6270]">
-                Institutional-grade research on Asian Handicap quarter-lines, Over/Under goal distributions, BTTS bivariate models, odds devigging, and immutable pre-kickoff ledgers. No generic tips, no fabricated win rates.
+                Institutional-grade research on Asian Handicap quarter-lines, Over/Under goal distributions, Both Teams to Score bivariate models, odds devigging, and immutable pre-kickoff ledgers. No generic tips, no fabricated win rates.
               </p>
             </div>
 

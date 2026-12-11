@@ -7,7 +7,7 @@
   },
   "nav": {
     "todaySlate": "Lịch Thi Đấu Hôm Nay",
-    "asianHandicap": "Kèo Châu Á (AH)",
+    "asianHandicap": "Kèo Châu Á",
     "overUnder": "Tài / Xỉu (Bàn Thắng)",
     "moneyline": "Kèo Châu Âu 1X2",
     "valueScanner": "Bộ Quét Giá Trị (+EV)",
@@ -17,11 +17,11 @@
   },
   "markets": {
     "asianHandicap": "Kèo Châu Á",
-    "ahShort": "Kèo Á",
+    "ahShort": "Kèo Chấp Châu Á",
     "overUnder": "Tài / Xỉu",
-    "ouShort": "T/X",
+    "ouShort": "Tài/Xỉu",
     "moneyline": "Kèo Châu Âu 1X2",
-    "mlShort": "1X2",
+    "mlShort": "Kết Quả Trận Đấu",
     "splitLines": "Kèo Chia Phân (Đồng Nửa/Nửa Một)",
     "noVigFair": "Tỷ Lệ Chuẩn (Không Cắt Phế)",
     "marketOdds": "Tỷ Lệ Thị Trường",
@@ -71,7 +71,7 @@
   "filters": {
     "allMatches": "Tất Cả Trận Đấu",
     "valueOnly": "+EV >= 2.0%",
-    "highAhCover": "Thắng Kèo AH >= 65%",
+    "highAhCover": "Thắng Kèo Kèo Chấp Châu Á >= 65%",
     "highOu25": "Tài 2.5 >= 65%",
     "top5Leagues": "Top 5 Giải Hàng Đầu Châu Âu",
     "searchPlaceholder": "Tìm đội bóng hoặc giải đấu...",

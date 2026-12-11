@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -559,7 +560,7 @@ export default function DashboardPage() {
                           </td>
                           <td className="py-2.5 px-2 font-mono">
                             <span className="rounded bg-[#F0ECE4] px-1.5 py-0.5 text-[10px] font-semibold text-[#14110F]">
-                              {row.market}
+                              {formatMarketLabel(row.market)}
                             </span>
                           </td>
                           <td className="py-2.5 px-2 text-[#14110F] font-semibold">

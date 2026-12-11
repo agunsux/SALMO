@@ -1,3 +1,4 @@
+import { formatMarketSelection } from '@/lib/markets/marketLabels';
 import { ImageResponse } from 'next/og';
 import { getPublishedPickByParam } from '@/lib/ledger/ledgerQueries';
 
@@ -7,19 +8,12 @@ export const alt = 'SALMO Cryptographically Sealed Match Proof Card';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-function fmtLine(market: string, line: number | null): string {
-  if (line === null || line === undefined) return '';
-  const n = Number(line);
-  const txt = n.toFixed(2).replace(/\.00$/, '.0').replace(/(\.\d)0$/, '$1');
-  return market === 'AH' && n > 0 ? `+${txt}` : txt;
-}
-
 export default async function MatchProofOgImage({
   params,
 }: {
   params: Promise<{ locale: string; pickId: string }>;
 }) {
-  const { pickId } = await params;
+  const { pickId, locale } = await params;
   const pick = await getPublishedPickByParam(pickId);
 
   if (!pick || pick.settlement_status === 'PENDING') {
@@ -46,8 +40,6 @@ export default async function MatchProofOgImage({
     );
   }
 
-  const marketLabel =
-    pick.market === 'OU' ? 'Asian Totals' : pick.market === 'AH' ? 'Asian Hcp' : pick.market;
   const pnlText =
     pick.pnl_units == null
       ? 'SEALED PENDING'
@@ -109,7 +101,7 @@ export default async function MatchProofOgImage({
             {pick.home_team} vs {pick.away_team}
           </div>
           <div style={{ fontSize: '22px', color: '#D9683F', fontWeight: 700 }}>
-            {marketLabel}: {pick.selection} {fmtLine(pick.market, pick.line)} · 1.00 U Flat Stake
+            {formatMarketSelection(pick.market, locale, pick.selection, pick.line)} · 1.00 U Flat Stake
           </div>
         </div>
 

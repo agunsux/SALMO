@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Sparkles } from 'lucide-react';
 import type { AppLocale } from '@/i18n/locales';
@@ -167,14 +168,17 @@ export function OnboardingSurveyModal({
       <div className="mt-5 flex flex-wrap gap-2.5">
         {options.map((opt) => {
           const isSelected = selected === opt.value;
-          const label = isId ? opt.labelId : opt.labelEn;
+          const fallback = isId ? opt.labelId : opt.labelEn;
+          const label = field === 'favorite_market' && opt.value !== 'Stats & Ledger only'
+            ? formatMarketLabel(opt.value, locale)
+            : fallback;
           return (
             <button
               key={opt.value}
               type="button"
               disabled={submitting}
               onClick={() => handleSelectStepOption(field, opt.value)}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 py-2 text-left text-xs font-semibold transition-all disabled:opacity-50 sm:text-sm ${
+              className={`inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-full border px-4 py-2 text-left text-xs font-semibold transition-all disabled:opacity-50 sm:text-sm ${
                 isSelected
                   ? 'border-[var(--accent-terracotta)] bg-[var(--accent-terracotta)] text-white shadow-sm'
                   : 'border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent-terracotta)] hover:bg-[var(--accent-terracotta-soft)] hover:text-[var(--accent-terracotta)]'
@@ -264,7 +268,7 @@ export function OnboardingSurveyModal({
                     type="button"
                     disabled={submitting}
                     onClick={() => handleSubmitAll(opt.value)}
-                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 py-2 text-left text-xs font-semibold transition-all disabled:opacity-50 sm:text-sm ${
+                    className={`inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-full border px-4 py-2 text-left text-xs font-semibold transition-all disabled:opacity-50 sm:text-sm ${
                       isSelected
                         ? 'border-[var(--accent-terracotta)] bg-[var(--accent-terracotta)] text-white shadow-sm'
                         : 'border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--accent-terracotta)] hover:bg-[var(--accent-terracotta-soft)] hover:text-[var(--accent-terracotta)]'

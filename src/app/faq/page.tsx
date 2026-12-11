@@ -306,7 +306,7 @@ export default function FAQPage() {
                 Looking for Comprehensive In-Depth Guides?
               </h3>
               <p className="mt-1 text-xs sm:text-sm text-[#8A93A0] max-w-lg">
-                Read our complete 10-article educational series covering Asian Handicap lines, Over/Under families, BTTS modeling, odds devigging, and competitor comparisons.
+                Read our complete 10-article educational series covering Asian Handicap lines, Over/Under families, Both Teams to Score modeling, odds devigging, and competitor comparisons.
               </p>
             </div>
             <Link

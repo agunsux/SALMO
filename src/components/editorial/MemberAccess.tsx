@@ -1,3 +1,4 @@
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import Link from 'next/link';
 import { BarChart3, Lock, Send, ShieldCheck } from 'lucide-react';
 import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
@@ -74,7 +75,7 @@ export function BlurredLockedPicksOverlay({
             </p>
             <div className="mt-3 flex items-center justify-between font-quant text-xs">
               <span className="rounded bg-[var(--bg-subtle)] px-2 py-0.5 text-[var(--text-secondary)]">
-                {p.market} · •••
+                {formatMarketLabel(p.market, locale)} · •••
               </span>
               <span className="font-bold text-[var(--accent-terracotta)]">Odds •.••</span>
               <span className="rounded-full bg-[var(--quant-positive-soft)] px-2 py-0.5 font-semibold text-[var(--quant-positive)]">

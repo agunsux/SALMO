@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel, formatMarketSelection } from '@/lib/markets/marketLabels';
 import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -19,13 +20,6 @@ import { ForwardTrackRecord } from './ForwardTrackRecord';
 import { LeadCaptureCard } from './LeadCaptureCard';
 import { PickSealDrawer } from './PickSealDrawer';
 import { TermTooltip } from './TermTooltip';
-
-function fmtMarket(m: string | null): string {
-  if (!m) return '—';
-  if (m === 'OU') return 'Asian O/U';
-  if (m === 'AH') return 'Asian Hcp';
-  return m;
-}
 
 function fmtSigned(v: number | null | undefined, digits = 2, suffix = ''): string {
   if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
@@ -322,7 +316,7 @@ export function EditorialLedgerView({
                   <tbody className="divide-y divide-[var(--border-hairline)]">
                     {byMarket.map((m) => (
                       <tr key={m.market ?? 'm'}>
-                        <td className="py-2.5 font-semibold text-[var(--text-primary)]">{fmtMarket(m.market)}</td>
+                        <td className="py-2.5 pr-3 font-semibold leading-snug text-[var(--text-primary)]">{formatMarketLabel(m.market, locale)}</td>
                         <td className="py-2.5 text-right">{m.total_settled_bets}</td>
                         <td className="py-2.5 text-right text-[var(--accent-terracotta)]">{m.pending_bets}</td>
                         <td className="py-2.5 text-right">{fmtSigned(m.net_profit_units, 2)}</td>
@@ -381,12 +375,13 @@ export function EditorialLedgerView({
           </div>
 
           {/* Transparent Settled & Sealed Pending Ledger Table */}
-          <section className="bento-card overflow-x-auto p-5">
+          <section className="bento-card min-w-0 p-4 sm:p-5">
             <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
               {dict.ledger.tableTitle} ({settledRows.length} Settled)
             </h3>
-            <table className="mt-4 w-full min-w-[820px] text-left text-xs">
-              <thead className="border-b border-[var(--border-hairline)] font-quant text-[10px] uppercase text-[var(--text-secondary)]">
+            <div className="mt-4 md:overflow-x-auto">
+            <table role="table" className="block w-full text-left text-xs md:table md:min-w-[820px]">
+              <thead className="hidden md:table-header-group border-b border-[var(--border-hairline)] font-quant text-[10px] uppercase text-[var(--text-secondary)]">
                 <tr>
                   <th className="py-2.5">Match</th>
                   <th className="py-2.5">Market</th>
@@ -403,14 +398,15 @@ export function EditorialLedgerView({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border-hairline)]">
+              <tbody role="rowgroup" className="block md:table-row-group divide-y divide-[var(--border-hairline)]">
                 {settledRows.map((p) => (
                   <tr
                     key={p.pick_id}
                     onClick={() => setActivePick(p)}
-                    className="cursor-pointer transition-colors hover:bg-[var(--bg-subtle)]/70"
+                    role="row"
+                    className="grid grid-cols-2 gap-x-3 py-2 md:table-row cursor-pointer transition-colors hover:bg-[var(--bg-subtle)]/70"
                   >
-                    <td className="py-3">
+                    <td role="cell" className="col-span-2 block min-w-0 pt-2 md:table-cell md:py-3">
                       <span className="font-quant text-[10px] text-[var(--accent-terracotta)]">
                         {p.league_code}
                       </span>{' '}
@@ -427,22 +423,22 @@ export function EditorialLedgerView({
                         {p.home_team} vs {p.away_team}
                       </Link>
                     </td>
-                    <td className="py-3 font-quant text-[var(--text-secondary)]">
-                      {fmtMarket(p.market)} {p.selection} {p.line == null ? '' : Number(p.line)}
+                    <td role="cell" className="col-span-2 block min-w-0 pb-2 pr-3 leading-snug font-quant text-[var(--text-secondary)] md:table-cell md:min-w-[9rem] md:py-3">
+                      {formatMarketSelection(p.market, locale, p.selection, p.line)}
                     </td>
-                    <td className="py-3 text-right font-quant font-semibold text-[var(--text-primary)]">
+                    <td role="cell" className="block min-w-0 py-1 md:table-cell md:py-3 md:text-right font-quant font-semibold text-[var(--text-primary)]">
                       {formatOdds(p.best_odds, oddsFormat)} ({p.best_bookmaker})
                     </td>
-                    <td className="py-3">
+                    <td role="cell" className="block py-1 md:table-cell md:py-3">
                       <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 font-quant text-[10px] font-semibold text-[var(--text-primary)]">
                         {p.settlement_status}
                       </span>
                     </td>
-                    <td className="py-3 text-right font-quant font-semibold">
-                      {fmtSigned(p.pnl_units, 2, ' U')}
+                    <td role="cell" className="block min-w-0 py-1 md:table-cell md:py-3 md:text-right font-quant font-semibold">
+                      <span className="mr-1 md:hidden">PnL:</span>{fmtSigned(p.pnl_units, 2, ' U')}
                     </td>
-                    <td className="py-3 text-right font-quant">{fmtSigned(p.clv_pct, 2, '%')}</td>
-                    <td className="py-3 text-right font-quant text-[10px] text-[var(--text-secondary)]">
+                    <td role="cell" className="block min-w-0 py-1 md:table-cell md:py-3 md:text-right font-quant"><span className="mr-1 md:hidden">CLV:</span>{fmtSigned(p.clv_pct, 2, '%')}</td>
+                    <td role="cell" className="block min-w-0 py-1 md:table-cell md:py-3 md:text-right font-quant text-[10px] text-[var(--text-secondary)]">
                       <span className="inline-flex items-center gap-1">
                         <Lock className="h-3 w-3 text-[var(--accent-terracotta)]" />
                         {p.seal_hash.slice(0, 10)}
@@ -452,6 +448,7 @@ export function EditorialLedgerView({
                 ))}
               </tbody>
             </table>
+            </div>
           </section>
         </>
       ) : (
@@ -546,7 +543,7 @@ export function EditorialLedgerView({
                     {auditPreview.marketVerdicts.map((v) => (
                       <tr key={`${v.strategy}:${v.market}`}>
                         <td className="py-2.5 font-semibold">
-                          {v.strategy === 'M4_TopDown_SharpOpen' ? 'M4 Open' : 'M3 Hybrid'} · {v.market}
+                          {v.strategy === 'M4_TopDown_SharpOpen' ? 'M4 Open' : 'M3 Hybrid'} · {formatMarketLabel(v.market, locale)}
                         </td>
                         <td className="py-2.5 text-right">{v.bets}</td>
                         <td className="py-2.5 text-right font-semibold">{fmtSigned(v.flatYieldPct, 2, '%')}</td>

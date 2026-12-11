@@ -71,7 +71,7 @@ export default function AsianHandicapPage() {
         <div className="border-b border-terminal-border pb-4">
           <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-terminal-accentEmerald font-semibold">
             <Target className="h-3.5 w-3.5" />
-            <span>MARKET SPECIALIZATION • ASIAN HANDICAP (AH)</span>
+            <span>MARKET SPECIALIZATION • ASIAN HANDICAP</span>
           </div>
           <h1 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-terminal-textPrimary">
             Asian Handicap Terminal

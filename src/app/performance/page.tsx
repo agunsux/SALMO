@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import React, { useState, useEffect } from 'react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -268,7 +269,7 @@ export default function PerformancePage() {
                             </td>
                             <td className="px-3 py-3">
                               <span className="rounded border border-[#232830] bg-[#161B22] px-1.5 py-0.5 text-[10px] font-bold text-white">
-                                {pos.market}
+                                {formatMarketLabel(pos.market)}
                               </span>
                             </td>
                             <td className="px-3 py-3 text-white font-semibold">

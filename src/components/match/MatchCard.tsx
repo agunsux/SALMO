@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel, formatMarketSelection } from '@/lib/markets/marketLabels';
 import React, { useState } from 'react';
 import { MatchIntelligence, MarketView, MarketType } from '@/types';
 import { MarketFilter } from '../layout/FilterBar';
@@ -20,7 +21,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({
   onOpenEvidence,
   onOpenTrace,
 }) => {
-  const { t, formatOdds, formatPercent, formatEdge } = useI18n();
+  const { t, locale, formatOdds, formatPercent, formatEdge } = useI18n();
   const [expandedMarket, setExpandedMarket] = useState<MarketType | null>(null);
 
   const toggleWhy = (m: MarketType) => {
@@ -93,9 +94,9 @@ export const MatchCard: React.FC<MatchCardProps> = ({
   };
 
   const allMarkets: Array<{ type: MarketType; title: string; view: MarketView }> = [
-    { type: 'ASIAN_HANDICAP', title: t.markets.asianHandicap, view: match.markets.asianHandicap },
-    { type: 'BTTS', title: (t.markets as any).btts || 'Both Teams To Score', view: match.markets.btts },
-    { type: 'OVER_UNDER', title: t.markets.overUnder, view: match.markets.overUnder },
+    { type: 'ASIAN_HANDICAP', title: formatMarketLabel('AH', locale), view: match.markets.asianHandicap },
+    { type: 'BTTS', title: formatMarketLabel('BTTS', locale), view: match.markets.btts },
+    { type: 'OVER_UNDER', title: formatMarketLabel('OU', locale), view: match.markets.overUnder },
   ];
 
   const marketList = allMarkets.filter(({ type }) => {
@@ -181,7 +182,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({
                 {/* Line & Odds */}
                 <div className="flex items-baseline justify-between mt-1">
                   <span className="font-tabular text-sm font-bold text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C]">
-                    {view.lineLabel}
+                    {formatMarketSelection(view.lineLabel, locale)}
                   </span>
                   <div className="text-right">
                     <span className="font-tabular text-sm font-semibold text-emerald-400">

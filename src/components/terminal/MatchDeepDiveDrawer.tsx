@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import React, { useState } from 'react';
 import {
   X,
@@ -43,7 +44,7 @@ export const MatchDeepDiveDrawer: React.FC<MatchDeepDiveDrawerProps> = ({
   onUnlockWithCredit,
   creditsBalance
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { formatOddsValue } = useOddsFormat();
   const [activeTab, setActiveTab] = useState<'AH' | 'OU' | '1X2'>('AH');
 
@@ -130,41 +131,41 @@ export const MatchDeepDiveDrawer: React.FC<MatchDeepDiveDrawerProps> = ({
           </div>
 
           {/* Core 3 Markets Navigation Tabs */}
-          <div className="mt-4 flex items-center gap-1 border-b border-terminal-border/60 pb-1">
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-b border-terminal-border/60 pb-1">
             <button
               onClick={() => setActiveTab('AH')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-t-md transition-colors ${
+              className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-t-md transition-colors ${
                 activeTab === 'AH'
                   ? 'bg-terminal-card text-terminal-accentEmerald border-b-2 border-terminal-accentEmerald font-bold'
                   : 'text-terminal-textMuted hover:text-terminal-textPrimary'
               }`}
             >
               <Target className="h-3.5 w-3.5" />
-              <span>Asian Handicap</span>
+              <span>{formatMarketLabel('AH', locale)}</span>
             </button>
 
             <button
               onClick={() => setActiveTab('OU')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-t-md transition-colors ${
+              className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-t-md transition-colors ${
                 activeTab === 'OU'
                   ? 'bg-terminal-card text-terminal-accentEmerald border-b-2 border-terminal-accentEmerald font-bold'
                   : 'text-terminal-textMuted hover:text-terminal-textPrimary'
               }`}
             >
               <TrendingUp className="h-3.5 w-3.5" />
-              <span>Over / Under</span>
+              <span>{formatMarketLabel('OU', locale)}</span>
             </button>
 
             <button
               onClick={() => setActiveTab('1X2')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-t-md transition-colors ${
+              className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-xs font-semibold rounded-t-md transition-colors ${
                 activeTab === '1X2'
                   ? 'bg-terminal-card text-terminal-accentEmerald border-b-2 border-terminal-accentEmerald font-bold'
                   : 'text-terminal-textMuted hover:text-terminal-textPrimary'
               }`}
             >
               <Percent className="h-3.5 w-3.5" />
-              <span>Moneyline (1X2)</span>
+              <span>{formatMarketLabel('ML', locale)}</span>
             </button>
           </div>
         </div>
