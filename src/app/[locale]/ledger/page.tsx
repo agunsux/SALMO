@@ -10,6 +10,7 @@ import { buildLedgerDatasetJsonLd, buildLocalizedMetadata } from '@/lib/seo/meta
 import { JsonLd } from '@/components/seo/JsonLd';
 import { EditorialLedgerView } from '@/components/editorial/EditorialLedgerView';
 import { LedgerActiveSignalsCta } from '@/components/editorial/LedgerActiveSignalsCta';
+import { getB2BCopy } from '@/i18n/b2b';
 
 export const dynamic = 'force-dynamic';
 
@@ -72,6 +73,9 @@ export default async function LocalizedLedgerPage({
         </div>
       </header>
 
+      <Link className="bento-card block px-4 py-3 text-sm font-semibold text-[var(--accent-terracotta)] hover:underline" href={`/${locale}/b2b`}>
+        {getB2BCopy(locale).ledger} →
+      </Link>
       <LedgerActiveSignalsCta
         locale={locale}
         activeSignalCount={activeSignalCount}

@@ -5,6 +5,8 @@ import { ShieldAlert } from 'lucide-react';
 import { getAdminSessionStatus } from '@/lib/auth/adminSession';
 import { getAdminAnalyticsSummary } from '@/lib/analytics/analyticsQueries';
 import { AdminAnalyticsDashboard } from '@/components/admin/AdminAnalyticsDashboard';
+import { countFreeMembers, isPhaseAdmin } from '@/lib/b2b/admin';
+import { getB2BProof } from '@/lib/b2b/signals';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +22,7 @@ export default async function AdminAnalyticsPage() {
     redirect('/en/login?next=/admin/analytics');
   }
 
-  if (status.state === 'forbidden') {
+  if (status.state === 'forbidden' || !isPhaseAdmin(status)) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-4 text-[var(--text-primary)]">
         <section className="bento-card max-w-md space-y-4 border-t-2 border-t-[var(--quant-negative)] p-7 text-center">
@@ -43,6 +45,9 @@ export default async function AdminAnalyticsPage() {
     );
   }
 
-  const initialData = await getAdminAnalyticsSummary('7d');
-  return <AdminAnalyticsDashboard initialData={initialData} adminEmail={status.email} />;
+  const [initialData, proof, members] = await Promise.all([
+    getAdminAnalyticsSummary('7d'), getB2BProof().catch(() => null), countFreeMembers().catch(() => null),
+  ]);
+  return <AdminAnalyticsDashboard initialData={initialData} adminEmail={status.email}
+    hybrid={{ metrics: proof?.metrics ?? null, members, locked: process.env.NEXT_PUBLIC_MONETIZATION_ENABLED !== 'true' }} />;
 }

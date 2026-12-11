@@ -195,6 +195,11 @@ test('Admin analytics page enforces guest redirect, non-admin 403 UI, and admin 
     '@/components/admin/AdminAnalyticsDashboard': {
       AdminAnalyticsDashboard: 'AdminAnalyticsDashboard',
     },
+    '@/lib/b2b/admin': {
+      isPhaseAdmin: (status) => status.state === 'authorized' && status.email === 'admin@salmo.dev',
+      countFreeMembers: async () => 42,
+    },
+    '@/lib/b2b/signals': { getB2BProof: async () => ({ metrics: { settled: 5 } }) },
   });
 
   await assert.rejects(
@@ -212,6 +217,8 @@ test('Admin analytics page enforces guest redirect, non-admin 403 UI, and admin 
   const adminTree = await pageMod.default();
   assert.equal(summaryCalls, 1);
   assert.equal(adminTree.props.adminEmail, 'admin@salmo.dev');
+  assert.equal(adminTree.props.hybrid.members, 42);
+  assert.equal(adminTree.props.hybrid.metrics.settled, 5);
 });
 
 test('Server-computed isAdmin wiring, Admin Panel UI gating, onboarding skip, and zero client secret leaks', () => {

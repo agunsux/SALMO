@@ -431,6 +431,7 @@ export function EditorialShell({
                   Platform
                 </p>
                 <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
+                  <li><Link href={`/${locale}/b2b`} className="hover:text-[var(--accent-terracotta)]">B2B API</Link></li>
                   <li>
                     <Link href={`/${locale}/picks`} className="hover:text-[var(--accent-terracotta)]">
                       {dict.nav.picks}

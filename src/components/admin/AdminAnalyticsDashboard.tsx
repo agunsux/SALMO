@@ -1,5 +1,8 @@
 'use client';
 
+import { HybridMonetization } from './HybridMonetization';
+import type { ComponentProps } from 'react';
+
 import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -122,9 +125,11 @@ function formatShortUtc(iso: string | null | undefined): string {
 export function AdminAnalyticsDashboard({
   initialData,
   adminEmail,
+  hybrid,
 }: {
   initialData: AnalyticsDashboardSummary;
   adminEmail: string;
+  hybrid: ComponentProps<typeof HybridMonetization>;
 }) {
   const [data, setData] = useState<AnalyticsDashboardSummary>(initialData);
   const [range, setRange] = useState<AnalyticsRange>(initialData.range);
@@ -222,6 +227,7 @@ export function AdminAnalyticsDashboard({
             </Link>
           </div>
         </header>
+        <HybridMonetization {...hybrid} />
 
         {error && (
           <div className="rounded-xl border border-[var(--quant-negative-border)] bg-[var(--quant-negative-soft)] px-4 py-3 text-xs text-[var(--quant-negative)]">

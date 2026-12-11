@@ -35,6 +35,13 @@ export function AnalyticsBeacon({ isAdmin = false }: { isAdmin?: boolean }) {
       return;
     }
 
+    const campaign = Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign']
+      .map((key) => [key, (params.get(key) || '').slice(0, 80)]).filter(([, value]) => value));
+    if (Object.keys(campaign).length) {
+      const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `salmo_attr=${encodeURIComponent(JSON.stringify(campaign))}; Path=/; Max-Age=2592000; SameSite=Lax${secure}`;
+    }
+
     const payload = JSON.stringify({
       path: pathname,
       referrer: document.referrer || '',
