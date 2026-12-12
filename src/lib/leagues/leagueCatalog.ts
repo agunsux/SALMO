@@ -203,6 +203,10 @@ export function findLeagueBySlugOrCode(param: string): ActiveLeagueMeta | undefi
   );
 }
 
+export function getLeagueName(code: string): string {
+  return findLeagueBySlugOrCode(code)?.name ?? code;
+}
+
 export function getAuditPoliciesForLeague(leagueCode: string): LeagueMarketEdgePolicy[] {
   const code = leagueCode.trim().toUpperCase();
   return LEAGUE_MARKET_EDGE_POLICIES.filter((p) => p.leagueCode === code);

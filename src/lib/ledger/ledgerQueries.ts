@@ -25,6 +25,7 @@ export type LedgerPick = {
   home_team: string;
   away_team: string;
   kickoff_utc: string;
+  match_date?: string | null;
   market: 'ML' | 'AH' | 'OU' | 'BTTS' | string;
   line: number | null;
   selection: string;

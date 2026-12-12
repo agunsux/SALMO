@@ -10,6 +10,9 @@ import {
   isInternalOrSmokeTraffic,
   normalizeAnalyticsPath,
   normalizeCountryCode,
+  PAGEVIEW_UTM_KEYS,
+  readAttributionCookie,
+  readPageviewUtm,
   resolveAnalyticsSalt,
 } from '@/lib/analytics/analyticsCore';
 
@@ -61,7 +64,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: 'Malformed JSON' }, { status: 400, headers: NO_STORE_HEADERS });
   }
 
-  const path = normalizeAnalyticsPath(typeof body.path === 'string' ? body.path : null);
+  const rawPath = typeof body.path === 'string' ? body.path : '';
+  const path = normalizeAnalyticsPath(rawPath);
   if (!path) {
     return new NextResponse(null, { status: 204, headers: NO_STORE_HEADERS });
   }
@@ -75,25 +79,29 @@ export async function POST(request: NextRequest) {
     .replace(/^https?:\/\//, '')
     .split('/')[0];
 
-  const traffic = classifyTrafficSource({
+  const pathQuery = new URLSearchParams(rawPath.split('#', 1)[0].split('?').slice(1).join('?'));
+  const getUtm = (key: string) => typeof body[key] === 'string' && body[key].trim() ? body[key] : pathQuery.get(key);
+  const currentTraffic = classifyTrafficSource({
+    ...readPageviewUtm(getUtm),
     referrer: typeof body.referrer === 'string' ? body.referrer : request.headers.get('referer'),
-    utmSource: typeof body.utm_source === 'string' ? body.utm_source : null,
-    utmMedium: typeof body.utm_medium === 'string' ? body.utm_medium : null,
-    utmCampaign: typeof body.utm_campaign === 'string' ? body.utm_campaign : null,
-    utmContent: typeof body.utm_content === 'string' ? body.utm_content : null,
     siteHostname,
   });
 
   if (
     isInternalOrSmokeTraffic({
-      utmSource: traffic.utmSource,
-      utmCampaign: traffic.utmCampaign,
-      sourceDetail: traffic.sourceDetail,
+      sourceDetail: currentTraffic.sourceDetail,
       bodySourceDetail: typeof body.source_detail === 'string' ? body.source_detail : null,
-    })
+    }) || PAGEVIEW_UTM_KEYS.some((key) => isInternalOrSmokeTraffic({
+      utmSource: typeof body[key] === 'string' ? body[key] : null,
+      utmCampaign: pathQuery.get(key),
+    }))
   ) {
     return NextResponse.json({ ok: true, tracked: false }, { status: 202, headers: NO_STORE_HEADERS });
   }
+
+  const traffic = currentTraffic.sourceGroup === 'Direct'
+    ? readAttributionCookie(request.headers.get('cookie')) ?? currentTraffic
+    : currentTraffic;
 
   const member = await currentMember().catch(() => null);
   if (isAnalyticsExcludedUser(member)) {

@@ -5,9 +5,9 @@ import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { useState } from 'react';
 import { Check, Copy, Lock, ShieldCheck, X } from 'lucide-react';
 import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
-import type { EditorialDictionary } from '@/i18n/locales';
+import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
 import { useEditorial } from './EditorialContext';
-import { formatOdds } from '@/lib/odds/formatOdds';
+import { formatOdds, type OddsFormat } from '@/lib/odds/formatOdds';
 import { isPocketPilotWatchlist } from '@/lib/archive/edgePolicyConfig';
 import { settle, type Market } from '@/lib/ledger/settlement';
 import { formatKickoffWib } from '@/lib/ledger/formatKickoffWib';
@@ -72,10 +72,18 @@ export function PickSealDrawer({
   onClose: () => void;
 }) {
   const { oddsFormat, locale } = useEditorial();
+  return pick && <PickSealDrawerContent key={pick.pick_id} {...{ pick, dict, onClose, oddsFormat, locale }} />;
+}
+
+export function PickSealDrawerContent({ pick, dict, onClose, oddsFormat, locale }: {
+  pick: LedgerPick;
+  dict: EditorialDictionary;
+  onClose: () => void;
+  oddsFormat: OddsFormat;
+  locale: AppLocale;
+}) {
   const [verifyState, setVerifyState] = useState<'idle' | 'ok' | 'fail'>('idle');
   const [copied, setCopied] = useState(false);
-
-  if (!pick) return null;
 
   const scenarios = buildSettlementExamples(pick);
   const fairProbPct = (Number(pick.sharp_fair_prob) * 100).toFixed(2);
@@ -108,6 +116,8 @@ export function PickSealDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-[2px]" onClick={onClose}>
       <aside
+        role="dialog"
+        aria-modal="true"
         className="relative flex h-full w-full max-w-lg flex-col overflow-y-auto border-l border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
         aria-label={dict.picks.drawerTitle}

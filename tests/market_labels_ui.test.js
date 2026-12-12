@@ -47,7 +47,7 @@ test('primary UI surfaces format markets without changing filter and survey keys
     'editorial/EditorialPicksView', 'editorial/EditorialLedgerView', 'editorial/MemberAccess',
     'editorial/NoSignalMarketIntelligence', 'editorial/MatchProofClient', 'editorial/PickSealDrawer',
     'editorial/OnboardingSurveyModal', 'editorial/QuantToolsView', 'admin/AdminAnalyticsDashboard',
-    'ledger/UpcomingPicksBoard', 'ledger/VerifiedLedgerBoard',
+    'ledger/UpcomingPicksBoard', 'ledger/VerifiedLedgerBoard', 'ledger/SettledLedgerRows',
   ]) {
     const source = read(`src/components/${path}.tsx`);
     assert.match(source, /from '@\/lib\/markets\/marketLabels'/, path);

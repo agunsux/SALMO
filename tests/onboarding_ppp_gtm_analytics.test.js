@@ -25,7 +25,9 @@ const pppTier = loadTs('src/lib/pppTier.ts');
 const onboardingConfig = loadTs('src/lib/onboarding/onboardingConfig.ts', {
   '@/lib/pppTier': pppTier,
 });
-const analyticsCore = loadTs('src/lib/analytics/analyticsCore.ts');
+const analyticsCore = loadTs('src/lib/analytics/analyticsCore.ts', {
+  './trafficAttribution': loadTs('src/lib/analytics/trafficAttribution.ts'),
+});
 const gtmAnalytics = loadTs('src/lib/onboarding/gtmAnalytics.ts', {
   '@/lib/analytics/analyticsCore': analyticsCore,
   '@/lib/pppTier': pppTier,

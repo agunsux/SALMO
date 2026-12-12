@@ -21,7 +21,9 @@ function loadTs(file, mocks = {}) {
   return mod.exports;
 }
 
-const analytics = loadTs('src/lib/analytics/analyticsCore.ts');
+const analytics = loadTs('src/lib/analytics/analyticsCore.ts', {
+  './trafficAttribution': loadTs('src/lib/analytics/trafficAttribution.ts'),
+});
 const chartMetrics = loadTs('src/lib/analytics/chartMetrics.ts');
 const adminSession = loadTs('src/lib/auth/adminSession.ts', {
   './supabaseServer': { currentMember: async () => null },
@@ -296,8 +298,10 @@ test('Analytics collect & KPIs exclude admin logins and rollout_smoke traffic wh
     });
 
     // 1. Admin visitor must record 0 pageviews
+    const reddit = analytics.classifyTrafficSource({ referrer: 'https://www.reddit.com/r/algobetting/', utmSource: 'reddit', utmMedium: 'social', utmCampaign: 'dec_ledger' });
+    const cookie = analytics.serializeAttributionCookie(reddit, true).split(';', 1)[0];
     currentUser = { email: 'admin@salmo.dev', app_metadata: { role: 'admin' } };
-    const adminRes = await collectRoute.POST(makeCollectReq({ path: '/en' }));
+    const adminRes = await collectRoute.POST(makeCollectReq({ path: '/en' }, { cookie }));
     assert.equal(adminRes.status, 202);
     assert.equal((await adminRes.json()).tracked, false);
     assert.equal(insertedRows.length, 0);
@@ -306,18 +310,45 @@ test('Analytics collect & KPIs exclude admin logins and rollout_smoke traffic wh
     currentUser = null;
     const smokeRes1 = await collectRoute.POST(makeCollectReq({ path: '/en', utm_source: 'rollout_smoke' }));
     const smokeRes2 = await collectRoute.POST(makeCollectReq({ path: '/en', source_detail: 'rollout_smoke' }));
+    const smokeRes3 = await collectRoute.POST(makeCollectReq({ path: '/en?utm_content=rollout_smoke' }, { cookie }));
+    const botRes = await collectRoute.POST(makeCollectReq({ path: '/en' }, { cookie, 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' }));
     assert.equal((await smokeRes1.json()).tracked, false);
     assert.equal((await smokeRes2.json()).tracked, false);
+    assert.equal((await smokeRes3.json()).tracked, false);
+    assert.equal(botRes.status, 204);
+    assert.match(botRes.headers.get('cache-control'), /no-store/);
     assert.equal(insertedRows.length, 0);
 
     // 3. Incognito guest visitor must record exact 1 pageview with real CF-IPCountry
-    const guestRes = await collectRoute.POST(makeCollectReq({ path: '/en', utm_source: 'reddit', utm_campaign: 'r/soccerbetting' }));
+    const guestRes = await collectRoute.POST(makeCollectReq({ path: '/en', referrer: 'https://www.reddit.com/r/algobetting/', utm_source: 'reddit', utm_medium: 'social', utm_campaign: 'dec_ledger' }));
     assert.equal(guestRes.status, 202);
     assert.equal((await guestRes.json()).tracked, true);
     assert.equal(insertedRows.length, 1);
     assert.equal(insertedRows[0].country_code, 'ID');
     assert.equal(insertedRows[0].source_group, 'Reddit');
-    assert.equal(insertedRows[0].source_detail, 'r/soccerbetting');
+    assert.equal(insertedRows[0].source_detail, 'r/algobetting');
+
+    const cases = [
+      [{ path: '/en/picks', referrer: 'https://salmo.dev/en/ledger' }, cookie, 'Reddit', 'r/algobetting', 'reddit', 'social', 'dec_ledger'],
+      [{ path: '/en/picks', referrer: 'https://www.salmo.dev/en/ledger' }, cookie, 'Reddit', 'r/algobetting', 'reddit', 'social', 'dec_ledger'],
+      [{ path: '/en/picks', referrer: '' }, cookie, 'Reddit', 'r/algobetting', 'reddit', 'social', 'dec_ledger'],
+      [{ path: '/en/picks?utm_source=twitter', referrer: 'https://reddit.com/r/algobetting' }, cookie, 'X / Twitter', null, 'twitter', null, null],
+      [{ path: '/en/picks?utm_source=reddit', utm_source: 'twitter' }, cookie, 'X / Twitter', null, 'twitter', null, null],
+      [{ path: '/en/picks', referrer: 'https://www.google.com/' }, cookie, 'Google Search', null, null, null, null],
+      [{ path: '/en/picks', utm_campaign: 'new_campaign' }, cookie, 'Other', 'new_campaign', null, null, 'new_campaign'],
+      [{ path: '/en/picks' }, 'salmo_attr=%E0%A4%A', 'Direct', null, null, null, null],
+      [{ path: '/en/picks' }, `salmo_attr=${encodeURIComponent('{"source_group":"Unknown","utm_source":"reddit"}')}`, 'Direct', null, null, null, null],
+      [{ path: '/en/picks' }, 'salmo_attr={"source_group":"Direct"}', 'Direct', null, null, null, null],
+    ];
+    for (const [body, attr, ...expected] of cases) {
+      const response = await collectRoute.POST(makeCollectReq(body, { cookie: `unrelated=yes; ${attr}` }));
+      assert.equal(response.status, 202);
+      assert.match(response.headers.get('cache-control'), /no-store/);
+      assert.equal((await response.json()).tracked, true);
+      const row = insertedRows.at(-1);
+      assert.equal(row.path, '/en/picks');
+      assert.deepEqual([row.source_group, row.source_detail, row.utm_source, row.utm_medium, row.utm_campaign], expected);
+    }
   } finally {
     process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
     process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
@@ -403,6 +434,17 @@ test('Analytics collect & KPIs exclude admin logins and rollout_smoke traffic wh
   assert.match(beaconSrc, /credentials:\s*'same-origin'/);
   assert.match(read('src/components/editorial/EditorialShell.tsx'), /<AnalyticsBeacon isAdmin=\{isAdmin\} \/>/);
   assert.match(read('src/app/auth/callback/route.ts'), /isAdminUser/);
+});
+
+test('First-touch cookie only carries bounded campaign labels, not URLs, emails, raw IPs or extra fields', () => {
+  const raw = { source_group: 'Other', source_detail: '203.0.113.15', utm_source: 'https://example.com/path',
+    utm_medium: 'a'.repeat(120), utm_campaign: 'guest@example.com', user_id: 'untrusted' };
+  const attr = analytics.readAttributionCookie(`salmo_attr=${encodeURIComponent(JSON.stringify(raw))}`);
+  assert.deepEqual(attr, { sourceGroup: 'Other', sourceDetail: null, utmSource: null, utmMedium: 'a'.repeat(80), utmCampaign: null });
+  const header = analytics.serializeAttributionCookie({ ...attr, utmSource: 'guest@example.com', sourceDetail: '2001:db8::1' }, true);
+  assert.match(header, /^salmo_attr=.*; Path=\/; Max-Age=2592000; SameSite=Lax; Secure$/);
+  assert.deepEqual(analytics.readAttributionCookie(header), attr);
+  assert.doesNotMatch(analytics.serializeAttributionCookie(attr, false), /; Secure/);
 });
 
 test('AI / LLM source classification, magic_link funnel tracking, campaigns, retention metrics, and dashboard UI', () => {

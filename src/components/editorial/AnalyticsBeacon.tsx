@@ -1,7 +1,14 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
+import { Suspense, useEffect } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import {
+  classifyTrafficSource, hasExplicitUtm, PAGEVIEW_UTM_KEYS, readAttributionCookie,
+  readPageviewUtm, serializeAttributionCookie,
+} from '@/lib/analytics/trafficAttribution';
+
+// Preserve document-level state even when a client layout remounts during navigation.
+let lastPage: string | null = null;
 
 /**
  * Lightweight, privacy-first client analytics beacon.
@@ -10,46 +17,45 @@ import { usePathname } from 'next/navigation';
  * even when the HTML page itself is served from Cloudflare Edge Cache.
  */
 export function AnalyticsBeacon({ isAdmin = false }: { isAdmin?: boolean }) {
+  return <Suspense fallback={null}><PageviewBeacon isAdmin={isAdmin} /></Suspense>;
+}
+
+function PageviewBeacon({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname();
-  const lastTrackedRef = useRef<string>('');
+  const search = useSearchParams()?.toString() ?? '';
 
   useEffect(() => {
-    if (!pathname || typeof window === 'undefined' || isAdmin) return;
+    if (!pathname || typeof window === 'undefined') return;
+    const dedupeKey = `${pathname}?${search}`;
+    if (lastPage === dedupeKey) return;
+    const referrer = lastPage === null ? document.referrer : '';
+    lastPage = dedupeKey;
+    if (isAdmin) return;
     if (pathname.startsWith('/admin') || pathname.startsWith('/api') || pathname.startsWith('/auth')) {
       return;
     }
 
-    const search = window.location.search || '';
-    const dedupeKey = `${pathname}${search}`;
-    if (lastTrackedRef.current === dedupeKey) return;
-    lastTrackedRef.current = dedupeKey;
-
     const params = new URLSearchParams(search);
-    const smokeMarkers = [
-      params.get('utm_source'),
-      params.get('utm_campaign'),
-      params.get('utm_content'),
-      params.get('source_detail'),
-    ];
+    const smokeMarkers = [...PAGEVIEW_UTM_KEYS, 'source_detail'].map((key) => params.get(key));
     if (smokeMarkers.some((val) => typeof val === 'string' && val.toLowerCase().includes('rollout_smoke'))) {
       return;
     }
 
-    const campaign = Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign']
-      .map((key) => [key, (params.get(key) || '').slice(0, 80)]).filter(([, value]) => value));
-    if (Object.keys(campaign).length) {
-      const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-      document.cookie = `salmo_attr=${encodeURIComponent(JSON.stringify(campaign))}; Path=/; Max-Age=2592000; SameSite=Lax${secure}`;
-    }
-
     const payload = JSON.stringify({
       path: pathname,
-      referrer: document.referrer || '',
-      utm_source: params.get('utm_source') || undefined,
-      utm_medium: params.get('utm_medium') || undefined,
-      utm_campaign: params.get('utm_campaign') || undefined,
-      utm_content: params.get('utm_content') || undefined,
+      referrer: referrer.slice(0, 512),
+      ...Object.fromEntries(PAGEVIEW_UTM_KEYS.map((key) => [key, params.get(key)?.slice(0, 100)])),
     });
+
+    const utm = readPageviewUtm((key) => params.get(key));
+    const traffic = classifyTrafficSource({ ...utm, referrer, siteHostname: window.location.hostname });
+    try {
+      if (traffic.sourceGroup !== 'Direct' && (hasExplicitUtm(utm) || !readAttributionCookie(document.cookie))) {
+        document.cookie = serializeAttributionCookie(traffic, window.location.protocol === 'https:');
+      }
+    } catch {
+      // Tracking still works when the browser blocks cookies.
+    }
 
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
@@ -67,7 +73,7 @@ export function AnalyticsBeacon({ isAdmin = false }: { isAdmin?: boolean }) {
     } catch {
       // Never block or disturb user navigation
     }
-  }, [pathname, isAdmin]);
+  }, [pathname, search, isAdmin]);
 
   return null;
 }

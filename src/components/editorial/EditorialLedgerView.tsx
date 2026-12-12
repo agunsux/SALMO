@@ -1,10 +1,10 @@
 'use client';
 
-import { formatMarketLabel, formatMarketSelection } from '@/lib/markets/marketLabels';
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { useState } from 'react';
 import Link from 'next/link';
-import { Activity, BarChart3, CheckCircle2, Lock, ShieldCheck, X } from 'lucide-react';
+import { Activity, BarChart3, CheckCircle2, ShieldCheck, X } from 'lucide-react';
 import type {
   EquityPoint,
   LedgerKpi,
@@ -18,7 +18,7 @@ import { isPocketPilotWatchlist } from '@/lib/archive/edgePolicyConfig';
 import { useEditorial } from './EditorialContext';
 import { ForwardTrackRecord } from './ForwardTrackRecord';
 import { LeadCaptureCard } from './LeadCaptureCard';
-import { PickSealDrawer } from './PickSealDrawer';
+import { SettledLedgerRows } from '../ledger/SettledLedgerRows';
 import { TermTooltip } from './TermTooltip';
 
 function fmtSigned(v: number | null | undefined, digits = 2, suffix = ''): string {
@@ -49,7 +49,6 @@ export function EditorialLedgerView({
   const { oddsFormat, pricing } = useEditorial();
   const [tab, setTab] = useState<'LIVE' | 'AUDIT'>('LIVE');
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  const [activePick, setActivePick] = useState<LedgerPick | null>(null);
   const [stickyDismissed, setStickyDismissed] = useState(false);
 
   const roi = overall.roi_yield_pct == null ? null : Number(overall.roi_yield_pct);
@@ -379,76 +378,7 @@ export function EditorialLedgerView({
             <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
               {dict.ledger.tableTitle} ({settledRows.length} Settled)
             </h3>
-            <div className="mt-4 md:overflow-x-auto">
-            <table role="table" className="block w-full text-left text-xs md:table md:min-w-[820px]">
-              <thead className="hidden md:table-header-group border-b border-[var(--border-hairline)] font-quant text-[10px] uppercase text-[var(--text-secondary)]">
-                <tr>
-                  <th className="py-2.5">Match</th>
-                  <th className="py-2.5">Market</th>
-                  <th className="py-2.5 text-right">Sealed Odds</th>
-                  <th className="py-2.5">Status</th>
-                  <th className="py-2.5 text-right">
-                    <TermTooltip termId="unit-staking" locale={locale} label="PnL (1U)" glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink} />
-                  </th>
-                  <th className="py-2.5 text-right">
-                    <TermTooltip termId="clv" locale={locale} label="CLV %" glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink} />
-                  </th>
-                  <th className="py-2.5 text-right">
-                    <TermTooltip termId="sha256-seal" locale={locale} label="SHA-256 Seal" glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink} />
-                  </th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup" className="block md:table-row-group divide-y divide-[var(--border-hairline)]">
-                {settledRows.map((p) => (
-                  <tr
-                    key={p.pick_id}
-                    onClick={() => setActivePick(p)}
-                    role="row"
-                    className="grid grid-cols-2 gap-x-3 py-2 md:table-row cursor-pointer transition-colors hover:bg-[var(--bg-subtle)]/70"
-                  >
-                    <td role="cell" className="col-span-2 block min-w-0 pt-2 md:table-cell md:py-3">
-                      <span className="font-quant text-[10px] text-[var(--accent-terracotta)]">
-                        {p.league_code}
-                      </span>{' '}
-                      {isPocketPilotWatchlist(p.league_code, p.market) && (
-                        <span className="mr-1 rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-1.5 py-0.5 font-quant text-[9px] font-semibold uppercase text-[var(--accent-terracotta)]">
-                          {pilotTrackRecordLabel(locale)}
-                        </span>
-                      )}
-                      <Link
-                        href={`/${locale}/match/${buildMatchSlug(p)}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-terracotta)] hover:underline"
-                      >
-                        {p.home_team} vs {p.away_team}
-                      </Link>
-                    </td>
-                    <td role="cell" className="col-span-2 block min-w-0 pb-2 pr-3 leading-snug font-quant text-[var(--text-secondary)] md:table-cell md:min-w-[9rem] md:py-3">
-                      {formatMarketSelection(p.market, locale, p.selection, p.line)}
-                    </td>
-                    <td role="cell" className="block min-w-0 py-1 md:table-cell md:py-3 md:text-right font-quant font-semibold text-[var(--text-primary)]">
-                      {formatOdds(p.best_odds, oddsFormat)} ({p.best_bookmaker})
-                    </td>
-                    <td role="cell" className="block py-1 md:table-cell md:py-3">
-                      <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 font-quant text-[10px] font-semibold text-[var(--text-primary)]">
-                        {p.settlement_status}
-                      </span>
-                    </td>
-                    <td role="cell" className="block min-w-0 py-1 md:table-cell md:py-3 md:text-right font-quant font-semibold">
-                      <span className="mr-1 md:hidden">PnL:</span>{fmtSigned(p.pnl_units, 2, ' U')}
-                    </td>
-                    <td role="cell" className="block min-w-0 py-1 md:table-cell md:py-3 md:text-right font-quant"><span className="mr-1 md:hidden">CLV:</span>{fmtSigned(p.clv_pct, 2, '%')}</td>
-                    <td role="cell" className="block min-w-0 py-1 md:table-cell md:py-3 md:text-right font-quant text-[10px] text-[var(--text-secondary)]">
-                      <span className="inline-flex items-center gap-1">
-                        <Lock className="h-3 w-3 text-[var(--accent-terracotta)]" />
-                        {p.seal_hash.slice(0, 10)}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            </div>
+            <SettledLedgerRows rows={settledRows} locale={locale} dict={dict} oddsFormat={oddsFormat} />
           </section>
         </>
       ) : (
@@ -565,7 +495,7 @@ export function EditorialLedgerView({
 
       {/* Subtle Dismissible Bottom Sticky CTA Bar */}
       {!stickyDismissed && (
-        <div className="sticky bottom-4 z-30 mx-auto flex max-w-3xl items-center justify-between gap-4 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-5 py-3 shadow-lg backdrop-blur">
+        <div className="lg:sticky lg:bottom-4 z-30 mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-5 py-3 shadow-lg backdrop-blur">
           <p className="text-xs font-medium text-[var(--text-primary)]">
             {dict.ledger.stickyCta} ·{' '}
             <strong className="font-quant text-[var(--accent-terracotta)]">
@@ -591,7 +521,6 @@ export function EditorialLedgerView({
         </div>
       )}
 
-      <PickSealDrawer pick={activePick} dict={dict} onClose={() => setActivePick(null)} />
     </div>
   );
 }

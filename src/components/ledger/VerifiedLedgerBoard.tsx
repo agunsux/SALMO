@@ -1,6 +1,6 @@
 'use client';
 
-import { formatMarketLabel, formatMarketSelection } from '@/lib/markets/marketLabels';
+import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import { useState } from 'react';
 import Link from 'next/link';
 import { Activity, BarChart3, CheckCircle2, Database, ShieldCheck, TrendingUp } from 'lucide-react';
@@ -10,17 +10,10 @@ import type {
   LedgerPick,
   WalkForwardAuditPreview,
 } from '@/lib/ledger/ledgerQueries';
-import { SealBadge } from './SealBadge';
+import { getDictionary } from '@/i18n/locales';
+import { SettledLedgerRows } from './SettledLedgerRows';
 import { ForwardTrackRecord } from '../editorial/ForwardTrackRecord';
-import { desk, number, signedNumber, wib } from './ForwardLayout';
-
-function outcomeStyle(status: string): string {
-  if (status === 'WIN') return 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300';
-  if (status === 'HALF_WIN') return 'border-emerald-400/30 bg-emerald-400/5 text-emerald-200';
-  if (status === 'LOSS') return 'border-rose-500/40 bg-rose-500/10 text-rose-300';
-  if (status === 'HALF_LOSS') return 'border-rose-400/30 bg-rose-400/5 text-rose-200';
-  return 'border-slate-500/40 bg-slate-500/10 text-slate-300';
-}
+import { desk, number, signedNumber } from './ForwardLayout';
 
 export function VerifiedLedgerBoard({
   overall,
@@ -466,102 +459,7 @@ export function VerifiedLedgerBoard({
 
             {settledRows.length ? (
               <>
-                <table className="w-full min-w-[960px] text-left text-xs">
-                  <thead
-                    className="border-b border-[#1E293B] text-[10px] uppercase tracking-wider text-[#64748B]"
-                    style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
-                  >
-                    <tr>
-                      <th className="py-2.5 pr-3">Date (WIB) / Match</th>
-                      <th className="py-2.5 px-2">Score</th>
-                      <th className="py-2.5 px-2">Market & Line</th>
-                      <th className="py-2.5 px-2">Sealed Odds</th>
-                      <th className="py-2.5 px-2">Stake</th>
-                      <th className="py-2.5 px-2">Status</th>
-                      <th className="py-2.5 px-2 text-right">PnL (U)</th>
-                      <th className="py-2.5 px-2 text-right">CLV %</th>
-                      <th className="py-2.5 pl-2">SHA-256 Seal</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {settledRows.map((p) => {
-                      const pnlVal = p.pnl_units == null ? null : Number(p.pnl_units);
-                      return (
-                        <tr key={p.pick_id} className="border-b border-[#141C27] align-top">
-                          <td className="py-3 pr-3">
-                            <p
-                              className="text-[11px] text-[#8B9BB0]"
-                              style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
-                            >
-                              {wib(p.kickoff_utc)} · <span className="text-sky-300">{p.league_code}</span>
-                            </p>
-                            <p className="mt-0.5 font-medium text-white">
-                              {p.home_team} vs {p.away_team}
-                            </p>
-                          </td>
-                          <td
-                            className="py-3 px-2 font-semibold text-white"
-                            style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
-                          >
-                            {p.final_home_goals == null ? '—' : `${p.final_home_goals}–${p.final_away_goals}`}
-                          </td>
-                          <td
-                            className="py-3 px-2 text-[#E2E8F0]"
-                            style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
-                          >
-                            {formatMarketSelection(p.market, 'en', p.selection, p.line)}
-                          </td>
-                          <td
-                            className="py-3 px-2"
-                            style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
-                          >
-                            <span className="font-semibold text-white">{number(p.best_odds)}</span>
-                            <span className="block text-[10px] uppercase text-[#64748B]">
-                              {p.best_bookmaker}
-                            </span>
-                          </td>
-                          <td
-                            className="py-3 px-2 text-[#94A3B8]"
-                            style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
-                          >
-                            1.00 U
-                          </td>
-                          <td className="py-3 px-2">
-                            <span
-                              className={`inline-block rounded border px-2 py-0.5 text-[10px] font-semibold ${outcomeStyle(
-                                p.settlement_status
-                              )}`}
-                              style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
-                            >
-                              {p.settlement_status.replaceAll('_', ' ')}
-                            </span>
-                          </td>
-                          <td
-                            className={`py-3 px-2 text-right font-semibold ${
-                              pnlVal !== null && pnlVal > 0
-                                ? 'text-emerald-400'
-                                : pnlVal !== null && pnlVal < 0
-                                ? 'text-rose-400'
-                                : 'text-[#94A3B8]'
-                            }`}
-                            style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
-                          >
-                            {signedNumber(pnlVal, 2, ' U')}
-                          </td>
-                          <td
-                            className="py-3 px-2 text-right text-sky-300"
-                            style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
-                          >
-                            {signedNumber(p.clv_pct, 2, '%')}
-                          </td>
-                          <td className="py-3 pl-2">
-                            <SealBadge pick={p} compact />
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                <SettledLedgerRows rows={settledRows} locale="en" dict={getDictionary('en')} showScore />
 
                 <nav
                   className="mt-4 flex items-center justify-between text-xs text-sky-300"
