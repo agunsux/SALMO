@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import {
+  Activity,
   BarChart3,
   BookOpen,
   Calculator,
@@ -150,6 +151,7 @@ export function EditorialShell({
     }
     return pathname.startsWith(item.href);
   }
+  const isTennisRoute = pathname === `/${locale}/tennis` || pathname.startsWith(`/${locale}/tennis/`);
 
   function switchLocale(nextLocale: AppLocale) {
     const segments = pathname.split('/').filter(Boolean);
@@ -241,6 +243,32 @@ export function EditorialShell({
               );
             })}
           </nav>
+
+          {/* Isolated Sport Switcher: Tennis [BETA] */}
+          <div className={`mt-4 border-t border-[var(--border-hairline)] pt-3 ${collapsed ? 'px-2.5' : 'px-3.5'}`}>
+            <Link
+              href={`/${locale}/tennis`}
+              data-testid="sidebar-tennis-beta-link"
+              title={collapsed ? dict.tennis.switchTennis : undefined}
+              className={`flex min-h-[40px] items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors ${
+                collapsed ? 'justify-center px-0' : ''
+              } ${
+                isTennisRoute
+                  ? 'bg-[var(--accent-terracotta-soft)] font-semibold text-[var(--accent-terracotta)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <span className="flex min-w-0 items-center gap-3">
+                <Activity className="h-[18px] w-[18px] shrink-0" />
+                {!collapsed && <span className="truncate">{dict.nav.tennis}</span>}
+              </span>
+              {!collapsed && (
+                <span className="rounded border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-1.5 py-0.5 font-quant text-[9px] font-bold uppercase tracking-wider text-[var(--accent-terracotta)]">
+                  BETA
+                </span>
+              )}
+            </Link>
+          </div>
         </div>
 
         {/* Subtle Bottom Rail Utility Links */}
@@ -315,6 +343,31 @@ export function EditorialShell({
                 <ShieldCheck className="h-3.5 w-3.5 text-[var(--quant-positive)]" />
                 {dict.brand.badge}
               </span>
+              <div
+                className="hidden items-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5 font-quant text-[11px] sm:inline-flex"
+                data-testid="header-sport-switcher"
+              >
+                <Link
+                  href={`/${locale}/picks`}
+                  className={`rounded-full px-2.5 py-1 transition-colors ${
+                    !isTennisRoute
+                      ? 'bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)] shadow-sm'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {dict.nav.football}
+                </Link>
+                <Link
+                  href={`/${locale}/tennis`}
+                  className={`rounded-full px-2.5 py-1 transition-colors ${
+                    isTennisRoute
+                      ? 'bg-[var(--bg-surface)] font-semibold text-[var(--accent-terracotta)] shadow-sm'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {dict.nav.tennis} <span className="text-[9px] font-bold uppercase text-[var(--accent-terracotta)]">[BETA]</span>
+                </Link>
+              </div>
             </div>
 
             {/* Right: utility controls and member access */}
@@ -440,6 +493,19 @@ export function EditorialShell({
                   <li>
                     <Link href={`/${locale}/ledger`} className="hover:text-[var(--accent-terracotta)]">
                       {dict.nav.ledger}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={`/${locale}/tennis`} className="inline-flex items-center gap-1.5 hover:text-[var(--accent-terracotta)]">
+                      <span>{dict.nav.tennis}</span>
+                      <span className="rounded bg-[var(--accent-terracotta-soft)] px-1 py-0.5 font-quant text-[9px] font-bold uppercase text-[var(--accent-terracotta)]">
+                        BETA
+                      </span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href={`/${locale}/tennis/ledger`} className="hover:text-[var(--accent-terracotta)]">
+                      {dict.nav.tennisLedger}
                     </Link>
                   </li>
                   <li>
@@ -603,6 +669,8 @@ export function EditorialShell({
                 </Link>
               )}
               {[
+                { href: `/${locale}/tennis`, label: `${dict.nav.tennis} [BETA]`, icon: Activity },
+                { href: `/${locale}/tennis/ledger`, label: dict.nav.tennisLedger, icon: ShieldCheck },
                 { href: `/${locale}/tools`, label: dict.nav.tools, icon: Calculator },
                 { href: `/${locale}/guides`, label: dict.nav.guides, icon: BookOpen },
                 { href: `/${locale}/pricing`, label: dict.nav.pricing, icon: Tag },

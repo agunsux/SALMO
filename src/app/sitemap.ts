@@ -17,6 +17,8 @@ const CORE_LOCALIZED_PATHS: ReadonlyArray<{
   { suffix: '/', changeFrequency: 'daily', priority: 1.0 },
   { suffix: '/picks', changeFrequency: 'hourly', priority: 0.95 },
   { suffix: '/ledger', changeFrequency: 'hourly', priority: 0.95 },
+  { suffix: '/tennis', changeFrequency: 'hourly', priority: 0.85 },
+  { suffix: '/tennis/ledger', changeFrequency: 'hourly', priority: 0.85 },
   { suffix: '/pricing', changeFrequency: 'weekly', priority: 0.85 },
   { suffix: '/b2b', changeFrequency: 'weekly', priority: 0.85 },
   { suffix: '/tools', changeFrequency: 'weekly', priority: 0.85 },

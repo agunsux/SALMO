@@ -18,7 +18,7 @@ export function isPublicOpenAccess(
 }
 
 const ALWAYS_PUBLIC_PAGE_RE =
-  /^\/(en|es|pt-br|id|tr|it|de|fr|vi|th)\/(ledger|blog(\/[^/]+)?|guides(\/[^/]+)?|glossary|tools|disclaimer|pricing)\/?$/i;
+  /^\/(en|es|pt-br|id|tr|it|de|fr|vi|th)\/(ledger|tennis(\/ledger)?|blog(\/[^/]+)?|guides(\/[^/]+)?|glossary|tools|disclaimer|pricing)\/?$/i;
 
 const OPEN_ACCESS_CACHEABLE_PAGE_RE =
   /^\/(en|es|pt-br|id|tr|it|de|fr|vi|th)(\/(picks|leagues\/[^/]+|match\/[^/]+))?\/?$/i;

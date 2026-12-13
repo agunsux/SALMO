@@ -1,0 +1,54 @@
+name: SALMO Tennis Beta — Daily Residual-Quota Scan & Settle
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Run mode (both | scan | settle)'
+        type: choice
+        options: [both, scan, settle]
+        default: both
+      dry_run:
+        description: 'Dry run (0 paid credits, 0 DB writes)'
+        type: boolean
+        default: true
+  schedule:
+    # Daily 03:00 UTC (10:00 WIB) — strict residual-quota guard (leaves >=125 credits for football, <=85/mo & <=4 tournaments/day)
+    - cron: '0 3 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: salmo-tennis-beta-production
+  cancel-in-progress: false
+
+jobs:
+  tennis-beta:
+    if: >-
+      vars.SALMO_TENNIS_ENABLED != 'false' &&
+      (vars.SALMO_FORWARD_ENABLED == 'true' || vars.SALMO_TENNIS_ENABLED == 'true' ||
+       (github.event_name == 'workflow_dispatch' && inputs.dry_run))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install minimal tennis runner dependencies
+        run: pip install psycopg[binary] httpx python-dotenv
+      - name: Run SALMO Tennis Beta (0 OddsPapi requests, residual-quota guarded)
+        env:
+          TENNIS_MODE: ${{ inputs.mode || 'both' }}
+          TENNIS_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--mode "$TENNIS_MODE")
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "$TENNIS_DRY_RUN" == "true" ]]; then
+            args+=(--dry-run)
+          fi
+          PYTHONPATH=. python pipelines/tennis/run_daily_tennis.py "${args[@]}"
