@@ -90,6 +90,8 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
+  // Explicit route allowlist: /brand/*, /icons/*, /favicon.svg,
+  // /manifest.webmanifest, /sw.js and /offline never enter locale middleware.
   matcher: [
     '/',
     '/tools',

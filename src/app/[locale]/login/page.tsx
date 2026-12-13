@@ -3,6 +3,7 @@ import { getDictionary, normalizeLocale } from '@/i18n/locales';
 import { currentMember } from '@/lib/auth/supabaseServer';
 import { sanitizeNextPath } from '@/lib/auth/magicLink';
 import { MagicLinkForm } from '@/components/editorial/MagicLinkForm';
+import { SalmoBrandLogo } from '@/components/brand/SalmoBrandLogo';
 
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -23,8 +24,9 @@ export default async function LoginPage({
 
   return (
     <section className="bento-card mx-auto max-w-lg space-y-5 border-t-2 border-t-[var(--accent-terracotta)] p-6 sm:p-9">
-      <div className="font-quant text-xs font-semibold uppercase tracking-widest text-[var(--accent-terracotta)]">
-        SALMO / FREE BETA
+      <div className="flex flex-col items-center gap-3 text-[var(--text-primary)]">
+        <SalmoBrandLogo variant="stacked" align="center" />
+        <span className="font-quant text-xs font-semibold uppercase tracking-widest text-[var(--accent-terracotta)]">Free Beta</span>
       </div>
       <h1 className="font-display text-3xl font-bold text-[var(--text-primary)]">
         {dict.member.title}

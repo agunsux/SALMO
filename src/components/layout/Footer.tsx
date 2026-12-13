@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { SalmoBrandLogo } from '@/components/brand/SalmoBrandLogo';
 import { ShieldCheck, Scale, AlertCircle, ArrowUpRight, BookOpen, HelpCircle } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -10,10 +11,8 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4 lg:grid-cols-5">
           {/* Brand Col */}
           <div className="lg:col-span-2">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="text-xl font-bold tracking-tight text-white dark:text-white light:text-[#14171C]">
-                SALMO<span className="text-emerald-500">.</span>
-              </span>
+            <Link href="/" className="flex flex-wrap items-center gap-2 text-white dark:text-white light:text-[#14171C]">
+              <SalmoBrandLogo variant="footer" />
               <span className="rounded border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8A93A0] dark:text-[#8A93A0] light:text-[#5A6270]">
                 DECISION INTELLIGENCE
               </span>

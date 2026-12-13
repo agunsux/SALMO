@@ -1,5 +1,7 @@
 'use client';
 
+import { SalmoBrandLogo } from '@/components/brand/SalmoBrandLogo';
+
 import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -184,13 +186,8 @@ export function EditorialShell({
               collapsed ? 'justify-center px-2' : 'justify-between px-5'
             }`}
           >
-            <Link href={`/${locale}`} className="group flex items-center gap-2">
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--accent-terracotta)] transition-transform group-hover:scale-125" />
-              {!collapsed && (
-                <span className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)]">
-                  SALMO
-                </span>
-              )}
+            <Link href={`/${locale}`} className="flex items-center text-[var(--text-primary)]">
+              <SalmoBrandLogo variant={collapsed ? 'mark' : 'header'} />
             </Link>
             {!collapsed && (
               <button
@@ -330,14 +327,16 @@ export function EditorialShell({
       {/* Main Column: Minimal Top Utility Bar + Airy Canvas + Footer */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/90 backdrop-blur-md">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-10">
             {/* Left: Mobile Brand Mark / Desktop Calm Status Pill */}
             <div className="flex min-w-0 items-center gap-3">
-              <Link href={`/${locale}`} className="group flex items-center gap-2 lg:hidden">
-                <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-terracotta)]" />
-                <span className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)]">
-                  SALMO
-                </span>
+              <Link href={`/${locale}`} className="flex items-center text-[var(--text-primary)] lg:hidden">
+                <SalmoBrandLogo variant="header" />
+              </Link>
+              <Link href={`/${locale}/tennis`} aria-current={isTennisRoute ? 'true' : undefined}
+                data-testid="mobile-tennis-beta-link"
+                className="shrink-0 whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-1 font-quant text-[10px] text-[var(--text-primary)] aria-current:border-[var(--accent-terracotta)] sm:hidden">
+                {dict.nav.tennis} <span className="font-bold text-[var(--accent-terracotta)]">· BETA</span>
               </Link>
               <span className="hidden items-center gap-2 font-quant text-[11px] uppercase tracking-[0.16em] text-[var(--text-tertiary)] lg:inline-flex">
                 <ShieldCheck className="h-3.5 w-3.5 text-[var(--quant-positive)]" />
@@ -365,7 +364,7 @@ export function EditorialShell({
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  {dict.nav.tennis} <span className="text-[9px] font-bold uppercase text-[var(--accent-terracotta)]">[BETA]</span>
+                  {dict.nav.tennis} <span className="text-[9px] font-bold uppercase text-[var(--accent-terracotta)]">· BETA</span>
                 </Link>
               </div>
             </div>
@@ -391,7 +390,7 @@ export function EditorialShell({
                   aria-label="Language"
                   value={locale}
                   onChange={(e) => switchLocale(e.target.value as AppLocale)}
-                  className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] py-1.5 pl-7 pr-2.5 font-quant text-[11px] font-medium text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--accent-terracotta)]"
+                  className="max-w-24 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] py-1.5 pl-7 pr-2.5 font-quant text-[11px] font-medium text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--accent-terracotta)] sm:max-w-none"
                 >
                   {APP_LOCALES.map((loc) => (
                     <option key={loc} value={loc} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
@@ -405,7 +404,7 @@ export function EditorialShell({
                 type="button"
                 onClick={toggleTheme}
                 aria-label="Toggle color theme"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--text-primary)]"
+                className="hidden h-9 w-9 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--text-primary)] min-[400px]:flex"
               >
                 {theme === 'light' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
               </button>
@@ -429,7 +428,7 @@ export function EditorialShell({
                 </>
               )}
 
-              {authPill}
+              <div className="hidden sm:block">{authPill}</div>
 
               <button
                 type="button"
@@ -453,16 +452,13 @@ export function EditorialShell({
           <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-10">
             <div className="grid gap-10 md:grid-cols-4">
               <div className="md:col-span-2">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-terracotta)]" />
-                  <span className="font-display text-lg font-extrabold tracking-tight text-[var(--text-primary)]">
-                    SALMO
-                  </span>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[var(--text-primary)]">
+                  <SalmoBrandLogo variant="footer" />
                   <span className="font-quant text-[11px] text-[var(--text-secondary)]">
                     {dict.brand.tagline}
                   </span>
                 </div>
-                <p className="mt-3 max-w-md text-xs leading-relaxed text-[var(--text-secondary)]">
+                <p className="mt-4 max-w-md text-xs leading-relaxed text-[var(--text-secondary)]">
                   {dict.homeAiry.independenceTitle}. {dict.homeAiry.independenceBody}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -629,8 +625,8 @@ export function EditorialShell({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-4">
-              <span className="font-display text-base font-extrabold text-[var(--text-primary)]">
-                SALMO · {dict.nav.more}
+              <span className="flex items-center gap-2 font-display text-base font-bold text-[var(--text-primary)]">
+                <SalmoBrandLogo variant="mark" /> {dict.nav.more}
               </span>
               <button
                 type="button"

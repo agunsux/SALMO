@@ -16,12 +16,16 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/favicon.ico",
-        destination: "/icon.svg",
+        destination: "/icons/favicon-32x32.png",
       },
     ];
   },
   async headers() {
     return [
+      {
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
       {
         source: "/(.*)",
         headers: [

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { SalmoBrandLogo } from '@/components/brand/SalmoBrandLogo';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { useI18n } from '@/i18n/context';
 import { useTheme } from '@/theme/context';
@@ -21,11 +22,8 @@ export const Header: React.FC = () => {
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
         {/* Brand Wordmark & Tagline */}
         <div className="flex items-center gap-6">
-          <Link href="/" className="flex items-center gap-1.5 group">
-            <span className="font-serif text-2xl font-bold tracking-tight text-[#14110F] group-hover:text-[#3B1515] transition-colors">
-              SALMO
-            </span>
-            <span className="h-1.5 w-1.5 rounded-full bg-[#E8664A] -mb-2"></span>
+          <Link href="/" className="flex items-center text-[#14110F] transition-colors hover:text-[#3B1515]">
+            <SalmoBrandLogo variant="header" surface="light" />
           </Link>
 
           {/* Institutional Numbered Nav */}

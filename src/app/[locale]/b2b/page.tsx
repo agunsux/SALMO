@@ -1,3 +1,4 @@
+import { SalmoBrandLogo } from '@/components/brand/SalmoBrandLogo';
 import { B2BProofActions } from '@/components/editorial/B2BProofActions';
 import { getB2BCopy } from '@/i18n/b2b';
 import { normalizeLocale } from '@/i18n/locales';
@@ -20,7 +21,8 @@ export default async function B2BPage({ params }: Props) {
   const tracks = [['Entry Feed', '150', t.entry], ['Pro Feed', '225–250', t.pro], ['Syndicate', '300', t.syndicate]];
   return <div className="space-y-8">
     <header className="rounded-2xl border border-[#49655b] bg-[#142422] p-5 text-[#ecfff3] sm:p-9">
-      <p className="font-quant text-xs uppercase tracking-[0.23em] text-[#a8d9c1]">SALMO / B2B / v1</p>
+      <SalmoBrandLogo variant="stacked" surface="dark" />
+      <p className="mt-4 font-quant text-xs uppercase tracking-[0.23em] text-[#a8d9c1]">B2B / v1</p>
       <h1 className="mt-3 max-w-2xl font-display text-4xl font-extrabold tracking-tight sm:text-6xl">B2B Signals JSON API</h1>
       <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#c4ddd2]">{t.intro}</p>
       <p className="mb-2 mt-7 font-quant text-xs font-semibold uppercase tracking-wider text-[#a8d9c1]">{t.live}</p>

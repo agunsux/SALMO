@@ -6,6 +6,7 @@ import { I18nProvider } from '@/i18n/context';
 import { AuthProvider } from '@/lib/auth/AuthContext';
 import { OddsFormatProvider } from '@/components/terminal/OddsFormatContext';
 import { SITE_ORIGIN } from '@/lib/seo/metadata';
+import { RegisterServiceWorker } from '@/components/brand/RegisterServiceWorker';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -32,15 +33,19 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F4F3EE' },
-    { media: '(prefers-color-scheme: dark)', color: '#131712' },
-  ],
+  themeColor: '#0B100E',
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   applicationName: 'SALMO — Football Intelligence',
+  icons: {
+    icon: [
+      { url: '/icons/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }],
+  },
   title: {
     default: 'SALMO — Quantitative Football Intelligence & Verified +EV Ledger',
     template: '%s | SALMO',
@@ -75,6 +80,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className={`${inter.className} antialiased`}>
+        <RegisterServiceWorker />
         <ThemeProvider>
           <I18nProvider>
             <AuthProvider>

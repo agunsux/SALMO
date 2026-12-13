@@ -1,5 +1,7 @@
 'use client';
 
+import { SalmoBrandLogo } from '@/components/brand/SalmoBrandLogo';
+
 import { HybridMonetization } from './HybridMonetization';
 import type { ComponentProps } from 'react';
 
@@ -19,7 +21,6 @@ import {
   Percent,
   RefreshCw,
   Share2,
-  ShieldCheck,
   UserPlus,
   Users,
 } from 'lucide-react';
@@ -169,8 +170,8 @@ export function AdminAnalyticsDashboard({
         <header className="flex flex-col gap-4 border-b border-[var(--border-hairline)] pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2 font-quant text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-terracotta)]">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>SALMO Studio · Private Admin Analytics</span>
+              <SalmoBrandLogo variant="mark" markSize={32} />
+              <span>Studio · Private Admin Analytics</span>
             </div>
             <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
               Traffic, Geo & GTM Intelligence
