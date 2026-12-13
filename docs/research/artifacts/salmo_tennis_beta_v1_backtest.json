@@ -1,0 +1,563 @@
+{
+  "forecast_date": "tournament start proxy, not actual match date",
+  "input_audit": {
+    "ATP": {
+      "accepted:2019:COMPLETED": 2555,
+      "accepted:2019:RET": 57,
+      "accepted:2019:W/O": 21,
+      "accepted:2020:COMPLETED": 1323,
+      "accepted:2020:RET": 23,
+      "accepted:2020:W/O": 6,
+      "accepted:2021:COMPLETED": 2522,
+      "accepted:2021:RET": 61,
+      "accepted:2021:W/O": 20,
+      "accepted:2022:COMPLETED": 2622,
+      "accepted:2022:RET": 69,
+      "accepted:2022:W/O": 17,
+      "accepted:2023:COMPLETED": 2674,
+      "accepted:2023:RET": 72,
+      "accepted:2023:W/O": 19,
+      "accepted:2024:COMPLETED": 2655,
+      "accepted:2024:RET": 76,
+      "accepted:2024:W/O": 19,
+      "accepted:2025:COMPLETED": 2563,
+      "accepted:2025:RET": 107,
+      "accepted:2025:W/O": 22,
+      "excluded_level:D": 1350,
+      "excluded_level:O": 64,
+      "excluded_unclassified_score": 7
+    },
+    "WTA": {
+      "accepted:2019:COMPLETED": 2404,
+      "accepted:2019:RET": 88,
+      "accepted:2019:W/O": 11,
+      "accepted:2020:COMPLETED": 1060,
+      "accepted:2020:RET": 18,
+      "accepted:2020:W/O": 8,
+      "accepted:2021:COMPLETED": 2368,
+      "accepted:2021:RET": 79,
+      "accepted:2021:W/O": 27,
+      "accepted:2022:COMPLETED": 2258,
+      "accepted:2022:RET": 84,
+      "accepted:2022:W/O": 27,
+      "accepted:2023:COMPLETED": 2444,
+      "accepted:2023:RET": 72,
+      "accepted:2023:W/O": 22,
+      "accepted:2024:COMPLETED": 2415,
+      "accepted:2024:RET": 82,
+      "accepted:2024:W/O": 18,
+      "accepted:2025:COMPLETED": 2441,
+      "accepted:2025:RET": 71,
+      "accepted:2025:W/O": 18,
+      "excluded_125_event": 31,
+      "excluded_level:35+H": 31,
+      "excluded_level:50+H": 184,
+      "excluded_level:D": 1115,
+      "excluded_level:O": 128
+    }
+  },
+  "metric_conventions": "binary Brier; natural log; 10 equal width ECE bins on sorted first player; ties score half",
+  "model": "salmo-tennis-beta-v1",
+  "odds": {
+    "attribution": "ValueBetEnnis - Donn\u00e9es ouvertes tennis (https://www.valuebetennis.com/donnees.htm)",
+    "benchmark": {
+      "ATP": {
+        "elo_on_closing_subset": {
+          "accuracy": 0.6273287671232877,
+          "brier": 0.23370334221455555,
+          "ece": 0.09556109736543938,
+          "log_loss": 0.6703179157867314,
+          "n": 7300
+        },
+        "joins": {
+          "ambiguous": 240,
+          "inconsistent": 273,
+          "matched": 8024,
+          "unmatched": 2301
+        },
+        "mean_abs_fair_probability_movement": 0.027723285078138635,
+        "pinnacle_close": {
+          "accuracy": 0.6819178082191781,
+          "brier": 0.20148436451231963,
+          "ece": 0.011272792573089456,
+          "log_loss": 0.5854726101177529,
+          "n": 7300
+        },
+        "pinnacle_close_paired": {
+          "accuracy": 0.6819178082191781,
+          "brier": 0.20148436451231963,
+          "ece": 0.011272792573089456,
+          "log_loss": 0.5854726101177529,
+          "n": 7300
+        },
+        "pinnacle_open_paired": {
+          "accuracy": 0.6776027397260274,
+          "brier": 0.20281132944629432,
+          "ece": 0.00980556752065843,
+          "log_loss": 0.5888180854629157,
+          "n": 7300
+        }
+      },
+      "WTA": {
+        "elo_on_closing_subset": {
+          "accuracy": 0.6258059564015965,
+          "brier": 0.23349056085776998,
+          "ece": 0.08170728186428138,
+          "log_loss": 0.6655478101396164,
+          "n": 6514
+        },
+        "joins": {
+          "ambiguous": 147,
+          "inconsistent": 293,
+          "matched": 6961,
+          "unmatched": 2466
+        },
+        "mean_abs_fair_probability_movement": 0.02836122878254894,
+        "pinnacle_close": {
+          "accuracy": 0.6798434141848326,
+          "brier": 0.20330906953802796,
+          "ece": 0.016895595096654236,
+          "log_loss": 0.5901590013139453,
+          "n": 6514
+        },
+        "pinnacle_close_paired": {
+          "accuracy": 0.6798434141848326,
+          "brier": 0.20330906953802796,
+          "ece": 0.016895595096654236,
+          "log_loss": 0.5901590013139453,
+          "n": 6514
+        },
+        "pinnacle_open_paired": {
+          "accuracy": 0.6742400982499233,
+          "brier": 0.2053256956096793,
+          "ece": 0.015967993364506553,
+          "log_loss": 0.5951434717126275,
+          "n": 6514
+        }
+      }
+    },
+    "clv": null,
+    "ev_backtest": null,
+    "join_policy": "Unique normalized names within tour and date window, main event category, surface and winner; completed matches only.",
+    "license": "CC BY 4.0",
+    "limitation": "No executable soft prices or bet timestamps; paired Pinnacle movement is not bet CLV.",
+    "roi": null,
+    "source": "https://www.valuebetennis.com/donnees.htm",
+    "status": "audited"
+  },
+  "oos_seasons": [
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "phase9a_provider_api_calls": 0,
+  "provider_readiness": {
+    "authenticated_probes": 0,
+    "oddspapi": {
+      "football_evidence_placeholders_only": {
+        "canonical_provider_audit.json": {
+          "circa": "UNKNOWN",
+          "pinnacle": "UNKNOWN"
+        },
+        "oddspapi_production_verification.json": {
+          "circa": "NOT_AVAILABLE",
+          "pinnacle": "NOT_AVAILABLE"
+        }
+      },
+      "local_tournament_cache": {
+        "rows": 2020,
+        "tennis_labels": 0
+      }
+    },
+    "the_odds_api": {
+      "documented_examples_not_live_verified": [
+        "tennis_atp_aus_open_singles",
+        "tennis_wta_aus_open_singles"
+      ],
+      "local_tennis_keys": []
+    }
+  },
+  "research_only": true,
+  "results_attribution": "Jeff Sackmann / Tennis Abstract (CC BY-NC-SA 4.0; see architecture spec)",
+  "results_source": "https://github.com/Aneeshers/tennis-sackmann-archive/tree/83733587353df8a41f2fd4f516147d5aa83f5a8d",
+  "scored_outcomes": "COMPLETED + RET, excluding walkovers and unclassified outcomes",
+  "sources_sha256": {
+    "atp_matches_2019.csv": "7f1a21451ff622bb0c6a09690898db46d51e59dcdf08086d369753822e1d5478",
+    "atp_matches_2020.csv": "985a917b72d5efb7dd5ef9df8ecc58c637ed6b88561ccad364653af71ac12da0",
+    "atp_matches_2021.csv": "b9b1d31a4b0b9273b8f338cbb1347c5a847ad2361334ec760a286f5990fba347",
+    "atp_matches_2022.csv": "7190042565ab8400e74f44fda60700acb36ddf3c82d393f331a07589e05b5f52",
+    "atp_matches_2023.csv": "9b9671aa7c8156e74c2e4466675b7ed4e762bb8a58b7237a30daefd84ffceff5",
+    "atp_matches_2024.csv": "73aec32247a0db68d8aa8fd8003eefea132905177f1cb145502d9215b53311be",
+    "atp_matches_2025.csv": "78c356ef9328b89ae58a17564d61c02cdad2a3a007f6b8af5cfc17992b11bb2d",
+    "oddspapi_tournaments_cache.json": "5109fd54adcb1fcb4db45c7050c7bebd24a9e666dd3c7d158bec41f8c069af90",
+    "valuebetennis-matchs-2021.csv": "ea30ae06fab7734ada518b974aacf55bea3cde41ff569f1135c9d05f79cc9aee",
+    "valuebetennis-matchs-2022.csv": "e4bab3987820ecdded8895648ac7bcbdac2539410fc5d4a9901febb6f95b114c",
+    "valuebetennis-matchs-2023.csv": "fa45622d678b17176c8b950d09872538dd765a684b16e1910a3ede4e75664bfb",
+    "valuebetennis-matchs-2024.csv": "09437d8208c937d9efb82af232edf6c6f8520be7ec2d6773dde71886b79c68ef",
+    "valuebetennis-matchs-2025.csv": "46bd9c25673228aeb279f653b508a6e1c8f0b5291645614de6912a581f217d21",
+    "wta_matches_2019.csv": "da251744c6ece2cab4b94df659ee38a81bb4aa50cf532d48f1a6eb0cc66726d4",
+    "wta_matches_2020.csv": "bcbb285ee8a743ce117952bbb99cfe816bfc685412aa3adc7a9913e7799cd70c",
+    "wta_matches_2021.csv": "3f4b865fe9f68aedb3d51597740cf658cf805f676bae652f2bc93cbab4f6e99f",
+    "wta_matches_2022.csv": "f638cf65efefb01a1a10368c1d5217d5f90981fb76193ca3a9c3773c2abc2ba7",
+    "wta_matches_2023.csv": "b73bf74928155b858cdb7045f6334246336cef604286cb361e695df26911ad18",
+    "wta_matches_2024.csv": "d9bba2a0b3793f63c737ef62a809b82b56b3ad0ee94e1f95e78cecfac7615ed2",
+    "wta_matches_2025.csv": "e4eb002bc6d828b0bd21e04ed286e68722ddc8ccbbb27ea980bf62e938377f96"
+  },
+  "tours": {
+    "ATP": {
+      "full": {
+        "Clay": {
+          "accuracy": 0.6187904967602592,
+          "brier": 0.2386374594418862,
+          "ece": 0.09779885869994659,
+          "log_loss": 0.6826226012147562,
+          "n": 3241
+        },
+        "Grand Slam BO5": {
+          "accuracy": 0.6960832920178482,
+          "brier": 0.2023166259334704,
+          "ece": 0.0793338369863531,
+          "log_loss": 0.6008926997039234,
+          "n": 2017
+        },
+        "Grass": {
+          "accuracy": 0.6131850675138999,
+          "brier": 0.2397825587618919,
+          "ece": 0.10043718916978125,
+          "log_loss": 0.6865687818204489,
+          "n": 1259
+        },
+        "Hard": {
+          "accuracy": 0.6366361628273903,
+          "brier": 0.23016927211948462,
+          "ece": 0.08704649751670065,
+          "log_loss": 0.662373504324841,
+          "n": 6338
+        },
+        "Overall": {
+          "accuracy": 0.6285753829119763,
+          "brier": 0.23381833310810743,
+          "ece": 0.09181742235395186,
+          "log_loss": 0.6712394553662864,
+          "n": 10838
+        }
+      },
+      "no_bo5": {
+        "Clay": {
+          "accuracy": 0.6206417772292502,
+          "brier": 0.23861946918182972,
+          "ece": 0.09342221555726413,
+          "log_loss": 0.6821261505918258,
+          "n": 3241
+        },
+        "Grand Slam BO5": {
+          "accuracy": 0.6980664352999504,
+          "brier": 0.19701895670925107,
+          "ece": 0.04428015234111394,
+          "log_loss": 0.5778918565607128,
+          "n": 2017
+        },
+        "Grass": {
+          "accuracy": 0.6123907863383637,
+          "brier": 0.23663376447510387,
+          "ece": 0.09013089535079148,
+          "log_loss": 0.6748477850642012,
+          "n": 1259
+        },
+        "Hard": {
+          "accuracy": 0.637898390659514,
+          "brier": 0.22954618657230907,
+          "ece": 0.08379190258169548,
+          "log_loss": 0.6596677067017264,
+          "n": 6338
+        },
+        "Overall": {
+          "accuracy": 0.6297748662114782,
+          "brier": 0.23308279568073084,
+          "ece": 0.08740812663134577,
+          "log_loss": 0.6681470880733972,
+          "n": 10838
+        }
+      },
+      "no_rust": {
+        "Clay": {
+          "accuracy": 0.6163221228016045,
+          "brier": 0.2383163160410907,
+          "ece": 0.09442003838658637,
+          "log_loss": 0.67905570356251,
+          "n": 3241
+        },
+        "Grand Slam BO5": {
+          "accuracy": 0.6941001487357461,
+          "brier": 0.20307740886083048,
+          "ece": 0.07424038055943027,
+          "log_loss": 0.6019253586578268,
+          "n": 2017
+        },
+        "Grass": {
+          "accuracy": 0.6036536934074662,
+          "brier": 0.2383449525307922,
+          "ece": 0.10296649152685784,
+          "log_loss": 0.680468113218589,
+          "n": 1259
+        },
+        "Hard": {
+          "accuracy": 0.6352161565162512,
+          "brier": 0.2291889058918024,
+          "ece": 0.08342943285085791,
+          "log_loss": 0.6583565294077035,
+          "n": 6338
+        },
+        "Overall": {
+          "accuracy": 0.6258996124746263,
+          "brier": 0.23298198570471362,
+          "ece": 0.08898559721830393,
+          "log_loss": 0.6671150187464775,
+          "n": 10838
+        }
+      },
+      "plain": {
+        "Clay": {
+          "accuracy": 0.6104597346497994,
+          "brier": 0.23614338134477536,
+          "ece": 0.09353261413409504,
+          "log_loss": 0.6709224070659976,
+          "n": 3241
+        },
+        "Grand Slam BO5": {
+          "accuracy": 0.7084779375309866,
+          "brier": 0.19222250788602013,
+          "ece": 0.028775349153518807,
+          "log_loss": 0.5675755523834024,
+          "n": 2017
+        },
+        "Grass": {
+          "accuracy": 0.6513105639396346,
+          "brier": 0.22048063578073554,
+          "ece": 0.0571065696093753,
+          "log_loss": 0.6355391558774584,
+          "n": 1259
+        },
+        "Hard": {
+          "accuracy": 0.637898390659514,
+          "brier": 0.22797669705742618,
+          "ece": 0.06699465522358067,
+          "log_loss": 0.652889664703477,
+          "n": 6338
+        },
+        "Overall": {
+          "accuracy": 0.6312511533493265,
+          "brier": 0.22954808316445197,
+          "ece": 0.07378192455747,
+          "log_loss": 0.6562666556044708,
+          "n": 10838
+        }
+      },
+      "same_state_no_conversion": {
+        "Grand Slam BO5": {
+          "accuracy": 0.6960832920178482,
+          "brier": 0.1974069514580288,
+          "ece": 0.041115587141398416,
+          "log_loss": 0.5787559568755541,
+          "n": 2017
+        }
+      },
+      "surface_only": {
+        "Clay": {
+          "accuracy": 0.6160135760567726,
+          "brier": 0.23841084615678712,
+          "ece": 0.09236145700847319,
+          "log_loss": 0.6788832372491221,
+          "n": 3241
+        },
+        "Grand Slam BO5": {
+          "accuracy": 0.6921170054536441,
+          "brier": 0.19783524767335145,
+          "ece": 0.04421370335486545,
+          "log_loss": 0.5795719590381645,
+          "n": 2017
+        },
+        "Grass": {
+          "accuracy": 0.607625099285147,
+          "brier": 0.23521486673898084,
+          "ece": 0.08821260779133383,
+          "log_loss": 0.6698981248267125,
+          "n": 1259
+        },
+        "Hard": {
+          "accuracy": 0.6353739349952666,
+          "brier": 0.22856804226939262,
+          "ece": 0.08146747849024219,
+          "log_loss": 0.6556073652640435,
+          "n": 6338
+        },
+        "Overall": {
+          "accuracy": 0.6263609522052039,
+          "brier": 0.23228356906458153,
+          "ece": 0.08550876859613452,
+          "log_loss": 0.6642278826466823,
+          "n": 10838
+        }
+      }
+    },
+    "WTA": {
+      "full": {
+        "Clay": {
+          "accuracy": 0.6377759607522485,
+          "brier": 0.23018538320497506,
+          "ece": 0.06960697434649943,
+          "log_loss": 0.6594899140578178,
+          "n": 2446
+        },
+        "Grass": {
+          "accuracy": 0.603225806451613,
+          "brier": 0.2460861824134172,
+          "ece": 0.10414875951129832,
+          "log_loss": 0.696874930095915,
+          "n": 1240
+        },
+        "Hard": {
+          "accuracy": 0.6284581782883029,
+          "brier": 0.23122945412876902,
+          "ece": 0.08136124442714897,
+          "log_loss": 0.6598305390572616,
+          "n": 6181
+        },
+        "Overall": {
+          "accuracy": 0.6275970406405189,
+          "brier": 0.23283769833606238,
+          "ece": 0.08131113538560407,
+          "log_loss": 0.6644015207274035,
+          "n": 9867
+        }
+      },
+      "no_bo5": {
+        "Clay": {
+          "accuracy": 0.6377759607522485,
+          "brier": 0.23018538320497506,
+          "ece": 0.06960697434649943,
+          "log_loss": 0.6594899140578178,
+          "n": 2446
+        },
+        "Grass": {
+          "accuracy": 0.603225806451613,
+          "brier": 0.2460861824134172,
+          "ece": 0.10414875951129832,
+          "log_loss": 0.696874930095915,
+          "n": 1240
+        },
+        "Hard": {
+          "accuracy": 0.6284581782883029,
+          "brier": 0.23122945412876902,
+          "ece": 0.08136124442714897,
+          "log_loss": 0.6598305390572616,
+          "n": 6181
+        },
+        "Overall": {
+          "accuracy": 0.6275970406405189,
+          "brier": 0.23283769833606238,
+          "ece": 0.08131113538560407,
+          "log_loss": 0.6644015207274035,
+          "n": 9867
+        }
+      },
+      "no_rust": {
+        "Clay": {
+          "accuracy": 0.6300081766148814,
+          "brier": 0.23030256365311433,
+          "ece": 0.06728314548209458,
+          "log_loss": 0.6569600046740096,
+          "n": 2446
+        },
+        "Grass": {
+          "accuracy": 0.6040322580645161,
+          "brier": 0.2431516308741301,
+          "ece": 0.09624291942011026,
+          "log_loss": 0.6872889830516951,
+          "n": 1240
+        },
+        "Hard": {
+          "accuracy": 0.6281346060508008,
+          "brier": 0.23002497291817636,
+          "ece": 0.07585725303176266,
+          "log_loss": 0.6562595358259721,
+          "n": 6181
+        },
+        "Overall": {
+          "accuracy": 0.6255700820918212,
+          "brier": 0.23174343271376172,
+          "ece": 0.07613907273252808,
+          "log_loss": 0.660332694978926,
+          "n": 9867
+        }
+      },
+      "plain": {
+        "Clay": {
+          "accuracy": 0.6455437448896157,
+          "brier": 0.2244851035637106,
+          "ece": 0.05542540745102103,
+          "log_loss": 0.6422339394038781,
+          "n": 2446
+        },
+        "Grass": {
+          "accuracy": 0.635483870967742,
+          "brier": 0.2278068832065915,
+          "ece": 0.06781549452994692,
+          "log_loss": 0.6543173274824419,
+          "n": 1240
+        },
+        "Hard": {
+          "accuracy": 0.6341206924445882,
+          "brier": 0.22633026443450135,
+          "ece": 0.062689607865094,
+          "log_loss": 0.6470535163872246,
+          "n": 6181
+        },
+        "Overall": {
+          "accuracy": 0.637123745819398,
+          "brier": 0.2260584233265088,
+          "ece": 0.060950684371139,
+          "log_loss": 0.6467716110924849,
+          "n": 9867
+        }
+      },
+      "surface_only": {
+        "Clay": {
+          "accuracy": 0.6300081766148814,
+          "brier": 0.23030256365311433,
+          "ece": 0.06728314548209458,
+          "log_loss": 0.6569600046740096,
+          "n": 2446
+        },
+        "Grass": {
+          "accuracy": 0.6040322580645161,
+          "brier": 0.2431516308741301,
+          "ece": 0.09624291942011026,
+          "log_loss": 0.6872889830516951,
+          "n": 1240
+        },
+        "Hard": {
+          "accuracy": 0.6281346060508008,
+          "brier": 0.23002497291817636,
+          "ece": 0.07585725303176266,
+          "log_loss": 0.6562595358259721,
+          "n": 6181
+        },
+        "Overall": {
+          "accuracy": 0.6255700820918212,
+          "brier": 0.23174343271376172,
+          "ece": 0.07613907273252808,
+          "log_loss": 0.660332694978926,
+          "n": 9867
+        }
+      }
+    }
+  },
+  "train_after": "tourney_date + 28 days, strictly before forecast day",
+  "warmup_seasons": [
+    2019,
+    2020,
+    2021
+  ]
+}
