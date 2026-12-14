@@ -1,4 +1,16 @@
 {
+  "thirdPartyMirrors": {
+    "ledgerTitle": "Verifikasi Independen Pihak Ketiga",
+    "b2bTitle": "Audit Eksternal & Cermin Independen",
+    "subtitle": "Bandingkan ledger SHA-256 SALMO Football dengan odds acuan Pinnacle dan odds eksekusi ritel di platform independen.",
+    "roles": {
+      "sharp_benchmark": "Acuan pasar sharp Pinnacle · Hasil dicatat otomatis, taruhan tetap 1,00 U",
+      "softbook_mirror": "Cermin eksekusi ritel (termasuk odds soft-book) · Hasil dicatat otomatis, taruhan tetap"
+    },
+    "viewProfile": "Lihat Profil",
+    "sha256Ledger": "Ledger SHA-256",
+    "scope": "Target cakupan: 100% pick sepak bola publik di 8 liga aktif. Liga shadow privat dan Tennis Beta tidak termasuk; catatan antarprofil bisa berbeda."
+  },
   "brand": {
     "tagline": "Intelijen Sepak Bola Kuantitatif",
     "badge": "Segel Prematch · 1,00 U Flat · SHA-256"

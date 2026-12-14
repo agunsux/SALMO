@@ -20,6 +20,7 @@ import { ForwardTrackRecord } from './ForwardTrackRecord';
 import { LeadCaptureCard } from './LeadCaptureCard';
 import { SettledLedgerRows } from '../ledger/SettledLedgerRows';
 import { TermTooltip } from './TermTooltip';
+import { ThirdPartyMirrorsStrip } from './ThirdPartyMirrorsStrip';
 
 function fmtSigned(v: number | null | undefined, digits = 2, suffix = ''): string {
   if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
@@ -217,6 +218,8 @@ export function EditorialLedgerView({
               </p>
             </div>
           </div>
+
+          <ThirdPartyMirrorsStrip variant="ledger" copy={dict.thirdPartyMirrors} />
 
           {/* Cumulative 1-Unit Equity Curve (Terracotta Stroke + Hover Tooltip) */}
           <section className="bento-card p-6">

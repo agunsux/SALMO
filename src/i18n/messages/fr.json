@@ -1,4 +1,16 @@
 {
+  "thirdPartyMirrors": {
+    "ledgerTitle": "Vérification indépendante par des tiers",
+    "b2bTitle": "Audit externe et registres indépendants",
+    "subtitle": "Comparez le registre SHA-256 de SALMO Football aux cotes de référence de Pinnacle et aux cotes grand public sur des plateformes indépendantes.",
+    "roles": {
+      "sharp_benchmark": "Référence du marché sharp de Pinnacle · Règlement automatique, mise fixe de 1,00 U",
+      "softbook_mirror": "Suivi de l’exécution grand public (dont les cotes des soft books) · Règlement automatique, mise fixe"
+    },
+    "viewProfile": "Voir le profil",
+    "sha256Ledger": "Registre SHA-256",
+    "scope": "Couverture visée : 100 % des pronostics publics de football dans 8 ligues actives. Les ligues suivies en privé et Tennis Beta sont exclus ; les relevés peuvent différer."
+  },
   "brand": {
     "tagline": "Intelligence Football Quantitative",
     "badge": "Scellé Pré-Match · 1,00 U Fixe · SHA-256"

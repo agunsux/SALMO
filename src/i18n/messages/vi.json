@@ -1,4 +1,16 @@
 {
+  "thirdPartyMirrors": {
+    "ledgerTitle": "Xác minh độc lập từ bên thứ ba",
+    "b2bTitle": "Kiểm toán bên ngoài và hồ sơ đối chiếu độc lập",
+    "subtitle": "Đối chiếu sổ cái SHA-256 của SALMO Football với tỷ lệ cược tham chiếu từ Pinnacle và tỷ lệ cược bán lẻ trên các nền tảng độc lập.",
+    "roles": {
+      "sharp_benchmark": "Mốc tham chiếu thị trường sharp của Pinnacle · Tự động chốt kết quả, mức cược cố định 1,00 U",
+      "softbook_mirror": "Hồ sơ thực thi bán lẻ (gồm tỷ lệ từ các soft book) · Tự động chốt kết quả, mức cược cố định"
+    },
+    "viewProfile": "Xem hồ sơ",
+    "sha256Ledger": "Sổ cái SHA-256",
+    "scope": "Mục tiêu bao phủ 100% lựa chọn bóng đá công khai tại 8 giải đang hoạt động. Không gồm các giải theo dõi nội bộ và Tennis Beta; dữ liệu giữa các hồ sơ có thể khác nhau."
+  },
   "brand": {
     "tagline": "Phân Tích Bóng Đá Định Lượng",
     "badge": "Niêm Phong Trước Trận · 1.00 U Cố Định · SHA-256"

@@ -1,4 +1,16 @@
 {
+  "thirdPartyMirrors": {
+    "ledgerTitle": "Bağımsız üçüncü taraf doğrulaması",
+    "b2bTitle": "Dış denetim ve bağımsız karşılaştırma kayıtları",
+    "subtitle": "SALMO Football’un SHA-256 kaydını bağımsız platformlardaki Pinnacle referans oranları ve perakende bahis oranlarıyla karşılaştırın.",
+    "roles": {
+      "sharp_benchmark": "Pinnacle sharp piyasa referansı · Otomatik sonuçlandırma, 1,00 U sabit bahis",
+      "softbook_mirror": "Perakende bahis gerçekleşme kaydı (soft book oranları dahil) · Otomatik sonuçlandırma, sabit bahis"
+    },
+    "viewProfile": "Profili görüntüle",
+    "sha256Ledger": "SHA-256 kaydı",
+    "scope": "Kapsam hedefi: 8 aktif ligdeki herkese açık futbol tahminlerinin %100’ü. Özel olarak izlenen ligler ve Tennis Beta kapsam dışıdır; profil kayıtları farklılık gösterebilir."
+  },
   "brand": {
     "tagline": "Nicel Futbol Zekası",
     "badge": "Maç Öncesi Mühürlü · 1.00 U Sabit · SHA-256"

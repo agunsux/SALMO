@@ -1,4 +1,16 @@
 {
+  "thirdPartyMirrors": {
+    "ledgerTitle": "Independent 3rd-Party Verification",
+    "b2bTitle": "External Audit & Independent Mirrors",
+    "subtitle": "Compare SALMO Football’s SHA-256 ledger with Pinnacle benchmark odds and retail execution odds on independent platforms.",
+    "roles": {
+      "sharp_benchmark": "Pinnacle sharp benchmark · Auto-settled, 1.00 U flat stake",
+      "softbook_mirror": "Retail execution mirror (includes soft-book odds) · Auto-settled, flat stake"
+    },
+    "viewProfile": "View Profile",
+    "sha256Ledger": "SHA-256 Ledger",
+    "scope": "Target coverage: 100% of public football picks across 8 active leagues. Private shadow leagues and Tennis Beta are excluded; profile records may differ."
+  },
   "brand": {
     "tagline": "Quantitative Football Intelligence",
     "badge": "Prematch Sealed · 1.00 U Flat · SHA-256"

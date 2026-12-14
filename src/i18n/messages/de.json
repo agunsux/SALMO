@@ -1,4 +1,16 @@
 {
+  "thirdPartyMirrors": {
+    "ledgerTitle": "Unabhängige Verifizierung durch Dritte",
+    "b2bTitle": "Externes Audit und unabhängige Vergleichsprofile",
+    "subtitle": "Vergleichen Sie das SHA-256-Register von SALMO Football auf unabhängigen Plattformen mit Pinnacle-Referenzquoten und Quoten für Privatkunden.",
+    "roles": {
+      "sharp_benchmark": "Sharp-Markt-Referenz von Pinnacle · Automatische Abrechnung, 1,00 U Festeinsatz",
+      "softbook_mirror": "Vergleichsprofil für Privatkunden (einschließlich Softbook-Quoten) · Automatische Abrechnung, Festeinsatz"
+    },
+    "viewProfile": "Profil ansehen",
+    "sha256Ledger": "SHA-256-Register",
+    "scope": "Angestrebte Abdeckung: 100 % der öffentlichen Fußballtipps in 8 aktiven Ligen. Intern beobachtete Ligen und Tennis Beta sind ausgeschlossen; die Profile können voneinander abweichen."
+  },
   "brand": {
     "tagline": "Quantitative Fußball-Intelligenz",
     "badge": "Pre-Match Versiegelt · 1,00 U Flat · SHA-256"

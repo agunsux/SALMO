@@ -1,7 +1,8 @@
 import { SalmoBrandLogo } from '@/components/brand/SalmoBrandLogo';
 import { B2BProofActions } from '@/components/editorial/B2BProofActions';
+import { ThirdPartyMirrorsStrip } from '@/components/editorial/ThirdPartyMirrorsStrip';
 import { getB2BCopy } from '@/i18n/b2b';
-import { normalizeLocale } from '@/i18n/locales';
+import { getDictionary, normalizeLocale } from '@/i18n/locales';
 import { getB2BProof } from '@/lib/b2b/signals';
 import { buildLocalizedMetadata } from '@/lib/seo/metadata';
 
@@ -31,6 +32,7 @@ export default async function B2BPage({ params }: Props) {
         {[[t.settled, `${fmt(m?.settled)} / 150–200`], ['Mean CLV', m?.meanClv == null ? '—' : `${fmt(m.meanClv)}%`], ['Brier · WIN/LOSS', m?.brier == null ? '—' : `${fmt(m.brier, 4)} (n=${m.brierN})`], ['Net Units · 1U Flat', fmt(m?.netUnits)], [t.seals, m?.settled ? `${m.validSeals} / ${m.settled}` : '—']].map(([label, value]) => <div key={label} className="bg-[#1c312d] p-3"><dt className="text-xs text-[#c4ddd2]">{label}</dt><dd className="mt-1 font-quant text-base font-bold">{value}</dd></div>)}
       </dl>
     </header>
+    <ThirdPartyMirrorsStrip variant="b2b" locale={locale} copy={getDictionary(locale).thirdPartyMirrors} />
     <section aria-label="B2B" className="space-y-3">
       <p className="text-sm text-[var(--text-secondary)]">{t.allocation}</p>
       <div className="grid gap-3 md:grid-cols-3">
