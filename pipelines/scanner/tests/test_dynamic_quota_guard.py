@@ -298,7 +298,12 @@ def test_settlement_continues_at_82pct_and_all_stop_strictly_at_85pct(monkeypatc
         providers.check_local_the_odds_api_quota(conn_85, is_settlement=True)
 
     # Even settle_pending_picks with an overdue OddsPapi/TOA fixture exits cleanly without touching remaining 15%+ buffer
+    calls: list[str] = []
+
     class _SettleAt85Conn(_DynamicQuotaConn):
+        def commit(self):
+            calls.append("commit")
+
         def execute(self, sql: str, params=()):
             norm = " ".join(sql.split())
             if "FROM public.salmo_picks_ledger" in norm and "settlement_status = 'PENDING'" in norm:
@@ -317,9 +322,16 @@ def test_settlement_continues_at_82pct_and_all_stop_strictly_at_85pct(monkeypatc
     def fake_settle_connect():
         yield conn_85_settle
 
+    def fake_notify_settlement(conn, settled_ids):
+        assert conn is conn_85_settle
+        assert settled_ids == []
+        calls.append("notify_settlement")
+
     monkeypatch.setattr(settle_picks, "connect", fake_settle_connect)
+    monkeypatch.setattr(settle_picks, "notify_settlement", fake_notify_settlement)
     monkeypatch.setattr(sys, "argv", ["settle_picks"])
     assert settle_picks.main() == 0
+    assert calls == ["commit", "notify_settlement"]
     assert conn_85_settle.ledger_rows == []
 
 

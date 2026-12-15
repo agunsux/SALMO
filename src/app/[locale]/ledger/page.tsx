@@ -1,3 +1,4 @@
+import { getPublicChainSeal } from '@/lib/ledger/chainSeal';
 import { TelegramLink } from '@/components/editorial/MemberAccess';
 import { LeadCaptureCard } from '@/components/editorial/LeadCaptureCard';
 import { buildMatchSlug } from '@/lib/ledger/matchSlug';
@@ -38,7 +39,7 @@ export default async function LocalizedLedgerPage({
   const { locale: rawLocale } = await params;
   const locale = normalizeLocale(rawLocale);
   const dict = getDictionary(locale);
-  const bundle = await getSafeLedgerBundle();
+  const [bundle, chain] = await Promise.all([getSafeLedgerBundle(), getPublicChainSeal()]);
   const activeSignalCount = bundle.upcomingPicks.length;
   const highConfidenceCount = bundle.upcomingPicks.filter(
     (p) => p.confidence_tier === 'HIGH_CONFIDENCE'
@@ -92,6 +93,16 @@ export default async function LocalizedLedgerPage({
         settledRows={bundle.settledRows}
         auditPreview={bundle.auditPreview}
       />
+      <aside className="bento-card space-y-2 p-5 text-sm" aria-label={dict.dashboard.sealAudit}>
+        <h2 className="font-display text-lg font-bold">{dict.dashboard.sealAudit}</h2>
+        <p>{dict.dashboard.sealPolicy}</p>
+        {chain ? <ul className="grid gap-1 sm:grid-cols-2">
+          <li>{dict.dashboard.sealPre}: {chain.audit.pre_kickoff.batches} / {chain.audit.pre_kickoff.picks}</li>
+          <li>{dict.dashboard.sealLate}: {chain.audit.post_kickoff.batches} / {chain.audit.post_kickoff.picks}</li>
+          <li>{dict.dashboard.sealFailed}: {chain.audit.failed.batches} / {chain.audit.failed.picks}</li>
+          <li>{dict.dashboard.sealNotConfigured}: {chain.audit.not_configured.batches} / {chain.audit.not_configured.picks}</li>
+        </ul> : <p>{dict.dashboard.unavailable}</p>}
+      </aside>
       {bundle.upcomingPicks.length > 0 && <section className="bento-card p-5">
         <h2 className="font-display text-xl font-bold">{dict.member.pending}</h2>
         <ul className="mt-3 space-y-2">

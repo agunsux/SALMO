@@ -45,12 +45,14 @@ export function EditorialShell({
   dict,
   children,
   member,
+  memberCode,
   isAdmin = false,
 }: {
   locale: AppLocale;
   dict: EditorialDictionary;
   children: React.ReactNode;
   member: boolean;
+  memberCode?: string;
   isAdmin?: boolean;
 }) {
   const pathname = usePathname() || `/${locale}`;
@@ -79,6 +81,10 @@ export function EditorialShell({
     });
   }
 
+  const dashboardPill = member && <Link href={`/${locale}/dashboard`} onClick={() => setMobileOpen(false)}
+    className="whitespace-nowrap rounded-full border border-[var(--border-strong)] px-2.5 py-2 text-xs font-semibold hover:underline">
+    {memberCode ? `${memberCode} · ` : ''}{dict.dashboard.title}
+  </Link>;
   const authPill = member ? (
     <form action={`/api/auth/logout?locale=${locale}`} method="post">
       <button className="min-h-9 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-terracotta)] hover:text-[var(--accent-terracotta)]">{dict.member.signOut}</button>
@@ -428,7 +434,7 @@ export function EditorialShell({
                 </>
               )}
 
-              <div className="hidden sm:block">{authPill}</div>
+              <div className="hidden items-center gap-2 sm:flex">{dashboardPill}{authPill}</div>
 
               <button
                 type="button"
@@ -641,6 +647,7 @@ export function EditorialShell({
             <div className="mt-4 flex flex-col items-start gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 {authPill}
+                {dashboardPill}
                 {isAdmin && (
                   <span
                     data-testid="mobile-admin-role-badge"

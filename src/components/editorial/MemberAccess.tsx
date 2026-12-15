@@ -186,6 +186,7 @@ export function MemberSlate({
       locale={locale}
       dict={dict}
       picks={picks.filter(isOpenPick)}
+        member={member}
       settledByLeague={settledByLeague}
       openAccess={openAccess}
       marketDrift={marketDrift}

@@ -71,6 +71,7 @@ from pipelines.scanner.providers import (
 from pipelines.scanner.seal import digest, insert_pick
 from pipelines.scanner.bookmaker_offers import SHARP_BOOKS, rank_offers
 from pipelines.scanner.admin_alert import alert_on_failure, send_admin_alert, record_run
+from pipelines.scanner.telegram_notify import notify_scan, save_scan_batch
 
 MODEL_VERSION = "live-dc-elo-bivariate-v1"
 POLICY_PATH = REPO_ROOT / "src/lib/archive/edgePolicyConfig.ts"
@@ -1257,6 +1258,13 @@ def main() -> int:
             )
             if publish:
                 record_run(conn, "scanner", result["inserted_count"], versions=result["versions"])
+                inserted_ids = [p['pick_id'] for p in result['inserted']]
+                run_label = f"{a.mode} · {run}"
+                batch = save_scan_batch(conn, inserted_ids, run_label)
+
+        if publish:
+            conn.commit()  # Notify only after ledger and chain rows are visible to readers.
+            notify_scan(conn, inserted_ids, batch, run_label)
 
     if publish and not quota_report.get("quota_stopped") and not quota_report.get("preflight_skipped") and result["fixtures_scanned"] == 0:
         send_admin_alert("Scanner returned zero fixtures", "A live scan found no eligible fixtures in the requested window.")

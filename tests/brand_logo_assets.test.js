@@ -54,7 +54,9 @@ test('editorial, login, B2B, offline and authorized admin use the shared adaptiv
   assert.match(shell, /<header[\s\S]+<SalmoBrandLogo variant="header"/);
   assert.match(shell, /<footer[\s\S]+<SalmoBrandLogo variant="footer"/);
   assert.match(shell, /max-w-24/); // Bound the mobile language control; auth remains in the mobile drawer.
-  assert.match(shell, /hidden sm:block">\{authPill\}/);
+  assert.match(shell, /hidden items-center gap-2 sm:flex">\{dashboardPill\}\{authPill\}/);
+  assert.match(shell, /const dashboardPill = member && <Link/);
+  assert.match(shell, /const authPill = member \? \([\s\S]+?\) : <Link href=\{`\/\$\{locale\}\/login`\}[\s\S]+?\{dict\.member\.signIn\}/);
   assert.match(shell, /mobile-tennis-beta-link[\s\S]+?\{dict\.nav\.tennis\}[\s\S]+?· BETA/);
   assert.match(shell, /header-sport-switcher/);
   assert.match(readText('src/components/layout/Header.tsx'), /<SalmoBrandLogo variant="header" surface="light"/);

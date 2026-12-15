@@ -2,7 +2,8 @@
 
 import { formatMarketLabel, formatMarketSide, formatMarketLine } from '@/lib/markets/marketLabels';
 import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { isTrackableFootballPick } from '@/lib/member/trackerMath';
 import Link from 'next/link';
 import { ArrowUpDown, Flame, Lock, SlidersHorizontal } from 'lucide-react';
 import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
@@ -43,6 +44,7 @@ export function EditorialPicksView({
   lockedPicks = [],
   settledByLeague = {},
   previewMode = false,
+  member = false,
   openAccess = false,
   marketDrift = [],
   weeklyRecap = DEFAULT_WEEKLY_RECAP,
@@ -53,6 +55,7 @@ export function EditorialPicksView({
   lockedPicks?: LockedPick[];
   settledByLeague?: Record<string, number>;
   previewMode?: boolean;
+  member?: boolean;
   openAccess?: boolean;
   marketDrift?: MarketDriftRow[];
   weeklyRecap?: WeeklySettlementRecap;
@@ -64,6 +67,40 @@ export function EditorialPicksView({
   const [sortBy, setSortBy] = useState<'KICKOFF' | 'EV'>('KICKOFF');
   const [activePick, setActivePick] = useState<LedgerPick | null>(null);
   const bookmakers = useBookmakerPreferences(picks, !previewMode);
+  const [myLeagues, setMyLeagues] = useState(false);
+  const [preferences, setPreferences] = useState<string[] | null>(null);
+  const [tracked, setTracked] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const [trackError, setTrackError] = useState('');
+
+  useEffect(() => {
+    if (!member || previewMode) return;
+    const controller = new AbortController();
+    fetch('/api/member/dashboard', { signal: controller.signal, cache: 'no-store' }).then(async response => {
+      if (!response.ok) throw new Error();
+      const data: { preferred_leagues: string[]; tracked_picks: { pick_id: string }[] } = await response.json();
+      if (controller.signal.aborted) return;
+      setTracked(Object.fromEntries(data.tracked_picks.map(row => [row.pick_id, true])));
+      setPreferences(data.preferred_leagues);
+    }).catch(() => { if (!controller.signal.aborted) setTrackError(dict.dashboard.error); });
+    return () => controller.abort();
+  }, [member, previewMode, dict.dashboard.error]);
+
+  async function toggleTrack(pickId: string) {
+    const wasTracked = Boolean(tracked[pickId]);
+    setBusy(prev => ({ ...prev, [pickId]: true }));
+    setTrackError('');
+    setTracked(prev => ({ ...prev, [pickId]: !wasTracked }));
+    try {
+      const response = await (wasTracked ? fetch(`/api/member/tracked-picks/${pickId}`, { method: 'DELETE' })
+        : fetch('/api/member/tracked-picks', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pick_id: pickId }) }));
+      if (!response.ok) throw new Error();
+    } catch {
+      setTracked(prev => ({ ...prev, [pickId]: wasTracked }));
+      setTrackError(dict.dashboard.error);
+    } finally { setBusy(prev => ({ ...prev, [pickId]: false })); }
+  }
 
   const hcCount = useMemo(
     () => picks.filter((p) => p.confidence_tier === 'HIGH_CONFIDENCE').length,
@@ -72,6 +109,7 @@ export function EditorialPicksView({
 
   const filtered = useMemo(() => {
     const out = picks.filter((p) => {
+      if (member && myLeagues && !preferences?.includes(p.league_code)) return false;
       if (tier === 'HIGH_CONFIDENCE' && p.confidence_tier !== 'HIGH_CONFIDENCE') return false;
       if (market !== 'ALL' && p.market !== market) return false;
       if (group !== 'ALL' && p.league_group !== group) return false;
@@ -82,7 +120,7 @@ export function EditorialPicksView({
         ? Number(b.ev_pct) - Number(a.ev_pct)
         : Date.parse(a.kickoff_utc) - Date.parse(b.kickoff_utc) || Number(b.ev_pct) - Number(a.ev_pct)
     );
-  }, [picks, tier, market, group, sortBy]);
+  }, [picks, tier, market, group, sortBy, member, myLeagues, preferences]);
 
   const previewLimit = openAccess ? 6 : 2;
   const unlockedRows = previewMode ? filtered.slice(0, previewLimit) : filtered;
@@ -103,6 +141,11 @@ export function EditorialPicksView({
 
   return (
     <div className="space-y-5">
+      {member && !previewMode && <div className="flex flex-wrap items-center gap-2">
+        <button type="button" disabled={!preferences} aria-pressed={myLeagues} onClick={() => setMyLeagues(v => !v)}
+          className="rounded-full border border-[var(--border-strong)] px-3 py-1.5 text-xs font-semibold disabled:opacity-50">{dict.dashboard.myLeagues}</button>
+        {trackError && <p role="alert" className="text-sm">{trackError}</p>}
+      </div>}
       {!previewMode && <MyBookmakers locale={locale} {...bookmakers} />}
       {/* Filter Bar (Hidden in compact Home Preview mode) */}
       {!previewMode && (
@@ -329,6 +372,11 @@ export function EditorialPicksView({
                   </div>
                 </button>
                 {!previewMode && <ExecutionStrip pick={p} locale={locale} selected={bookmakers.selected} now={bookmakers.now} />}
+                {member && !previewMode && isTrackableFootballPick(p) && <button type="button" disabled={!preferences || busy[p.pick_id]}
+                  aria-pressed={Boolean(tracked[p.pick_id])} onClick={() => void toggleTrack(p.pick_id)}
+                  className="mt-2 rounded-full border border-[var(--border-strong)] px-3 py-1.5 text-xs font-semibold disabled:opacity-50">
+                  {tracked[p.pick_id] ? `✓ ${dict.dashboard.tracked}` : `+ ${dict.dashboard.track}`}
+                </button>}
                 </div>
               );
             })}

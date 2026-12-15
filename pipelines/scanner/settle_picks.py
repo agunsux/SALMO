@@ -50,6 +50,7 @@ from pipelines.scanner.providers import (
 )
 from pipelines.scanner.run_7day_scan import MARKET_ID_LOOKUP, timestamp
 from pipelines.scanner.admin_alert import alert_on_failure, record_run
+from pipelines.scanner.telegram_notify import notify_settlement
 
 # Canonical The Odds API sport_key map covering active 10 leagues PLUS retired leagues (B1/SP1/F1)
 # so any remaining historical PENDING picks from retired leagues still settle cleanly via Tier 1.
@@ -538,6 +539,7 @@ def settle_pending_picks(
     sleep_fn: Callable[[float], None] = time.sleep,
     now_utc: Optional[datetime] = None,
     matcher: Optional[TeamMatcher] = None,
+    settled_ids: Optional[list] = None,
 ) -> Dict[str, int]:
     """
     Settle ACTIVE and SHADOW rows alike. best_odds is the immutable net price;
@@ -733,6 +735,8 @@ def settle_pending_picks(
                 (settled, hg, ag, pnl(settled, sealed_net_odds), closing_prob, clv_pct, pid),
             ).rowcount
             stats["settled"] += updated
+            if updated and settled_ids is not None:
+                settled_ids.append(pid)
 
     return dict(stats)
 
@@ -755,6 +759,7 @@ def main() -> int:
         op_key = None
 
     with connect() as conn:
+        settled_ids = []
         result = settle_pending_picks(
             conn,
             dry_run=args.dry_run,
@@ -762,10 +767,13 @@ def main() -> int:
             skip_clv=args.skip_clv,
             odds_api_key=odds_api,
             oddspapi_key=op_key,
+            settled_ids=settled_ids,
         )
         if not args.dry_run:
             with conn.transaction():
                 record_run(conn, "settlement", result.get("settled", 0))
+            conn.commit()
+            notify_settlement(conn, settled_ids)
 
     print(json.dumps(result))
     return 0

@@ -1,4 +1,5 @@
 import { currentMember } from '@/lib/auth/supabaseServer';
+import { loadProfile } from '@/lib/member/memberDashboard';
 import { isAdminUser } from '@/lib/auth/adminIdentity';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
@@ -25,11 +26,12 @@ export default async function LocalizedEditorialLayout({
   const dict = getDictionary(locale);
   const [hdrs, member] = await Promise.all([headers(), currentMember()]);
   const isAdmin = isAdminUser(member);
+  const profile = member ? await loadProfile(member).catch(() => null) : null;
   const initialCountryCode = detectCountryFromHeaders((name) => hdrs.get(name), locale);
 
   return (
     <EditorialProvider locale={locale} initialCountryCode={initialCountryCode}>
-      <EditorialShell locale={locale} dict={dict} member={Boolean(member)} isAdmin={isAdmin}>
+      <EditorialShell locale={locale} dict={dict} member={Boolean(member)} isAdmin={isAdmin} memberCode={profile?.member_code}>
         {children}
       </EditorialShell>
     </EditorialProvider>

@@ -32,7 +32,7 @@ export function softGate(
     if (member || i < freePreviewCount) return { ...p, isLocked: false };
     const { pick_id, league_code, league_name, home_team, away_team, kickoff_utc, market, confidence_tier, ev_pct } = p;
     return { pick_id, league_code, league_name, home_team, away_team, kickoff_utc, market, confidence_tier, ev_pct,
-      seal_hash: p.seal_hash.slice(0, 12), isLocked: true, selection: null, line: null,
+      seal_hash: (p.seal_hash ?? '').slice(0, 12), isLocked: true, selection: null, line: null,
       best_bookmaker: null, best_odds: null, seal_payload: null, bookmaker_offers: [], offers: [] };
   });
 }

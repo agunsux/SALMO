@@ -2,6 +2,7 @@ import { latestSealedPicks, loadHistoricalAuditPreview, summary } from '@/lib/le
 import { buildMatchSlug } from '@/lib/ledger/matchSlug';
 import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
 import { SITE_ORIGIN } from '@/lib/seo/metadata';
+import { getPublicChainSeal } from '@/lib/ledger/chainSeal';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,10 +13,11 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET() {
   try {
-    const [sum, latest, auditPreview] = await Promise.all([
+    const [sum, latest, auditPreview, chain] = await Promise.all([
       summary(),
       latestSealedPicks(10),
       Promise.resolve(loadHistoricalAuditPreview()),
+      getPublicChainSeal(),
     ]);
     const o = sum.overall;
     const openAccess = isPublicOpenAccess();
@@ -25,6 +27,8 @@ export async function GET() {
         platform: 'SALMO',
         site_url: SITE_ORIGIN,
         generated_at_utc: new Date().toISOString(),
+        ...(chain?.latest ? { latest_chain_seal: chain.latest } : {}),
+        ...(chain ? { chain_seal_audit: chain.audit } : {}),
         compliance: '18+ Quantitative Football Intelligence & Market Efficiency Analytics only. Not a bookmaker.',
         live_forward_ledger: {
           staking_model: '1.00 U flat stake',

@@ -3,6 +3,10 @@ name: SALMO Prematch Scan & Auto-Settlement
 on:
   workflow_dispatch:
     inputs:
+      telegram_test_ping:
+        description: Send one founder-only Telegram test (no scan or settlement)
+        type: boolean
+        default: false
       mode:
         description: 'Run mode (scan | settle | both)'
         required: false
@@ -61,13 +65,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  telegram-test:
+    if: github.event_name == 'workflow_dispatch' && inputs.telegram_test_ping
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipelines/archive/requirements.txt -r pipelines/scanner/requirements.txt
+      - run: python -m pipelines.scanner.telegram_notify --test-ping
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+
   forward:
-    if: vars.SALMO_FORWARD_ENABLED == 'true' && (github.event_name != 'workflow_dispatch' || !inputs.live_preview)
+    if: vars.SALMO_FORWARD_ENABLED == 'true' && (github.event_name != 'workflow_dispatch' || (!inputs.live_preview && !inputs.telegram_test_ping))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+      TELEGRAM_PUBLIC_CHANNEL_ID: ${{ secrets.TELEGRAM_PUBLIC_CHANNEL_ID }}
       ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
       THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
       ODDSPAPI_MONTHLY_BUDGET: ${{ vars.ODDSPAPI_MONTHLY_BUDGET || '250' }}
@@ -125,7 +148,7 @@ jobs:
         run: python pipelines/scanner/settle_picks.py
 
   preview:
-    if: github.event_name == 'workflow_dispatch' && inputs.live_preview && (inputs.mode == 'scan' || inputs.mode == 'both')
+    if: github.event_name == 'workflow_dispatch' && !inputs.telegram_test_ping && inputs.live_preview && (inputs.mode == 'scan' || inputs.mode == 'both')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: staging

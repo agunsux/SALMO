@@ -26,6 +26,14 @@ export async function middleware(request: NextRequest) {
 
   const firstSeg = pathname.split('/')[1]?.toLowerCase();
   const isAdminPath = pathname === '/admin' || pathname.startsWith('/admin/');
+  const isDashboard = /^\/[^/]+\/dashboard\/?$/.test(pathname);
+
+  function dashboardLogin() {
+    const response = NextResponse.redirect(new URL(`/${firstSeg}/login?next=/${firstSeg}/dashboard`, request.url), 307);
+    applyPrivateNoStore(response);
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return response;
+  }
 
   if ((APP_LOCALES as readonly string[]).includes(firstSeg) || pathname === '/api/picks/upcoming' || isAdminPath) {
     const hasAuthCookie = request.cookies
@@ -44,6 +52,11 @@ export async function middleware(request: NextRequest) {
       });
       const auth = await client?.auth.getUser().catch(() => null);
       const user = auth && !auth.error ? auth.data.user : null;
+      if (isDashboard && !user?.email_confirmed_at) {
+        const denied = dashboardLogin();
+        for (const cookie of response.cookies.getAll()) denied.cookies.set(cookie);
+        return denied;
+      }
       if (isAdminPath && user?.email_confirmed_at
           && !isAdminUser(user, { ADMIN_EMAILS: process.env.ADMIN_EMAILS })) {
         const denied = new NextResponse('403 — Admin Access Required', {
@@ -55,6 +68,8 @@ export async function middleware(request: NextRequest) {
         return denied;
       }
       applyPrivateNoStore(response);
+    } else if (isDashboard) {
+      return dashboardLogin();
     } else if (isAdminPath) {
       applyPrivateNoStore(response);
     } else if (pathname !== '/api/picks/upcoming') {
