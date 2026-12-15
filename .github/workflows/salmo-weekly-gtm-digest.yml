@@ -33,12 +33,14 @@ jobs:
       ADMIN_SMTP_PASS: ${{ secrets.ADMIN_SMTP_PASS }}
       ADMIN_ALERT_TO: ${{ vars.ADMIN_ALERT_TO }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.12'
-      - name: Install minimal PostgreSQL dependencies
-        run: pip install psycopg[binary] python-dotenv
+      - name: Install archive and provider dependencies
+        run: pip install -r pipelines/archive/requirements.txt
+      - name: Verify digest CLI imports without connecting to production
+        run: python pipelines/scanner/generate_gtm_digest.py --help
       - name: Generate weekly proof-based GTM digest (Reddit / X / Telegram)
         env:
           POST_TELEGRAM: ${{ (github.event_name == 'schedule' && vars.GTM_TELEGRAM_AUTO_POST == 'true') || inputs.post_telegram }}

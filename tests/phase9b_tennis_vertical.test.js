@@ -203,8 +203,8 @@ test('Tennis UI pages, drawer SHA-256 verification, mobile cards, navigation swi
   assert.match(sitemap, /'\/tennis'/);
   assert.match(sitemap, /'\/tennis\/ledger'/);
 
-  // Isolated daily workflow: 03:00 UTC (10:00 WIB), zero OddsPapi credentials or endpoints
-  assert.match(workflow, /cron:\s*'0 3 \* \* \*'/);
+  // Isolated daily workflow: 03:23 UTC (10:23 WIB), zero OddsPapi credentials or endpoints
+  assert.match(workflow, /cron:\s*'23 3 \* \* \*'/);
   assert.match(workflow, /workflow_dispatch/);
   assert.match(workflow, /pipelines\/tennis\/run_daily_tennis\.py/);
   assert.doesNotMatch(workflow, /ODDSPAPI_API_KEY|ODDS_PAPI_KEY|oddspapi\.io/i);

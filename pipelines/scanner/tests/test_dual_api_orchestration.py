@@ -497,13 +497,13 @@ def test_cli_mode_validation_and_workflow_cron_schedule(monkeypatch):
     wf_path = Path(__file__).resolve().parents[3] / ".github" / "workflows" / "salmo-prematch-scan-and-settle.yml"
     wf_text = wf_path.read_text(encoding="utf-8")
     for expected_cron in (
-        "'0 9 * * 2'",   # Tue 09:00 UTC Full
-        "'0 9 * * 5'",   # Fri 09:00 UTC Full
-        "'0 6 * * 6'",   # Sat 06:00 UTC Full
-        "'0 9 * * 3'",   # Wed 09:00 UTC ML Booster
-        "'0 9 * * 4'",   # Thu 09:00 UTC ML Booster
-        "'0 6 * * 0'",   # Sun 06:00 UTC ML Booster
-        "'0 23 * * *'",  # Daily 23:00 UTC H+1 Auto-Settlement
+        "'17 9 * * 2'",   # Tue 09:17 UTC Full
+        "'17 9 * * 5'",   # Fri 09:17 UTC Full
+        "'17 6 * * 6'",   # Sat 06:17 UTC Full
+        "'17 9 * * 3'",   # Wed 09:17 UTC ML Booster
+        "'17 9 * * 4'",   # Thu 09:17 UTC ML Booster
+        "'17 6 * * 0'",   # Sun 06:17 UTC ML Booster
+        "'17 23 * * *'",  # Daily 23:17 UTC H+1 Auto-Settlement
     ):
         assert expected_cron in wf_text, f"Missing cron {expected_cron}"
     assert "workflow_dispatch:" in wf_text

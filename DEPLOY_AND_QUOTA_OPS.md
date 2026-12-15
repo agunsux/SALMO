@@ -1,12 +1,12 @@
 # SALMO — VPS Deploy & Quota-Aware Automation Operations Guide
 
-Panduan operasional ringkas untuk mengelola web `https://salmo.dev` di VPS Biznet GIO (`139.190.110.49`) dan otomatisasi pemindaian/settlement sadar-kuota di GitHub Actions.
+Panduan operasional ringkas untuk mengelola web `https://salmo.dev` di AWS Lightsail Sydney (`ubuntu@3.105.254.99`) dan otomatisasi pemindaian/settlement sadar-kuota di GitHub Actions.
 
 ---
 
 ## 1. Arsitektur Produksi (Web-Only VPS + GitHub Actions Scanner)
 
-- **VPS (`139.190.110.49`, `/var/www/salmo`)**: Hanya menjalankan web Next.js (`salmo-web`, PM2 fork, binding `127.0.0.1:3002`, `max_memory_restart: 450M`) di belakang Caddy HTTPS otomatis.
+- **VPS AWS (`ubuntu@3.105.254.99`, `/var/www/salmo`)**: Hanya menjalankan web Next.js (`salmo-web`, PM2 fork, binding `127.0.0.1:3002`, `max_memory_restart: 450M`) di belakang Caddy HTTPS otomatis.
   - **Zero cron SALMO di VPS** (`ENABLE_PRODUCTION_CRON=false`, tidak ada API key OddsPapi/The Odds API di `.env.production`).
   - **Isolasi penuh:** Jangan pernah menyentuh PM2/direktori/blok Caddy milik `shinerva.id`, `shinerva.com`, maupun `tikum-app`.
 - **GitHub Actions (`.github/workflows/salmo-prematch-scan-and-settle.yml`)**: Satu-satunya tempat scanner prematch & auto-settlement berjalan secara terjadwal.
@@ -15,8 +15,17 @@ Panduan operasional ringkas untuk mengelola web `https://salmo.dev` di VPS Bizne
 
 ## 2. Cara Update Web `salmo-web` di VPS dengan Aman
 
+Perubahan yang hanya menyentuh workflow, dokumentasi, atau tes operasional tidak perlu deploy web, SSH, atau restart layanan di VPS.
+
+Jalankan koneksi dari PowerShell lokal:
+
+```powershell
+ssh -i "C:\Users\RYZEN\.ssh\aws-lightsail-sydney.pem" ubuntu@3.105.254.99
+```
+
+Untuk deploy web, jalankan perintah berikut di sesi SSH:
+
 ```bash
-ssh -i "$env:USERPROFILE\.ssh\shinerva-key.pem" agunsux@139.190.110.49
 cd /var/www/salmo
 git fetch origin main && git checkout -B main origin/main
 # Jalankan npm ci hanya bila package-lock.json berubah:
@@ -32,7 +41,6 @@ pm2 list
 free -h
 pm2 logs salmo-web --lines 40 --nostream
 curl -I https://salmo.dev/en/picks
-curl -I https://shinerva.id
 ```
 
 ---
@@ -82,17 +90,19 @@ Buka **GitHub Repo → Settings → Secrets and variables → Actions → Variab
 
 ## 6. Jadwal Cron Optimal Mingguan & Proyeksi 30 Hari (WIB & UTC)
 
+Cron scanner dan settlement Football berjalan pada menit `:17`, sedangkan Tennis Beta pada `03:23 UTC` (`10:23 WIB`) setiap hari. Menjauh dari awal jam mengurangi risiko antrean GitHub Actions, tetapi tidak menjamin run tepat waktu. Jika run terlambat, cocokkan langkah yang benar-benar berjalan dengan slot cron; settlement pukul `23:17 UTC` jatuh pukul `06:17 WIB` pada hari berikutnya.
+
 Jendela kickoff diperketat (**3 hari / 72 jam** untuk midweek & refresh akhir pekan; **4 hari / 96 jam** untuk pembukaan akhir pekan) agar tidak memindai ulang laga akhir pekan sejak Selasa saat likuiditas sharp masih tipis:
 
 | Hari & Jam WIB | Cron UTC | Jendela (`--days`) | Mode | Provider | Biaya Maks / Realistis (w/ Radar) |
 | :--- | :---: | :---: | :--- | :--- | :---: |
-| Selasa 16:00 WIB | `0 9 * * 2` | **3 hari (72j)** | Full Midweek | OddsPapi (failover TOA) | 12 req / **0–6 req** |
-| Rabu 16:00 WIB | `0 9 * * 3` | **3 hari (72j)** | ML-Booster Midweek | The Odds API (EU h2h) | 10 kredit / **0–4 kredit** |
-| Kamis 16:00 WIB | `0 9 * * 4` | **4 hari (96j)** | ML-Booster Weekend Open | The Odds API (EU h2h) | 10 kredit / **6–10 kredit** |
-| Jumat 16:00 WIB | `0 9 * * 5` | **4 hari (96j)** | Full Weekend Main | OddsPapi (failover TOA) | 12 req / **12 req** |
-| Sabtu 13:00 WIB | `0 6 * * 6` | **3 hari (72j)** | Full Weekend Refresh | OddsPapi (failover TOA) | 12 req / **6–12 req** |
-| Minggu 13:00 WIB | `0 6 * * 0` | **3 hari (72j)** | ML-Booster Weekend Final | The Odds API (EU h2h) | 10 kredit / **3–7 kredit** |
-| Harian 06:00 WIB | `0 23 * * *` | H+1 | Auto-Settlement + CLV | 3-Tier (slot 80–85%, stop 85%) | 0–4 kredit / **0–1 req** |
+| Selasa 16:17 WIB | `17 9 * * 2` | **3 hari (72j)** | Full Midweek | OddsPapi (failover TOA) | 12 req / **0–6 req** |
+| Rabu 16:17 WIB | `17 9 * * 3` | **3 hari (72j)** | ML-Booster Midweek | The Odds API (EU h2h) | 10 kredit / **0–4 kredit** |
+| Kamis 16:17 WIB | `17 9 * * 4` | **4 hari (96j)** | ML-Booster Weekend Open | The Odds API (EU h2h) | 10 kredit / **6–10 kredit** |
+| Jumat 16:17 WIB | `17 9 * * 5` | **4 hari (96j)** | Full Weekend Main | OddsPapi (failover TOA) | 12 req / **12 req** |
+| Sabtu 13:17 WIB | `17 6 * * 6` | **3 hari (72j)** | Full Weekend Refresh | OddsPapi (failover TOA) | 12 req / **6–12 req** |
+| Minggu 13:17 WIB | `17 6 * * 0` | **3 hari (72j)** | ML-Booster Weekend Final | The Odds API (EU h2h) | 10 kredit / **3–7 kredit** |
+| Harian 06:17 WIB | `17 23 * * *` | H+1 | Auto-Settlement + CLV | 3-Tier (slot 80–85%, stop 85%) | 0–4 kredit / **0–1 req** |
 
 **Estimasi total 30 hari penuh (4–4,3 pekan):**
 - **OddsPapi:** Worst-case tanpa skip = `13 × 12 = 156 / 250` (`62,4%`). Realistis dengan 0-credit radar = **`~102–132 / 250` (`41%–53%`)**, sangat jauh di bawah stop scanner `200/250` dan plafon keras `212/250`.

@@ -105,6 +105,8 @@ def test_weekly_gtm_digest_workflow_contract():
     text = wf.read_text(encoding="utf-8")
     assert "'0 8 * * 1'" in text
     assert "workflow_dispatch:" in text
+    assert "pip install -r pipelines/archive/requirements.txt" in text
+    assert "python pipelines/scanner/generate_gtm_digest.py --help" in text
     assert "pipelines/scanner/generate_gtm_digest.py" in text
 
 
