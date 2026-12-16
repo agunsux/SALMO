@@ -41,12 +41,12 @@ def send_admin_alert(subject: str, body: str) -> bool:
         return False
 
 
-def record_run(conn, job, row_count, *, versions=None):
+def record_run(conn, job, row_count, *, versions=None, run_id=None):
     versions = versions or {}
     conn.execute(
-        """INSERT INTO public.salmo_ops_runs (job, row_count, model_version, policy_version)
-           VALUES (%s, %s, %s, %s)""",
-        (job, row_count, versions.get("model_version"), versions.get("policy_version")),
+        """INSERT INTO public.salmo_ops_runs (run_id, job, row_count, model_version, policy_version)
+           VALUES (COALESCE(%s::uuid, gen_random_uuid()), %s, %s, %s, %s)""",
+        (run_id, job, row_count, versions.get("model_version"), versions.get("policy_version")),
     )
 
 

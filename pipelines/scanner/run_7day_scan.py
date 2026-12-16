@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
+from contextlib import ExitStack
 from datetime import date, datetime, timedelta, timezone
 import json
 import logging
@@ -23,7 +24,7 @@ import subprocess
 import sys
 import time
 from typing import Any, Dict, List, Optional, Tuple
-from uuid import uuid4
+from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
 if __package__ in (None, ""):
@@ -76,6 +77,26 @@ from pipelines.scanner.telegram_notify import notify_scan, save_scan_batch
 MODEL_VERSION = "live-dc-elo-bivariate-v1"
 POLICY_PATH = REPO_ROOT / "src/lib/archive/edgePolicyConfig.ts"
 logger = logging.getLogger(__name__)
+
+# App-owned UUIDv8 prefixes distinguish successful production scan modes in the
+# existing ops table without repurposing model/policy fields or requiring DDL.
+SCAN_OPS_PREFIX = {"full": "5a1f0900", "ml-booster": "5a1f0901"}
+
+
+def successful_scan_ops_id(mode: str) -> UUID:
+    bits = uuid4().hex
+    return UUID(hex=SCAN_OPS_PREFIX[mode] + bits[8:12] + "8" + bits[13:])
+
+
+def recent_scan_success(conn, mode: str) -> bool:
+    return conn.execute(
+        """SELECT EXISTS (
+               SELECT 1 FROM public.salmo_ops_runs
+               WHERE job = 'scanner' AND finished_at >= clock_timestamp() - interval '5 hours'
+                 AND run_id::text LIKE %s
+           )""",
+        (f"{SCAN_OPS_PREFIX[mode]}-____-8%",),
+    ).fetchone()[0]
 
 SHARP_SLUGS: Dict[str, str] = {
     "pinnacle": "pinnacle",
@@ -1061,6 +1082,10 @@ def fetch_scan_boards(
             if effective_provider == "oddspapi":
                 logger.warning("OddsPapi scan stopped: %s", reason)
                 return [], dict(report, quota_stopped=True, reason=reason)
+            # Failover shares the original per-run budget; charge attempted paid calls too.
+            cap -= report["billable_calls_used"]
+            if cap <= 0:
+                return [], dict(report, quota_stopped=True, reason="Per-run budget exhausted before failover")
             logger.warning("Switching scan from OddsPapi to The Odds API (ml-booster): %s", reason)
             send_admin_alert("Scanner provider fallback", f"Switching from OddsPapi to The Odds API. {reason}")
             report = {
@@ -1189,7 +1214,8 @@ def main() -> int:
         help="Scan mode: 'full' (OddsPapi multi-market with automatic ml-booster failover) or 'ml-booster' (The Odds API EU h2h)",
     )
     p.add_argument("--provider", choices=("auto", "oddspapi", "the_odds_api"), default="auto")
-    p.add_argument("--max-calls", type=int, default=12, choices=range(1, 13))
+    p.add_argument("--max-calls", type=int, default=12, choices=range(1, 16))
+    p.add_argument("--force-scan", action="store_true", help="Bypass the production cooldown, not locks or quota")
     p.add_argument("--start-date", type=date.fromisoformat, help="Window start date in WIB; end is +days")
     preview = p.add_mutually_exclusive_group()
     preview.add_argument("--dry-run", action="store_true", help="Zero provider calls and zero DB writes")
@@ -1230,7 +1256,25 @@ def main() -> int:
     }
     publish = not (a.dry_run or a.live_preview)
 
-    with connect() as conn:
+    with ExitStack() as stack:
+        if publish:
+            # Use a separate xact-scoped lock connection so scanner commits cannot
+            # release the lock early, and poolers cannot retain a session lock.
+            lock_conn = stack.enter_context(connect())
+            stack.enter_context(lock_conn.transaction())
+            acquired = lock_conn.execute(
+                "SELECT pg_try_advisory_xact_lock(hashtext(%s))", ("salmo-prematch-scan",)
+            ).fetchone()[0]
+            status = None
+            if not acquired:
+                status = "SKIPPED_SCAN_ALREADY_RUNNING"
+            elif not a.force_scan and recent_scan_success(lock_conn, a.mode):
+                status = "SKIPPED_RECENT_SLOT_COOLDOWN"
+            if status:
+                print(json.dumps({"status": status, "quota": quota_report, "scan": {"inserted_count": 0}}))
+                return 0
+
+        conn = stack.enter_context(connect())
         if a.dry_run:
             if a.snapshot_dir:
                 boards = [json.loads(f.read_bytes()) for f in sorted(a.snapshot_dir.glob("*.json"))]
@@ -1257,7 +1301,12 @@ def main() -> int:
                 scan_mode=quota_report.get("effective_mode", a.mode),
             )
             if publish:
-                record_run(conn, "scanner", result["inserted_count"], versions=result["versions"])
+                successful = (
+                    (bool(boards) or quota_report.get("preflight_skipped"))
+                    and not quota_report.get("quota_stopped") and not quota_report.get("failed_calls")
+                )
+                record_run(conn, "scanner", result["inserted_count"], versions=result["versions"],
+                           run_id=successful_scan_ops_id(a.mode) if successful else None)
                 inserted_ids = [p['pick_id'] for p in result['inserted']]
                 run_label = f"{a.mode} · {run}"
                 batch = save_scan_batch(conn, inserted_ids, run_label)

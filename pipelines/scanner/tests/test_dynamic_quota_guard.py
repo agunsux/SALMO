@@ -60,6 +60,10 @@ class _DynamicQuotaConn:
 
     def execute(self, sql: str, params=()):
         norm = " ".join(sql.split())
+        if "pg_try_advisory_xact_lock" in norm:
+            return _FakeCursor([(True,)])
+        if "SELECT EXISTS" in norm and "FROM public.salmo_ops_runs" in norm:
+            return _FakeCursor([(False,)])
         if "pg_advisory_xact_lock" in norm or norm == "SET TRANSACTION READ ONLY":
             return _FakeCursor([])
         if "SELECT clock_timestamp() AT TIME ZONE 'UTC'" in norm:

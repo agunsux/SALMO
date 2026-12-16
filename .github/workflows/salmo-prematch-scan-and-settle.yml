@@ -29,6 +29,22 @@ on:
         description: Scan horizon (1–7 days; scheduled runs use 3d midweek / 4d weekend opener)
         type: number
         default: 4
+      max_calls:
+        description: Maximum billable scan calls (integer 1–15; provider caps still apply)
+        type: number
+        default: 10
+      force_scan:
+        description: Bypass the same-mode cooldown (does not bypass concurrency or quota)
+        type: boolean
+        default: false
+      external_cron:
+        description: Managed external scheduler (requires EXTERNAL_CRON_ACTIVE)
+        type: boolean
+        default: false
+      dispatch_test:
+        description: Verify dispatch only (no providers, database, or Telegram)
+        type: boolean
+        default: false
       live_preview:
         description: Use staging credentials and meter live quota without sealing picks or running settlement
         type: boolean
@@ -60,13 +76,16 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: salmo-forward-production
-  cancel-in-progress: false
-
 jobs:
+  dispatch-test:
+    if: github.event_name == 'workflow_dispatch' && inputs.dispatch_test
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo 'DISPATCH_TEST_OK (no providers, database, or Telegram)'
+
   telegram-test:
-    if: github.event_name == 'workflow_dispatch' && inputs.telegram_test_ping
+    if: github.event_name == 'workflow_dispatch' && inputs.telegram_test_ping && !inputs.dispatch_test && !inputs.external_cron
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: production
@@ -82,7 +101,14 @@ jobs:
           TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
 
   forward:
-    if: vars.SALMO_FORWARD_ENABLED == 'true' && (github.event_name != 'workflow_dispatch' || (!inputs.live_preview && !inputs.telegram_test_ping))
+    if: >-
+      vars.SALMO_FORWARD_ENABLED == 'true' &&
+      ((github.event_name == 'schedule' && vars.EXTERNAL_CRON_ACTIVE != 'true') ||
+       (github.event_name == 'workflow_dispatch' && !inputs.live_preview && !inputs.telegram_test_ping &&
+        !inputs.dispatch_test && (!inputs.external_cron || vars.EXTERNAL_CRON_ACTIVE == 'true')))
+    concurrency:
+      group: salmo-forward-production
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
@@ -134,21 +160,24 @@ jobs:
           SCAN_PROVIDER: ${{ inputs.provider }}
           SCAN_DAYS: ${{ inputs.days }}
           SCAN_CORE_ONLY: ${{ inputs.core_only }}
+          SCAN_MAX_CALLS: ${{ inputs.max_calls }}
+          SCAN_FORCE: ${{ inputs.force_scan }}
         run: |
-          args=(--days "$SCAN_DAYS" --mode "$SCAN_MODE")
-          if [[ "$SCAN_MODE" == "ml-booster" ]]; then
-            args+=(--max-calls 10)
-          else
-            args+=(--provider "$SCAN_PROVIDER" --max-calls 12)
-          fi
+          args=(--days "$SCAN_DAYS" --mode "$SCAN_MODE" --provider "$SCAN_PROVIDER" --max-calls "$SCAN_MAX_CALLS")
           if [[ "$SCAN_CORE_ONLY" == true ]]; then args+=(--core-only); fi
+          if [[ "$SCAN_FORCE" == true ]]; then args+=(--force-scan); fi
           python pipelines/scanner/run_7day_scan.py "${args[@]}"
       - name: Run daily H+1 auto-settlement & zero-quota Pinnacle CLV sync
         if: github.event.schedule == '17 23 * * *' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'settle' || inputs.mode == 'both'))
         run: python pipelines/scanner/settle_picks.py
 
   preview:
-    if: github.event_name == 'workflow_dispatch' && !inputs.telegram_test_ping && inputs.live_preview && (inputs.mode == 'scan' || inputs.mode == 'both')
+    if: >-
+      github.event_name == 'workflow_dispatch' && !inputs.telegram_test_ping && !inputs.dispatch_test &&
+      !inputs.external_cron && inputs.live_preview && (inputs.mode == 'scan' || inputs.mode == 'both')
+    concurrency:
+      group: salmo-forward-preview
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: staging
@@ -164,6 +193,7 @@ jobs:
       SCAN_PROVIDER: ${{ inputs.provider }}
       SCAN_DAYS: ${{ inputs.days }}
       SCAN_CORE_ONLY: ${{ inputs.core_only }}
+      SCAN_MAX_CALLS: ${{ inputs.max_calls }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-python@v7.1.0
@@ -172,11 +202,6 @@ jobs:
       - run: pip install -r pipelines/archive/requirements.txt -r pipelines/scanner/requirements.txt
       - name: Preview live odds without sealing picks
         run: |
-          args=(--live-preview --days "$SCAN_DAYS" --mode "$SCAN_MODE")
-          if [[ "$SCAN_MODE" == "ml-booster" ]]; then
-            args+=(--max-calls 10)
-          else
-            args+=(--provider "$SCAN_PROVIDER" --max-calls 12)
-          fi
+          args=(--live-preview --days "$SCAN_DAYS" --mode "$SCAN_MODE" --provider "$SCAN_PROVIDER" --max-calls "$SCAN_MAX_CALLS")
           if [[ "$SCAN_CORE_ONLY" == true ]]; then args+=(--core-only); fi
           python pipelines/scanner/run_7day_scan.py "${args[@]}"

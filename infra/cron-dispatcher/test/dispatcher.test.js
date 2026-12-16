@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import worker, { dispatch, resolveSlot } from '../src/index.js';
+
+const football = 'salmo-prematch-scan-and-settle.yml';
+const tennis = 'salmo-tennis-beta.yml';
+const midweek = '17 9 * * TUE,WED,THU,FRI';
+const weekend = '17 6 * * SAT,SUN';
+const prod = { external_cron: 'true', live_preview: 'false', core_only: 'false' };
+const scan = (scan_mode, provider, days, max_calls) => [football, { ...prod, mode: 'scan', scan_mode, provider, days, max_calls }];
+const cases = [
+  ['17 23 * * *', '2026-12-15T23:17:00Z', [football, { ...prod, mode: 'settle' }]],
+  ['23 3 * * *', '2026-12-16T03:23:00Z', [tennis, { external_cron: 'true', mode: 'both', dry_run: 'false' }]],
+  [midweek, '2026-12-15T09:17:00Z', scan('full', 'oddspapi', '3', '12')],
+  [midweek, '2026-12-16T09:17:00Z', scan('ml-booster', 'auto', '3', '8')],
+  [midweek, '2026-12-17T09:17:00Z', scan('ml-booster', 'auto', '4', '8')],
+  [midweek, '2026-12-18T09:17:00Z', scan('full', 'oddspapi', '4', '12')],
+  [weekend, '2026-12-19T06:17:00Z', scan('full', 'oddspapi', '4', '12')],
+  [weekend, '2026-12-20T06:17:00Z', scan('ml-booster', 'auto', '4', '8')],
+];
+const env = { GITHUB_DISPATCH_TOKEN: 'unit-test-only' };
+
+for (const [cron, date, [workflow, inputs]] of cases) {
+  test(`scheduled payload: ${date}`, async () => {
+    const slot = resolveSlot({ cron, scheduledTime: Date.parse(date) });
+    assert.deepEqual(slot, [workflow, inputs]);
+    assert.equal(await dispatch(slot, env, async (url, init) => {
+      assert.equal(url, `https://api.github.com/repos/agunsux/SALMO/actions/workflows/${workflow}/dispatches`);
+      assert.equal(init.method, 'POST');
+      assert.equal(init.redirect, 'error');
+      assert.equal(init.headers.Authorization, 'Bearer unit-test-only');
+      assert.deepEqual(JSON.parse(init.body), { ref: 'main', inputs });
+      return { status: 200 };
+    }), 200);
+  });
+}
+
+test('Wrangler declares exactly the tested triggers within the Free limit', () => {
+  const toml = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  const crons = JSON.parse(toml.match(/^crons = (.+)$/m)[1]);
+  assert.deepEqual(crons, [...new Set(cases.map(([cron]) => cron))]);
+  assert.ok(crons.length <= 5);
+});
+
+test('unknown, invalid, and off-schedule events cannot dispatch', async () => {
+  for (const input of [{ cron: 'unknown' }, { cron: midweek, scheduledTime: 0 },
+    { cron: midweek, scheduledTime: Date.parse('2026-12-14T09:17:00Z') }]) {
+    assert.equal(resolveSlot(input), null);
+    await assert.rejects(worker.scheduled(input, env), /Unsupported/);
+  }
+});
+
+test('smoke test dispatch has no production inputs', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async (_, init) => {
+    assert.deepEqual(JSON.parse(init.body), { ref: 'main', inputs: { dispatch_test: 'true' } });
+    return { status: 204 };
+  });
+  await worker.scheduled({ cron: midweek, scheduledTime: Date.parse(cases[3][1]) }, { ...env, DISPATCH_TEST_ONLY: 'true' });
+  assert.equal(fetch.mock.callCount(), 1);
+});
+
+test('missing token, HTTP error and transport error are safe and not retried', async () => {
+  const slot = cases[0][2];
+  let calls = 0;
+  const forbidden = async () => { calls++; return { status: 403 }; };
+  await assert.rejects(dispatch(slot, {}, forbidden), /not configured/);
+  assert.equal(calls, 0);
+  await assert.rejects(dispatch(slot, env, forbidden), /HTTP 403/);
+  await assert.rejects(dispatch(slot, env, async () => {
+    calls++;
+    throw new Error('unit-test-only');
+  }), (err) => /transport error/.test(err.message) && !err.message.includes('unit-test-only'));
+  assert.equal(calls, 2);
+});
