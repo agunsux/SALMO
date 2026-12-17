@@ -28,7 +28,7 @@ for (const [cron, date, [workflow, inputs]] of cases) {
     assert.equal(await dispatch(slot, env, async (url, init) => {
       assert.equal(url, `https://api.github.com/repos/agunsux/SALMO/actions/workflows/${workflow}/dispatches`);
       assert.equal(init.method, 'POST');
-      assert.equal(init.redirect, 'error');
+      assert.equal(init.redirect, 'manual');
       assert.equal(init.headers.Authorization, 'Bearer unit-test-only');
       assert.deepEqual(JSON.parse(init.body), { ref: 'main', inputs });
       return { status: 200 };
@@ -72,4 +72,15 @@ test('missing token, HTTP error and transport error are safe and not retried', a
     throw new Error('unit-test-only');
   }), (err) => /transport error/.test(err.message) && !err.message.includes('unit-test-only'));
   assert.equal(calls, 2);
+});
+
+test('dispatch works with Workers legacy redirect modes and does not follow a 307', async () => {
+  const slot = [football, { dispatch_test: 'true' }];
+  const send = (status) => async (_url, init) => {
+    if (!['manual', 'follow'].includes(init.redirect)) throw new TypeError('Invalid redirect value');
+    assert.equal(init.redirect, 'manual');
+    return new Response(null, { status, headers: status === 307 ? { Location: 'https://example.invalid/' } : {} });
+  };
+  assert.equal(await dispatch(slot, env, send(204)), 204);
+  await assert.rejects(dispatch(slot, env, send(307)), /HTTP 307/);
 });

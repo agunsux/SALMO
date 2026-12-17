@@ -48,7 +48,9 @@ export async function dispatch(slot, env, send = globalThis.fetch) {
         'X-GitHub-Api-Version': '2026-03-10',
       },
       body: JSON.stringify({ ref: 'main', inputs }),
-      redirect: 'error',
+      // Workers with our compatibility date reject 'error' before sending the request.
+      // Never follow a redirect with the token; the status check rejects any 3xx.
+      redirect: 'manual',
       signal: AbortSignal.timeout(15_000),
     });
   } catch {
