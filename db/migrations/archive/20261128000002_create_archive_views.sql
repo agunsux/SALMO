@@ -299,6 +299,17 @@ WINDOW
 -- 4. VIEW: archive.v_archive_coverage_summary
 -- Per-league, per-season diagnostics for `cli.py verify`
 -- =============================================================================
+-- A later migration may have appended columns. PostgreSQL cannot replace a
+-- view with a shorter column list, so preserve that newer definition on replay.
+DO $migration$
+BEGIN
+IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'archive'
+      AND table_name = 'v_archive_coverage_summary'
+      AND ordinal_position > 13
+) THEN
+EXECUTE $view$
 CREATE OR REPLACE VIEW archive.v_archive_coverage_summary
 WITH (security_invoker = true) AS
 SELECT
@@ -324,7 +335,11 @@ SELECT
 FROM archive.matches_canonical mc
 JOIN archive.leagues l ON l.league_code = mc.league_code
 GROUP BY mc.league_code, l.league_name, (l.understat_slug IS NOT NULL), mc.season_code
-ORDER BY mc.league_code, mc.season_code;
+ORDER BY mc.league_code, mc.season_code
+$view$;
+END IF;
+END;
+$migration$;
 
 -- =============================================================================
 -- 5. VIEW & FUNCTION SECURITY GRANTS
