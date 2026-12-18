@@ -49,6 +49,9 @@ __pycache__/
 
 .vercel
 .env*
+!/tools/gtm-outbound/.env.gtm.example
+/tools/gtm-outbound/.env.gtm
+/gtm-data/
 .venv/
 
 # Dribble360 raw and normalized large binary/JSONL datasets (backed up locally and to Drive D:)

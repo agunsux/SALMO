@@ -1,0 +1,3 @@
+# Manual prospect research (human only)
+
+Allocate approximately 70% to semi-pro bettors. Search manually: X `"closing line value" football`, Reddit `site:reddit.com/r/algobetting football CLV`, `site:reddit.com/r/soccerbetting Pinnacle CLV`, Whop and Discord directories for football modeling communities, and Sharp/PS3838/BetInAsia forums for football pricing discussion. Do not automate login, scraping, posting, or direct messages. Verify relevance and permission before outreach.

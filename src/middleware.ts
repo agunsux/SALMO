@@ -17,6 +17,7 @@ export async function middleware(request: NextRequest) {
 
   // Skip internal Next assets, APIs, sitemap/robots, and static files
   if (
+    pathname === '/llms.txt' || pathname.startsWith('/.well-known/') ||
     pathname.startsWith('/_next') ||
     (pathname.startsWith('/api') && pathname !== '/api/picks/upcoming') ||
     pathname.includes('.')

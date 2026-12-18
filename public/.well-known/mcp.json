@@ -1,0 +1,9 @@
+{
+  "name": "salmo-football-proof-mcp",
+  "version": "1.0.0",
+  "endpoint": "https://salmo.dev/api/mcp",
+  "transport": "streamable-http",
+  "auth": "none",
+  "read_only": true,
+  "tools": ["get_salmo_live_proof", "get_salmo_sample_signals", "get_salmo_league_catalog", "get_salmo_b2b_overview"]
+}
