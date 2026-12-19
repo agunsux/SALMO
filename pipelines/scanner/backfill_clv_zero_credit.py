@@ -24,7 +24,7 @@ COHORT = "is_published AND coalesce(status, 'ACTIVE') = 'ACTIVE' AND settlement_
 def fetch_csv(code):
     if code not in LEAGUES:
         raise ValueError('Unsupported league')
-    url = f'https://www.football-data.co.uk/mmz4281/2627/{code}.csv'
+    url = f'https://football-data.co.uk/mmz4281/2627/{code}.csv'
     for attempt in range(3):
         try:
             response = httpx.get(url, timeout=30, follow_redirects=False)
