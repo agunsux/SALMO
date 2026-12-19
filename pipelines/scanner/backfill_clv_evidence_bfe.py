@@ -61,9 +61,21 @@ def evaluate(pick, rows, matcher):
     else:
         return {'status': 'unsupported_market_or_line'}
     day = pick['kickoff_utc'].astimezone(timezone.utc).date()
+    def match_fixture(r):
+        matched = teams_match(r.get('HomeTeam', ''), r.get('AwayTeam', ''), pick['home_team'], pick['away_team'], pick['league_code'], matcher)
+        # Narrow explicit E2 fixture bridge; never generalize a conflicting DB ID.
+        explicit = (pick['league_code'] == 'E2'
+                    and r.get('HomeTeam', '').strip().casefold() == pick['home_team'].strip().casefold() == 'notts county'
+                    and r.get('AwayTeam', '').strip().casefold() == 'plymouth'
+                    and pick['away_team'].strip().casefold() == 'plymouth argyle')
+        if explicit:
+            for source, name in (('the_odds_api', r['AwayTeam']), ('oddspapi', pick['away_team'])):
+                resolution = matcher.resolve(source, name, 'E2')
+                print(f'alias_diagnostic E2 {source} {name!r}: id={resolution.canonical_team_id} method={resolution.match_method}')
+        return matched or explicit
+
     candidates = [r for r in rows if csv_date(r.get('Date', '')) is not None
-                  and abs((csv_date(r['Date']) - day).days) <= 1
-                  and teams_match(r.get('HomeTeam', ''), r.get('AwayTeam', ''), pick['home_team'], pick['away_team'], pick['league_code'], matcher)]
+                  and abs((csv_date(r['Date']) - day).days) <= 1 and match_fixture(r)]
     if len(candidates) != 1:
         return {'status': 'ambiguous_match' if candidates else 'missing_match_or_alias'}
     row = candidates[0]

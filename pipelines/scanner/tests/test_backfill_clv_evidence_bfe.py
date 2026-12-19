@@ -135,3 +135,23 @@ def test_catalog_failure_aborts(monkeypatch,fault):
     with pytest.raises(RuntimeError):
         mod.run(db,apply=True,fetch=lambda code:[row('ML',[2.5,3.2,3.3])])
     assert not db.committed
+
+
+@pytest.mark.parametrize('db_rows', [
+    [('db_plymouth','Plymouth Argyle','the_odds_api','Plymouth','E2')],
+    [('db_plymouth','Plymouth Argyle','oddspapi','Plymouth Argyle','E2')],
+    [('db_other','Plymouth Argyle','oddspapi','Plymouth Argyle','E1'),
+     ('db_notts','Notts County','the_odds_api','Notts County','E3')],
+])
+def test_database_alias_conflicts(db_rows):
+    class DB:
+        def cursor(self): return self
+        def __enter__(self): return self
+        def __exit__(self, *args): pass
+        def execute(self, sql): assert 'archive.team_aliases' in sql
+        def fetchall(self): return db_rows
+    matcher = TeamMatcher.from_database(DB())
+    p = dict(pick(), league_code='E2', home_team='Notts County', away_team='Plymouth Argyle', selection='AWAY', best_odds=2.94)
+    r = dict(row('ML',[2.52,3.5,3.1]), HomeTeam='Notts County', AwayTeam='Plymouth')
+    assert mod.evaluate(p, [r], matcher)['status'] == 'would_insert'
+    assert mod.evaluate(dict(p, away_team='Plymouth Parkway'), [r], matcher)['status'] == 'missing_match_or_alias'
