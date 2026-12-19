@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { callTool, tools } from '@/lib/mcp/salmoMcp';
+import { callTool, tools, socialLinks } from '@/lib/mcp/salmoMcp';
 
 export const dynamic = 'force-dynamic';
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Accept, MCP-Protocol-Version' };
@@ -7,7 +7,7 @@ const noStore = { ...cors, 'Cache-Control': 'no-store' };
 const salt = randomBytes(32).toString('hex');
 const limits = new Map<string, { minute: number; count: number }>();
 export function OPTIONS() { return new Response(null, { status: 204, headers: cors }); }
-export function GET() { return Response.json({ name: 'salmo-football-proof-mcp', transport: 'streamable-http', instructions: 'POST JSON-RPC 2.0 to /api/mcp', tools }, { headers: { ...cors, 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } }); }
+export function GET() { return Response.json({ name: 'salmo-football-proof-mcp', transport: 'streamable-http', instructions: 'POST JSON-RPC 2.0 to /api/mcp', social: socialLinks, tools }, { headers: { ...cors, 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } }); }
 export async function POST(request: Request) {
   const now = Date.now();
   const day = new Date(now).toISOString().slice(0, 10);

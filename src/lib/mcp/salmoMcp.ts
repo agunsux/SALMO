@@ -3,6 +3,9 @@ import { getB2BProof, SETTLED } from '@/lib/b2b/signals';
 import { PUBLIC_PUBLISHED_LEAGUES } from '@/lib/leagues/leagueCatalog';
 import { summary } from '@/lib/ledger/ledgerQueries';
 import { formatMarketLabel } from '@/lib/markets/marketLabels';
+import { X_HANDLE, X_URL, TELEGRAM_BOT_HANDLE, TELEGRAM_BOT_URL } from '@/lib/config/community';
+
+export const socialLinks = { x: { handle: X_HANDLE, url: X_URL }, telegram_bot: { handle: TELEGRAM_BOT_HANDLE, url: TELEGRAM_BOT_URL } };
 
 const PUBLIC_LEAGUE_CODES = new Set(PUBLIC_PUBLISHED_LEAGUES.map((league) => league.code));
 const codes = PUBLIC_LEAGUE_CODES;

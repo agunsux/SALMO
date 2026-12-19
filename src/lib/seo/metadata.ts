@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { X_HANDLE, X_URL, TELEGRAM_BOT_URL } from '@/lib/config/community';
+import { FOOTBALL_THIRD_PARTY_MIRRORS } from '@/lib/ledger/thirdPartyMirrors';
 import { APP_LOCALES, LOCALE_META, type AppLocale, type EditorialDictionary } from '@/i18n/locales';
 import type { CountryPricingProfile } from '@/lib/pricing/pppEngine';
 
@@ -65,6 +67,8 @@ export function buildLocalizedMetadata({
     },
     twitter: {
       card: 'summary_large_image',
+      site: X_HANDLE,
+      creator: X_HANDLE,
       title,
       description,
     },
@@ -77,6 +81,7 @@ export function buildOrganizationJsonLd() {
     '@type': 'Organization',
     name: 'SALMO',
     url: SITE_ORIGIN,
+    sameAs: [X_URL, TELEGRAM_BOT_URL, ...FOOTBALL_THIRD_PARTY_MIRRORS.map((mirror) => mirror.url)],
     description:
       'Quantitative football market efficiency analytics and cryptographically sealed 1-Unit prematch +EV intelligence platform.',
   };

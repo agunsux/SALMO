@@ -6,6 +6,7 @@ import { I18nProvider } from '@/i18n/context';
 import { AuthProvider } from '@/lib/auth/AuthContext';
 import { OddsFormatProvider } from '@/components/terminal/OddsFormatContext';
 import { SITE_ORIGIN } from '@/lib/seo/metadata';
+import { X_HANDLE } from '@/lib/config/community';
 import { RegisterServiceWorker } from '@/components/brand/RegisterServiceWorker';
 
 const inter = Inter({
@@ -38,6 +39,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
+  twitter: { card: 'summary_large_image', site: X_HANDLE, creator: X_HANDLE },
   applicationName: 'SALMO — Football Intelligence',
   icons: {
     icon: [

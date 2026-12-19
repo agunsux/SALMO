@@ -27,7 +27,7 @@ function load(file) {
   new Function('require', 'module', 'exports', js)(req, mod, mod.exports); return mod.exports;
 }
 test('discovery assets', () => {
-  assert.match(fs.readFileSync(path.join(root, 'public/llms.txt'), 'utf8'), /150–200/);
+  assert.match(fs.readFileSync(path.join(root, 'public/llms.txt'), 'utf8'), /150-200/);
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'public/.well-known/mcp.json'))).tools.length, 4);
   assert.match(fs.readFileSync(path.join(root, 'src/middleware.ts'), 'utf8'), /\.well-known/);
 });

@@ -5,5 +5,6 @@
   "transport": "streamable-http",
   "auth": "none",
   "read_only": true,
+  "social": {"x": {"handle": "@salmo_dev", "url": "https://x.com/salmo_dev"}, "telegram_bot": {"handle": "@salmodev_bot", "url": "https://t.me/salmodev_bot"}},
   "tools": ["get_salmo_live_proof", "get_salmo_sample_signals", "get_salmo_league_catalog", "get_salmo_b2b_overview"]
 }

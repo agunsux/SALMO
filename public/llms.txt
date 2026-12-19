@@ -2,9 +2,9 @@
 
 SALMO is a quantitative European football pricing pipeline using Dixon-Coles and Elo, a pre-kickoff SHA-256 sealed ledger, and CLV versus sharp close.
 
-Public leagues: GO — Premier League (E0), Championship (E1), Serie A (I1), Serie B (I2), Bundesliga (D1), Süper Lig (T1). PILOT — EFL League One (E2), EFL League Two (E3): Pilot · Building Track Record.
+Public leagues: GO - Premier League (E0), Championship (E1), Serie A (I1), Serie B (I2), Bundesliga (D1), Super Lig (T1). PILOT - EFL League One (E2), EFL League Two (E3): Pilot - Building Track Record.
 
-This is a pre-revenue forward test targeting 150–200 settled picks. The paid live endpoint /api/v1/signals returns HTTP 503 during the validation gate.
+This is a pre-revenue forward test targeting 150-200 settled picks. The paid live endpoint /api/v1/signals returns HTTP 503 during the validation gate.
 
 - Public proof: https://salmo.dev/api/public/proof
 - Settled sample: https://salmo.dev/api/v1/signals/sample
@@ -15,3 +15,5 @@ This is a pre-revenue forward test targeting 150–200 settled picks. The paid l
 Sample: `curl -s https://salmo.dev/api/v1/signals/sample`
 
 Connect a streamable HTTP MCP client to `https://salmo.dev/api/mcp`; no authentication is required.
+- Official X: @salmo_dev https://x.com/salmo_dev
+- Official Telegram bot (not a public seal channel): @salmodev_bot https://t.me/salmodev_bot

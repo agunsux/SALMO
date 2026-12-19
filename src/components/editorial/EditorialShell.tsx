@@ -34,6 +34,7 @@ import {
   SHADOW_OBSERVATION_LEAGUES,
 } from '@/lib/leagues/leagueCatalog';
 import { TelegramLink } from './MemberAccess';
+import { X_HANDLE, X_URL, TELEGRAM_BOT_HANDLE, TELEGRAM_BOT_URL } from '@/lib/config/community';
 import { AnalyticsBeacon } from './AnalyticsBeacon';
 import { OnboardingSurveyModal } from './OnboardingSurveyModal';
 import { useEditorial } from './EditorialContext';
@@ -581,6 +582,11 @@ export function EditorialShell({
               </div>
             </div>
 
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-[var(--text-secondary)]">
+              <a href={X_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--text-primary)] hover:underline">X / Twitter: {X_HANDLE}</a>
+              <a href={TELEGRAM_BOT_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--text-primary)] hover:underline">Telegram Bot: {TELEGRAM_BOT_HANDLE}</a>
+              <TelegramLink dict={dict} />
+            </div>
             <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-6 font-quant text-[11px] text-[var(--text-tertiary)]">
               <span>© {new Date().getFullYear()} {dict.footer.rights}</span>
               <span>18+ · Independent Analytics Only · Not a Gambling Site · Zero Bookmaker Affiliation</span>

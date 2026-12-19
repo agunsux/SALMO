@@ -5,15 +5,17 @@ import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
 import type { GatedPick, LockedPick } from '@/lib/ledger/softGate';
 import { isOpenPick } from '@/lib/ledger/softGate';
 import type { MarketDriftRow, WeeklySettlementRecap } from '@/lib/ledger/marketIntelligence';
-import { telegramHandle, telegramUrl } from '@/lib/config/community';
+import { getTelegramChannelUrl } from '@/lib/config/community';
 import { EditorialPicksView } from './EditorialPicksView';
 
 type Localized = { locale: AppLocale; dict: EditorialDictionary };
 
 export function TelegramLink({ dict }: Pick<Localized, 'dict'>) {
+  const channelUrl = getTelegramChannelUrl();
+  if (!channelUrl) return null;
   return <a className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] hover:underline"
-    href={telegramUrl} target="_blank" rel="noopener noreferrer">
-    <Send className="size-3.5" aria-hidden="true" />{dict.member.telegram} ({telegramHandle})
+    href={channelUrl} target="_blank" rel="noopener noreferrer">
+    <Send className="size-3.5" aria-hidden="true" />{dict.member.telegram} (@{channelUrl.split('/').at(-1)})
   </a>;
 }
 
