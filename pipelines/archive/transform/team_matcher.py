@@ -46,6 +46,20 @@ LEAGUE_COUNTRY_PREFIX: Dict[str, str] = {
 
 # Built-in seed mappings matching 20261128000001_create_archive_schema.sql for offline / test use
 DEFAULT_ALIAS_SEEDS: List[Tuple[str, str, str, str, str]] = [
+    *[(f"phase105_{league}_{index}", canonical, source, alias, league)
+      for league, entries in {
+          "E1": [("Swansea City", "Swansea"), ("West Bromwich Albion", "West Brom"),
+                 ("Stoke City", "Stoke"), ("Queens Park Rangers", "QPR"),
+                 ("West Ham United", "West Ham"), ("Preston North End", "Preston"),
+                 ("Charlton Athletic", "Charlton"), ("Blackburn Rovers", "Blackburn"),
+                 ("Derby County", "Derby")],
+          "I1": [("Atalanta BC", "Atalanta")],
+          "D1": [("Hamburger SV", "Hamburg"), ("FC Schalke 04", "Schalke 04")],
+          "E2": [("Plymouth Argyle", "Plymouth")],
+          "E0": [("Coventry City", "Coventry")],
+      }.items() for index, (canonical, short) in enumerate(entries)
+      for source in ("football_data", "oddspapi", "the_odds_api")
+      for alias in (canonical, short)],
     *[("tur_erzurumspor", "Erzurumspor FK", source, alias, "T1")
       for source in ("football_data", "oddspapi", "the_odds_api")
       for alias in ("Erzurum BB", "BB Erzurumspor", "Erzurumspor", "Erzurumspor FK")],

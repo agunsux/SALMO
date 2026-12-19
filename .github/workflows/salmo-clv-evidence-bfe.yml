@@ -1,0 +1,36 @@
+name: SALMO Betfair Exchange CLV evidence
+on:
+  workflow_dispatch:
+    inputs:
+      apply_changes:
+        description: Insert append-only evidence
+        type: boolean
+        default: false
+      apply_migration:
+        description: Apply evidence table migration (requires apply_changes)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install -r pipelines/archive/requirements.txt -r pipelines/scanner/requirements.txt
+      - name: Run evidence backfill
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          APPLY_CHANGES: ${{ inputs.apply_changes }}
+          APPLY_MIGRATION: ${{ inputs.apply_migration }}
+        run: |
+          args=()
+          if [ "$APPLY_CHANGES" = "true" ]; then args+=(--apply); else args+=(--dry-run); fi
+          if [ "$APPLY_MIGRATION" = "true" ]; then args+=(--apply-migration); fi
+          python -m pipelines.scanner.backfill_clv_evidence_bfe "${args[@]}"
