@@ -155,3 +155,11 @@ def test_database_alias_conflicts(db_rows):
     r = dict(row('ML',[2.52,3.5,3.1]), HomeTeam='Notts County', AwayTeam='Plymouth')
     assert mod.evaluate(p, [r], matcher)['status'] == 'would_insert'
     assert mod.evaluate(dict(p, away_team='Plymouth Parkway'), [r], matcher)['status'] == 'missing_match_or_alias'
+
+
+def test_scheduled_sync_safe_flags():
+    workflow = (mod.MIGRATION.parents[3] / '.github/workflows/salmo-clv-evidence-bfe.yml').read_text(encoding='utf8')
+    assert "23 4 * * 2" in workflow and "23 4 * * 4" in workflow
+    schedule = workflow.split('if [ "$EVENT_NAME" = "schedule" ]; then')[1].split('else')[0]
+    assert '--apply' in schedule and '--apply-migration' not in schedule
+    assert workflow.count('default: false') == 2

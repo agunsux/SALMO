@@ -62,6 +62,13 @@ export function SettledLedgerRows({ rows, locale, dict, oddsFormat = 'decimal', 
       {pilotTrackRecordLabel(locale)}
     </span>
   );
+  const clv = (p: LedgerPick) => {
+    const primary = p.clv_pct != null;
+    const evidence = p.clv_evidence?.benchmark_source === 'betfair_exchange_close' ? p.clv_evidence : null;
+    const value = primary ? p.clv_pct : evidence?.clv_pct;
+    if (value == null) return '\u2014';
+    return <span title={primary ? dict.ledger.pinTitle : dict.ledger.bfeTitle}>{signedNumber(value, 2, '%')} <strong>{primary ? 'PIN' : 'BFE'}</strong></span>;
+  };
   const seal = (p: LedgerPick) => (
     <button type="button" onClick={() => setActivePick(p)} aria-haspopup="dialog"
       aria-label={`SHA-256 Seal: ${p.home_team} vs ${p.away_team}`}
@@ -94,7 +101,7 @@ export function SettledLedgerRows({ rows, locale, dict, oddsFormat = 'decimal', 
                 <td className={`py-3 pr-2 font-quant [overflow-wrap:anywhere] ${muted}`}>{market(p)}{pilot(p)}</td>
                 <td className={`py-3 pr-2 font-quant [overflow-wrap:anywhere] ${ink}`}><p className="mb-1 font-semibold">{odds(p)}</p><Outcome status={p.settlement_status} /></td>
                 <td className={`py-3 text-right font-quant font-semibold [overflow-wrap:anywhere] ${ink}`}>{signedNumber(p.pnl_units, 2, ' U')}</td>
-                <td className={`py-3 text-right font-quant [overflow-wrap:anywhere] ${muted}`}>{signedNumber(p.clv_pct, 2, '%')}</td>
+                <td title={p.clv_pct == null && !p.clv_evidence ? dict.ledger.pendingClose : undefined} className={`py-3 text-right font-quant [overflow-wrap:anywhere] ${muted}`}>{clv(p)}</td>
                 <td className="py-2 text-right">{seal(p)}</td>
               </tr>
             ))}
@@ -115,7 +122,7 @@ export function SettledLedgerRows({ rows, locale, dict, oddsFormat = 'decimal', 
             <p className={`mt-1 font-quant text-xs [overflow-wrap:anywhere] ${muted}`}>{market(p)} · {odds(p)}</p>
             {pilot(p)}
             <footer className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2">
-              <p className={`font-quant text-[11px] ${muted}`}>CLV % {signedNumber(p.clv_pct, 2, '%')}</p>
+              <p title={p.clv_pct == null && !p.clv_evidence ? dict.ledger.pendingClose : undefined} className={`font-quant text-[11px] ${muted}`}>CLV % {clv(p)}</p>
               {seal(p)}
             </footer>
           </li>

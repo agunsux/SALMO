@@ -122,6 +122,16 @@ export function PickSealDrawerContent({ pick, dict, onClose, oddsFormat, locale 
         onClick={(e) => e.stopPropagation()}
         aria-label={dict.picks.drawerTitle}
       >
+        {(pick.clv_pct != null || pick.clv_evidence?.benchmark_source === 'betfair_exchange_close') && (
+          <section className="mb-4 rounded-lg border border-[var(--border-hairline)] p-3 text-xs" aria-label={dict.ledger.provenance}>
+            <h3 className="font-semibold">{dict.ledger.provenance}</h3>
+            {pick.clv_pct != null ? <p>{dict.ledger.pinTitle}</p> : pick.clv_evidence && <>
+              <p>{dict.ledger.bfeTitle}</p><p>{dict.ledger.grossNote}</p>
+              <p>{pick.clv_evidence.devig_method} ? {pick.clv_evidence.source_dataset}</p>
+              <p className="break-all">{JSON.stringify(pick.clv_evidence.raw_close_odds)}</p>
+            </>}
+          </section>
+        )}
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">

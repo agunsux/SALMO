@@ -62,7 +62,7 @@ test('both ledger views share six desktop columns and mobile cards with the same
   const row = { pick_id: 'p1', league_code: 'E1', kickoff_utc: '2026-12-11T14:00:00Z', home_team: 'Home FC',
     away_team: 'Away Town', settlement_status: 'WIN', pnl_units: 1.92, market: 'ML', selection: 'HOME', line: null,
     best_odds: 2.92, best_bookmaker: 'betano', clv_pct: null, seal_hash: '92a57071a7'.padEnd(64, '0') };
-  const markup = renderToStaticMarkup(createElement(SettledLedgerRows, { rows: [row], locale: 'en', dict: { glossaryPage: {} } }));
+  const markup = renderToStaticMarkup(createElement(SettledLedgerRows, { rows: [row], locale: 'en', dict: require('../src/i18n/messages/en.json') }));
   const desktop = markup.match(/<div class="hidden md:block">(.*?)<\/table>/s)[1];
   assert.equal([...desktop.matchAll(/<th\s/g)].length, 6);
   assert.equal([...desktop.matchAll(/<td\s/g)].length, 6);

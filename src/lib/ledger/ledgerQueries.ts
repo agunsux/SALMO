@@ -16,7 +16,20 @@ export type BookmakerOffer = {
   quoted_at: string;
 };
 
+export type ClvEvidence = {
+  pick_id: string; benchmark_source: string; source_dataset: string; market: string;
+  devig_method: string; raw_close_odds: Record<string, number>; closing_fair_prob: number;
+  sealed_odds_used: number; clv_pct: number; matched_fixture_date: string; created_at: string;
+};
+
+export type ClvBenchmarkSummary = {
+  primary_pinnacle_clv: { benchmark_source: 'pinnacle_close_primary'; matched_count: number; settled_count: number; mean_clv_pct: number | null; median_clv_pct: number | null; beat_close_pct: number | null };
+  secondary_bfe_clv: { benchmark_source: 'betfair_exchange_close'; pricing_basis: 'gross_exchange_back_before_commission'; matched_count: number; settled_count: number; mean_clv_pct: number | null; median_clv_pct: number | null; beat_close_pct: number | null; devig_methods: Record<string, number> };
+  sharp_clv_coverage: { covered_count: number; settled_count: number; coverage_pct: number | null; blended: false };
+};
+
 export type LedgerPick = {
+  clv_evidence?: ClvEvidence | null;
   pick_id: string;
   fixture_key: string;
   league_code: string;
@@ -163,6 +176,57 @@ function publicDb() {
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
+// Evidence is only read with service role; missing credentials or table fail closed.
+async function evidenceFor(ids: string[]): Promise<ClvEvidence[]> {
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key || !ids.length) return [];
+  try {
+    const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const result: ClvEvidence[] = [];
+    for (let i = 0; i < ids.length; i += 100) {
+      const q = await db.from('salmo_pick_clv_evidence')
+        .select('pick_id,benchmark_source,source_dataset,market,devig_method,raw_close_odds,closing_fair_prob,sealed_odds_used,clv_pct,matched_fixture_date,created_at')
+        .eq('benchmark_source', 'betfair_exchange_close').in('pick_id', ids.slice(i, i + 100));
+      if (q.error) return [];
+      result.push(...(q.data ?? []) as ClvEvidence[]);
+    }
+    return result;
+  } catch { return []; }
+}
+
+export const clvBenchmarks = unstable_cache(async (): Promise<ClvBenchmarkSummary> => {
+  const rows: { pick_id: string; clv_pct: number | null }[] = [];
+  const db = publicDb();
+  for (let offset = 0; ; offset += 1000) {
+    const q = await db.from('salmo_picks_ledger').select('pick_id,clv_pct')
+      .eq('is_published', true).or(ACTIVE_COHORT_FILTER)
+      .neq('settlement_status', 'PENDING').order('pick_id').range(offset, offset + 999);
+    if (q.error) throw new Error('CLV cohort unavailable');
+    rows.push(...(q.data ?? []));
+    if ((q.data ?? []).length < 1000) break;
+  }
+  const evidence = await evidenceFor(rows.map(r => r.pick_id));
+  const valid = (v: unknown): v is number => v !== null && v !== undefined && Number.isFinite(Number(v));
+  const primary = rows.filter(r => valid(r.clv_pct)).map(r => Number(r.clv_pct));
+  const ids = new Set(rows.map(r => r.pick_id));
+  const secondary = evidence.filter(e => ids.has(e.pick_id) && valid(e.clv_pct));
+  const stats = (xs: number[]) => {
+    const sorted = [...xs].sort((a,b) => a-b); const n = sorted.length;
+    return { mean_clv_pct: n ? sorted.reduce((a,b) => a+b,0)/n : null,
+      median_clv_pct: n ? (sorted[Math.floor((n-1)/2)] + sorted[Math.floor(n/2)])/2 : null,
+      beat_close_pct: n ? 100*sorted.filter(x => x > 0).length/n : null };
+  };
+  const methods: Record<string, number> = {};
+  for (const e of secondary) methods[e.devig_method] = (methods[e.devig_method] ?? 0) + 1;
+  const covered = new Set([...rows.filter(r => valid(r.clv_pct)).map(r => r.pick_id), ...secondary.map(e => e.pick_id)]).size;
+  return {
+    primary_pinnacle_clv: { benchmark_source: 'pinnacle_close_primary', matched_count: primary.length, settled_count: rows.length, ...stats(primary) },
+    secondary_bfe_clv: { benchmark_source: 'betfair_exchange_close', pricing_basis: 'gross_exchange_back_before_commission', matched_count: secondary.length, settled_count: rows.length, ...stats(secondary.map(e => Number(e.clv_pct))), devig_methods: methods },
+    sharp_clv_coverage: { covered_count: covered, settled_count: rows.length, coverage_pct: rows.length ? 100*covered/rows.length : null, blended: false },
+  };
+}, ['salmo-clv-benchmarks-v1'], { revalidate: PUBLIC_UPCOMING_REVALIDATE_SECONDS });
+
 const cachedUpcoming = unstable_cache(
   async () => {
     const now = new Date();
@@ -247,7 +311,10 @@ export const settled = unstable_cache(
       .order('pick_id', { ascending: true })
       .range(safePage * 50, safePage * 50 + 49);
     if (q.error) throw new Error('Settled ledger unavailable');
-    return { rows: (q.data ?? []) as LedgerPick[], count: q.count ?? 0 };
+    const rows = (q.data ?? []) as LedgerPick[];
+    const evidence = await evidenceFor(rows.map(row => row.pick_id));
+    const byPick = new Map(evidence.map(e => [e.pick_id, e]));
+    return { rows: rows.map(row => ({ ...row, clv_evidence: byPick.get(row.pick_id) ?? null })), count: q.count ?? 0 };
   },
   ['salmo-forward-settled-v3'],
   { revalidate: PUBLIC_UPCOMING_REVALIDATE_SECONDS }

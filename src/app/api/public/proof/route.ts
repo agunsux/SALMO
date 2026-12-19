@@ -1,4 +1,4 @@
-import { latestSealedPicks, loadHistoricalAuditPreview, summary } from '@/lib/ledger/ledgerQueries';
+import { latestSealedPicks, loadHistoricalAuditPreview, summary, clvBenchmarks } from '@/lib/ledger/ledgerQueries';
 import { buildMatchSlug } from '@/lib/ledger/matchSlug';
 import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
 import { SITE_ORIGIN } from '@/lib/seo/metadata';
@@ -13,11 +13,12 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET() {
   try {
-    const [sum, latest, auditPreview, chain] = await Promise.all([
+    const [sum, latest, auditPreview, chain, clv] = await Promise.all([
       summary(),
       latestSealedPicks(10),
       Promise.resolve(loadHistoricalAuditPreview()),
       getPublicChainSeal(),
+      clvBenchmarks().catch(() => null),
     ]);
     const o = sum.overall;
     const openAccess = isPublicOpenAccess();
@@ -31,6 +32,9 @@ export async function GET() {
         ...(chain ? { chain_seal_audit: chain.audit } : {}),
         compliance: '18+ Quantitative Football Intelligence & Market Efficiency Analytics only. Not a bookmaker.',
         live_forward_ledger: {
+          primary_pinnacle_clv: clv?.primary_pinnacle_clv ?? null,
+          secondary_bfe_clv: clv?.secondary_bfe_clv ?? null,
+          sharp_clv_coverage: clv?.sharp_clv_coverage ?? null,
           staking_model: '1.00 U flat stake',
           settled_bets: Number(o.total_settled_bets ?? 0),
           pending_sealed_bets: Number(o.pending_bets ?? 0),

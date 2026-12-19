@@ -84,6 +84,7 @@ export default async function LocalizedLedgerPage({
       />
 
       <EditorialLedgerView
+        clvBenchmarks={bundle.clvBenchmarks}
         locale={locale}
         dict={dict}
         overall={bundle.overall}

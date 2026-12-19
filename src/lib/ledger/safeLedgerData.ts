@@ -1,5 +1,7 @@
 import {
   settled,
+  clvBenchmarks,
+  type ClvBenchmarkSummary,
   summary,
   upcoming,
   loadHistoricalAuditPreview,
@@ -39,6 +41,7 @@ export interface SafeLedgerBundle {
   curve: EquityPoint[];
   settledRows: LedgerPick[];
   settledCount: number;
+  clvBenchmarks: ClvBenchmarkSummary | null;
   auditPreview: WalkForwardAuditPreview | null;
   latestSealedAtUtc: string | null;
 }
@@ -70,10 +73,11 @@ export async function getSafeUpcomingPicks(): Promise<LedgerPick[]> {
 
 export async function getSafeLedgerBundle(): Promise<SafeLedgerBundle> {
   const auditPreview = loadHistoricalAuditPreview();
-  const [upcomingRes, summaryRes, settledRes] = await Promise.all([
+  const [upcomingRes, summaryRes, settledRes, clvRes] = await Promise.all([
     upcoming().catch(() => [] as LedgerPick[]),
     summary().catch((e) => { console.error('[ledger] summary unavailable', e); return null; }),
     settled(0).catch(() => ({ rows: [] as LedgerPick[], count: 0 })),
+    clvBenchmarks().catch(() => null),
   ]);
 
   const overall: LedgerKpi = summaryRes?.overall ?? {
@@ -89,6 +93,7 @@ export async function getSafeLedgerBundle(): Promise<SafeLedgerBundle> {
     curve: summaryRes?.curve ?? [],
     settledRows: settledRes.rows,
     settledCount: settledRes.count,
+    clvBenchmarks: clvRes,
     auditPreview,
     latestSealedAtUtc: getLatestSealedTimestamp(upcomingRes, settledRes.rows),
   };

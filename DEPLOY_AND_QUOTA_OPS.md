@@ -107,3 +107,7 @@ Jendela kickoff diperketat (**3 hari / 72 jam** untuk midweek & refresh akhir pe
 **Estimasi total 30 hari penuh (4–4,3 pekan):**
 - **OddsPapi:** Worst-case tanpa skip = `13 × 12 = 156 / 250` (`62,4%`). Realistis dengan 0-credit radar = **`~102–132 / 250` (`41%–53%`)**, sangat jauh di bawah stop scanner `200/250` dan plafon keras `212/250`.
 - **The Odds API:** Scanner realistis **`~75–115` kredit** + Settlement harian **`~35–65` kredit** = **`~110–180 / 500` (`22%–36%`)**, sangat aman di bawah stop scanner `400/500` dan plafon keras `425/500`.
+
+## Betfair Exchange CLV evidence sync
+
+`.github/workflows/salmo-clv-evidence-bfe.yml` runs Tuesdays and Thursdays at 04:23 UTC (11:23 WIB). Scheduled runs use `--apply` without migration and read free football-data.co.uk CSVs only: zero OddsPapi or The Odds API credits.

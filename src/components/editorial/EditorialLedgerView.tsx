@@ -6,6 +6,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Activity, BarChart3, CheckCircle2, ShieldCheck, X } from 'lucide-react';
 import type {
+  ClvBenchmarkSummary,
   EquityPoint,
   LedgerKpi,
   LedgerPick,
@@ -38,6 +39,7 @@ export function EditorialLedgerView({
   curve,
   settledRows,
   auditPreview,
+  clvBenchmarks,
 }: {
   locale: AppLocale;
   dict: EditorialDictionary;
@@ -47,6 +49,7 @@ export function EditorialLedgerView({
   curve: EquityPoint[];
   settledRows: LedgerPick[];
   auditPreview: WalkForwardAuditPreview | null;
+  clvBenchmarks: ClvBenchmarkSummary | null;
 }) {
   const { oddsFormat, pricing } = useEditorial();
   const [tab, setTab] = useState<'LIVE' | 'AUDIT'>('LIVE');
@@ -215,8 +218,12 @@ export function EditorialLedgerView({
                 {formatOdds(overall.avg_odds, oddsFormat)}
               </p>
               <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                Pinnacle no-vig close · n = {overall.clv_matched_count ?? '—'}/{overall.total_settled_bets} matched
+                <strong>PIN</strong> · Pinnacle no-vig close · n = {overall.clv_matched_count ?? '—'}/{overall.total_settled_bets} matched
               </p>
+              <div className="mt-3 border-t border-[var(--border-hairline)] pt-3 text-xs text-[var(--text-secondary)]">
+                <p><strong>BFE</strong> {dict.ledger.bfeSecondary}: {fmtSigned(clvBenchmarks?.secondary_bfe_clv.mean_clv_pct, 2, '%')} | {clvBenchmarks?.secondary_bfe_clv.matched_count ?? 0}/{clvBenchmarks?.secondary_bfe_clv.settled_count ?? overall.total_settled_bets} | {dict.ledger.beatClose}: {fmtSigned(clvBenchmarks?.secondary_bfe_clv.beat_close_pct, 2, '%')}</p>
+                <p className="mt-1">{dict.ledger.sharpCoverage}: {clvBenchmarks?.sharp_clv_coverage.covered_count ?? 0}/{clvBenchmarks?.sharp_clv_coverage.settled_count ?? overall.total_settled_bets} ({dict.ledger.unblendedBenchmarks})</p>
+              </div>
             </div>
           </div>
 
@@ -513,7 +520,7 @@ export function EditorialLedgerView({
               href={`/${locale}/${MONETIZATION_ENABLED ? 'pricing' : 'picks'}`}
               className="whitespace-nowrap rounded-full bg-[var(--accent-terracotta)] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-terracotta-hover)]"
             >
-              {MONETIZATION_ENABLED ? dict.pricing.proCta : dict.ledger.validationButton}
+              {MONETIZATION_ENABLED ? dict.pricing.proCta : dict.ledger.freeInspect}
             </Link>
             <button
               type="button"
