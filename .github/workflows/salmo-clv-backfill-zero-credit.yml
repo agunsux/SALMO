@@ -1,0 +1,33 @@
+name: SALMO CLV zero-credit read-only audit
+on:
+  workflow_dispatch:
+    inputs:
+      apply_changes:
+        description: Disabled - this workflow is read-only
+        type: boolean
+        default: false
+      run_archive_migrate:
+        description: Disabled - migrations are not run by this workflow
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - name: Reject write requests
+        if: ${{ inputs.apply_changes || inputs.run_archive_migrate }}
+        run: echo 'Writes and archive migrations are disabled.'; exit 1
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install -r pipelines/archive/requirements.txt -r pipelines/scanner/requirements.txt
+      - name: Run read-only audit
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: python -m pipelines.scanner.backfill_clv_zero_credit --dry-run
