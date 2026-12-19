@@ -35,7 +35,7 @@ def fetch_csv(code):
             return rows
         except (httpx.HTTPError, UnicodeError) as exc:
             if attempt == 2:
-                raise RuntimeError(f'Free CSV unavailable for {code}: {type(exc).__name__}') from None
+                raise RuntimeError(f'Free CSV unavailable for {code}: {type(exc).__name__}; HTTP {getattr(getattr(exc, "response", None), "status_code", None)}') from None
             time.sleep(1 + attempt)
     raise RuntimeError('Free CSV unavailable')
 
@@ -166,6 +166,12 @@ def main(argv=None):
     try:
         with get_connection() as conn:
             audit(conn)
+    except RuntimeError as exc:
+        if str(exc).startswith('Free CSV unavailable for '):
+            print(str(exc))
+        else:
+            print('Audit failed: RuntimeError; no database writes attempted.')
+        return 1
     except Exception as exc:
         # Do not print database URLs, credentials, or exception messages.
         print(f'Audit failed: {type(exc).__name__}; no database writes attempted.')
