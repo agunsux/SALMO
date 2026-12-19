@@ -115,7 +115,9 @@
     "breakdownMarket": "Market Bazlı Performans",
     "breakdownLeague": "Lig Bazlı Performans",
     "tableTitle": "Şeffaf Sonuçlanan Kayıtlar",
-    "stickyCta": "Bölgesel Adil Fiyatlandırma ile 7 günlük tüm +EV listesini açın"
+    "stickyCta": "Bölgesel Adil Fiyatlandırma ile 7 günlük tüm +EV listesini açın",
+    "validationCta": "Public validation phase - free 7-day +EV picks toward 150-200 settled results",
+    "validationButton": "View free picks"
   },
   "pricing": {
     "eyebrow": "ŞEFFAF ADİL ERİŞİM FİYATLANDIRMASI",

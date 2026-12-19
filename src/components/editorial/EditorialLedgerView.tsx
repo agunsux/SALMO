@@ -21,6 +21,7 @@ import { LeadCaptureCard } from './LeadCaptureCard';
 import { SettledLedgerRows } from '../ledger/SettledLedgerRows';
 import { TermTooltip } from './TermTooltip';
 import { ThirdPartyMirrorsStrip } from './ThirdPartyMirrorsStrip';
+import { MONETIZATION_ENABLED } from '@/config/entitlements';
 
 function fmtSigned(v: number | null | undefined, digits = 2, suffix = ''): string {
   if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
@@ -214,7 +215,7 @@ export function EditorialLedgerView({
                 {formatOdds(overall.avg_odds, oddsFormat)}
               </p>
               <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                Zero-quota Pinnacle closing benchmark
+                Pinnacle no-vig close · n = {overall.clv_matched_count ?? '—'}/{overall.total_settled_bets} matched
               </p>
             </div>
           </div>
@@ -500,17 +501,19 @@ export function EditorialLedgerView({
       {!stickyDismissed && (
         <div className="lg:sticky lg:bottom-4 z-30 mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-5 py-3 shadow-lg backdrop-blur">
           <p className="text-xs font-medium text-[var(--text-primary)]">
-            {dict.ledger.stickyCta} ·{' '}
+            {MONETIZATION_ENABLED ? dict.ledger.stickyCta : dict.ledger.validationCta}
+            {MONETIZATION_ENABLED && <> ·{' '}
             <strong className="font-quant text-[var(--accent-terracotta)]">
               {pricing.proPassLocalDisplay}
             </strong>
+            </>}
           </p>
           <div className="flex items-center gap-2">
             <Link
-              href={`/${locale}/pricing`}
+              href={`/${locale}/${MONETIZATION_ENABLED ? 'pricing' : 'picks'}`}
               className="whitespace-nowrap rounded-full bg-[var(--accent-terracotta)] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-terracotta-hover)]"
             >
-              {dict.pricing.proCta}
+              {MONETIZATION_ENABLED ? dict.pricing.proCta : dict.ledger.validationButton}
             </Link>
             <button
               type="button"

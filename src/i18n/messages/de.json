@@ -115,7 +115,9 @@
     "breakdownMarket": "Performance nach Markt",
     "breakdownLeague": "Performance nach Liga",
     "tableTitle": "Transparente Abrechnungshistorie",
-    "stickyCta": "Vollen 7-Tage +EV-Zugang mit regionalem Fair-Access-Preis sichern"
+    "stickyCta": "Vollen 7-Tage +EV-Zugang mit regionalem Fair-Access-Preis sichern",
+    "validationCta": "Public validation phase - free 7-day +EV picks toward 150-200 settled results",
+    "validationButton": "View free picks"
   },
   "pricing": {
     "eyebrow": "TRANSPARENTE FAIR-ACCESS-PREISE",

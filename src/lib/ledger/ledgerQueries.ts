@@ -61,6 +61,7 @@ export type LedgerPick = {
 export type Pick = LedgerPick;
 
 export type LedgerKpi = {
+  clv_matched_count?: number | null;
   scope: 'OVERALL' | 'MARKET' | 'LEAGUE' | string;
   market: string | null;
   league_code: string | null;
@@ -195,7 +196,7 @@ export async function upcoming(): Promise<LedgerPick[]> {
 export const summary = unstable_cache(
   async () => {
     const db = publicDb();
-    const [kpisRes, curveRes, pendingRes] = await Promise.all([
+    const [kpisRes, curveRes, pendingRes, clvRes] = await Promise.all([
       db.from('v_salmo_ledger_kpis').select('*').order('scope').order('market').order('league_code'),
       db
         .from('v_salmo_equity_curve')
@@ -210,10 +211,13 @@ export const summary = unstable_cache(
         .eq('is_published', true)
         .or(ACTIVE_COHORT_FILTER)
         .eq('settlement_status', 'PENDING'),
+      db.from('salmo_picks_ledger').select('pick_id', { count: 'exact', head: true })
+        .eq('is_published', true).or(ACTIVE_COHORT_FILTER)
+        .neq('settlement_status', 'PENDING').not('clv_pct', 'is', null),
     ]);
     if (kpisRes.error || curveRes.error) throw new Error('Ledger summary unavailable');
     const rawKpis = (kpisRes.data ?? []) as LedgerKpi[];
-    const overall = rawKpis.find((x) => x.scope === 'OVERALL') ?? emptyOverallKpi(pendingRes.count ?? 0);
+    const overall = { ...(rawKpis.find((x) => x.scope === 'OVERALL') ?? emptyOverallKpi(pendingRes.count ?? 0)), clv_matched_count: clvRes.error ? null : clvRes.count };
     const byMarket = rawKpis.filter((x) => x.scope === 'MARKET');
     const byLeague = rawKpis.filter((x) => x.scope === 'LEAGUE');
     const curve = ([...(curveRes.data ?? [])] as EquityPoint[]).reverse();

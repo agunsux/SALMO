@@ -115,7 +115,9 @@
     "breakdownMarket": "Hiệu Suất Theo Thị Trường",
     "breakdownLeague": "Hiệu Suất Theo Giải Đấu",
     "tableTitle": "Bảng Lịch Sử Thanh Toán Minh Bạch",
-    "stickyCta": "Mở khóa toàn bộ bảng kèo +EV 7 ngày với mức giá công bằng theo khu vực"
+    "stickyCta": "Mở khóa toàn bộ bảng kèo +EV 7 ngày với mức giá công bằng theo khu vực",
+    "validationCta": "Public validation phase - free 7-day +EV picks toward 150-200 settled results",
+    "validationButton": "View free picks"
   },
   "pricing": {
     "eyebrow": "BẢNG GIÁ CÔNG BẰNG THEO SỨC MUA (PPP)",

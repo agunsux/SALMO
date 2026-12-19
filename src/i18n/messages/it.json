@@ -115,7 +115,9 @@
     "breakdownMarket": "Rendimento per Mercato",
     "breakdownLeague": "Rendimento per Campionato",
     "tableTitle": "Registro Trasparente dei Risultati",
-    "stickyCta": "Sblocca tutta la lista +EV 7 giorni con Prezzo Regionale Equo"
+    "stickyCta": "Sblocca tutta la lista +EV 7 giorni con Prezzo Regionale Equo",
+    "validationCta": "Public validation phase - free 7-day +EV picks toward 150-200 settled results",
+    "validationButton": "View free picks"
   },
   "pricing": {
     "eyebrow": "PREZZI TRASPARENTI AD ACCESSO EQUO",

@@ -115,7 +115,9 @@
     "breakdownMarket": "Performance par Marché",
     "breakdownLeague": "Performance par Ligue",
     "tableTitle": "Registre Transparent des Résultats",
-    "stickyCta": "Débloquez la grille +EV 7 jours avec la Tarification Régionale Équitable"
+    "stickyCta": "Débloquez la grille +EV 7 jours avec la Tarification Régionale Équitable",
+    "validationCta": "Public validation phase - free 7-day +EV picks toward 150-200 settled results",
+    "validationButton": "View free picks"
   },
   "pricing": {
     "eyebrow": "TARIFICATION ÉQUITABLE PAR POUVOIR D'ACHAT",

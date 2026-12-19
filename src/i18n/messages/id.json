@@ -115,7 +115,9 @@
     "breakdownMarket": "Performa per Pasar",
     "breakdownLeague": "Performa per Liga",
     "tableTitle": "Tabel Ledger Transparan",
-    "stickyCta": "Buka akses penuh slate +EV 7 hari dengan Harga Akses Adil Regional"
+    "stickyCta": "Buka akses penuh slate +EV 7 hari dengan Harga Akses Adil Regional",
+    "validationCta": "Public validation phase - free 7-day +EV picks toward 150-200 settled results",
+    "validationButton": "View free picks"
   },
   "pricing": {
     "eyebrow": "HARGA AKSES ADIL TRANSPARAN",

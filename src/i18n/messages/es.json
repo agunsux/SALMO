@@ -115,7 +115,9 @@
     "breakdownMarket": "Rendimiento por Mercado",
     "breakdownLeague": "Rendimiento por Liga",
     "tableTitle": "Registro Transparente de Resultados",
-    "stickyCta": "Desbloquea toda la cartelera +EV de 7 días con Precio Regional Justo"
+    "stickyCta": "Desbloquea toda la cartelera +EV de 7 días con Precio Regional Justo",
+    "validationCta": "Public validation phase - free 7-day +EV picks toward 150-200 settled results",
+    "validationButton": "View free picks"
   },
   "pricing": {
     "eyebrow": "PRECIOS JUSTOS POR PARIDAD REGIONAL",

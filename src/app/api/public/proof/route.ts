@@ -46,6 +46,7 @@ export async function GET() {
           net_profit_units: Number(Number(o.net_profit_units ?? 0).toFixed(4)),
           win_rate_pct: o.win_rate_pct == null ? null : Number(Number(o.win_rate_pct).toFixed(2)),
           mean_clv_pct: o.mean_clv_pct == null ? null : Number(Number(o.mean_clv_pct).toFixed(4)),
+          clv_matched_count: o.clv_matched_count ?? null,
           avg_odds: o.avg_odds == null ? null : Number(Number(o.avg_odds).toFixed(4)),
           ledger_url: `${SITE_ORIGIN}/en/ledger`,
         },

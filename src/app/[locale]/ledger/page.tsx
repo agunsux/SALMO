@@ -96,7 +96,9 @@ export default async function LocalizedLedgerPage({
       <aside className="bento-card space-y-2 p-5 text-sm" aria-label={dict.dashboard.sealAudit}>
         <h2 className="font-display text-lg font-bold">{dict.dashboard.sealAudit}</h2>
         <p>{dict.dashboard.sealPolicy}</p>
-        {chain ? <ul className="grid gap-1 sm:grid-cols-2">
+        {chain && chain.audit.not_configured.batches > 0 && [chain.audit.pre_kickoff, chain.audit.post_kickoff, chain.audit.failed].every((count) => count.batches === 0 && count.picks === 0) ? <p>
+          {chain.audit.not_configured.batches} batches / {chain.audit.not_configured.picks} picks sealed locally in the database. External Telegram Public Seal Channel broadcast is pending channel activation.
+        </p> : chain ? <ul className="grid gap-1 sm:grid-cols-2">
           <li>{dict.dashboard.sealPre}: {chain.audit.pre_kickoff.batches} / {chain.audit.pre_kickoff.picks}</li>
           <li>{dict.dashboard.sealLate}: {chain.audit.post_kickoff.batches} / {chain.audit.post_kickoff.picks}</li>
           <li>{dict.dashboard.sealFailed}: {chain.audit.failed.batches} / {chain.audit.failed.picks}</li>

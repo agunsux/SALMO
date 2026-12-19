@@ -115,7 +115,9 @@
     "breakdownMarket": "ผลลัพธ์แยกตามตลาด",
     "breakdownLeague": "ผลลัพธ์แยกตามลีก",
     "tableTitle": "ตารางประวัติการสรุปผลอย่างโปร่งใส",
-    "stickyCta": "ปลดล็อกตาราง +EV ครบ 7 วัน ด้วยราคาที่ปรับตามกำลังซื้อในประเทศ"
+    "stickyCta": "ปลดล็อกตาราง +EV ครบ 7 วัน ด้วยราคาที่ปรับตามกำลังซื้อในประเทศ",
+    "validationCta": "Public validation phase - free 7-day +EV picks toward 150-200 settled results",
+    "validationButton": "View free picks"
   },
   "pricing": {
     "eyebrow": "ราคาโปร่งใสตามกำลังซื้อภูมิภาค (PPP)",

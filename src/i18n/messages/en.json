@@ -115,7 +115,9 @@
     "breakdownMarket": "Performance by Market",
     "breakdownLeague": "Performance by League",
     "tableTitle": "Transparent Settled Ledger",
-    "stickyCta": "Get full access to the 7-day +EV slate with Regional Fair-Access Pricing"
+    "stickyCta": "Get full access to the 7-day +EV slate with Regional Fair-Access Pricing",
+    "validationCta": "Public validation phase - free 7-day +EV picks toward 150-200 settled results",
+    "validationButton": "View free picks"
   },
   "pricing": {
     "eyebrow": "TRANSPARENT FAIR-ACCESS PRICING",

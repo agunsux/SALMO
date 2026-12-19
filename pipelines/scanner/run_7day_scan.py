@@ -212,6 +212,9 @@ def pocket_status(pockets, code, market):
 
 
 def _norm_team(name: str) -> str:
+    normalized = normalize_team_name(name)
+    if normalized == "erzurumspor":
+        return normalized
     return "".join(c for c in name.casefold() if c.isalnum())
 
 

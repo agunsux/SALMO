@@ -115,7 +115,9 @@
     "breakdownMarket": "Desempenho por Mercado",
     "breakdownLeague": "Desempenho por Liga",
     "tableTitle": "Registro Transparente de Entradas",
-    "stickyCta": "Desbloqueie a grade +EV completa de 7 dias com Preço Regional Justo"
+    "stickyCta": "Desbloqueie a grade +EV completa de 7 dias com Preço Regional Justo",
+    "validationCta": "Public validation phase - free 7-day +EV picks toward 150-200 settled results",
+    "validationButton": "View free picks"
   },
   "pricing": {
     "eyebrow": "PREÇOS JUSTOS POR PODER DE COMPRA",

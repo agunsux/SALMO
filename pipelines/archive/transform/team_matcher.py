@@ -46,6 +46,9 @@ LEAGUE_COUNTRY_PREFIX: Dict[str, str] = {
 
 # Built-in seed mappings matching 20261128000001_create_archive_schema.sql for offline / test use
 DEFAULT_ALIAS_SEEDS: List[Tuple[str, str, str, str, str]] = [
+    *[("tur_erzurumspor", "Erzurumspor FK", source, alias, "T1")
+      for source in ("football_data", "oddspapi", "the_odds_api")
+      for alias in ("Erzurum BB", "BB Erzurumspor", "Erzurumspor", "Erzurumspor FK")],
     # (canonical_team_id, canonical_name, source, source_team_name, league_code)
     # E3: explicit source names, kept in sync with 20261211000008_seed_e3_team_aliases.sql.
     ("e3_afc_wimbledon", "AFC Wimbledon", "football_data", "AFC Wimbledon", "E3"),
@@ -401,7 +404,10 @@ def normalize_team_name(name: str) -> str:
     ascii_str = ascii_str.replace("'", " ").replace(".", " ").replace("-", " ")
     cleaned = _AFFIX_RE.sub(" ", ascii_str)
     tokens = _NON_ALNUM_RE.sub(" ", cleaned).strip()
-    return tokens or _NON_ALNUM_RE.sub(" ", ascii_str).strip()
+    tokens = tokens or _NON_ALNUM_RE.sub(" ", ascii_str).strip()
+    if tokens in {"erzurum bb", "bb erzurumspor", "erzurumspor", "erzurumspor fk"}:
+        return "erzurumspor"
+    return tokens
 
 
 def make_fallback_team_id(league_code: str, raw_name: str) -> str:
