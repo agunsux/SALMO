@@ -43,7 +43,26 @@ DEFAULT_HORIZON_DAYS = 4
 SETTLE_LOOKBACK_HOURS = 2
 COMMISSION_RATE = 0.02
 
-TENNIS_SPORT_KEY_RE = re.compile(r"^tennis_(atp|wta)_[a-z0-9_]+_singles$")
+TENNIS_SPORT_KEY_RE = re.compile(r"^tennis_(atp|wta)_[a-z0-9_]+$")
+EXCLUDED_TENNIS_TOKENS = frozenset({
+    "doubles",
+    "mixed",
+    "challenger",
+    "itf",
+    "futures",
+    "exhibition",
+    "qualifying",
+    "qualifier",
+    "qualifiers",
+    "junior",
+    "juniors",
+    "wheelchair",
+    "utr",
+})
+EXCLUDED_TENNIS_TITLE_RE = re.compile(
+    r"\b(doubles|mixed|challenger|itf|futures|exhibition|qualifying|qualifiers?|juniors?|wheelchair|utr)\b",
+    re.IGNORECASE,
+)
 GRAND_SLAM_TOKENS = ("aus_open", "french_open", "roland_garros", "wimbledon", "us_open")
 CLAY_TOKENS = (
     "french_open", "roland_garros", "monte_carlo", "madrid", "rome", "italian_open",
@@ -151,10 +170,25 @@ def _parse_int_header(headers: Mapping[str, str], name: str) -> int | None:
     return None
 
 
+def is_supported_tennis_sport(sport_key: str, title: str = "", description: str = "") -> bool:
+    """Allow ATP/WTA main-tour singles keys (with or without `_singles`) while blocking doubles/ITF/Challenger."""
+    if not isinstance(sport_key, str) or not TENNIS_SPORT_KEY_RE.fullmatch(sport_key):
+        return False
+    tokens = set(sport_key.lower().split("_"))
+    if tokens & EXCLUDED_TENNIS_TOKENS:
+        return False
+    if title and EXCLUDED_TENNIS_TITLE_RE.search(title):
+        return False
+    if description and EXCLUDED_TENNIS_TITLE_RE.search(description):
+        return False
+    return True
+
+
 def infer_tour_from_sport_key(sport_key: str) -> str:
-    m = TENNIS_SPORT_KEY_RE.fullmatch(sport_key)
-    if not m:
+    if not is_supported_tennis_sport(sport_key):
         raise ValueError(f"Unsupported tennis sport_key: {sport_key}")
+    m = TENNIS_SPORT_KEY_RE.fullmatch(sport_key)
+    assert m is not None
     return m.group(1).upper()
 
 
@@ -347,10 +381,12 @@ def discover_tennis_tournaments(
         if not isinstance(item, dict) or item.get("active") is not True:
             continue
         key = item.get("key")
-        if not isinstance(key, str) or not TENNIS_SPORT_KEY_RE.fullmatch(key):
+        raw_title = str(item.get("title") or "").strip()
+        raw_desc = str(item.get("description") or "").strip()
+        if not isinstance(key, str) or not is_supported_tennis_sport(key, raw_title, raw_desc):
             continue
         tour = infer_tour_from_sport_key(key)
-        title = str(item.get("title") or item.get("description") or key).strip()
+        title = raw_title or raw_desc or key
         tournaments.append(
             {
                 "sport_key": key,
@@ -862,8 +898,13 @@ def apply_organic_elo_update(
             ON CONFLICT (tour, player_name) DO UPDATE SET
               elo_rating = EXCLUDED.elo_rating,
               matches_played = EXCLUDED.matches_played,
+              last_match_retired = CASE
+                WHEN public.salmo_tennis_player_ratings.last_match_at IS NULL
+                  OR EXCLUDED.last_match_at >= public.salmo_tennis_player_ratings.last_match_at
+                THEN EXCLUDED.last_match_retired
+                ELSE public.salmo_tennis_player_ratings.last_match_retired
+              END,
               last_match_at = GREATEST(COALESCE(public.salmo_tennis_player_ratings.last_match_at, EXCLUDED.last_match_at), EXCLUDED.last_match_at),
-              last_match_retired = EXCLUDED.last_match_retired,
               updated_at = clock_timestamp()
             """,
             (tour, pname, new_elo, new_n, match_at, pname == retired),

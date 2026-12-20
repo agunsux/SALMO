@@ -127,8 +127,28 @@ def test_discovery_filters_main_tour_singles_only():
     sports_payload = [
         {"key": "tennis_atp_aus_open_singles", "active": True, "title": "ATP Australian Open"},
         {"key": "tennis_wta_aus_open_singles", "active": True, "title": "WTA Australian Open"},
-        {"key": "tennis_atp_adelaide_singles", "active": True, "title": "ATP Adelaide"},
+        {"key": "tennis_atp_qatar_open", "active": True, "title": "ATP Qatar Open"},
+        {"key": "tennis_wta_qatar_open", "active": True, "title": "WTA Qatar Open"},
+        {"key": "tennis_atp_dubai", "active": True, "title": "ATP Dubai"},
+        {"key": "tennis_wta_dubai", "active": True, "title": "WTA Dubai"},
+        {"key": "tennis_atp_french_open", "active": True, "title": "ATP French Open"},
+        {"key": "tennis_wta_wimbledon", "active": True, "title": "WTA Wimbledon"},
+        {"key": "tennis_atp_us_open", "active": True, "title": "ATP US Open"},
+        {"key": "tennis_atp_indian_wells", "active": True, "title": "ATP Indian Wells"},
+        {"key": "tennis_atp_miami_open", "active": True, "title": "ATP Miami Open"},
+        {"key": "tennis_atp_monte_carlo_masters", "active": True, "title": "ATP Monte Carlo Masters"},
+        {"key": "tennis_atp_madrid_open", "active": True, "title": "ATP Madrid Open"},
+        {"key": "tennis_atp_italian_open", "active": True, "title": "ATP Italian Open"},
+        {"key": "tennis_atp_cincinnati_open", "active": True, "title": "ATP Cincinnati Open"},
         {"key": "tennis_atp_aus_open_doubles", "active": True, "title": "ATP Doubles"},
+        {"key": "tennis_wta_mixed_doubles", "active": True, "title": "WTA Mixed"},
+        {"key": "tennis_atp_rio_open", "active": True, "title": "ATP Rio Open Doubles"},
+        {"key": "tennis_atp_challenger_phoenix", "active": True, "title": "ATP Challenger"},
+        {"key": "tennis_atp_itf_futures", "active": True, "title": "ITF Men"},
+        {"key": "tennis_atp_aus_open_qualifying", "active": True, "title": "AO Qualifying"},
+        {"key": "tennis_wta_exhibition_cup", "active": True, "title": "Exhibition"},
+        {"key": "tennis_wta_junior_open", "active": True, "title": "Junior Open"},
+        {"key": "tennis_atp_wheelchair_open", "active": True, "title": "Wheelchair"},
         {"key": "tennis_atp_french_open_singles", "active": False, "title": "French Open"},
         {"key": "tennis_challenger_singles", "active": True, "title": "Challenger"},
         {"key": "soccer_epl", "active": True, "title": "EPL"},
@@ -139,14 +159,59 @@ def test_discovery_filters_main_tour_singles_only():
         return FakeResponse(200, sports_payload, headers={"x-requests-remaining": "320", "x-requests-used": "180"})
 
     discovered, used, rem = runner.discover_tennis_tournaments("key", http_get=fake_get)
-    assert [t["sport_key"] for t in discovered] == [
+    keys = [t["sport_key"] for t in discovered]
+    assert keys[:4] == [
         "tennis_atp_aus_open_singles",
+        "tennis_atp_french_open",
+        "tennis_atp_us_open",
         "tennis_wta_aus_open_singles",
-        "tennis_atp_adelaide_singles",
     ]
+    assert "tennis_wta_wimbledon" in keys
+    assert "tennis_atp_qatar_open" in keys
+    assert "tennis_wta_qatar_open" in keys
+    assert "tennis_atp_dubai" in keys
+    assert "tennis_wta_dubai" in keys
+    assert "tennis_atp_indian_wells" in keys
+    assert "tennis_atp_miami_open" in keys
+    assert "tennis_atp_monte_carlo_masters" in keys
+    assert "tennis_atp_madrid_open" in keys
+    assert "tennis_atp_italian_open" in keys
+    assert "tennis_atp_cincinnati_open" in keys
+    assert len(keys) == 15
     assert discovered[0]["best_of"] == "5"
-    assert discovered[1]["best_of"] == "3"
+    assert discovered[1]["best_of"] == "5"
+    assert discovered[3]["best_of"] == "3"
+    assert runner.infer_tour_from_sport_key("tennis_atp_qatar_open") == "ATP"
+    with pytest.raises(ValueError):
+        runner.infer_tour_from_sport_key("tennis_atp_aus_open_doubles")
     assert (used, rem) == (180, 320)
+
+
+def test_organic_elo_upsert_preserves_newer_last_match_retired():
+    class CaptureDb:
+        def __init__(self):
+            self.sqls = []
+
+        def execute(self, sql, params=None):
+            self.sqls.append(" ".join(sql.split()))
+            if "for update" in sql.lower():
+                return FakeResult([])
+            return FakeResult(rowcount=1)
+
+    db = CaptureDb()
+    runner.apply_organic_elo_update(
+        db,
+        tour="ATP",
+        player_a="Player One",
+        player_b="Player Two",
+        winner="Player One",
+        match_status="COMPLETED",
+        retired=None,
+        match_at=NOW,
+    )
+    upsert_sql = next(s for s in db.sqls if "ON CONFLICT" in s)
+    assert "EXCLUDED.last_match_at >= public.salmo_tennis_player_ratings.last_match_at" in upsert_sql
+    assert "THEN EXCLUDED.last_match_retired" in upsert_sql
 
 
 def test_residual_quota_guard_protects_125_football_reserve_and_85_monthly_cap():
