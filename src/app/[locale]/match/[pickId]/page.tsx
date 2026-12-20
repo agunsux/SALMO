@@ -33,12 +33,11 @@ export async function generateMetadata({
   const locale = normalizeLocale(rawLocale);
   const pick = await getPublishedPickByParam(pickId);
   if (!pick) {
-    return buildLocalizedMetadata({
-      locale,
-      pathSuffix: '/ledger',
+    return {
       title: 'Match Proof Not Found — SALMO',
       description: 'Cryptographically sealed football market efficiency ledger.',
-    });
+      robots: { index: false, follow: false },
+    };
   }
   const canonicalSlug = buildMatchSlug(pick);
   if (pick.settlement_status === 'PENDING' && !isPublicOpenAccess()) return buildLocalizedMetadata({

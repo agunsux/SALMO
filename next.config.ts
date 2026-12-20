@@ -4,6 +4,8 @@ import path from "path";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Always render canonical, hreflang, robots, title, and OG tags inside <head> (never streamed into <body>)
+  htmlLimitedBots: /.*/,
   outputFileTracingRoot: path.join(__dirname),
   outputFileTracingIncludes: {
     "/api/v1/research": ["./data/verification/**/*"],
@@ -39,10 +41,23 @@ const nextConfig: NextConfig = {
       {
         source: "/api/(.*)",
         headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
           { key: "Access-Control-Allow-Origin", value: "*" },
           { key: "Access-Control-Allow-Methods", value: "GET, POST, OPTIONS" },
           { key: "Access-Control-Allow-Headers", value: "Content-Type, Authorization, x-request-id" },
         ],
+      },
+      {
+        source: "/admin",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        source: "/admin/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        source: "/auth/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
     ];
   },

@@ -92,13 +92,12 @@ export default async function LedgerOgImage() {
             }}
           >
             <span style={{ fontSize: '14px', color: '#A39B8F', letterSpacing: '0.14em' }}>SETTLED / PENDING</span>
-            <span style={{ fontSize: '42px', fontWeight: 800, marginTop: '10px', color: '#F2F4EE' }}>
-              {overall.total_settled_bets}{' '}
-              <span style={{ fontSize: '26px', color: '#D9683F' }}>/ {overall.pending_bets}</span>
+            <span style={{ display: 'flex', alignItems: 'baseline', gap: '8px', fontSize: '42px', fontWeight: 800, marginTop: '10px', color: '#F2F4EE' }}>
+              <span>{`${overall.total_settled_bets}`}</span>
+              <span style={{ fontSize: '26px', color: '#D9683F' }}>{`/ ${overall.pending_bets}`}</span>
             </span>
             <span style={{ fontSize: '14px', color: '#A39B8F', marginTop: '8px' }}>
-              W {overall.wins} · HW {overall.half_wins} · P {overall.pushes} · HL {overall.half_losses} · L{' '}
-              {overall.losses}
+              {`W ${overall.wins} · HW ${overall.half_wins} · P ${overall.pushes} · HL ${overall.half_losses} · L ${overall.losses}`}
             </span>
           </div>
 

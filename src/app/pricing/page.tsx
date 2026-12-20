@@ -1,9 +1,9 @@
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 import { MONETIZATION_ENABLED } from '@/config/entitlements';
 
 export default function LegacyPricingRedirect() {
   if (!MONETIZATION_ENABLED) {
-    redirect('/en/pricing');
+    permanentRedirect('/en/pricing');
   }
-  redirect('/en/pricing');
+  permanentRedirect('/en/pricing');
 }

@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 
 export default function TennisLedgerRedirectPage() {
-  redirect('/en/tennis/ledger');
+  permanentRedirect('/en/tennis/ledger');
 }

@@ -1,3 +1,5 @@
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 
-export default function UpcomingPicksPage() { redirect('/en/picks'); }
+export default function UpcomingPicksPage() {
+  permanentRedirect('/en/picks');
+}

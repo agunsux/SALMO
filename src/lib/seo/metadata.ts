@@ -27,8 +27,15 @@ export function resolveSiteOrigin(): string {
 
 export const SITE_ORIGIN = resolveSiteOrigin();
 
+function normalizeSeoPathSuffix(pathSuffix: string): string {
+  const withoutQuery = pathSuffix.split(/[?#]/)[0].trim();
+  const withoutTrailing = withoutQuery.replace(/\/+$/, '');
+  if (!withoutTrailing || withoutTrailing === '/') return '';
+  return withoutTrailing.startsWith('/') ? withoutTrailing : `/${withoutTrailing}`;
+}
+
 export function buildHreflangMap(pathSuffix: string): Record<string, string> {
-  const cleanSuffix = pathSuffix === '/' ? '' : pathSuffix.startsWith('/') ? pathSuffix : `/${pathSuffix}`;
+  const cleanSuffix = normalizeSeoPathSuffix(pathSuffix);
   const languages: Record<string, string> = {};
   for (const loc of APP_LOCALES) {
     languages[LOCALE_META[loc].hreflang] = `${SITE_ORIGIN}/${loc}${cleanSuffix}`;
@@ -48,7 +55,7 @@ export function buildLocalizedMetadata({
   title: string;
   description: string;
 }): Metadata {
-  const cleanSuffix = pathSuffix === '/' ? '' : pathSuffix.startsWith('/') ? pathSuffix : `/${pathSuffix}`;
+  const cleanSuffix = normalizeSeoPathSuffix(pathSuffix);
   const canonical = `${SITE_ORIGIN}/${locale}${cleanSuffix}`;
   return {
     title,

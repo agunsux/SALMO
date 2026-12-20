@@ -132,7 +132,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           name: 'SALMO.DEV',
           logo: {
             '@type': 'ImageObject',
-            url: 'https://salmo.dev/logo.png',
+            url: 'https://salmo.dev/icons/icon-512x512.png',
           },
         },
         datePublished: new Date(getBlogPostPublishTimestamp(post.publishDate)).toISOString(),

@@ -29,12 +29,11 @@ export async function generateMetadata({
   const locale = normalizeLocale(rawLocale);
   const post = getLaunchBlogPost(slug);
   if (!post) {
-    return buildLocalizedMetadata({
-      locale,
-      pathSuffix: '/blog',
-      title: 'SALMO Blog',
+    return {
+      title: 'Article Not Found — SALMO',
       description: 'Plain-English quantitative football intelligence articles.',
-    });
+      robots: { index: false, follow: false },
+    };
   }
   const meta = post.meta[locale] ?? post.meta.en;
   const metadata = buildLocalizedMetadata({

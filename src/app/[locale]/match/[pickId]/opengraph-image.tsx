@@ -75,7 +75,7 @@ export default async function MatchProofOgImage({
             <div style={{ width: '14px', height: '14px', borderRadius: '999px', backgroundColor: '#D9683F' }} />
             <span style={{ fontSize: '26px', fontWeight: 800 }}>SALMO</span>
             <span style={{ fontSize: '16px', color: '#A39B8F', letterSpacing: '0.14em' }}>
-              {pick.league_code} · {pick.league_name.toUpperCase()}
+              {`${pick.league_code} · ${pick.league_name.toUpperCase()}`}
             </span>
           </div>
           <div
@@ -98,10 +98,10 @@ export default async function MatchProofOgImage({
         {/* Teams */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <div style={{ fontSize: '50px', fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em' }}>
-            {pick.home_team} vs {pick.away_team}
+            {`${pick.home_team} vs ${pick.away_team}`}
           </div>
           <div style={{ fontSize: '22px', color: '#D9683F', fontWeight: 700 }}>
-            {formatMarketSelection(pick.market, locale, pick.selection, pick.line)} · 1.00 U Flat Stake
+            {`${formatMarketSelection(pick.market, locale, pick.selection, pick.line)} · 1.00 U Flat Stake`}
           </div>
         </div>
 
@@ -156,7 +156,7 @@ export default async function MatchProofOgImage({
           >
             <span style={{ fontSize: '13px', color: '#A39B8F', letterSpacing: '0.14em' }}>SEALED +EV</span>
             <span style={{ fontSize: '40px', fontWeight: 800, marginTop: '8px', color: '#4ADE80' }}>
-              +{Number(pick.ev_pct).toFixed(2)}%
+              {`+${Number(pick.ev_pct).toFixed(2)}%`}
             </span>
             <span style={{ fontSize: '15px', color: '#B8B0A4', marginTop: '6px' }}>
               {pick.clv_pct == null ? 'CLV at close' : `CLV ${Number(pick.clv_pct) > 0 ? '+' : ''}${Number(pick.clv_pct).toFixed(2)}%`}
@@ -176,7 +176,7 @@ export default async function MatchProofOgImage({
             color: '#A39B8F',
           }}
         >
-          <span>SHA-256 PRE-KICKOFF SEAL: {pick.seal_hash.slice(0, 24)}…</span>
+          <span>{`SHA-256 PRE-KICKOFF SEAL: ${pick.seal_hash.slice(0, 24)}…`}</span>
           <span style={{ color: '#D9683F', fontWeight: 700 }}>SALMO.DEV · 18+ ANALYTICS</span>
         </div>
       </div>

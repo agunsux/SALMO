@@ -30,12 +30,11 @@ export async function generateMetadata({
   const locale = normalizeLocale(rawLocale);
   const guide = getQuantGuide(slug);
   if (!guide) {
-    return buildLocalizedMetadata({
-      locale,
-      pathSuffix: '/guides',
-      title: 'Quantitative Guides — SALMO',
+    return {
+      title: 'Guide Not Found — SALMO',
       description: 'Quantitative football efficiency methodology guides.',
-    });
+      robots: { index: false, follow: false },
+    };
   }
   const meta = guide.meta[locale] ?? guide.meta.en;
   return buildLocalizedMetadata({

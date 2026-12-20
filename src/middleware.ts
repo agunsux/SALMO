@@ -68,11 +68,15 @@ export async function middleware(request: NextRequest) {
         applyPrivateNoStore(denied);
         return denied;
       }
+      if (isAdminPath) {
+        response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+      }
       applyPrivateNoStore(response);
     } else if (isDashboard) {
       return dashboardLogin();
     } else if (isAdminPath) {
       applyPrivateNoStore(response);
+      response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     } else if (pathname !== '/api/picks/upcoming') {
       const publicCacheControl = resolvePublicPageCacheHeader({
         method: request.method,
@@ -99,7 +103,7 @@ export async function middleware(request: NextRequest) {
         : detectLocaleFromAcceptLanguage(request.headers.get('accept-language')));
     const url = request.nextUrl.clone();
     url.pathname = pathname === '/' ? `/${targetLocale}` : `/${targetLocale}${pathname}`;
-    return NextResponse.redirect(url);
+    return NextResponse.redirect(url, pathname === '/' ? 308 : 307);
   }
 
   return NextResponse.next();

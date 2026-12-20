@@ -27,12 +27,11 @@ export async function generateMetadata({
   const locale = normalizeLocale(rawLocale);
   const league = findLeagueBySlugOrCode(leagueCode);
   if (!league) {
-    return buildLocalizedMetadata({
-      locale,
-      pathSuffix: '/leagues/serie-a',
-      title: 'League Hub — SALMO',
+    return {
+      title: 'League Not Found — SALMO',
       description: 'Quantitative football league market efficiency analytics.',
-    });
+      robots: { index: false, follow: false },
+    };
   }
   return buildLocalizedMetadata({
     locale,
