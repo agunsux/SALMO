@@ -63,8 +63,8 @@ on:
     # Full Multi-Market Scan (OddsPapi, <=18 req/scan across 3 batches, 2x/wk = ~162-180/250 req/mo, 0-credit radar skip)
     # Friday 08:17 UTC (15:17 WIB): Weekend main slate (4d window)
     - cron: '17 8 * * 5'
-    # Saturday 05:17 UTC (12:17 WIB): Weekend Saturday/Sunday/Monday refresh (4d window)
-    - cron: '17 5 * * 6'
+    # Saturday 08:17 UTC (15:17 WIB): Weekend Saturday/Sunday/Monday refresh (4d window, shares 08:17 slot with Fri for CF 4-trigger budget)
+    - cron: '17 8 * * 6'
     # ML Booster Scan (The Odds API EU h2h, <=8 credits/scan prioritizing 8 published leagues, 3x/wk)
     # Tuesday 09:17 UTC (16:17 WIB): Midweek slate (3d window)
     - cron: '17 9 * * 2'
@@ -157,8 +157,8 @@ jobs:
       - name: Run scheduled Weekend Main Full Scan (Fri 08:17 UTC / 15:17 WIB, 96h window, up to 3 batches)
         if: github.event.schedule == '17 8 * * 5'
         run: python pipelines/scanner/run_7day_scan.py --days 4 --mode full --provider auto --max-calls 18
-      - name: Run scheduled Weekend Refresh Full Scan (Sat 05:17 UTC / 12:17 WIB, 96h window, up to 3 batches)
-        if: github.event.schedule == '17 5 * * 6'
+      - name: Run scheduled Weekend Refresh Full Scan (Sat 08:17 UTC / 15:17 WIB, 96h window, up to 3 batches)
+        if: github.event.schedule == '17 8 * * 6'
         run: python pipelines/scanner/run_7day_scan.py --days 4 --mode full --provider auto --max-calls 18
       - name: Run scheduled Midweek ML Booster Scan (Tue 09:17 UTC / 16:17 WIB, 72h window, 8 published priority)
         if: github.event.schedule == '17 9 * * 2'

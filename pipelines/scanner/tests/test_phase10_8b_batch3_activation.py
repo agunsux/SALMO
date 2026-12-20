@@ -308,7 +308,13 @@ def test_verify_batch3_readiness_zero_credits_and_independent_calibration(monkey
             ]
             return _Cur(rows)
 
-    res = scan.verify_batch3_readiness(http_get=fake_get, db_conn=_ReadOnlyConn(), now_utc=datetime(2026, 12, 20, tzinfo=timezone.utc))
+    @contextmanager
+    def _fake_connect():
+        yield _ReadOnlyConn()
+
+    monkeypatch.setenv("SUPABASE_DB_URL", "postgresql://mock-only")
+    monkeypatch.setattr(scan, "connect", _fake_connect)
+    res = scan.verify_batch3_readiness(http_get=fake_get, db_conn=None, now_utc=datetime(2026, 12, 20, tzinfo=timezone.utc))
     assert calls == ["https://api.the-odds-api.com/v4/sports"]
     assert res["paid_api_calls"] == 0
     assert res["sports_api"]["x_requests_last"] == "0"

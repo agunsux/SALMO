@@ -498,7 +498,7 @@ def test_cli_mode_validation_and_workflow_cron_schedule(monkeypatch):
     wf_text = wf_path.read_text(encoding="utf-8")
     for expected_cron in (
         "'17 8 * * 5'",   # Fri 08:17 UTC (15:17 WIB) Full 3-batch
-        "'17 5 * * 6'",   # Sat 05:17 UTC (12:17 WIB) Full 3-batch
+        "'17 8 * * 6'",   # Sat 08:17 UTC (15:17 WIB) Full 3-batch (shared CF trigger with Fri)
         "'17 9 * * 2'",   # Tue 09:17 UTC (16:17 WIB) ML Booster
         "'17 9 * * 4'",   # Thu 09:17 UTC (16:17 WIB) ML Booster
         "'17 9 * * 0'",   # Sun 09:17 UTC (16:17 WIB) ML Booster

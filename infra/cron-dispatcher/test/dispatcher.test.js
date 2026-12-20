@@ -6,15 +6,14 @@ import worker, { dispatch, resolveSlot } from '../src/index.js';
 const football = 'salmo-prematch-scan-and-settle.yml';
 const tennis = 'salmo-tennis-beta.yml';
 const booster = '17 9 * * TUE,THU,SUN';
-const friFull = '17 8 * * FRI';
-const satFull = '17 5 * * SAT';
+const weekendFull = '17 8 * * FRI,SAT';
 const prod = { external_cron: 'true', live_preview: 'false', core_only: 'false' };
 const scan = (scan_mode, provider, days, max_calls) => [football, { ...prod, mode: 'scan', scan_mode, provider, days, max_calls }];
 const cases = [
   ['17 23 * * *', '2026-12-15T23:17:00Z', [football, { ...prod, mode: 'settle' }]],
   ['23 3 * * *', '2026-12-16T03:23:00Z', [tennis, { external_cron: 'true', mode: 'both', dry_run: 'false' }]],
-  [friFull, '2026-12-18T08:17:00Z', scan('full', 'oddspapi', '4', '18')],
-  [satFull, '2026-12-19T05:17:00Z', scan('full', 'oddspapi', '4', '18')],
+  [weekendFull, '2026-12-18T08:17:00Z', scan('full', 'oddspapi', '4', '18')],
+  [weekendFull, '2026-12-19T08:17:00Z', scan('full', 'oddspapi', '4', '18')],
   [booster, '2026-12-15T09:17:00Z', scan('ml-booster', 'auto', '3', '8')],
   [booster, '2026-12-17T09:17:00Z', scan('ml-booster', 'auto', '4', '8')],
   [booster, '2026-12-20T09:17:00Z', scan('ml-booster', 'auto', '3', '8')],
@@ -40,7 +39,7 @@ test('Wrangler declares exactly the tested triggers within the Free limit', () =
   const toml = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
   const crons = JSON.parse(toml.match(/^crons = (.+)$/m)[1]);
   assert.deepEqual(crons, [...new Set(cases.map(([cron]) => cron))]);
-  assert.ok(crons.length <= 5);
+  assert.ok(crons.length <= 4);
 });
 
 test('unknown, invalid, and off-schedule events cannot dispatch', async () => {

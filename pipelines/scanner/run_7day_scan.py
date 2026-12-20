@@ -1270,47 +1270,45 @@ def verify_batch3_readiness(*, http_get=None, db_conn=None, now_utc: Optional[da
 
     calibration: Dict[str, Any] = {}
     check_codes = ["E0", "AUT", "DNK", "JPN", "POL", "SWZ"]
-    owns_conn = False
-    conn = db_conn
-    if conn is None and os.getenv("SUPABASE_DB_URL", "").strip():
-        conn = connect()
-        owns_conn = True
-    try:
-        if conn is not None:
-            with conn.transaction():
-                conn.execute("SET TRANSACTION READ ONLY")
-                for code in check_codes:
-                    rows = conn.execute(
-                        """
-                        SELECT home_team_id, away_team_id, home_goals, away_goals,
-                               home_team_name, away_team_name, season_code, match_date
-                        FROM archive.matches_canonical
-                        WHERE league_code = %s AND match_date < %s
-                        ORDER BY match_date, kickoff_utc, home_team_id, away_team_id
-                        """,
-                        (code, now.date()),
-                    ).fetchall()
-                    valid = [r for r in rows if r[2] is not None and r[3] is not None and var_era_start(code) <= r[-1]]
-                    if len(valid) >= 60:
-                        rho, lam_3 = fit_live_league_params(code, valid)
-                        recent = valid[-400:]
-                        mu = sum(r[2] + r[3] for r in recent) / len(recent)
-                        fallback_used = False
-                    else:
-                        rho, lam_3, mu = -0.05, 0.0, None
-                        fallback_used = True
-                    calibration[code] = {
-                        "n_matches": len(valid),
-                        "first_date": str(valid[0][-1]) if valid else None,
-                        "last_date": str(valid[-1][-1]) if valid else None,
-                        "rho": round(float(rho), 6),
-                        "lambda_3": round(float(lam_3), 6),
-                        "mu": round(float(mu), 6) if mu is not None else None,
-                        "fallback_used": fallback_used,
-                    }
-    finally:
-        if owns_conn and conn is not None:
-            conn.close()
+
+    def _run_calibration(conn: Any) -> None:
+        with conn.transaction():
+            conn.execute("SET TRANSACTION READ ONLY")
+            for code in check_codes:
+                rows = conn.execute(
+                    """
+                    SELECT home_team_id, away_team_id, home_goals, away_goals,
+                           home_team_name, away_team_name, season_code, match_date
+                    FROM archive.matches_canonical
+                    WHERE league_code = %s AND match_date < %s
+                    ORDER BY match_date, kickoff_utc, home_team_id, away_team_id
+                    """,
+                    (code, now.date()),
+                ).fetchall()
+                valid = [r for r in rows if r[2] is not None and r[3] is not None and var_era_start(code) <= r[-1]]
+                if len(valid) >= 60:
+                    rho, lam_3 = fit_live_league_params(code, valid)
+                    recent = valid[-400:]
+                    mu = sum(r[2] + r[3] for r in recent) / len(recent)
+                    fallback_used = False
+                else:
+                    rho, lam_3, mu = -0.05, 0.0, None
+                    fallback_used = True
+                calibration[code] = {
+                    "n_matches": len(valid),
+                    "first_date": str(valid[0][-1]) if valid else None,
+                    "last_date": str(valid[-1][-1]) if valid else None,
+                    "rho": round(float(rho), 6),
+                    "lambda_3": round(float(lam_3), 6),
+                    "mu": round(float(mu), 6) if mu is not None else None,
+                    "fallback_used": fallback_used,
+                }
+
+    if db_conn is not None:
+        _run_calibration(db_conn)
+    elif os.getenv("SUPABASE_DB_URL", "").strip():
+        with connect() as conn:
+            _run_calibration(conn)
 
     e0_sig = (
         (calibration["E0"]["rho"], calibration["E0"]["lambda_3"], calibration["E0"]["mu"])

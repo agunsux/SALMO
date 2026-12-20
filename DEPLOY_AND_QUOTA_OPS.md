@@ -100,7 +100,7 @@ Jendela kickoff diperketat (**3 hari / 72 jam** untuk midweek & refresh akhir pe
 | Selasa 16:17 WIB | `17 9 * * 2` | **3 hari (72j)** | ML-Booster Midweek | The Odds API (EU h2h, 8 publik prioritas) | 8 kredit / **0–6 kredit** |
 | Kamis 16:17 WIB | `17 9 * * 4` | **4 hari (96j)** | ML-Booster Weekend Open | The Odds API (EU h2h, 8 publik prioritas) | 8 kredit / **6–8 kredit** |
 | Jumat 15:17 WIB | `17 8 * * 5` | **4 hari (96j)** | Full Weekend Main (3 batch) | OddsPapi (failover TOA) | 18 req / **12–18 req** |
-| Sabtu 12:17 WIB | `17 5 * * 6` | **4 hari (96j)** | Full Weekend Refresh (3 batch) | OddsPapi (failover TOA) | 18 req / **12–18 req** |
+| Sabtu 15:17 WIB | `17 8 * * 6` | **4 hari (96j)** | Full Weekend Refresh (3 batch) | OddsPapi (failover TOA) | 18 req / **12–18 req** |
 | Minggu 16:17 WIB | `17 9 * * 0` | **3 hari (72j)** | ML-Booster Weekend Final | The Odds API (EU h2h, 8 publik prioritas) | 8 kredit / **4–8 kredit** |
 | Harian 10:23 WIB | `23 3 * * *` | Harian | Tennis Beta (Residual Guard) | The Odds API (0 OddsPapi, cap 85/bln) | 0–4 kredit / **0–85 kredit/bln** |
 | Harian 06:17 WIB | `17 23 * * *` | H+1 | Auto-Settlement + CLV | 3-Tier (slot 80–85%, stop 85%) | 0–6 kredit / **0–1 req** |
