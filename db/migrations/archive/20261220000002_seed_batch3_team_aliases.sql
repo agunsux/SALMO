@@ -1,0 +1,131 @@
+-- =============================================================================
+-- SALMO / HandicapLab — Phase 10.8A: Seed Batch-3 Team Aliases (AUT, DNK, JPN, POL, SWZ)
+-- Migration: 20261220000002_seed_batch3_team_aliases.sql
+-- Covers all 107 actual football_data club names (seasons >= 2021) across the 5
+-- Football-Data /new/*.csv candidate leagues with zero cross-league collisions.
+-- Note: Unifies POL 'Gornik Z.' and 'Gornik Zabrze' to canonical 'pol_gornik_zabrze'.
+-- =============================================================================
+
+BEGIN;
+
+INSERT INTO archive.team_aliases (canonical_team_id, canonical_name, source, source_team_name, league_code)
+VALUES
+    -- -------------------- AUT: Austrian Bundesliga (15 clubs) --------------------
+    ('aut_austria_klagenfurt', 'SK Austria Klagenfurt', 'football_data', 'A. Klagenfurt', 'AUT'),
+    ('aut_austria_lustenau', 'SC Austria Lustenau', 'football_data', 'A. Lustenau', 'AUT'),
+    ('aut_admira_wacker', 'FC Admira Wacker', 'football_data', 'Admira', 'AUT'),
+    ('aut_altach', 'SCR Altach', 'football_data', 'Altach', 'AUT'),
+    ('aut_austria_vienna', 'FK Austria Wien', 'football_data', 'Austria Vienna', 'AUT'),
+    ('aut_bw_linz', 'FC Blau-Weiss Linz', 'football_data', 'BW Linz', 'AUT'),
+    ('aut_grazer_ak', 'Grazer AK', 'football_data', 'Grazer AK', 'AUT'),
+    ('aut_hartberg', 'TSV Hartberg', 'football_data', 'Hartberg', 'AUT'),
+    ('aut_lask', 'LASK', 'football_data', 'LASK', 'AUT'),
+    ('aut_ried', 'SV Ried', 'football_data', 'Ried', 'AUT'),
+    ('aut_rapid_wien', 'SK Rapid Wien', 'football_data', 'SK Rapid', 'AUT'),
+    ('aut_salzburg', 'Red Bull Salzburg', 'football_data', 'Salzburg', 'AUT'),
+    ('aut_sturm_graz', 'SK Sturm Graz', 'football_data', 'Sturm Graz', 'AUT'),
+    ('aut_wsg_tirol', 'WSG Tirol', 'football_data', 'Tirol', 'AUT'),
+    ('aut_wolfsberger_ac', 'Wolfsberger AC', 'football_data', 'Wolfsberger AC', 'AUT'),
+
+    -- -------------------- DNK: Danish Superliga (16 clubs) --------------------
+    ('dnk_aalborg', 'AaB Aalborg', 'football_data', 'Aalborg', 'DNK'),
+    ('dnk_aarhus', 'AGF Aarhus', 'football_data', 'Aarhus', 'DNK'),
+    ('dnk_brondby', 'Brondby IF', 'football_data', 'Brondby', 'DNK'),
+    ('dnk_fc_copenhagen', 'FC Copenhagen', 'football_data', 'FC Copenhagen', 'DNK'),
+    ('dnk_fredericia', 'FC Fredericia', 'football_data', 'Fredericia', 'DNK'),
+    ('dnk_horsens', 'AC Horsens', 'football_data', 'Horsens', 'DNK'),
+    ('dnk_hvidovre', 'Hvidovre IF', 'football_data', 'Hvidovre IF', 'DNK'),
+    ('dnk_lyngby', 'Lyngby BK', 'football_data', 'Lyngby', 'DNK'),
+    ('dnk_midtjylland', 'FC Midtjylland', 'football_data', 'Midtjylland', 'DNK'),
+    ('dnk_nordsjaelland', 'FC Nordsjaelland', 'football_data', 'Nordsjaelland', 'DNK'),
+    ('dnk_odense', 'Odense BK', 'football_data', 'Odense', 'DNK'),
+    ('dnk_randers', 'Randers FC', 'football_data', 'Randers FC', 'DNK'),
+    ('dnk_silkeborg', 'Silkeborg IF', 'football_data', 'Silkeborg', 'DNK'),
+    ('dnk_sonderjyske', 'Sonderjyske', 'football_data', 'Sonderjyske', 'DNK'),
+    ('dnk_vejle', 'Vejle BK', 'football_data', 'Vejle', 'DNK'),
+    ('dnk_viborg', 'Viborg FF', 'football_data', 'Viborg', 'DNK'),
+
+    -- -------------------- JPN: J1 League (31 clubs) --------------------
+    ('jpn_albirex_niigata', 'Albirex Niigata', 'football_data', 'Albirex Niigata', 'JPN'),
+    ('jpn_avispa_fukuoka', 'Avispa Fukuoka', 'football_data', 'Avispa Fukuoka', 'JPN'),
+    ('jpn_cerezo_osaka', 'Cerezo Osaka', 'football_data', 'Cerezo Osaka', 'JPN'),
+    ('jpn_jef_united_chiba', 'JEF United Chiba', 'football_data', 'Chiba', 'JPN'),
+    ('jpn_fc_tokyo', 'FC Tokyo', 'football_data', 'FC Tokyo', 'JPN'),
+    ('jpn_gamba_osaka', 'Gamba Osaka', 'football_data', 'Gamba Osaka', 'JPN'),
+    ('jpn_consadole_sapporo', 'Hokkaido Consadole Sapporo', 'football_data', 'Hokkaido Consadole Sapporo', 'JPN'),
+    ('jpn_jubilo_iwata', 'Jubilo Iwata', 'football_data', 'Iwata', 'JPN'),
+    ('jpn_kashima_antlers', 'Kashima Antlers', 'football_data', 'Kashima Antlers', 'JPN'),
+    ('jpn_kashiwa_reysol', 'Kashiwa Reysol', 'football_data', 'Kashiwa Reysol', 'JPN'),
+    ('jpn_kawasaki_frontale', 'Kawasaki Frontale', 'football_data', 'Kawasaki Frontale', 'JPN'),
+    ('jpn_roasso_kumamoto', 'Roasso Kumamoto', 'football_data', 'Kumamoto', 'JPN'),
+    ('jpn_kyoto_sanga', 'Kyoto Sanga', 'football_data', 'Kyoto', 'JPN'),
+    ('jpn_machida_zelvia', 'FC Machida Zelvia', 'football_data', 'Machida', 'JPN'),
+    ('jpn_mito_hollyhock', 'Mito HollyHock', 'football_data', 'Mito', 'JPN'),
+    ('jpn_montedio_yamagata', 'Montedio Yamagata', 'football_data', 'Montedio Yamagata', 'JPN'),
+    ('jpn_nagoya_grampus', 'Nagoya Grampus', 'football_data', 'Nagoya Grampus', 'JPN'),
+    ('jpn_oita_trinita', 'Oita Trinita', 'football_data', 'Oita Trinita', 'JPN'),
+    ('jpn_fagiano_okayama', 'Fagiano Okayama', 'football_data', 'Okayama', 'JPN'),
+    ('jpn_sagan_tosu', 'Sagan Tosu', 'football_data', 'Sagan Tosu', 'JPN'),
+    ('jpn_sanfrecce_hiroshima', 'Sanfrecce Hiroshima', 'football_data', 'Sanfrecce Hiroshima', 'JPN'),
+    ('jpn_shimizu_s_pulse', 'Shimizu S-Pulse', 'football_data', 'Shimizu S-Pulse', 'JPN'),
+    ('jpn_shonan_bellmare', 'Shonan Bellmare', 'football_data', 'Shonan Bellmare', 'JPN'),
+    ('jpn_tokushima_vortis', 'Tokushima Vortis', 'football_data', 'Tokushima', 'JPN'),
+    ('jpn_urawa_reds', 'Urawa Red Diamonds', 'football_data', 'Urawa Reds', 'JPN'),
+    ('jpn_v_varen_nagasaki', 'V-Varen Nagasaki', 'football_data', 'V-Varen Nagasaki', 'JPN'),
+    ('jpn_vegalta_sendai', 'Vegalta Sendai', 'football_data', 'Vegalta Sendai', 'JPN'),
+    ('jpn_tokyo_verdy', 'Tokyo Verdy', 'football_data', 'Verdy', 'JPN'),
+    ('jpn_vissel_kobe', 'Vissel Kobe', 'football_data', 'Vissel Kobe', 'JPN'),
+    ('jpn_yokohama_f_marinos', 'Yokohama F. Marinos', 'football_data', 'Yokohama F. Marinos', 'JPN'),
+    ('jpn_yokohama_fc', 'Yokohama FC', 'football_data', 'Yokohama FC', 'JPN'),
+
+    -- -------------------- POL: Ekstraklasa (29 source names -> 28 clubs) --------------------
+    ('pol_arka_gdynia', 'Arka Gdynia', 'football_data', 'Arka Gdynia', 'POL'),
+    ('pol_cracovia', 'Cracovia', 'football_data', 'Cracovia', 'POL'),
+    ('pol_gks_katowice', 'GKS Katowice', 'football_data', 'GKS Katowice', 'POL'),
+    ('pol_gornik_zabrze', 'Gornik Zabrze', 'football_data', 'Gornik Z.', 'POL'),
+    ('pol_gornik_zabrze', 'Gornik Zabrze', 'football_data', 'Gornik Zabrze', 'POL'),
+    ('pol_jagiellonia', 'Jagiellonia Bialystok', 'football_data', 'Jagiellonia', 'POL'),
+    ('pol_korona_kielce', 'Korona Kielce', 'football_data', 'Korona Kielce', 'POL'),
+    ('pol_lks_lodz', 'LKS Lodz', 'football_data', 'LKS Lodz', 'POL'),
+    ('pol_lech_poznan', 'Lech Poznan', 'football_data', 'Lech Poznan', 'POL'),
+    ('pol_lechia_gdansk', 'Lechia Gdansk', 'football_data', 'Lechia Gdansk', 'POL'),
+    ('pol_gornik_leczna', 'Gornik Leczna', 'football_data', 'Leczna', 'POL'),
+    ('pol_legia_warsaw', 'Legia Warsaw', 'football_data', 'Legia', 'POL'),
+    ('pol_miedz_legnica', 'Miedz Legnica', 'football_data', 'Legnica', 'POL'),
+    ('pol_motor_lublin', 'Motor Lublin', 'football_data', 'Motor Lublin', 'POL'),
+    ('pol_piast_gliwice', 'Piast Gliwice', 'football_data', 'Piast Gliwice', 'POL'),
+    ('pol_pogon_szczecin', 'Pogon Szczecin', 'football_data', 'Pogon Szczecin', 'POL'),
+    ('pol_puszcza_niepolomice', 'Puszcza Niepolomice', 'football_data', 'Puszcza', 'POL'),
+    ('pol_radomiak_radom', 'Radomiak Radom', 'football_data', 'Radomiak Radom', 'POL'),
+    ('pol_rakow_czestochowa', 'Rakow Czestochowa', 'football_data', 'Rakow', 'POL'),
+    ('pol_ruch_chorzow', 'Ruch Chorzow', 'football_data', 'Ruch Chorzow', 'POL'),
+    ('pol_slask_wroclaw', 'Slask Wroclaw', 'football_data', 'Slask Wroclaw', 'POL'),
+    ('pol_stal_mielec', 'Stal Mielec', 'football_data', 'Stal Mielec', 'POL'),
+    ('pol_bruk_bet_termalica', 'Bruk-Bet Termalica Nieciecza', 'football_data', 'Termalica B-B.', 'POL'),
+    ('pol_warta_poznan', 'Warta Poznan', 'football_data', 'Warta Poznan', 'POL'),
+    ('pol_widzew_lodz', 'Widzew Lodz', 'football_data', 'Widzew Lodz', 'POL'),
+    ('pol_wieczysta_krakow', 'Wieczysta Krakow', 'football_data', 'Wieczysta Krakow', 'POL'),
+    ('pol_wisla_krakow', 'Wisla Krakow', 'football_data', 'Wisla', 'POL'),
+    ('pol_wisla_plock', 'Wisla Plock', 'football_data', 'Wisla Plock', 'POL'),
+    ('pol_zaglebie_lubin', 'Zaglebie Lubin', 'football_data', 'Zaglebie', 'POL'),
+
+    -- -------------------- SWZ: Swiss Super League (16 clubs) --------------------
+    ('swz_basel', 'FC Basel', 'football_data', 'Basel', 'SWZ'),
+    ('swz_grasshoppers', 'Grasshopper Club Zurich', 'football_data', 'Grasshoppers', 'SWZ'),
+    ('swz_lausanne_sport', 'FC Lausanne-Sport', 'football_data', 'Lausanne', 'SWZ'),
+    ('swz_lausanne_ouchy', 'FC Stade Lausanne-Ouchy', 'football_data', 'Lausanne Ouchy', 'SWZ'),
+    ('swz_lugano', 'FC Lugano', 'football_data', 'Lugano', 'SWZ'),
+    ('swz_luzern', 'FC Luzern', 'football_data', 'Luzern', 'SWZ'),
+    ('swz_schaffhausen', 'FC Schaffhausen', 'football_data', 'Schaffhausen', 'SWZ'),
+    ('swz_servette', 'Servette FC', 'football_data', 'Servette', 'SWZ'),
+    ('swz_sion', 'FC Sion', 'football_data', 'Sion', 'SWZ'),
+    ('swz_st_gallen', 'FC St. Gallen', 'football_data', 'St. Gallen', 'SWZ'),
+    ('swz_thun', 'FC Thun', 'football_data', 'Thun', 'SWZ'),
+    ('swz_vaduz', 'FC Vaduz', 'football_data', 'Vaduz', 'SWZ'),
+    ('swz_winterthur', 'FC Winterthur', 'football_data', 'Winterthur', 'SWZ'),
+    ('swz_young_boys', 'BSC Young Boys', 'football_data', 'Young Boys', 'SWZ'),
+    ('swz_yverdon', 'Yverdon-Sport FC', 'football_data', 'Yverdon', 'SWZ'),
+    ('swz_zurich', 'FC Zurich', 'football_data', 'Zurich', 'SWZ')
+ON CONFLICT (source, source_team_name, league_code) DO NOTHING;
+
+COMMIT;

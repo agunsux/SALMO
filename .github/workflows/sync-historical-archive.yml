@@ -13,11 +13,20 @@ on:
         required: false
         default: '2627'
       leagues:
-        description: 'Comma-separated league codes (leave default for Top 5 + Tier 2 European leagues)'
+        description: 'Comma-separated league codes (default: existing European cron slate; manual /new/*.csv e.g. AUT,DNK,JPN,POL,SWZ)'
         required: false
         default: 'E0,E1,E2,E3,SP1,D1,I1,I2,F1,N1,P1,B1,T1,G1,SC0'
+      min_extra_year:
+        description: 'Minimum season start year for /new/*.csv leagues (anti-bloat default: 2021)'
+        required: false
+        default: '2021'
       skip_understat:
         description: 'Skip Understat xG sync (Football-Data only)'
+        required: false
+        type: boolean
+        default: false
+      force:
+        description: 'Force re-ingest ignoring SHA-256 skip'
         required: false
         type: boolean
         default: false
@@ -63,15 +72,24 @@ jobs:
       - name: Run Incremental Season Sync & Canonicalization
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SYNC_SEASON: ${{ inputs.season || '2627' }}
+          SYNC_LEAGUES: ${{ inputs.leagues || 'E0,E1,E2,E3,SP1,D1,I1,I2,F1,N1,P1,B1,T1,G1,SC0' }}
+          SYNC_MIN_EXTRA_YEAR: ${{ inputs.min_extra_year || '2021' }}
+          SYNC_SKIP_UNDERSTAT: ${{ inputs.skip_understat }}
+          SYNC_FORCE: ${{ inputs.force }}
+          SYNC_DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          ARGS="--season ${{ inputs.season || '2627' }} --leagues ${{ inputs.leagues || 'E0,E1,E2,E3,SP1,D1,I1,I2,F1,N1,P1,B1,T1,G1,SC0' }}"
-          if [ "${{ inputs.skip_understat }}" = "true" ]; then
-            ARGS="$ARGS --skip-understat"
+          args=(--season "$SYNC_SEASON" --leagues "$SYNC_LEAGUES" --min-extra-year "$SYNC_MIN_EXTRA_YEAR")
+          if [ "$SYNC_SKIP_UNDERSTAT" = "true" ]; then
+            args+=(--skip-understat)
           fi
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
-            ARGS="$ARGS --dry-run"
+          if [ "$SYNC_FORCE" = "true" ]; then
+            args+=(--force)
           fi
-          python pipelines/archive/cli.py sync $ARGS
+          if [ "$SYNC_DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          python pipelines/archive/cli.py sync "${args[@]}"
 
       - name: Verify Archive Coverage & Free-Tier Storage Footprint
         if: ${{ !inputs.dry_run }}

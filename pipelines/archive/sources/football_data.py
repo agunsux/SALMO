@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from pipelines.archive.config import (
+    DEFAULT_EXTRA_MIN_SEASON_YEAR,
     FOOTBALL_DATA_BASE_URL,
     FOOTBALL_DATA_DELAY_SEC,
     FOOTBALL_DATA_EXTRA_BASE_URL,
@@ -52,6 +53,18 @@ def build_football_data_url(league_code: str, season_code: str) -> str:
 
 def build_football_data_extra_url(league_code: str) -> str:
     return f"{FOOTBALL_DATA_EXTRA_BASE_URL}/{league_code.upper()}.csv"
+
+
+def extract_extra_season_start_year(raw_season: Optional[str], match_date: date) -> int:
+    """Extract the 4-digit starting year of a `/new/*.csv` Season value ('2024/2025' -> 2024, '2024' -> 2024)."""
+    val = (raw_season or "").strip()
+    if "/" in val:
+        first = val.split("/", 1)[0].strip()
+        if len(first) == 4 and first.isdigit():
+            return int(first)
+    if len(val) == 4 and val.isdigit():
+        return int(val)
+    return match_date.year
 
 
 def normalize_extra_season_code(raw_season: Optional[str], match_date: date) -> str:
@@ -418,13 +431,15 @@ def parse_football_data_extra_csv(
     raw_bytes: bytes,
     league_code: str,
     *,
-    min_year: int = 2020,
+    min_year: int = DEFAULT_EXTRA_MIN_SEASON_YEAR,
 ) -> List[Dict[str, Any]]:
     """
-    Parse Football-Data.co.uk `/new/{CODE}.csv` multi-season files (USA, BRA, SWE, NOR, DNK)
+    Parse Football-Data.co.uk `/new/{CODE}.csv` multi-season files (AUT, DNK, JPN, POL, SWZ, USA, BRA, SWE, NOR)
     into normalized dicts compatible with `archive.raw_football_data` & `build_canonical_records`.
+    Maps `season_code` strictly per row (`YYYY/YYYY` -> `YYZZ`, `YYYY` -> `YYYY`) and filters
+    out seasons starting before `min_year` (default 2021) to prevent Free-Tier storage bloat.
     Note: `/new/*.csv` publishes closing 1X2 odds (`PSCH`, `BFECH`, `MaxCH`, `AvgCH`, `B365CH`);
-    opening odds fields remain `None`.
+    opening odds fields remain `None` and missing closing headers stay `None` (never fabricated).
     """
     text = decode_csv_bytes(raw_bytes)
     reader = csv.DictReader(io.StringIO(text))
@@ -445,10 +460,19 @@ def parse_football_data_extra_csv(
         match_date = parse_fd_date(_get_first(row, ("Date",)))
         home_team = (_get_first(row, ("Home", "HomeTeam")) or "").strip()
         away_team = (_get_first(row, ("Away", "AwayTeam")) or "").strip()
-        if not match_date or match_date.year < min_year or not home_team or not away_team:
+        if not match_date or not home_team or not away_team:
+            if any(row.values()):
+                logger.warning(
+                    "Skipping malformed Football-Data /new/ fixture: %s CSV line %d date=%r home=%r away=%r",
+                    lg_upper, reader.line_num, row.get("Date"), home_team, away_team,
+                )
             continue
 
-        season_code = normalize_extra_season_code(_get_first(row, ("Season",)), match_date)
+        raw_season = _get_first(row, ("Season",))
+        if extract_extra_season_start_year(raw_season, match_date) < min_year:
+            continue
+
+        season_code = normalize_extra_season_code(raw_season, match_date)
         fthg = parse_int(_get_first(row, ("HG", "FTHG")))
         ftag = parse_int(_get_first(row, ("AG", "FTAG")))
         ftr_raw = (_get_first(row, ("Res", "FTR")) or "").upper()

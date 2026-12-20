@@ -42,6 +42,11 @@ LEAGUE_COUNTRY_PREFIX: Dict[str, str] = {
     "T1": "tur",
     "G1": "gre",
     "SC0": "sco",
+    "AUT": "aut",
+    "DNK": "dnk",
+    "JPN": "jpn",
+    "POL": "pol",
+    "SWZ": "swz",
 }
 
 # Built-in seed mappings matching 20261128000001_create_archive_schema.sql for offline / test use

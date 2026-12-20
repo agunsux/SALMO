@@ -31,10 +31,12 @@ from pipelines.archive.config import (
     CURRENT_SEASON,
     DEFAULT_BACKFILL_LEAGUES,
     DEFAULT_CACHE_DIR,
+    DEFAULT_EXTRA_MIN_SEASON_YEAR,
     DEFAULT_LOCAL_FD_DIR,
     DEFAULT_SEASONS,
     LEAGUE_REGISTRY,
     MIGRATIONS_DIR,
+    is_extra_csv_league,
     season_code_to_understat_year,
     validate_league_codes,
     validate_season_codes,
@@ -50,9 +52,12 @@ from pipelines.archive.db import (
     log_ingestion_run,
 )
 from pipelines.archive.sources.football_data import (
+    build_football_data_extra_url,
     build_football_data_url,
     fetch_football_data_csv,
+    fetch_football_data_extra_csv,
     parse_football_data_csv,
+    parse_football_data_extra_csv,
 )
 from pipelines.archive.sources.legacy_fbref import load_legacy_fbref_file
 from pipelines.archive.sources.understat import (
@@ -102,19 +107,30 @@ def _run_ingestion(
     local_fd_dir: Optional[Path],
     prefer_local_fd: bool,
     cache_dir: Optional[Path],
+    min_extra_year: int = DEFAULT_EXTRA_MIN_SEASON_YEAR,
 ) -> int:
+    standard_leagues = [lg for lg in leagues if not is_extra_csv_league(lg)]
+    extra_leagues = [lg for lg in leagues if is_extra_csv_league(lg)]
+
     if dry_run:
-        fd_jobs = [(lg, sc, build_football_data_url(lg, sc)) for sc in seasons for lg in leagues] if "football_data" in sources else []
+        fd_jobs = (
+            [(lg, sc, build_football_data_url(lg, sc)) for sc in seasons for lg in standard_leagues]
+            + [(lg, f"extra(>={min_extra_year})", build_football_data_extra_url(lg)) for lg in extra_leagues]
+            if "football_data" in sources
+            else []
+        )
         us_jobs = [
             (lg, sc, season_code_to_understat_year(sc), LEAGUE_REGISTRY[lg].understat_slug)
             for sc in seasons
-            for lg in leagues
+            for lg in standard_leagues
             if LEAGUE_REGISTRY[lg].understat_slug is not None
         ] if "understat" in sources else []
 
         print("=== SALMO ARCHIVE PIPELINE [DRY-RUN PLAN] ===")
         print(f"Leagues ({len(leagues)}): {', '.join(leagues)}")
         print(f"Seasons ({len(seasons)}): {', '.join(seasons)}")
+        if extra_leagues:
+            print(f"Extra /new/*.csv leagues ({len(extra_leagues)}, min_year>={min_extra_year}): {', '.join(extra_leagues)}")
         print(f"Sources: {', '.join(sources)}")
         print(f"Football-Data CSV jobs planned: {len(fd_jobs)}")
         for lg, sc, url in fd_jobs[:12]:
@@ -139,7 +155,7 @@ def _run_ingestion(
     with get_connection() as conn:
         if "football_data" in sources:
             for sc in seasons:
-                for lg in leagues:
+                for lg in standard_leagues:
                     started = datetime.now(timezone.utc)
                     url = build_football_data_url(lg, sc)
                     try:
@@ -207,10 +223,81 @@ def _run_ingestion(
                             started_at=started,
                         )
 
+            for lg in extra_leagues:
+                started = datetime.now(timezone.utc)
+                url = build_football_data_extra_url(lg)
+                try:
+                    fetched = fetch_football_data_extra_csv(
+                        lg,
+                        local_dir=local_fd_dir,
+                        cache_dir=cache_dir,
+                        prefer_local=prefer_local_fd,
+                    )
+                    if fetched is None:
+                        logger.info("[FD/NEW] %s not available; skipping.", lg)
+                        continue
+
+                    if not force:
+                        prev_sha = get_last_successful_sha256(conn, "football_data", lg, "extra")
+                        if prev_sha == fetched.content_sha256:
+                            fd_skipped_total += 1
+                            log_ingestion_run(
+                                conn,
+                                source="football_data",
+                                league_code=lg,
+                                season_code="extra",
+                                source_url=fetched.source_url,
+                                content_sha256=fetched.content_sha256,
+                                rows_fetched=0,
+                                rows_upserted=0,
+                                status="skipped_unchanged",
+                                started_at=started,
+                            )
+                            logger.info("[FD/NEW] %s unchanged (sha256=%s...); skipped.", lg, fetched.content_sha256[:10])
+                            continue
+
+                    rows = parse_football_data_extra_csv(fetched.raw_bytes, lg, min_year=min_extra_year)
+                    upserted = batch_upsert_football_data(conn, rows)
+                    fd_upserted_total += upserted
+                    parsed_seasons = sorted({str(r["season_code"]) for r in rows})
+                    log_ingestion_run(
+                        conn,
+                        source="football_data",
+                        league_code=lg,
+                        season_code="extra",
+                        source_url=fetched.source_url,
+                        content_sha256=fetched.content_sha256,
+                        rows_fetched=len(rows),
+                        rows_upserted=upserted,
+                        status="success",
+                        started_at=started,
+                    )
+                    logger.info(
+                        "[FD/NEW] %s (min_year>=%d): parsed=%d upserted=%d seasons=%s",
+                        lg, min_extra_year, len(rows), upserted, parsed_seasons,
+                    )
+                except Exception as exc:
+                    msg = f"[FD/NEW] {lg} failed: {exc}"
+                    logger.error(msg)
+                    errors.append(msg)
+                    log_ingestion_run(
+                        conn,
+                        source="football_data",
+                        league_code=lg,
+                        season_code="extra",
+                        source_url=url,
+                        content_sha256=None,
+                        rows_fetched=0,
+                        rows_upserted=0,
+                        status="failed",
+                        error_message=str(exc)[:1000],
+                        started_at=started,
+                    )
+
         if "understat" in sources:
             for sc in seasons:
                 season_year = season_code_to_understat_year(sc)
-                for lg in leagues:
+                for lg in standard_leagues:
                     if not LEAGUE_REGISTRY[lg].understat_slug:
                         continue
                     started = datetime.now(timezone.utc)
@@ -282,22 +369,30 @@ def _run_ingestion(
                             started_at=started,
                         )
 
-        canon_summary = None
+        canon_summaries = []
         if not skip_canonicalize and not errors:
-            canon_summary = canonicalize_database(conn, leagues=leagues, seasons=seasons, dry_run=False)
+            if standard_leagues:
+                canon_summaries.append(
+                    canonicalize_database(conn, leagues=standard_leagues, seasons=seasons, dry_run=False)
+                )
+            if extra_leagues:
+                canon_summaries.append(
+                    canonicalize_database(conn, leagues=extra_leagues, seasons=None, dry_run=False)
+                )
         elif errors and not skip_canonicalize:
             logger.warning("Skipping canonicalization because ingestion failed; retry after resolving errors.")
 
     print("=== INGESTION SUMMARY ===")
     print(f"Football-Data: upserted={fd_upserted_total}, skipped_unchanged={fd_skipped_total}")
     print(f"Understat:     upserted={us_upserted_total}, skipped_unchanged={us_skipped_total}")
-    if canon_summary:
+    if canon_summaries:
         print(
-            f"Canonicalized: upserted={canon_summary.canonical_rows_upserted}, "
-            f"pinnacle_close={canon_summary.pinnacle_close_count}, "
-            f"understat_matched={canon_summary.understat_matched}, "
-            f"understat_unmatched={canon_summary.understat_unmatched}, "
-            f"unresolved_aliases={len(canon_summary.unresolved_aliases)}"
+            f"Canonicalized: upserted={sum(s.canonical_rows_upserted for s in canon_summaries)}, "
+            f"pinnacle_close={sum(s.pinnacle_close_count for s in canon_summaries)}, "
+            f"sharp_close={sum(s.sharp_close_count for s in canon_summaries)}, "
+            f"understat_matched={sum(s.understat_matched for s in canon_summaries)}, "
+            f"understat_unmatched={sum(s.understat_unmatched for s in canon_summaries)}, "
+            f"unresolved_aliases={sum(len(s.unresolved_aliases) for s in canon_summaries)}"
         )
     if errors:
         print(f"Errors ({len(errors)}):")
@@ -325,6 +420,7 @@ def cmd_backfill(args: argparse.Namespace) -> int:
         local_fd_dir=Path(args.local_fd_dir) if args.local_fd_dir else DEFAULT_LOCAL_FD_DIR,
         prefer_local_fd=args.prefer_local,
         cache_dir=Path(args.cache_dir) if args.cache_dir else DEFAULT_CACHE_DIR,
+        min_extra_year=args.min_extra_year,
     )
 
 
@@ -342,6 +438,7 @@ def cmd_sync(args: argparse.Namespace) -> int:
         local_fd_dir=Path(args.local_fd_dir) if args.local_fd_dir else DEFAULT_LOCAL_FD_DIR,
         prefer_local_fd=args.prefer_local,
         cache_dir=Path(args.cache_dir) if args.cache_dir else DEFAULT_CACHE_DIR,
+        min_extra_year=args.min_extra_year,
     )
 
 
@@ -524,6 +621,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_bf.add_argument("--local-fd-dir", default=None, help="Directory with local Football-Data CSVs")
     p_bf.add_argument("--prefer-local", action="store_true", help="Read Football-Data CSVs from local-fd-dir first")
     p_bf.add_argument("--cache-dir", default=None, help="Local disk cache directory for downloads")
+    p_bf.add_argument(
+        "--min-extra-year",
+        type=int,
+        default=DEFAULT_EXTRA_MIN_SEASON_YEAR,
+        help="Minimum starting season year for /new/*.csv leagues (default: 2021)",
+    )
     p_bf.set_defaults(func=cmd_backfill)
 
     # sync
@@ -536,6 +639,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_sync.add_argument("--local-fd-dir", default=None)
     p_sync.add_argument("--prefer-local", action="store_true")
     p_sync.add_argument("--cache-dir", default=None)
+    p_sync.add_argument(
+        "--min-extra-year",
+        type=int,
+        default=DEFAULT_EXTRA_MIN_SEASON_YEAR,
+        help="Minimum starting season year for /new/*.csv leagues (default: 2021)",
+    )
     p_sync.set_defaults(func=cmd_sync)
 
     # canonicalize

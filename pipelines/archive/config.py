@@ -26,10 +26,12 @@ DEFAULT_LOCAL_FD_DIR = REPO_ROOT / "data" / "external" / "football-data"
 
 DEFAULT_SEASONS: List[str] = ["2122", "2223", "2324", "2425", "2526", "2627"]
 CURRENT_SEASON: str = "2627"
+DEFAULT_EXTRA_MIN_SEASON_YEAR: int = 2021
 
 # Rate limits & batching
 FOOTBALL_DATA_BASE_URL = "https://www.football-data.co.uk/mmz4281"
 FOOTBALL_DATA_EXTRA_BASE_URL = "https://www.football-data.co.uk/new"
+FOOTBALL_DATA_EXTRA_URL_TEMPLATE = f"{FOOTBALL_DATA_EXTRA_BASE_URL}/{{code}}.csv"
 UNDERSTAT_BASE_URL = "https://understat.com"
 FOOTBALL_DATA_DELAY_SEC = 0.6
 POLITE_SCRAPE_MIN_DELAY_SEC = 2.0
@@ -78,15 +80,26 @@ LEAGUE_REGISTRY: Dict[str, LeagueSpec] = {
     "G1": LeagueSpec("G1", "Super League Greece", "Greece", 1, None, 197),
     "SC0": LeagueSpec("SC0", "Scottish Premiership", "Scotland", 1, None, 179),
     # Free Football-Data /new/*.csv Summer & Cross-Calendar Expansion Candidates (0 paid API cost)
+    # Kept strictly outside DEFAULT_BACKFILL_LEAGUES / scheduled cron; opt-in via explicit --leagues only.
     "USA": LeagueSpec("USA", "Major League Soccer", "USA", 1, None, 253, source_kind="extra"),
     "BRA": LeagueSpec("BRA", "Serie A", "Brazil", 1, None, 71, source_kind="extra"),
     "SWE": LeagueSpec("SWE", "Allsvenskan", "Sweden", 1, None, 113, source_kind="extra"),
     "NOR": LeagueSpec("NOR", "Eliteserien", "Norway", 1, None, 103, source_kind="extra"),
     "DNK": LeagueSpec("DNK", "Superliga", "Denmark", 1, None, 119, source_kind="extra"),
+    "AUT": LeagueSpec("AUT", "Bundesliga", "Austria", 1, None, 218, source_kind="extra"),
+    "JPN": LeagueSpec("JPN", "J1 League", "Japan", 1, None, 98, source_kind="extra"),
+    "POL": LeagueSpec("POL", "Ekstraklasa", "Poland", 1, None, 106, source_kind="extra"),
+    "SWZ": LeagueSpec("SWZ", "Super League", "Switzerland", 1, None, 207, source_kind="extra"),
 }
 
 SUMMER_AND_EXTRA_LEAGUES: List[str] = ["USA", "BRA", "SWE", "NOR", "DNK"]
+BATCH3_EXTRA_LEAGUES: List[str] = ["AUT", "DNK", "JPN", "POL", "SWZ"]
 EXPANSION_CANDIDATE_LEAGUES: List[str] = ["E3", *SUMMER_AND_EXTRA_LEAGUES]
+
+
+def is_extra_csv_league(code: str) -> bool:
+    """Return True when a league uses Football-Data's single-file `/new/{CODE}.csv` layout."""
+    return LEAGUE_REGISTRY[code.strip().upper()].source_kind == "extra"
 
 TOP5_LEAGUES: List[str] = ["E0", "SP1", "D1", "I1", "F1"]
 DEFAULT_BACKFILL_LEAGUES: List[str] = [
