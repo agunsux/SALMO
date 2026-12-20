@@ -162,11 +162,11 @@ def test_throttle_plan_scenarios_55pct_70pct_and_80pct_scanner_hard_stop():
     all_leagues = list(LEAGUES.keys())
 
     # 1. Quota at 44% (110/250 OddsPapi, 220/500 TOA) -> normal full capacity
-    op_44 = providers.compute_throttle_plan(110, 250, 80, provider="oddspapi", today_utc=mid_month, base_max_calls=12, leagues=all_leagues)
+    op_44 = providers.compute_throttle_plan(110, 250, 80, provider="oddspapi", today_utc=mid_month, base_max_calls=18, leagues=all_leagues)
     assert op_44.mode == "normal"
     assert op_44.skip_scan is False
-    assert op_44.effective_max_calls == 12
-    assert len(op_44.selected_leagues) == 10
+    assert op_44.effective_max_calls == 18
+    assert len(op_44.selected_leagues) == 15
 
     toa_44 = providers.compute_throttle_plan(220, 500, 80, provider="the_odds_api", today_utc=mid_month, base_max_calls=10, leagues=all_leagues)
     assert toa_44.mode == "normal"

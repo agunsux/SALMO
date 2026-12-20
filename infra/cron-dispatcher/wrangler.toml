@@ -5,8 +5,8 @@ workers_dev = false
 preview_urls = false
 
 [triggers]
-# Cloudflare weekday numbering differs from GitHub; use named weekdays.
-crons = ["17 23 * * *", "23 3 * * *", "17 9 * * TUE,WED,THU,FRI", "17 6 * * SAT,SUN"]
+# Cloudflare weekday numbering differs from GitHub; use named weekdays (max 5 Free triggers).
+crons = ["17 23 * * *", "23 3 * * *", "17 8 * * FRI", "17 5 * * SAT", "17 9 * * TUE,THU,SUN"]
 
 [observability]
 enabled = true

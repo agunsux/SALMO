@@ -11,12 +11,11 @@ function scan(scan_mode, days, max_calls) {
 const SLOTS = new Map([
   ['23:17', [FOOTBALL, { ...production, mode: 'settle' }]],
   ['03:23', [TENNIS, { external_cron: 'true', mode: 'both', dry_run: 'false' }]],
-  ['2/09:17', scan('full', '3', '12')],
-  ['3/09:17', scan('ml-booster', '3', '8')],
+  ['5/08:17', scan('full', '4', '18')],
+  ['6/05:17', scan('full', '4', '18')],
+  ['2/09:17', scan('ml-booster', '3', '8')],
   ['4/09:17', scan('ml-booster', '4', '8')],
-  ['5/09:17', scan('full', '4', '12')],
-  ['6/06:17', scan('full', '4', '12')],
-  ['0/06:17', scan('ml-booster', '4', '8')],
+  ['0/09:17', scan('ml-booster', '3', '8')],
 ]);
 
 export function resolveSlot({ cron, scheduledTime }) {
@@ -26,8 +25,9 @@ export function resolveSlot({ cron, scheduledTime }) {
   const group = {
     '17 23 * * *': ['23:17', false],
     '23 3 * * *': ['03:23', false],
-    '17 9 * * TUE,WED,THU,FRI': ['09:17', true],
-    '17 6 * * SAT,SUN': ['06:17', true],
+    '17 8 * * FRI': ['08:17', true],
+    '17 5 * * SAT': ['05:17', true],
+    '17 9 * * TUE,THU,SUN': ['09:17', true],
   }[cron];
   if (!group || group[0] !== hhmm) return null;
   return SLOTS.get(group[1] ? `${planned.getUTCDay()}/${hhmm}` : hhmm) ?? null;

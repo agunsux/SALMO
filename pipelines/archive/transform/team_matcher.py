@@ -413,6 +413,39 @@ DEFAULT_ALIAS_SEEDS: List[Tuple[str, str, str, str, str]] = [
     ("gre_larisa", "AE Larisa", "oddspapi", "AEL Larissa", "G1"),
     ("gre_panetolikos", "Panetolikos", "football_data", "Panetolikos", "G1"),
     ("gre_panetolikos", "Panetolikos", "api_football", "Panaitolikos", "G1"),
+    # Batch-3 key provider aliases mirrored with 20261220000002 & 20261220000003 SQL migrations
+    *[
+        (cid, canonical, source, alias, league)
+        for league, cid, canonical, aliases in (
+            ("AUT", "aut_salzburg", "Red Bull Salzburg", ("Salzburg", "Red Bull Salzburg", "FC Red Bull Salzburg")),
+            ("AUT", "aut_sturm_graz", "SK Sturm Graz", ("Sturm Graz", "SK Sturm Graz")),
+            ("AUT", "aut_rapid_wien", "SK Rapid Wien", ("SK Rapid", "SK Rapid Wien", "Rapid Vienna")),
+            ("AUT", "aut_austria_vienna", "FK Austria Wien", ("Austria Vienna", "FK Austria Wien")),
+            ("AUT", "aut_lask", "LASK", ("LASK", "LASK Linz")),
+            ("DNK", "dnk_fc_copenhagen", "FC Copenhagen", ("FC Copenhagen", "F.C. Copenhagen", "FC København")),
+            ("DNK", "dnk_midtjylland", "FC Midtjylland", ("Midtjylland", "FC Midtjylland")),
+            ("DNK", "dnk_brondby", "Brondby IF", ("Brondby", "Brondby IF", "Brøndby IF")),
+            ("DNK", "dnk_nordsjaelland", "FC Nordsjaelland", ("Nordsjaelland", "FC Nordsjaelland", "FC Nordsjælland")),
+            ("DNK", "dnk_aarhus", "AGF Aarhus", ("Aarhus", "AGF Aarhus", "AGF")),
+            ("JPN", "jpn_vissel_kobe", "Vissel Kobe", ("Vissel Kobe",)),
+            ("JPN", "jpn_kawasaki_frontale", "Kawasaki Frontale", ("Kawasaki Frontale",)),
+            ("JPN", "jpn_yokohama_f_marinos", "Yokohama F. Marinos", ("Yokohama F. Marinos",)),
+            ("JPN", "jpn_urawa_reds", "Urawa Red Diamonds", ("Urawa Reds", "Urawa Red Diamonds")),
+            ("JPN", "jpn_machida_zelvia", "FC Machida Zelvia", ("Machida", "FC Machida Zelvia", "Machida Zelvia")),
+            ("POL", "pol_gornik_zabrze", "Gornik Zabrze", ("Gornik Z.", "Gornik Zabrze", "Górnik Zabrze")),
+            ("POL", "pol_legia_warsaw", "Legia Warsaw", ("Legia", "Legia Warsaw", "Legia Warszawa")),
+            ("POL", "pol_lech_poznan", "Lech Poznan", ("Lech Poznan", "Lech Poznań")),
+            ("POL", "pol_rakow_czestochowa", "Rakow Czestochowa", ("Rakow", "Rakow Czestochowa", "Raków Częstochowa")),
+            ("POL", "pol_jagiellonia", "Jagiellonia Bialystok", ("Jagiellonia", "Jagiellonia Bialystok", "Jagiellonia Białystok")),
+            ("SWZ", "swz_young_boys", "BSC Young Boys", ("Young Boys", "BSC Young Boys")),
+            ("SWZ", "swz_basel", "FC Basel", ("Basel", "FC Basel", "FC Basel 1893")),
+            ("SWZ", "swz_zurich", "FC Zurich", ("Zurich", "FC Zurich", "FC Zürich")),
+            ("SWZ", "swz_st_gallen", "FC St. Gallen", ("St. Gallen", "FC St. Gallen", "FC St. Gallen 1879")),
+            ("SWZ", "swz_grasshoppers", "Grasshopper Club Zurich", ("Grasshoppers", "Grasshopper Club Zurich", "Grasshopper Club Zürich")),
+        )
+        for source in ("football_data", "oddspapi", "the_odds_api")
+        for alias in aliases
+    ],
 ]
 
 

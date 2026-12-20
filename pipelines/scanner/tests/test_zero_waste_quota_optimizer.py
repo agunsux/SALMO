@@ -129,8 +129,8 @@ def test_oddspapi_skips_entire_scan_during_empty_week_with_zero_requests(monkeyp
     assert oddspapi_calls == []
     assert report["billable_calls_used"] == 0
     assert report["preflight_skipped"] is True
-    assert report["skipped_batches_count"] == 2
-    assert len(report["skipped_empty_schedule_leagues"]) == 10
+    assert report["skipped_batches_count"] == 3
+    assert len(report["skipped_empty_schedule_leagues"]) == 15
     assert sum(r["cost"] for r in conn.ledger_rows) == 0
 
 
@@ -194,9 +194,9 @@ def test_oddspapi_packs_only_active_unsealed_leagues_into_single_batch(monkeypat
         mode="full", start=now, end=now + timedelta(days=3),
     )
     assert report["batches"] == [["E1", "I2", "E2"]]
-    assert report["skipped_batches_count"] == 1
+    assert report["skipped_batches_count"] == 2
     assert set(report["skipped_deduplicated_leagues"]) == {"I1", "E0"}
-    assert len(report["skipped_empty_schedule_leagues"]) == 5
+    assert len(report["skipped_empty_schedule_leagues"]) == 10
     # Only 1 batch x 6 bookmakers = 6 billable calls instead of 12!
     assert report["billable_calls_used"] == 6
     assert len(oddspapi_odds_calls) == 6
@@ -237,21 +237,20 @@ def test_the_odds_api_cross_provider_normalized_dedup_skips_with_zero_credits(mo
 
 
 def test_optimal_kickoff_windows_and_workflow_schedule_sync():
-    # Midweek (Tue=1, Wed=2) & weekend refresh (Sat=5, Sun=6) => 3 days (72h); Weekend opener (Thu=3, Fri=4) => 4 days (96h)
+    # Phase 10.8B: Midweek Tue (1) & Sun (6) => 3d; Weekend Thu (3), Fri (4), Sat (5) => 4d
     assert providers.recommended_scan_days(1) == 3
     assert providers.recommended_scan_days(2) == 3
     assert providers.recommended_scan_days(3) == 4
     assert providers.recommended_scan_days(4) == 4
-    assert providers.recommended_scan_days(5) == 3
+    assert providers.recommended_scan_days(5) == 4
     assert providers.recommended_scan_days(6) == 3
 
     wf_path = Path(__file__).resolve().parents[3] / ".github" / "workflows" / "salmo-prematch-scan-and-settle.yml"
     text = wf_path.read_text(encoding="utf-8")
     # Scheduled steps must use tight 3d/4d windows (no wasteful 7d scheduled scans)
-    assert "--days 3 --mode full" in text
-    assert "--days 4 --mode full" in text
-    assert "--days 3 --mode ml-booster" in text
-    assert "--days 4 --mode ml-booster" in text
+    assert "--days 4 --mode full --provider auto --max-calls 18" in text
+    assert "--days 3 --mode ml-booster --max-calls 8" in text
+    assert "--days 4 --mode ml-booster --max-calls 8" in text
     assert "--days 7 --mode full" not in text
     assert "--days 7 --mode ml-booster" not in text
 
@@ -279,24 +278,20 @@ def test_30_day_full_month_quota_simulation_never_exhausts_and_protects_settleme
         wd = day.weekday()
         if wd in providers.ODDSPAPI_SCHEDULED_WEEKDAYS:
             plan = providers.compute_throttle_plan(
-                op_used, 250, 80, provider="oddspapi", today_utc=day, base_max_calls=12, leagues=all_leagues
+                op_used, 250, 80, provider="oddspapi", today_utc=day, base_max_calls=18, leagues=all_leagues
             )
             if not plan.skip_scan:
-                # Realistic pre-flight: alternate Tue empty (0 req) vs partial midweek (6 req); Fri/Sat full up to plan cap
-                if wd == 1:
-                    cost = 0 if (tue_idx % 2 == 0) else min(6, plan.effective_max_calls)
-                    tue_idx += 1
-                else:
-                    cost = plan.effective_max_calls
+                # 15-slot 2x/wk (Fri/Sat): up to 3 batches (18 req)
+                cost = min(18, plan.effective_max_calls)
                 op_used += cost
                 op_scanner_total += cost
         if wd in providers.THE_ODDS_API_SCHEDULED_WEEKDAYS:
             plan = providers.compute_throttle_plan(
-                toa_used, 500, 80, provider="the_odds_api", today_utc=day, base_max_calls=10, leagues=all_leagues
+                toa_used, 500, 80, provider="the_odds_api", today_utc=day, base_max_calls=8, leagues=all_leagues
             )
             if not plan.skip_scan:
-                # Realistic pre-flight: Wed ~3 leagues, Thu ~8 leagues, Sun ~5 leagues (capped by plan)
-                demand = 3 if wd == 2 else (8 if wd == 3 else 5)
+                # Realistic pre-flight: Tue ~4 leagues, Thu ~8 leagues, Sun ~6 leagues (capped by plan)
+                demand = 4 if wd == 1 else (8 if wd == 3 else 6)
                 cost = min(demand, plan.effective_max_calls)
                 toa_used += cost
                 toa_scanner_total += cost
@@ -310,7 +305,7 @@ def test_30_day_full_month_quota_simulation_never_exhausts_and_protects_settleme
     assert toa_scanner_total <= 400
     assert toa_used <= 425
     # Verify realistic monthly savings stay comfortably well below caps
-    assert op_scanner_total <= 156
+    assert op_scanner_total <= 180
     assert toa_used <= 220
 
     # Scenario B: Heavy-burn stress test (manual spike injects +130 OddsPapi & +280 TOA early in the month)

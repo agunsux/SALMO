@@ -56,7 +56,7 @@ def test_force_does_not_bypass_lock(monkeypatch, runner, capsys):
     runner.fetch.assert_not_called()
 
 
-@pytest.mark.parametrize("cap", ["0", "16", "1.5", "invalid"])
+@pytest.mark.parametrize("cap", ["0", "19", "1.5", "invalid"])
 def test_invalid_cap_fails_before_db_or_provider(monkeypatch, runner, cap):
     with pytest.raises(SystemExit) as exc:
         run(monkeypatch, "--max-calls", cap)
@@ -65,7 +65,7 @@ def test_invalid_cap_fails_before_db_or_provider(monkeypatch, runner, cap):
     runner.fetch.assert_not_called()
 
 
-@pytest.mark.parametrize("cap", [1, 15])
+@pytest.mark.parametrize("cap", [1, 18])
 def test_valid_full_scan_bounds(monkeypatch, runner, cap):
     assert run(monkeypatch, "--force-scan", "--max-calls", str(cap)) == 0
     assert runner.fetch.call_args.args[3] == cap

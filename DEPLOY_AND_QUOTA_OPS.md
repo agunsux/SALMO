@@ -73,14 +73,15 @@ Buka **GitHub Repo → Settings → Secrets and variables → Actions → Variab
 1. **Free Pre-Flight Fixture Radar (0 Kredit — Berlaku untuk OddsPapi & The Odds API):**
    - Sebelum menembak endpoint berbayar `/odds-by-tournaments` (OddsPapi) atau `/odds` (The Odds API), scanner menjalankan radar gratis (`GET /v4/sports` + `GET /v4/sports/{sport_key}/events` = **0 kredit**) lalu mencocokkan jadwal terhadap `public.salmo_picks_ledger`.
    - Jika sebuah liga memiliki **0 pertandingan** dalam jendela scan efektif (jeda internasional / pekan tanpa laga tengah pekan) ATAU semua laganya sudah memiliki pick segar `PENDING` → liga tersebut dilewati (**0 req/kredit**).
-   - Untuk **OddsPapi**, liga yang benar-benar butuh dipindai dipaketkan otomatis ke batch 5-liga:
-     - 0 liga aktif → **SKIP penuh (`0` req, hemat 12 req!)**
-     - 1–5 liga aktif → **1 batch (`6` req, hemat 6 req!)**
-     - 6–10 liga aktif → **2 batch (`12` req)**
+   - Untuk **OddsPapi** (15 slot = 3 batch × 5 liga), liga yang benar-benar butuh dipindai dipaketkan otomatis ke batch 5-liga:
+     - 0 liga aktif → **SKIP penuh (`0` req, hemat 18 req!)**
+     - 1–5 liga aktif → **1 batch (`6` req, hemat 12 req!)**
+     - 6–10 liga aktif → **2 batch (`12` req, hemat 6 req — mis. selama jeda musim dingin Batch-3!)**
+     - 11–15 liga aktif → **3 batch (`18` req)**
 2. **30-Day Calendar Monthly Pacing (`remaining_safe_budget / remaining_runs_this_month`):**
-   - Menghitung sisa jadwal run aktual di kalender bulan berjalan (`Tue/Fri/Sat` untuk OddsPapi; `Wed/Thu/Sun` untuk The Odds API) sehingga jatah aman `safe_budget_per_run` terdistribusi mulus dari tanggal 1 sampai tanggal 30/31.
-   - **Normal:** Menjalankan kapasitas penuh (OddsPapi ≤ 12 req/run, The Odds API ≤ 10 kredit/run) bila `safe_budget_per_run` mencukupi.
-   - **Light Throttle (`>= 55%` & burn rate `>= 1.15x`):** Menyesuaikan kapasitas dan memprioritaskan 7 liga publik (`I1, T1, E1, I2, E2, E0, D1`) di atas 3 liga Shadow (`SC0, P1, G1`).
+   - Menghitung sisa jadwal run aktual di kalender bulan berjalan (`Fri/Sat` untuk OddsPapi 2x/minggu; `Tue/Thu/Sun` untuk The Odds API 3x/minggu) sehingga jatah aman `safe_budget_per_run` terdistribusi mulus dari tanggal 1 sampai tanggal 30/31.
+   - **Normal:** Menjalankan kapasitas penuh (OddsPapi ≤ 18 req/run, The Odds API ≤ 8 kredit/run dengan **8 liga publik selalu diprioritaskan di atas 7 liga `SHADOW`**) bila `safe_budget_per_run` mencukupi.
+   - **Light Throttle (`>= 55%` & burn rate `>= 1.15x`):** Menyesuaikan kapasitas dan memprioritaskan 8 liga publik (`I1, T1, E1, I2, E2, E3, E0, D1`) di atas 7 liga Shadow (`SC0, G1, POL, SWZ, DNK, JPN, AUT`).
    - **Eco Throttle (`>= 70%`):** Memangkas kapasitas ke 1 batch teratas (OddsPapi ≤ 6 req untuk Batch 1 `I1, T1, E1, I2, E2`; The Odds API ≤ 5 kredit) agar kuota tidak pernah habis di tengah bulan.
    - **Scanner Hard-Stop (`>= SCANNER_HARD_STOP_PCT`, default `80%`) & Total Ceiling (`>= QUOTA_HARD_STOP_PCT`, default `85%`):**
      - Scanner (`run_7day_scan.py`) berhenti elegan (**exit code `0`**, `0` panggilan API) di **`200/250` OddsPapi** dan **`400/500` The Odds API**.
@@ -96,17 +97,17 @@ Jendela kickoff diperketat (**3 hari / 72 jam** untuk midweek & refresh akhir pe
 
 | Hari & Jam WIB | Cron UTC | Jendela (`--days`) | Mode | Provider | Biaya Maks / Realistis (w/ Radar) |
 | :--- | :---: | :---: | :--- | :--- | :---: |
-| Selasa 16:17 WIB | `17 9 * * 2` | **3 hari (72j)** | Full Midweek | OddsPapi (failover TOA) | 12 req / **0–6 req** |
-| Rabu 16:17 WIB | `17 9 * * 3` | **3 hari (72j)** | ML-Booster Midweek | The Odds API (EU h2h) | 10 kredit / **0–4 kredit** |
-| Kamis 16:17 WIB | `17 9 * * 4` | **4 hari (96j)** | ML-Booster Weekend Open | The Odds API (EU h2h) | 10 kredit / **6–10 kredit** |
-| Jumat 16:17 WIB | `17 9 * * 5` | **4 hari (96j)** | Full Weekend Main | OddsPapi (failover TOA) | 12 req / **12 req** |
-| Sabtu 13:17 WIB | `17 6 * * 6` | **3 hari (72j)** | Full Weekend Refresh | OddsPapi (failover TOA) | 12 req / **6–12 req** |
-| Minggu 13:17 WIB | `17 6 * * 0` | **3 hari (72j)** | ML-Booster Weekend Final | The Odds API (EU h2h) | 10 kredit / **3–7 kredit** |
-| Harian 06:17 WIB | `17 23 * * *` | H+1 | Auto-Settlement + CLV | 3-Tier (slot 80–85%, stop 85%) | 0–4 kredit / **0–1 req** |
+| Selasa 16:17 WIB | `17 9 * * 2` | **3 hari (72j)** | ML-Booster Midweek | The Odds API (EU h2h, 8 publik prioritas) | 8 kredit / **0–6 kredit** |
+| Kamis 16:17 WIB | `17 9 * * 4` | **4 hari (96j)** | ML-Booster Weekend Open | The Odds API (EU h2h, 8 publik prioritas) | 8 kredit / **6–8 kredit** |
+| Jumat 15:17 WIB | `17 8 * * 5` | **4 hari (96j)** | Full Weekend Main (3 batch) | OddsPapi (failover TOA) | 18 req / **12–18 req** |
+| Sabtu 12:17 WIB | `17 5 * * 6` | **4 hari (96j)** | Full Weekend Refresh (3 batch) | OddsPapi (failover TOA) | 18 req / **12–18 req** |
+| Minggu 16:17 WIB | `17 9 * * 0` | **3 hari (72j)** | ML-Booster Weekend Final | The Odds API (EU h2h, 8 publik prioritas) | 8 kredit / **4–8 kredit** |
+| Harian 10:23 WIB | `23 3 * * *` | Harian | Tennis Beta (Residual Guard) | The Odds API (0 OddsPapi, cap 85/bln) | 0–4 kredit / **0–85 kredit/bln** |
+| Harian 06:17 WIB | `17 23 * * *` | H+1 | Auto-Settlement + CLV | 3-Tier (slot 80–85%, stop 85%) | 0–6 kredit / **0–1 req** |
 
-**Estimasi total 30 hari penuh (4–4,3 pekan):**
-- **OddsPapi:** Worst-case tanpa skip = `13 × 12 = 156 / 250` (`62,4%`). Realistis dengan 0-credit radar = **`~102–132 / 250` (`41%–53%`)**, sangat jauh di bawah stop scanner `200/250` dan plafon keras `212/250`.
-- **The Odds API:** Scanner realistis **`~75–115` kredit** + Settlement harian **`~35–65` kredit** = **`~110–180 / 500` (`22%–36%`)**, sangat aman di bawah stop scanner `400/500` dan plafon keras `425/500`.
+**Estimasi puncak 31 hari penuh (Januari 2027 — 5 Jum, 5 Sab, 4 Sel, 4 Kam, 5 Min):**
+- **OddsPapi:** Worst-case tanpa skip = `10 × 18 = 180` + settlement `~8` = **`188 / 250` (`75,2%`)**, aman di bawah stop scanner `200/250` (80%) dan plafon keras `212/250` (85%).
+- **The Odds API:** Scanner `~96` kredit + Settlement `~165` kredit + Tennis Beta cap `85` kredit = **`346 / 500` (`69,2%`)**, aman di bawah stop scanner `400/500` (80%) dan plafon keras `425/500` (85%).
 
 ## Betfair Exchange CLV evidence sync
 

@@ -129,7 +129,7 @@ def _sample_pick(
 
 def test_all_10_target_league_sport_keys_and_provider_guards():
     expected = {
-        # Active 10 leagues (Phase 7C Option A)
+        # Active 15 leagues (Phase 10.8B 3 batches: 8 published + 7 SHADOW)
         "E0": "soccer_epl",
         "E1": "soccer_efl_champ",
         "E2": "soccer_england_league1",
@@ -141,6 +141,11 @@ def test_all_10_target_league_sport_keys_and_provider_guards():
         "P1": "soccer_portugal_primeira_liga",
         "G1": "soccer_greece_super_league",
         "SC0": "soccer_spl",
+        "POL": "soccer_poland_ekstraklasa",
+        "SWZ": "soccer_switzerland_superleague",
+        "DNK": "soccer_denmark_superliga",
+        "JPN": "soccer_japan_j_league",
+        "AUT": "soccer_austria_bundesliga",
         # Retired leagues preserved strictly for settling remaining PENDING picks
         "SP1": "soccer_spain_la_liga",
         "F1": "soccer_france_ligue_one",

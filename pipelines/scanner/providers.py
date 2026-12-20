@@ -37,8 +37,10 @@ DEFAULT_SCANNER_HARD_STOP_PCT = 80
 DEFAULT_QUOTA_HARD_STOP_PCT = 85
 
 # Scheduled scan weekdays in UTC (Monday=0 .. Sunday=6), mirroring salmo-prematch-scan-and-settle.yml
-ODDSPAPI_SCHEDULED_WEEKDAYS = frozenset({1, 4, 5})  # Tue, Fri, Sat
-THE_ODDS_API_SCHEDULED_WEEKDAYS = frozenset({2, 3, 6})  # Wed, Thu, Sun
+# Phase 10.8B 15-slot Free Tier: OddsPapi full 2x/wk (Fri 08:17 UTC, Sat 05:17 UTC, max 18 req);
+# The Odds API ml-booster 3x/wk (Tue, Thu, Sun 09:17 UTC, max 8 credits, 8 published leagues prioritized).
+ODDSPAPI_SCHEDULED_WEEKDAYS = frozenset({4, 5})  # Fri, Sat
+THE_ODDS_API_SCHEDULED_WEEKDAYS = frozenset({1, 3, 6})  # Tue, Thu, Sun
 # Published league priority tiers for throttling (Core GO + Public Pilot before Shadow)
 _PUBLISHED_HIGH_DISPARITY = frozenset({"I1", "T1", "E1", "I2", "E2", "E3"})
 _PUBLISHED_POPULAR = frozenset({"E0", "D1"})
@@ -47,11 +49,10 @@ _PUBLISHED_POPULAR = frozenset({"E0", "D1"})
 def recommended_scan_days(weekday_utc: int) -> int:
     """
     Optimal prematch kickoff horizon by UTC weekday (0=Mon..6=Sun):
-      - Midweek (Tue/Wed): 3 days (72h) — captures liquid midweek fixtures without scanning weekend early.
-      - Weekend openers (Thu/Fri): 4 days (96h) — captures Fri-Mon slate once sharp lines mature.
-      - Weekend final refresh (Sat/Sun): 3 days (72h) — Sat-Tue peak-liquidity line-shopping.
+      - Midweek (Tue/Wed) & Sun booster: 3 days (72h).
+      - Weekend openers & main slates (Thu/Fri/Sat): 4 days (96h).
     """
-    if weekday_utc in (3, 4):  # Thu, Fri
+    if weekday_utc in (3, 4, 5):  # Thu, Fri, Sat
         return 4
     return 3
 
@@ -155,8 +156,8 @@ def resolve_quota_policy(env: dict[str, str] | None = None) -> DynamicQuotaPolic
     )
 
 
-def _prioritize_leagues_for_throttle(leagues: list[str], limit: int) -> tuple[str, ...]:
-    """Keep Published High-Disparity (Batch 1), then Published Core Popular, ahead of Shadow leagues."""
+def prioritize_leagues_for_throttle(leagues: list[str], limit: int) -> tuple[str, ...]:
+    """Keep Published High-Disparity (Batch 1 + E3), then Published Core Popular, strictly ahead of Shadow leagues."""
     def _rank(code: str) -> tuple[int, int]:
         if code in _PUBLISHED_HIGH_DISPARITY:
             tier = 0
@@ -170,6 +171,9 @@ def _prioritize_leagues_for_throttle(leagues: list[str], limit: int) -> tuple[st
 
     ordered = sorted(leagues, key=_rank)
     return tuple(ordered[:limit])
+
+
+_prioritize_leagues_for_throttle = prioritize_leagues_for_throttle
 
 
 def compute_throttle_plan(
@@ -490,7 +494,7 @@ def reserve(conn, provider: str, endpoint: str, run, cap: int, cost: int = 1, *,
                        WHERE provider=%s AND scan_id=%s AND cost_units > 0""",
                     (provider, run),
                 ).fetchone()[0]
-                if billable_calls >= min(cap, 12):
+                if billable_calls >= min(cap, 18):
                     raise RuntimeError("Per-run request cap reached")
 
                 snapshot = conn.execute(

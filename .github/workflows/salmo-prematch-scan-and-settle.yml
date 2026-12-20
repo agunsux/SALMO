@@ -22,7 +22,7 @@ on:
         options: [auto, oddspapi, the_odds_api]
         default: auto
       core_only:
-        description: Restrict scan to 6 Core GO leagues (false = all 10 target leagues)
+        description: Restrict scan to 6 Core GO leagues (false = all 15 target leagues)
         type: boolean
         default: false
       days:
@@ -30,9 +30,9 @@ on:
         type: number
         default: 4
       max_calls:
-        description: Maximum billable scan calls (integer 1–15; provider caps still apply)
+        description: Maximum billable scan calls (integer 1–18; provider caps still apply)
         type: number
-        default: 10
+        default: 18
       force_scan:
         description: Bypass the same-mode cooldown (does not bypass concurrency or quota)
         type: boolean
@@ -45,31 +45,33 @@ on:
         description: Verify dispatch only (no providers, database, or Telegram)
         type: boolean
         default: false
+      verify_batch3_readiness:
+        description: Zero-credit GET /v4/sports?all=true + read-only Batch-3 independent calibration check
+        type: boolean
+        default: false
       live_preview:
         description: Use staging credentials and meter live quota without sealing picks or running settlement
         type: boolean
         default: true
   schedule:
     # Stagger away from the top of the hour. Keep each cron in sync with its step condition.
-    # Dynamic Quota-Aware Schedule (Controlled via GitHub Repository Variables):
+    # Phase 10.8B 15-slot (3-batch) Free-Tier Schedule:
     #   ODDSPAPI_MONTHLY_BUDGET=250, THE_ODDS_API_MONTHLY_BUDGET=500,
     #   SCANNER_HARD_STOP_PCT=80, QUOTA_HARD_STOP_PCT=85
     #   Scanner stops gracefully (exit 0) at 80% (200/250 & 400/500); settlement can use
     #   the 80-85% slot (201-212 & 401-425) and stops at 85% so >= 15% buffer stays intact.
-    # Full Multi-Market Scan (OddsPapi, <=12 req/scan, 3x/wk = ~156/250 req/mo, auto-throttle & failover to ml-booster)
-    # Tuesday 09:17 UTC (16:17 WIB): Midweek slate (ML + AH + Asian O/U + BTTS)
+    # Full Multi-Market Scan (OddsPapi, <=18 req/scan across 3 batches, 2x/wk = ~162-180/250 req/mo, 0-credit radar skip)
+    # Friday 08:17 UTC (15:17 WIB): Weekend main slate (4d window)
+    - cron: '17 8 * * 5'
+    # Saturday 05:17 UTC (12:17 WIB): Weekend Saturday/Sunday/Monday refresh (4d window)
+    - cron: '17 5 * * 6'
+    # ML Booster Scan (The Odds API EU h2h, <=8 credits/scan prioritizing 8 published leagues, 3x/wk)
+    # Tuesday 09:17 UTC (16:17 WIB): Midweek slate (3d window)
     - cron: '17 9 * * 2'
-    # Friday 09:17 UTC (16:17 WIB): Weekend early slate
-    - cron: '17 9 * * 5'
-    # Saturday 06:17 UTC (13:17 WIB): Weekend main Saturday/Sunday pre-kickoff refresh
-    - cron: '17 6 * * 6'
-    # ML Booster Scan (The Odds API EU h2h, <=10 credits/scan, 3x/wk = ~117-130/500 credits/mo, pre-API fixture dedup)
-    # Wednesday 09:17 UTC (16:17 WIB): Midweek late line-shopping
-    - cron: '17 9 * * 3'
-    # Thursday 09:17 UTC (16:17 WIB): Early weekend ML openers
+    # Thursday 09:17 UTC (16:17 WIB): Early weekend ML openers (4d window)
     - cron: '17 9 * * 4'
-    # Sunday 06:17 UTC (13:17 WIB): Sunday/Monday ML line-shopping
-    - cron: '17 6 * * 0'
+    # Sunday 09:17 UTC (16:17 WIB): Sunday/Monday/midweek ML line-shopping (3d window)
+    - cron: '17 9 * * 0'
     # Daily H+1 Auto-Settlement (23:17 UTC = 06:17 WIB next day) -> 3-Tier Score Resolver (80-85% reserve; stops at 85%) + zero-quota Pinnacle CLV
     - cron: '17 23 * * *'
 
@@ -100,12 +102,29 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
 
+  verify-batch3:
+    if: github.event_name == 'workflow_dispatch' && inputs.verify_batch3_readiness && !inputs.dispatch_test && !inputs.telegram_test_ping && !inputs.external_cron
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pip install -r pipelines/archive/requirements.txt -r pipelines/scanner/requirements.txt
+      - name: Zero-credit /v4/sports?all=true and read-only Batch-3 calibration verification
+        run: python pipelines/scanner/run_7day_scan.py --verify-batch3-readiness
+
   forward:
     if: >-
       vars.SALMO_FORWARD_ENABLED == 'true' &&
       ((github.event_name == 'schedule' && vars.EXTERNAL_CRON_ACTIVE != 'true') ||
        (github.event_name == 'workflow_dispatch' && !inputs.live_preview && !inputs.telegram_test_ping &&
-        !inputs.dispatch_test && (!inputs.external_cron || vars.EXTERNAL_CRON_ACTIVE == 'true')))
+        !inputs.dispatch_test && !inputs.verify_batch3_readiness && (!inputs.external_cron || vars.EXTERNAL_CRON_ACTIVE == 'true')))
     concurrency:
       group: salmo-forward-production
       cancel-in-progress: false
@@ -135,24 +154,21 @@ jobs:
           python-version: '3.12'
       - name: Install scanner & archive dependencies
         run: pip install -r pipelines/archive/requirements.txt -r pipelines/scanner/requirements.txt
-      - name: Run scheduled Midweek Full Scan (Tue 09:17 UTC / 16:17 WIB, 72h window, 0-credit radar skip)
+      - name: Run scheduled Weekend Main Full Scan (Fri 08:17 UTC / 15:17 WIB, 96h window, up to 3 batches)
+        if: github.event.schedule == '17 8 * * 5'
+        run: python pipelines/scanner/run_7day_scan.py --days 4 --mode full --provider auto --max-calls 18
+      - name: Run scheduled Weekend Refresh Full Scan (Sat 05:17 UTC / 12:17 WIB, 96h window, up to 3 batches)
+        if: github.event.schedule == '17 5 * * 6'
+        run: python pipelines/scanner/run_7day_scan.py --days 4 --mode full --provider auto --max-calls 18
+      - name: Run scheduled Midweek ML Booster Scan (Tue 09:17 UTC / 16:17 WIB, 72h window, 8 published priority)
         if: github.event.schedule == '17 9 * * 2'
-        run: python pipelines/scanner/run_7day_scan.py --days 3 --mode full --provider auto --max-calls 12
-      - name: Run scheduled Weekend Main Full Scan (Fri 09:17 UTC / 16:17 WIB, 96h window)
-        if: github.event.schedule == '17 9 * * 5'
-        run: python pipelines/scanner/run_7day_scan.py --days 4 --mode full --provider auto --max-calls 12
-      - name: Run scheduled Weekend Refresh Full Scan (Sat 06:17 UTC / 13:17 WIB, 72h window)
-        if: github.event.schedule == '17 6 * * 6'
-        run: python pipelines/scanner/run_7day_scan.py --days 3 --mode full --provider auto --max-calls 12
-      - name: Run scheduled Midweek ML Booster Scan (Wed 09:17 UTC / 16:17 WIB, 72h window)
-        if: github.event.schedule == '17 9 * * 3'
-        run: python pipelines/scanner/run_7day_scan.py --days 3 --mode ml-booster --max-calls 10
-      - name: Run scheduled Weekend Opener ML Booster Scan (Thu 09:17 UTC / 16:17 WIB, 96h window)
+        run: python pipelines/scanner/run_7day_scan.py --days 3 --mode ml-booster --max-calls 8
+      - name: Run scheduled Weekend Opener ML Booster Scan (Thu 09:17 UTC / 16:17 WIB, 96h window, 8 published priority)
         if: github.event.schedule == '17 9 * * 4'
-        run: python pipelines/scanner/run_7day_scan.py --days 4 --mode ml-booster --max-calls 10
-      - name: Run scheduled Weekend Final ML Booster Scan (Sun 06:17 UTC / 13:17 WIB, 72h window)
-        if: github.event.schedule == '17 6 * * 0'
-        run: python pipelines/scanner/run_7day_scan.py --days 3 --mode ml-booster --max-calls 10
+        run: python pipelines/scanner/run_7day_scan.py --days 4 --mode ml-booster --max-calls 8
+      - name: Run scheduled Weekend Final ML Booster Scan (Sun 09:17 UTC / 16:17 WIB, 72h window, 8 published priority)
+        if: github.event.schedule == '17 9 * * 0'
+        run: python pipelines/scanner/run_7day_scan.py --days 3 --mode ml-booster --max-calls 8
       - name: Run manually configured scan
         if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'scan' || inputs.mode == 'both')
         env:
@@ -174,7 +190,7 @@ jobs:
   preview:
     if: >-
       github.event_name == 'workflow_dispatch' && !inputs.telegram_test_ping && !inputs.dispatch_test &&
-      !inputs.external_cron && inputs.live_preview && (inputs.mode == 'scan' || inputs.mode == 'both')
+      !inputs.verify_batch3_readiness && !inputs.external_cron && inputs.live_preview && (inputs.mode == 'scan' || inputs.mode == 'both')
     concurrency:
       group: salmo-forward-preview
       cancel-in-progress: false

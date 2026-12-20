@@ -38,6 +38,7 @@ from pipelines.quant.data_loader import var_era_start
 from pipelines.quant.models import fit_live_league_params
 from pipelines.quant.score_matrix import dixon_coles_matrix
 from pipelines.scanner.league_registry import (
+    BATCH3_SHADOW_LEAGUES,
     LEAGUES,
     POPULAR,
     build_league_batches as build_batches,
@@ -64,6 +65,7 @@ from pipelines.scanner.providers import (
     configure,
     connect,
     odds_key,
+    prioritize_leagues_for_throttle,
     quota_available,
     request,
     resolve_quota_policy,
@@ -199,6 +201,8 @@ def select_leagues(leagues, core_only):
 
 
 def pocket_status(pockets, code, market):
+    if code in BATCH3_SHADOW_LEAGUES:
+        return "SHADOW" if market in ("ML", "AH", "OU", "BTTS") else "DISABLED"
     status = pockets.get((code, "OU25" if market == "OU" else market), {}).get("status")
     if market == "BTTS":
         return "SHADOW" if status in ("GO", "SHADOW", "PILOT_WATCHLIST") else "DISABLED"
@@ -418,7 +422,7 @@ def prices_for_fixture(boards, grid, code: str, regime: str, pockets, weights, m
 
                 if not (0.01 < fair < 0.99 and risk > 1e-9):
                     continue
-                floor = max(std_floor, float(pockets[(code, policy_market)].get("minEvPct", 0)))
+                floor = max(std_floor, float(pockets.get((code, policy_market), {}).get("minEvPct", 0)))
                 if market == "OU" and line == 2.5:
                     floor = max(floor, 4.0)
                 if market == "BTTS":
@@ -1156,7 +1160,9 @@ def fetch_scan_boards(
         return [], report
 
     effective_cap = max(1, min(cap, len(LEAGUES), toa_throttle.effective_max_calls))
-    target_leagues = list(toa_throttle.selected_leagues) or list(leagues)
+    base_targets = list(toa_throttle.selected_leagues) or list(leagues)
+    # Always prioritize the 8 published leagues strictly ahead of all SHADOW leagues in ml-booster.
+    target_leagues = list(prioritize_leagues_for_throttle(base_targets, len(base_targets)))
 
     preflight = _preflight_fixture_radar(
         conn,
@@ -1204,6 +1210,131 @@ def fetch_scan_boards(
     return boards, report
 
 
+def verify_batch3_readiness(*, http_get=None, db_conn=None, now_utc: Optional[datetime] = None) -> dict:
+    """
+    Zero-credit readiness probe for the 15-slot (3-batch) registry:
+      1. Calls GET /v4/sports?all=true (0 credits; logs x-requests-last/used/remaining) to verify all 15 sport_keys.
+      2. When a DB connection (or SUPABASE_DB_URL) is available, runs read-only independent calibration
+         (`fit_live_league_params` + recent mean goals `mu`) for AUT, DNK, JPN, POL, SWZ alongside E0 reference.
+    Never calls /odds or /scores and never writes to any table.
+    """
+    import httpx
+
+    now = now_utc or datetime.now(timezone.utc)
+    getter = http_get or httpx.get
+    toa_key = the_odds_api_key()
+    sport_status: Dict[str, Any] = {
+        "checked": False,
+        "x_requests_last": None,
+        "x_requests_used": None,
+        "x_requests_remaining": None,
+        "leagues": {},
+        "batch3_all_present": False,
+        "all_15_present": False,
+    }
+    if toa_key:
+        resp = getter(
+            "https://api.the-odds-api.com/v4/sports",
+            params={"all": "true", "apiKey": toa_key},
+            headers={"Accept": "application/json"},
+            timeout=httpx.Timeout(30, connect=8),
+            follow_redirects=False,
+        )
+        sport_status["x_requests_last"] = resp.headers.get("x-requests-last")
+        sport_status["x_requests_used"] = resp.headers.get("x-requests-used")
+        sport_status["x_requests_remaining"] = resp.headers.get("x-requests-remaining")
+        if resp.status_code != 200:
+            raise RuntimeError(f"Zero-credit /v4/sports?all=true failed with HTTP {resp.status_code}")
+        payload = resp.json()
+        if not isinstance(payload, list):
+            raise RuntimeError("Unexpected /v4/sports?all=true payload")
+        by_key = {
+            item["key"]: item
+            for item in payload
+            if isinstance(item, dict) and isinstance(item.get("key"), str)
+        }
+        sport_status["checked"] = True
+        for code, lg in LEAGUES.items():
+            entry = by_key.get(lg.sport_key)
+            sport_status["leagues"][code] = {
+                "sport_key": lg.sport_key,
+                "found": entry is not None,
+                "active": bool(entry.get("active")) if entry else False,
+                "title": entry.get("title") if entry else None,
+                "is_shadow_batch3": code in BATCH3_SHADOW_LEAGUES,
+            }
+        sport_status["batch3_all_present"] = all(
+            sport_status["leagues"][c]["found"] for c in sorted(BATCH3_SHADOW_LEAGUES)
+        )
+        sport_status["all_15_present"] = all(v["found"] for v in sport_status["leagues"].values())
+
+    calibration: Dict[str, Any] = {}
+    check_codes = ["E0", "AUT", "DNK", "JPN", "POL", "SWZ"]
+    owns_conn = False
+    conn = db_conn
+    if conn is None and os.getenv("SUPABASE_DB_URL", "").strip():
+        conn = connect()
+        owns_conn = True
+    try:
+        if conn is not None:
+            with conn.transaction():
+                conn.execute("SET TRANSACTION READ ONLY")
+                for code in check_codes:
+                    rows = conn.execute(
+                        """
+                        SELECT home_team_id, away_team_id, home_goals, away_goals,
+                               home_team_name, away_team_name, season_code, match_date
+                        FROM archive.matches_canonical
+                        WHERE league_code = %s AND match_date < %s
+                        ORDER BY match_date, kickoff_utc, home_team_id, away_team_id
+                        """,
+                        (code, now.date()),
+                    ).fetchall()
+                    valid = [r for r in rows if r[2] is not None and r[3] is not None and var_era_start(code) <= r[-1]]
+                    if len(valid) >= 60:
+                        rho, lam_3 = fit_live_league_params(code, valid)
+                        recent = valid[-400:]
+                        mu = sum(r[2] + r[3] for r in recent) / len(recent)
+                        fallback_used = False
+                    else:
+                        rho, lam_3, mu = -0.05, 0.0, None
+                        fallback_used = True
+                    calibration[code] = {
+                        "n_matches": len(valid),
+                        "first_date": str(valid[0][-1]) if valid else None,
+                        "last_date": str(valid[-1][-1]) if valid else None,
+                        "rho": round(float(rho), 6),
+                        "lambda_3": round(float(lam_3), 6),
+                        "mu": round(float(mu), 6) if mu is not None else None,
+                        "fallback_used": fallback_used,
+                    }
+    finally:
+        if owns_conn and conn is not None:
+            conn.close()
+
+    e0_sig = (
+        (calibration["E0"]["rho"], calibration["E0"]["lambda_3"], calibration["E0"]["mu"])
+        if "E0" in calibration
+        else None
+    )
+    distinct_from_e0 = {}
+    if e0_sig is not None:
+        for code in ("AUT", "DNK", "JPN", "POL", "SWZ"):
+            c = calibration[code]
+            distinct_from_e0[code] = (not c["fallback_used"]) and ((c["rho"], c["lambda_3"], c["mu"]) != e0_sig)
+
+    return {
+        "mode": "verify_batch3_readiness",
+        "paid_api_calls": 0,
+        "oddspapi_requests": 0,
+        "total_leagues": len(LEAGUES),
+        "batches": [list(b) for b in build_batches(list(LEAGUES.keys()), batch_size=5)],
+        "sports_api": sport_status,
+        "calibration": calibration,
+        "independent_from_e0": distinct_from_e0,
+    }
+
+
 @alert_on_failure("scanner")
 def main() -> int:
     p = argparse.ArgumentParser(description="SALMO Quota-Guarded 7-Day Live Prematch +EV Scanner")
@@ -1217,15 +1348,25 @@ def main() -> int:
         help="Scan mode: 'full' (OddsPapi multi-market with automatic ml-booster failover) or 'ml-booster' (The Odds API EU h2h)",
     )
     p.add_argument("--provider", choices=("auto", "oddspapi", "the_odds_api"), default="auto")
-    p.add_argument("--max-calls", type=int, default=12, choices=range(1, 16))
+    p.add_argument("--max-calls", type=int, default=18, choices=range(1, 19))
     p.add_argument("--force-scan", action="store_true", help="Bypass the production cooldown, not locks or quota")
     p.add_argument("--start-date", type=date.fromisoformat, help="Window start date in WIB; end is +days")
+    p.add_argument(
+        "--verify-batch3-readiness",
+        action="store_true",
+        help="Zero-credit /v4/sports?all=true check + read-only independent calibration report for Batch-3 leagues",
+    )
     preview = p.add_mutually_exclusive_group()
     preview.add_argument("--dry-run", action="store_true", help="Zero provider calls and zero DB writes")
     preview.add_argument("--live-preview", action="store_true", help="Fetch live odds and meter quota without sealing picks")
     p.add_argument("--store-shadow", action="store_true", help="Retained for compatibility; SHADOW picks are always private")
     p.add_argument("--snapshot-dir", type=Path, help="Replay local snapshot JSONs (dry-run only)")
     a = p.parse_args()
+
+    if a.verify_batch3_readiness:
+        configure()
+        print(json.dumps(verify_batch3_readiness(), indent=2, ensure_ascii=True))
+        return 0
 
     if a.snapshot_dir and not a.dry_run:
         p.error("Local snapshot replay is dry-run only")

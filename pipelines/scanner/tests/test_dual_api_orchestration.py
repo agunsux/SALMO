@@ -493,21 +493,23 @@ def test_cli_mode_validation_and_workflow_cron_schedule(monkeypatch):
         scan.main()
     assert exc.value.code == 2
 
-    # Verify workflow YAML has exact 7-cron dual-API schedule + workflow_dispatch + SALMO_FORWARD_ENABLED gate
+    # Verify workflow YAML has exact 6-cron Phase 10.8B 15-slot schedule + workflow_dispatch + verify_batch3_readiness
     wf_path = Path(__file__).resolve().parents[3] / ".github" / "workflows" / "salmo-prematch-scan-and-settle.yml"
     wf_text = wf_path.read_text(encoding="utf-8")
     for expected_cron in (
-        "'17 9 * * 2'",   # Tue 09:17 UTC Full
-        "'17 9 * * 5'",   # Fri 09:17 UTC Full
-        "'17 6 * * 6'",   # Sat 06:17 UTC Full
-        "'17 9 * * 3'",   # Wed 09:17 UTC ML Booster
-        "'17 9 * * 4'",   # Thu 09:17 UTC ML Booster
-        "'17 6 * * 0'",   # Sun 06:17 UTC ML Booster
+        "'17 8 * * 5'",   # Fri 08:17 UTC (15:17 WIB) Full 3-batch
+        "'17 5 * * 6'",   # Sat 05:17 UTC (12:17 WIB) Full 3-batch
+        "'17 9 * * 2'",   # Tue 09:17 UTC (16:17 WIB) ML Booster
+        "'17 9 * * 4'",   # Thu 09:17 UTC (16:17 WIB) ML Booster
+        "'17 9 * * 0'",   # Sun 09:17 UTC (16:17 WIB) ML Booster
         "'17 23 * * *'",  # Daily 23:17 UTC H+1 Auto-Settlement
     ):
         assert expected_cron in wf_text, f"Missing cron {expected_cron}"
     assert "workflow_dispatch:" in wf_text
+    assert "verify_batch3_readiness:" in wf_text
     assert "vars.SALMO_FORWARD_ENABLED == 'true'" in wf_text
     assert "--mode full" in wf_text
     assert "--mode ml-booster" in wf_text
+    assert "--max-calls 18" in wf_text
+    assert "--max-calls 8" in wf_text
     assert "python pipelines/scanner/settle_picks.py" in wf_text

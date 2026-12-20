@@ -5,19 +5,19 @@ import worker, { dispatch, resolveSlot } from '../src/index.js';
 
 const football = 'salmo-prematch-scan-and-settle.yml';
 const tennis = 'salmo-tennis-beta.yml';
-const midweek = '17 9 * * TUE,WED,THU,FRI';
-const weekend = '17 6 * * SAT,SUN';
+const booster = '17 9 * * TUE,THU,SUN';
+const friFull = '17 8 * * FRI';
+const satFull = '17 5 * * SAT';
 const prod = { external_cron: 'true', live_preview: 'false', core_only: 'false' };
 const scan = (scan_mode, provider, days, max_calls) => [football, { ...prod, mode: 'scan', scan_mode, provider, days, max_calls }];
 const cases = [
   ['17 23 * * *', '2026-12-15T23:17:00Z', [football, { ...prod, mode: 'settle' }]],
   ['23 3 * * *', '2026-12-16T03:23:00Z', [tennis, { external_cron: 'true', mode: 'both', dry_run: 'false' }]],
-  [midweek, '2026-12-15T09:17:00Z', scan('full', 'oddspapi', '3', '12')],
-  [midweek, '2026-12-16T09:17:00Z', scan('ml-booster', 'auto', '3', '8')],
-  [midweek, '2026-12-17T09:17:00Z', scan('ml-booster', 'auto', '4', '8')],
-  [midweek, '2026-12-18T09:17:00Z', scan('full', 'oddspapi', '4', '12')],
-  [weekend, '2026-12-19T06:17:00Z', scan('full', 'oddspapi', '4', '12')],
-  [weekend, '2026-12-20T06:17:00Z', scan('ml-booster', 'auto', '4', '8')],
+  [friFull, '2026-12-18T08:17:00Z', scan('full', 'oddspapi', '4', '18')],
+  [satFull, '2026-12-19T05:17:00Z', scan('full', 'oddspapi', '4', '18')],
+  [booster, '2026-12-15T09:17:00Z', scan('ml-booster', 'auto', '3', '8')],
+  [booster, '2026-12-17T09:17:00Z', scan('ml-booster', 'auto', '4', '8')],
+  [booster, '2026-12-20T09:17:00Z', scan('ml-booster', 'auto', '3', '8')],
 ];
 const env = { GITHUB_DISPATCH_TOKEN: 'unit-test-only' };
 
@@ -44,8 +44,8 @@ test('Wrangler declares exactly the tested triggers within the Free limit', () =
 });
 
 test('unknown, invalid, and off-schedule events cannot dispatch', async () => {
-  for (const input of [{ cron: 'unknown' }, { cron: midweek, scheduledTime: 0 },
-    { cron: midweek, scheduledTime: Date.parse('2026-12-14T09:17:00Z') }]) {
+  for (const input of [{ cron: 'unknown' }, { cron: booster, scheduledTime: 0 },
+    { cron: booster, scheduledTime: Date.parse('2026-12-14T09:17:00Z') }]) {
     assert.equal(resolveSlot(input), null);
     await assert.rejects(worker.scheduled(input, env), /Unsupported/);
   }
@@ -56,7 +56,7 @@ test('smoke test dispatch has no production inputs', async (t) => {
     assert.deepEqual(JSON.parse(init.body), { ref: 'main', inputs: { dispatch_test: 'true' } });
     return { status: 204 };
   });
-  await worker.scheduled({ cron: midweek, scheduledTime: Date.parse(cases[3][1]) }, { ...env, DISPATCH_TEST_ONLY: 'true' });
+  await worker.scheduled({ cron: booster, scheduledTime: Date.parse(cases[4][1]) }, { ...env, DISPATCH_TEST_ONLY: 'true' });
   assert.equal(fetch.mock.callCount(), 1);
 });
 

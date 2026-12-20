@@ -1,16 +1,18 @@
-"""Canonical 10-league registry and quota-optimal 5-tournament batch definitions."""
+"""Canonical 15-league registry (8 published + 7 SHADOW) and quota-optimal 3x5 batch definitions."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
 import json
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, FrozenSet, List, Optional, Tuple
 
 from pipelines.archive.config import REPO_ROOT
 
 EUROPEAN_MAIN_MONTHS: Tuple[int, ...] = (8, 9, 10, 11, 12, 1, 2, 3, 4, 5)
 EUROPEAN_EARLY_START_MONTHS: Tuple[int, ...] = (7, 8, 9, 10, 11, 12, 1, 2, 3, 4, 5)
+# J1 League shifted to an August–June schedule with a winter break starting 2026–27
+JPN_2026_27_MONTHS: Tuple[int, ...] = (8, 9, 10, 11, 12, 2, 3, 4, 5, 6)
 
 
 @dataclass(frozen=True)
@@ -41,7 +43,17 @@ LEAGUES: Dict[str, League] = {
     "SC0": League("Scotland Premiership", 36, "soccer_spl", 179, HIGH_DISPARITY, active_months=EUROPEAN_EARLY_START_MONTHS),
     "E3": League("EFL League Two", 25, "soccer_england_league2", 42, HIGH_DISPARITY),
     "G1": League("Greece Super League", 185, "soccer_greece_super_league", 197, HIGH_DISPARITY),
+    # Batch 3 — Phase 10.8B Expansion Observation Leagues (strictly SHADOW, is_published=False)
+    "POL": League("Poland Ekstraklasa", 202, "soccer_poland_ekstraklasa", 106, HIGH_DISPARITY, active_months=EUROPEAN_EARLY_START_MONTHS),
+    "SWZ": League("Switzerland Super League", 215, "soccer_switzerland_superleague", 207, HIGH_DISPARITY, active_months=EUROPEAN_EARLY_START_MONTHS),
+    "DNK": League("Denmark Superliga", 39, "soccer_denmark_superliga", 119, HIGH_DISPARITY, active_months=EUROPEAN_EARLY_START_MONTHS),
+    "JPN": League("Japan J1 League", 196, "soccer_japan_j_league", 98, HIGH_DISPARITY, active_months=JPN_2026_27_MONTHS),
+    "AUT": League("Austria Bundesliga", 45, "soccer_austria_bundesliga", 218, HIGH_DISPARITY, active_months=EUROPEAN_EARLY_START_MONTHS),
 }
+
+PUBLISHED_LEAGUES: FrozenSet[str] = frozenset({"I1", "T1", "E1", "I2", "E2", "E0", "D1", "E3"})
+BATCH3_SHADOW_LEAGUES: FrozenSet[str] = frozenset({"POL", "SWZ", "DNK", "JPN", "AUT"})
+SHADOW_LEAGUES: FrozenSet[str] = frozenset({"SC0", "G1", *BATCH3_SHADOW_LEAGUES})
 
 # Retired from active 10-league prematch scanning (Phase 7C Zero-Quota Slot Swap: B1/SP1/F1 -> I2/E2/G1),
 # retained strictly so `settle_picks.py` can still resolve any remaining historical PENDING picks.
@@ -65,10 +77,11 @@ def is_league_in_season(code: str, asof: Optional[date] = None) -> bool:
         return True
     return asof.month in lg.active_months
 
-# Phase 7D Zero-Quota Slot Swap: Exact 2-batch 5-tournament split (2 batches x 6 bookmakers = 12 billable calls total)
+# Phase 10.8B 15-Slot Free-Tier Expansion: Exact 3-batch 5-tournament split (3 batches x 6 bookmakers = 18 billable calls max)
 TOURNAMENT_BATCHES: Tuple[Tuple[str, ...], ...] = (
     ("I1", "T1", "E1", "I2", "E2"),
     ("E0", "D1", "SC0", "E3", "G1"),
+    ("POL", "SWZ", "DNK", "JPN", "AUT"),
 )
 
 TOURNAMENTS_CACHE_PATH: Path = REPO_ROOT / "data" / "external" / "oddspapi_tournaments_cache.json"
