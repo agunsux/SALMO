@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildMatchSlug, parseMatchParam } from './matchSlug';
 
+import { scoreFields } from './finalScore';
+
 export type BookmakerOffer = {
   bookmaker_key: string;
   bookmaker_label: string;
@@ -64,6 +66,9 @@ export type LedgerPick = {
   pnl_units: number | null;
   closing_sharp_prob: number | null;
   clv_pct: number | null;
+  home_score?: number | null;
+  away_score?: number | null;
+  final_score?: string | null;
   final_home_goals: number | null;
   final_away_goals: number | null;
   settlement_status: string;
@@ -244,7 +249,7 @@ const cachedUpcoming = unstable_cache(
       .order('net_odds', { referencedTable: 'offers', ascending: false })
       .order('bookmaker_key', { referencedTable: 'offers', ascending: true });
     if (q.error) throw new Error('Upcoming ledger unavailable');
-    return (q.data ?? []) as LedgerPick[];
+    return ((q.data ?? []) as LedgerPick[]).map(row => ({ ...row, ...scoreFields(row) }));
   },
   ['salmo-forward-upcoming-v3'],
   { revalidate: PUBLIC_UPCOMING_REVALIDATE_SECONDS }
@@ -314,9 +319,9 @@ export const settled = unstable_cache(
     const rows = (q.data ?? []) as LedgerPick[];
     const evidence = await evidenceFor(rows.map(row => row.pick_id));
     const byPick = new Map(evidence.map(e => [e.pick_id, e]));
-    return { rows: rows.map(row => ({ ...row, clv_evidence: byPick.get(row.pick_id) ?? null })), count: q.count ?? 0 };
+    return { rows: rows.map(row => ({ ...row, ...scoreFields(row), clv_evidence: byPick.get(row.pick_id) ?? null })), count: q.count ?? 0 };
   },
-  ['salmo-forward-settled-v3'],
+  ['salmo-forward-settled-v4'],
   { revalidate: PUBLIC_UPCOMING_REVALIDATE_SECONDS }
 );
 
@@ -346,7 +351,7 @@ export async function getPublishedPickByParam(rawParam: string): Promise<LedgerP
         .order('net_odds', { referencedTable: 'offers', ascending: false })
         .maybeSingle();
       if (q.error || !q.data) return null;
-      return q.data as LedgerPick;
+      return { ...q.data, ...scoreFields(q.data as unknown as LedgerPick) } as LedgerPick;
     }
 
     const rangeStart = `${parsed.prefix}-0000-0000-0000-000000000000`;
@@ -362,7 +367,7 @@ export async function getPublishedPickByParam(rawParam: string): Promise<LedgerP
       .order('net_odds', { referencedTable: 'offers', ascending: false })
       .limit(1);
     if (q.error || !q.data || !q.data.length) return null;
-    return q.data[0] as LedgerPick;
+    return { ...q.data[0], ...scoreFields(q.data[0] as unknown as LedgerPick) } as LedgerPick;
   } catch {
     return null;
   }
@@ -379,7 +384,7 @@ export async function latestSealedPicks(limit = 10): Promise<LedgerPick[]> {
       .order('sealed_at', { ascending: false })
       .limit(Math.max(1, Math.min(limit, 200)));
     if (q.error) return [];
-    return (q.data ?? []) as LedgerPick[];
+    return ((q.data ?? []) as LedgerPick[]).map(row => ({ ...row, ...scoreFields(row) }));
   } catch {
     return [];
   }

@@ -170,23 +170,16 @@ export function MatchProofClient({
 
       {/* Settled Official Result + CLV Banner */}
       {isSettled && (
-        <section className="bento-card grid gap-4 p-5 sm:grid-cols-4">
+        <section className="bento-card grid gap-4 p-5 sm:grid-cols-3">
           <div>
             <p className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
               {dict.matchPage.settledResultTitle}
             </p>
             <p className="font-display mt-1.5 text-xl font-bold text-[var(--text-primary)]">
-              {pick.settlement_status}
+              {pick.settlement_status} {pick.final_score && <span title={dict.ledger.finalScore} className="font-mono text-sm tabular-nums">FT {pick.final_score}</span>}
             </p>
           </div>
-          <div>
-            <p className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-              Full-Time Score
-            </p>
-            <p className="font-quant mt-1.5 text-xl font-bold text-[var(--text-primary)]">
-              {pick.final_home_goals ?? '—'} – {pick.final_away_goals ?? '—'}
-            </p>
-          </div>
+
           <div>
             <p className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
               1-Unit Net PnL

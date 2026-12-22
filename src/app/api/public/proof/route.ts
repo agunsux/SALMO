@@ -1,3 +1,4 @@
+import { scoreFields } from '@/lib/ledger/finalScore';
 import { latestSealedPicks, loadHistoricalAuditPreview, summary, clvBenchmarks } from '@/lib/ledger/ledgerQueries';
 import { buildMatchSlug } from '@/lib/ledger/matchSlug';
 import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
@@ -83,6 +84,7 @@ export async function GET() {
             best_bookmaker: p.best_bookmaker,
           }),
           ev_pct: Number(p.ev_pct),
+          ...scoreFields(p, true),
           settlement_status: p.settlement_status,
           pnl_units: p.pnl_units == null ? null : Number(p.pnl_units),
           clv_pct: p.clv_pct == null ? null : Number(p.clv_pct),

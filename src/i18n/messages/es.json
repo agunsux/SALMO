@@ -99,6 +99,7 @@
     "drawerVerifiedOk": "SHA-256 verificado · Sellado antes del inicio."
   },
   "ledger": {
+    "finalScore": "Resultado final",
     "eyebrow": "100% PÚBLICO · SIN MURO DE PAGO · 1.00 U",
     "title": "Registro Público Verificado de 1 Unidad",
     "subtitle": "La transparencia total es nuestra mejor garantía. Cada pick sellado se liquida automáticamente con matemática de 5 resultados y CLV de cierre de Pinnacle.",

@@ -99,6 +99,7 @@
     "drawerVerifiedOk": "SHA-256 confirmado · Selado antes do início."
   },
   "ledger": {
+    "finalScore": "Placar final",
     "eyebrow": "100% PÚBLICA · SEM PAYWALL · 1.00 U FIXO",
     "title": "Planilha Pública Verificada (1 Unidade)",
     "subtitle": "Transparência total é nossa garantia. Cada entrada selada é liquidada automaticamente com precisão asiática de 5 desfechos e CLV de fechamento da Pinnacle.",

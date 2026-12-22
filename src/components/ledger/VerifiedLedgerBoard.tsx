@@ -459,7 +459,7 @@ export function VerifiedLedgerBoard({
 
             {settledRows.length ? (
               <>
-                <SettledLedgerRows rows={settledRows} locale="en" dict={getDictionary('en')} showScore />
+                <SettledLedgerRows rows={settledRows} locale="en" dict={getDictionary('en')} />
 
                 <nav
                   className="mt-4 flex items-center justify-between text-xs text-sky-300"

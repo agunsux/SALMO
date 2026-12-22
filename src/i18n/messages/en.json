@@ -99,6 +99,7 @@
     "drawerVerifiedOk": "SHA-256 verified · Sealed strictly prior to kickoff."
   },
   "ledger": {
+    "finalScore": "Final score",
     "eyebrow": "100% PUBLIC · NEVER PAYWALLED · 1.00 U FLAT",
     "title": "Verified 1-Unit Public Ledger",
     "subtitle": "Complete transparency is our conversion engine. Every sealed pick settles automatically with 5-outcome quarter-line precision and zero-quota Pinnacle closing CLV.",

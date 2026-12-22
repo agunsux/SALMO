@@ -121,7 +121,7 @@ export function NoSignalMarketIntelligence({
                       </span>
                     </div>
                     <p className="mt-0.5 truncate text-xs font-medium text-[var(--text-primary)]">
-                      {row.match_label}
+                      {row.match_label} {row.final_score && <span className="font-mono text-[10px] tabular-nums">{row.final_score}</span>}
                     </p>
                     <p className="mt-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
                       Open {row.opening_fair_odds.toFixed(2)} ({row.opening_fair_prob}%) →{' '}

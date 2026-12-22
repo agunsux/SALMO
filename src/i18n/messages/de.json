@@ -99,6 +99,7 @@
     "drawerVerifiedOk": "SHA-256 verifiziert · Strikt vor Anpfiff versiegelt."
   },
   "ledger": {
+    "finalScore": "Endstand",
     "eyebrow": "100% ÖFFENTLICH · KEINE PAYWALL · 1,00 U FLAT",
     "title": "Verifiziertes 1-Unit Öffentliches Ledger",
     "subtitle": "Volle Transparenz ist unser Beweis. Jeder versiegelte Pick wird automatisch mit 5-Outcome-Präzision und Pinnacle-Schluss-CLV abgerechnet.",

@@ -22,7 +22,7 @@ test('benchmark cohort includes VOID with and without CLV', async () => {
  const oldUrl=process.env.SUPABASE_URL, oldKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
  process.env.SUPABASE_URL='https://example.invalid'; process.env.SUPABASE_SERVICE_ROLE_KEY='test';
  try {
-  const mod=loadTs('src/lib/ledger/ledgerQueries.ts', {'@supabase/supabase-js':{createClient:()=>client},'next/cache':{unstable_cache:fn=>fn},'./matchSlug':{}});
+  const mod=loadTs('src/lib/ledger/ledgerQueries.ts', {'@supabase/supabase-js':{createClient:()=>client},'next/cache':{unstable_cache:fn=>fn},'./matchSlug':{},'./finalScore':require('../src/lib/ledger/finalScore.ts')});
   const result=await mod.clvBenchmarks();
   for (const k of ['primary_pinnacle_clv','secondary_bfe_clv','sharp_clv_coverage']) assert.equal(result[k].settled_count,3);
   assert.equal(result.primary_pinnacle_clv.matched_count,2); assert.equal(result.primary_pinnacle_clv.mean_clv_pct,0.5);

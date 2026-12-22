@@ -60,7 +60,7 @@ test('both ledger views share six desktop columns and mobile cards with the same
     assert.match(read(`src/components/${file}.tsx`), /<SettledLedgerRows rows=\{settledRows\}/);
   }
   const row = { pick_id: 'p1', league_code: 'E1', kickoff_utc: '2026-12-11T14:00:00Z', home_team: 'Home FC',
-    away_team: 'Away Town', settlement_status: 'WIN', pnl_units: 1.92, market: 'ML', selection: 'HOME', line: null,
+    away_team: 'Away Town', final_score: '2–1', settlement_status: 'WIN', pnl_units: 1.92, market: 'ML', selection: 'HOME', line: null,
     best_odds: 2.92, best_bookmaker: 'betano', clv_pct: null, seal_hash: '92a57071a7'.padEnd(64, '0') };
   const markup = renderToStaticMarkup(createElement(SettledLedgerRows, { rows: [row], locale: 'en', dict: require('../src/i18n/messages/en.json') }));
   const desktop = markup.match(/<div class="hidden md:block">(.*?)<\/table>/s)[1];
@@ -68,6 +68,8 @@ test('both ledger views share six desktop columns and mobile cards with the same
   assert.equal([...desktop.matchAll(/<td\s/g)].length, 6);
   assert.match(desktop, /Home FC vs Away Town<\/a><\/p><p[^>]*>.*EFL Championship · <time[^>]*dateTime="2026-12-11T14:00:00.000Z"[^>]*>11 Dec 2026<\/time>/i);
   const mobile = markup.match(/<ul class="[^"]*md:hidden"[^>]*>(.*?)<\/ul>/s)[1];
+  assert.match(desktop, /FT 2–1/);
+  assert.match(mobile, /justify-between gap-2[^]*?>2–1<\/span>/);
   for (const pattern of [/E1<\/span> · EFL Championship/, /11 Dec 2026/, /WIN/, /PnL \(1U\) <\/span>\+1\.92 U/,
     /Moneyline · Home · 2\.92 \(betano\)/, /CLV % —/, /92a57071a7/]) assert.match(mobile, pattern);
   const source = read('src/components/ledger/SettledLedgerRows.tsx');

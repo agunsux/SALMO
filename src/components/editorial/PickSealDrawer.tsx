@@ -148,7 +148,7 @@ export function PickSealDrawerContent({ pick, dict, onClose, oddsFormat, locale 
               )}
             </div>
             <h2 className="font-display mt-1 text-xl font-bold text-[var(--text-primary)]">
-              {pick.home_team} vs {pick.away_team}
+              {pick.home_team} vs {pick.away_team} {pick.final_score && <span title={dict.ledger.finalScore} className="font-mono text-xs tabular-nums">FT {pick.final_score}</span>}
             </h2>
             <p className="font-quant mt-1 text-xs text-[var(--text-secondary)]">
               <time dateTime={pick.kickoff_utc}>{formatKickoffWib(pick.kickoff_utc)}</time>

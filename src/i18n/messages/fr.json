@@ -99,6 +99,7 @@
     "drawerVerifiedOk": "SHA-256 vérifié · Scellé strictement avant le coup d'envoi."
   },
   "ledger": {
+    "finalScore": "Score final",
     "eyebrow": "100% PUBLIC · JAMAIS PAYANT · 1,00 U FIXE",
     "title": "Registre Public Vérifié (1 Unité)",
     "subtitle": "La transparence totale est notre preuve. Chaque sélection scellée est réglée automatiquement avec précision à 5 issues et CLV de clôture Pinnacle.",

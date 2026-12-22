@@ -99,6 +99,7 @@
     "drawerVerifiedOk": "SHA-256 doğrulandı · Başlama vuruşundan önce mühürlendi."
   },
   "ledger": {
+    "finalScore": "Maç sonucu",
     "eyebrow": "%100 AÇIK · ÖDEME DUVARSIZ · 1.00 U SABİT",
     "title": "Doğrulanmış 1-Birim Açık Defter",
     "subtitle": "Tam şeffaflık en güçlü güvencemizdir. Mühürlenen her tahmin 5-sonuçlu Asya hassasiyeti ve Pinnacle kapanış CLV'si ile otomatik sonuçlanır.",

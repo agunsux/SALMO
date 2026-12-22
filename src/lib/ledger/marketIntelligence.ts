@@ -4,6 +4,7 @@ export interface MarketDriftRow {
   pick_id: string;
   league_code: string;
   match_label: string;
+  final_score?: string | null;
   selection: string;
   kickoff_utc: string;
   settled_at: string | null;
@@ -131,6 +132,7 @@ export function extractRecentMarketDrift(
       LedgerPick,
       | 'pick_id'
       | 'league_code'
+      | 'final_score'
       | 'home_team'
       | 'away_team'
       | 'selection'
@@ -186,6 +188,7 @@ export function extractRecentMarketDrift(
       return {
         pick_id: r.pick_id,
         league_code: r.league_code,
+        final_score: r.final_score,
         match_label: `${r.home_team} vs ${r.away_team}`,
         selection: r.selection,
         kickoff_utc: r.kickoff_utc,

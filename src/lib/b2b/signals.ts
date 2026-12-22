@@ -1,3 +1,4 @@
+import { scoreFields } from '@/lib/ledger/finalScore';
 import { createHash } from 'node:crypto';
 import { unstable_cache } from 'next/cache';
 import { createClient } from '@supabase/supabase-js';
@@ -21,6 +22,7 @@ const inverse = (value: unknown) => { const n = number(value); return n !== null
 export const sha256 = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex');
 
 interface Evidence {
+  final_home_goals: number | null; final_away_goals: number | null;
   pick_id: string; is_published: boolean; confidence_tier: string; status: string | null;
   settlement_status: string; settled_at: string | null; model_version: string | null;
   league_code: string; home_team: string; away_team: string; market: string; line: number | null;
@@ -60,6 +62,7 @@ export function buildProof(rows: Evidence[]) {
       validation_gate_status: settled >= VALIDATION_FULL ? 'full_sample_reached' : settled >= VALIDATION_MIN ? 'minimum_sample_reached' : 'collecting_evidence',
       records: latest.map((p) => ({
         pick_id: p.pick_id, league_code: p.league_code, match: `${p.home_team} vs ${p.away_team}`,
+        ...scoreFields(p, true),
         market_code: p.market, market_label: formatMarketLabel(p.market),
         selection: p.selection, line: number(p.line), model_fair_odds: inverse(p.model_prob),
         sharp_open_odds: number(p.sharp_fair_odds), sharp_close_odds: inverse(p.closing_sharp_prob),
@@ -75,7 +78,7 @@ export const getB2BProof = unstable_cache(async () => {
   const rows: Evidence[] = [];
   for (let offset = 0; ; offset += 500) {
     const { data, error } = await db.from('salmo_picks_ledger')
-      .select('pick_id,is_published,confidence_tier,status,settlement_status,settled_at,model_version,league_code,home_team,away_team,market,line,selection,model_prob,sharp_fair_odds,closing_sharp_prob,ev_pct,clv_pct,pnl_units,sealed_at,seal_hash,seal_payload')
+      .select('pick_id,is_published,confidence_tier,status,settlement_status,settled_at,model_version,final_home_goals,final_away_goals,league_code,home_team,away_team,market,line,selection,model_prob,sharp_fair_odds,closing_sharp_prob,ev_pct,clv_pct,pnl_units,sealed_at,seal_hash,seal_payload')
       .eq('is_published', true).in('confidence_tier', ['HIGH_CONFIDENCE', 'STANDARD_VALUE'])
       .or('status.is.null,status.eq.ACTIVE').in('settlement_status', SETTLED).not('settled_at', 'is', null)
       .order('settled_at', { ascending: false }).order('pick_id', { ascending: false }).range(offset, offset + 499);

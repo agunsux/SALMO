@@ -99,6 +99,7 @@
     "drawerVerifiedOk": "SHA-256 verificato · Sigillato prima del calcio d'inizio."
   },
   "ledger": {
+    "finalScore": "Risultato finale",
     "eyebrow": "100% PUBBLICO · MAI A PAGAMENTO · 1.00 U FISSO",
     "title": "Registro Pubblico Verificato (1 Unità)",
     "subtitle": "La trasparenza totale è la nostra prova. Ogni segnale sigillato viene refertato automaticamente con precisione a 5 esiti e CLV di chiusura Pinnacle.",
