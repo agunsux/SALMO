@@ -75,6 +75,7 @@ from pipelines.scanner.seal import digest, insert_pick
 from pipelines.scanner.bookmaker_offers import SHARP_BOOKS, rank_offers
 from pipelines.scanner.admin_alert import alert_on_failure, send_admin_alert, record_run
 from pipelines.scanner.telegram_notify import notify_scan, save_scan_batch
+from pipelines.scanner.fair_price_telemetry import build_observations, write_observations
 
 MODEL_VERSION = "live-dc-elo-bivariate-v1"
 POLICY_PATH = REPO_ROOT / "src/lib/archive/edgePolicyConfig.ts"
@@ -666,6 +667,21 @@ def evaluate(
         metadata = dict(mu=None, home_elo=None, away_elo=None, model_source="unavailable",
                         rho=params[0], lam_3=params[1], data_provider=data_provider, scan_mode=scan_mode)
         grid, regime = archive_anchor(histories[code], aliases[code], code, kickoff, (home, away), now, params, metadata)
+        # Capture every side before production PLAYABLE/EV selection. This data
+        # never joins preview_picks, inserted, seal payloads, or notifications.
+        telemetry = ([], [])
+        if publish:
+            try:
+                telemetry_grid = grid
+                telemetry_metadata = dict(metadata)
+                if telemetry_grid is None:
+                    telemetry_grid = _sharp_grid_fallback(quotes, params, telemetry_metadata)
+                telemetry = build_observations(
+                    quotes, telemetry_grid, telemetry_metadata, fixture_key=fkey, code=code,
+                    home=home, away=away, kickoff=kickoff, observed_at=now, provider=data_provider,
+                )
+            except Exception as exc:
+                logger.warning('Phase11 collection skipped (%s)', type(exc).__name__)
         for row in prices_for_fixture(
             quotes, grid, code, regime, pockets, weights, counts, params, metadata, timestamps[fid], scan_mode
         ):
@@ -746,6 +762,9 @@ def evaluate(
                             "ev_pct": round(row["ev"], 2),
                         }
                     )
+
+        if publish:
+            write_observations(conn, *telemetry)
 
     return {
         "fixtures_scanned": len(fixtures),

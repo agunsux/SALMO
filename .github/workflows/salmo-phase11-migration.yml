@@ -1,0 +1,47 @@
+name: SALMO Phase 11A Migration (manual only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_phase11_only:
+        description: 'Type APPLY_PHASE11_ONLY to apply just the Phase 11 fair-price/shadow migration twice (idempotency check).'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: salmo-phase11-migration
+  cancel-in-progress: false
+
+jobs:
+  apply-phase11-only:
+    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_phase11_only == 'APPLY_PHASE11_ONLY' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+
+      - name: Setup Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pipelines/archive/requirements.txt
+
+      - name: Install database driver only
+        run: python -m pip install 'psycopg[binary]>=3.2.0'
+
+      - name: Apply and verify Phase 11 migration; repeat for idempotency
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set +x
+          python -m pipelines.scanner.apply_phase11_migration
+          echo 'First transactional application and catalog/digest verification passed.'
+          python -m pipelines.scanner.apply_phase11_migration
+          echo 'Second transactional idempotency and catalog/digest verification passed.'
