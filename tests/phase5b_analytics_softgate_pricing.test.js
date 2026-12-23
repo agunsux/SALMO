@@ -224,9 +224,9 @@ test('Soft-Gate 2-pick preview, unified Magic Link login, Pricing Coming Soon, a
   assert.match(middleware, /private, no-store/);
   assert.match(middleware, /\/admin\/:path\*/);
 
-  assert.match(read('src/app/login/page.tsx'), /redirect\('\/en\/login'\)/);
-  assert.match(read('src/app/signup/page.tsx'), /redirect\('\/en\/login'\)/);
-  assert.match(read('src/app/pricing/page.tsx'), /redirect\('\/en\/pricing'\)/);
+  assert.match(read('src/app/login/page.tsx'), /permanentRedirect\('\/en\/login'\)/);
+  assert.match(read('src/app/signup/page.tsx'), /permanentRedirect\('\/en\/login'\)/);
+  assert.match(read('src/app/pricing/page.tsx'), /permanentRedirect\('\/en\/pricing'\)/);
 });
 
 test('Analytics collect & KPIs exclude admin logins and rollout_smoke traffic while keeping real geo pageviews', async () => {
