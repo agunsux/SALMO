@@ -11,7 +11,7 @@ export function SalmoBrandLogo({ variant, surface = 'auto', align = 'start', mar
   const size = { header: 28, footer: 24, stacked: 48, mark: markSize }[variant];
 
   return (
-    <span className={`${styles.logo} ${styles[variant]} font-display font-bold`} data-salmo-brand={variant} data-surface={surface} data-align={align}>
+    <span translate="no" className={`notranslate ${styles.logo} ${styles[variant]} font-display font-bold`} data-salmo-brand={variant} data-surface={surface} data-align={align}>
       <span className={styles.symbol} data-size={size} aria-hidden="true">
         {/* Both variants share the exact same geometry; CSS follows the editorial theme before hydration. */}
         {/* eslint-disable @next/next/no-img-element */}

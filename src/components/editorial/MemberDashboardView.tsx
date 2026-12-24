@@ -40,11 +40,11 @@ function TrackerCard({ pick, locale, copy, onChange, number }: { pick: TrackedPi
     } catch { setFailed(true); } finally { setBusy(false); }
   }
   return <article className="rounded-lg border border-[var(--border-hairline)] p-4">
-    <p className="font-quant text-xs text-[var(--text-secondary)]">{pick.league_code} · {formatKickoffWib(pick.kickoff_utc)}</p>
-    <h3 className="mt-1 font-display text-lg font-bold">{pick.home_team} vs {pick.away_team}</h3>
+    <p className="font-quant text-xs text-[var(--text-secondary)]"><span translate="no" className="notranslate">{pick.league_code}</span> · {formatKickoffWib(pick.kickoff_utc)}</p>
+    <h3 className="mt-1 font-display text-lg font-bold"><span translate="no" className="notranslate">{pick.home_team}</span> vs <span translate="no" className="notranslate">{pick.away_team}</span></h3>
     <p className="text-sm">{formatMarketSelection(pick.market, locale, pick.selection, pick.line)}</p>
-    <p className="mt-2 font-quant text-xs">{copy.taken}: {pick.odds_taken == null ? '—' : number(pick.odds_taken)} · {copy.sealed}: {number(pick.best_odds)} · {copy.stake}: {number(pick.stake_units)} U</p>
-    <p className="mt-2 text-sm font-semibold">{status}{pick.pnl_units === null ? '' : ` · ${number(pick.pnl_units)} U`}</p>
+    <p className="mt-2 font-quant text-xs">{copy.taken}: {pick.odds_taken == null ? '—' : number(pick.odds_taken)} · {copy.sealed}: <span translate="no" className="notranslate">{number(pick.best_odds)}</span> · {copy.stake}: <span translate="no" className="notranslate">{number(pick.stake_units)}</span> U</p>
+    <p className="mt-2 text-sm font-semibold">{status}<span translate="no" className="notranslate">{pick.pnl_units === null ? '' : ` · ${number(pick.pnl_units)} U`}</span></p>
     {pick.notes && <p className="mt-1 break-words text-sm">{pick.notes}</p>}
     <div className="mt-3 flex flex-wrap gap-2">
       {editing ? <form className="flex items-center gap-2" onSubmit={e => { e.preventDefault(); void mutate('POST', Number(new FormData(e.currentTarget).get('stake'))); }}>

@@ -77,7 +77,7 @@ export function TennisSealDrawer({
               </span>
             </div>
             <h2 className="font-display mt-2 text-xl font-bold text-[var(--text-primary)]">
-              {pick.player_a} <span className="font-normal text-[var(--text-tertiary)]">vs</span> {pick.player_b}
+              <span translate="no" className="notranslate">{pick.player_a}</span> <span className="font-normal text-[var(--text-tertiary)]">vs</span> <span translate="no" className="notranslate">{pick.player_b}</span>
             </h2>
             <p className="font-quant mt-1 text-xs text-[var(--text-secondary)]">
               {pick.tournament_name} · <time dateTime={pick.starts_at}>{formatKickoffWib(pick.starts_at)}</time>
@@ -110,7 +110,7 @@ export function TennisSealDrawer({
               {t.colEv}
             </p>
             <p className="font-quant mt-1 text-xl font-semibold text-[var(--quant-positive)]">
-              {formatTennisEvPct(pick.ev_pct, 2)}
+              <span translate="no" className="notranslate">{formatTennisEvPct(pick.ev_pct, 2)}</span>
             </p>
             <p className="font-quant mt-0.5 text-[11px] text-[var(--text-secondary)]">
               {pick.model_version}
@@ -122,17 +122,17 @@ export function TennisSealDrawer({
               {t.colSharpFair} ({pick.sharp_book})
             </p>
             <p className="font-quant mt-1 text-lg font-semibold text-[var(--text-primary)]">
-              {formatOdds(pick.sharp_fair_odds, oddsFormat)}
+              <span translate="no" className="notranslate">{formatOdds(pick.sharp_fair_odds, oddsFormat)}</span>
             </p>
             <p className="font-quant text-[11px] text-[var(--text-secondary)]">Power De-Vig {sharpPct}%</p>
           </div>
 
           <div className="bento-subtle p-3.5">
             <p className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-              {t.colBestSoft} ({pick.soft_book})
+              {t.colBestSoft} (<span translate="no" className="notranslate">{pick.soft_book}</span>)
             </p>
             <p className="font-quant mt-1 text-lg font-semibold text-[var(--accent-terracotta)]">
-              {formatOdds(pick.soft_odds, oddsFormat)}
+              <span translate="no" className="notranslate">{formatOdds(pick.soft_odds, oddsFormat)}</span>
             </p>
             <p className="font-quant text-[11px] text-[var(--text-secondary)]">Implied {impliedPct}%</p>
           </div>
@@ -159,7 +159,7 @@ export function TennisSealDrawer({
               <p className="text-[10px] text-[var(--text-tertiary)]">Plain Overall Elo</p>
               <p className="font-semibold text-[var(--text-primary)]">{eloPct}%</p>
               <p className="text-[10px] text-[var(--text-secondary)]">
-                Matches: {pick.player_a_matches} vs {pick.player_b_matches}
+                Matches: <span translate="no" className="notranslate">{pick.player_a_matches}</span> vs <span translate="no" className="notranslate">{pick.player_b_matches}</span>
               </p>
             </div>
             <div>
@@ -177,11 +177,11 @@ export function TennisSealDrawer({
         <div className="mt-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4">
           <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
             <Lock className="h-3.5 w-3.5 text-[var(--accent-terracotta)]" />
-            <span>SHA-256 Pre-Match Seal</span>
+            <span><span translate="no" className="notranslate">SHA-256</span> Pre-Match Seal</span>
           </div>
-          <p className="font-quant mt-2 break-all text-[11px] text-[var(--text-primary)]">{pick.seal_hash}</p>
+          <p className="font-quant mt-2 break-all text-[11px] text-[var(--text-primary)]"><span translate="no" className="notranslate">{pick.seal_hash}</span></p>
           <p className="font-quant mt-2 break-all text-[10px] text-[var(--text-secondary)]">
-            {pick.seal_payload}
+            <span translate="no" className="notranslate">{pick.seal_payload}</span>
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button

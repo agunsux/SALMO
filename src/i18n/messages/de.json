@@ -465,10 +465,10 @@
   "phase11": {
     "radarNav": "Fair-Quoten-Radar",
     "radarTitle": "Fair-Quoten-Radar",
-    "radarDescription": "Von SALMO berechnete faire Quoten und spielbare Schwellen f?r acht ?ffentliche Ligen.",
+    "radarDescription": "Von SALMO berechnete faire Quoten und spielbare Schwellen für acht öffentliche Ligen.",
     "picksRadarLink": "Keine aktiven Tipps? Entdecke kommende faire Quoten.",
     "fixturesMonitored": "Spiele beobachtet",
-    "auditUnavailable": "Audit nicht verf?gbar",
+    "auditUnavailable": "Audit nicht verfügbar",
     "positioning": "Fußball-Value- und Fair-Price-Engine mit Sharp-Marktvergleich",
     "productionScope": "Produktion: Moneyline und strenges Asian Handicap. Über/Unter und Beide Treffen bleiben bis zu positivem Out-of-Sample-CLV gesperrt.",
     "median": "Median",

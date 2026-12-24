@@ -173,16 +173,16 @@ export function QuantToolsView({ dict }: { dict: EditorialDictionary }) {
             <div className="bento-subtle p-3">
               <p className="font-quant text-[10px] uppercase text-[var(--text-secondary)]">Fair Odds</p>
               <p className="font-quant mt-1 text-base font-bold text-[var(--text-primary)]">
-                {formatOdds(1 / devigCalc.pFair, oddsFormat)}
+                <span translate="no" className="notranslate">{formatOdds(1 / devigCalc.pFair, oddsFormat)}</span>
               </p>
               <p className="font-quant text-[10px] text-[var(--text-secondary)]">
-                {(devigCalc.pFair * 100).toFixed(2)}%
+                <span translate="no" className="notranslate">{(devigCalc.pFair * 100).toFixed(2)}</span>%
               </p>
             </div>
             <div className="bento-subtle p-3">
               <p className="font-quant text-[10px] uppercase text-[var(--text-secondary)]">Sharp Vig</p>
               <p className="font-quant mt-1 text-base font-bold text-[var(--text-primary)]">
-                {devigCalc.res.overroundPct.toFixed(2)}%
+                <span translate="no" className="notranslate">{devigCalc.res.overroundPct.toFixed(2)}</span>%
               </p>
             </div>
             <div className="bento-subtle p-3">
@@ -192,13 +192,13 @@ export function QuantToolsView({ dict }: { dict: EditorialDictionary }) {
                 style={{ color: devigCalc.ev > 0 ? 'var(--quant-positive)' : 'var(--quant-negative)' }}
               >
                 {devigCalc.ev > 0 ? '+' : ''}
-                {devigCalc.ev.toFixed(2)}%
+                <span translate="no" className="notranslate">{devigCalc.ev.toFixed(2)}</span>%
               </p>
             </div>
             <div className="bento-subtle p-3">
               <p className="font-quant text-[10px] uppercase text-[var(--text-secondary)]">0.25x Kelly</p>
               <p className="font-quant mt-1 text-base font-bold text-[var(--accent-terracotta)]">
-                {devigCalc.kelly.toFixed(2)}%
+                <span translate="no" className="notranslate">{devigCalc.kelly.toFixed(2)}</span>%
               </p>
             </div>
           </div>
@@ -354,7 +354,7 @@ export function QuantToolsView({ dict }: { dict: EditorialDictionary }) {
                 }}
               >
                 {simResult.pnl > 0 ? '+' : ''}
-                {simResult.pnl.toFixed(2)} U
+                <span translate="no" className="notranslate">{simResult.pnl.toFixed(2)}</span> U
               </p>
             </div>
           </div>

@@ -84,9 +84,9 @@ export default async function LocalizedMatchProofPage({
 
   if (!(await canReadPending(pick))) return (
     <section className="space-y-5">
-      <p>{pick.league_name} · {kickoffFormatted} UTC</p>
-      <h1 className="font-display text-3xl font-bold">{pick.home_team} vs {pick.away_team}</h1>
-      <p className="font-quant text-[var(--quant-positive)]">{Number(pick.ev_pct) >= 0 ? '+' : ''}{Number(pick.ev_pct).toFixed(2)}% EV</p>
+      <p><span translate="no" className="notranslate">{pick.league_name}</span> · {kickoffFormatted} UTC</p>
+      <h1 className="font-display text-3xl font-bold"><span translate="no" className="notranslate">{pick.home_team}</span> vs <span translate="no" className="notranslate">{pick.away_team}</span></h1>
+      <p className="font-quant text-[var(--quant-positive)]"><span translate="no" className="notranslate">{Number(pick.ev_pct) >= 0 ? '+' : ''}</span><span translate="no" className="notranslate">{Number(pick.ev_pct).toFixed(2)}</span>% EV</p>
       <UnlockCard locale={locale} dict={dict} />
     </section>
   );
@@ -137,7 +137,7 @@ export default async function LocalizedMatchProofPage({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-quant text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-terracotta)]">
-              {dict.matchPage.eyebrow} · {pick.league_code} · {pick.league_name}
+              {dict.matchPage.eyebrow} · <span translate="no" className="notranslate">{pick.league_code}</span> · <span translate="no" className="notranslate">{pick.league_name}</span>
             </p>
             {isPocketPilotWatchlist(pick.league_code, pick.market) && (
               <span
@@ -149,8 +149,8 @@ export default async function LocalizedMatchProofPage({
             )}
           </div>
           <h1 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-            {pick.home_team} <span className="font-normal text-[var(--text-tertiary)]">vs</span>{' '}
-            {pick.away_team}
+            <span translate="no" className="notranslate">{pick.home_team}</span> <span className="font-normal text-[var(--text-tertiary)]">vs</span>{' '}
+            <span translate="no" className="notranslate">{pick.away_team}</span>
           </h1>
           <p className="font-quant mt-2 text-xs text-[var(--text-secondary)]">
             Kickoff: {kickoffFormatted} UTC · {pick.regime.replaceAll('_', ' ')} · Tier:{' '}
@@ -160,7 +160,7 @@ export default async function LocalizedMatchProofPage({
 
         <div className="inline-flex items-center gap-2 self-start rounded-full border border-[var(--semantic-edge)] bg-[var(--semantic-edge-soft)] px-3.5 py-1.5 font-quant text-xs font-semibold text-[var(--semantic-edge)] md:self-auto">
           <ShieldCheck className="h-3.5 w-3.5" />
-          {pick.settlement_status} · {pick.seal_hash.slice(0, 12)}
+          {pick.settlement_status} · <span translate="no" className="notranslate">{pick.seal_hash.slice(0, 12)}</span>
         </div>
       </header>
 

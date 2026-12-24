@@ -68,9 +68,106 @@ test('neutral matte charcoal covers public dark surfaces and PWA without changin
     }
   };
   visit('src/app'); visit('src/components');
-  for (const file of ['src/components/brand/SalmoBrandLogo.tsx', 'src/components/brand/SalmoBrandLogo.module.css', 'public/brand/salmo-symbol-dark.svg']) {
+  // Translation attributes may change the shared logo JSX, but never its geometry or styling.
+  for (const file of ['src/components/brand/SalmoBrandLogo.module.css', 'public/brand/salmo-symbol-dark.svg']) {
     assert.equal(read(file).replace(/\r\n/g, '\n'), execFileSync('git', ['show', `HEAD:${file}`], { encoding: 'utf8' }).replace(/\r\n/g, '\n'), file);
   }
+});
+
+test('source copy is UTF-8 without replacement characters, translated brand names or minimum-odds typos', () => {
+  function visit(folder) {
+    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+      const file = path.join(folder, entry.name);
+      if (entry.isDirectory()) visit(file);
+      else {
+        const data = fs.readFileSync(file);
+        if (data.includes(0)) continue;
+        const text = new TextDecoder('utf-8', { fatal: true }).decode(data);
+        assert.doesNotMatch(text, /PSALM|mini\s+playable|\uFFFD/i, file);
+      }
+    }
+  }
+  visit('src');
+});
+
+test('all ten dictionaries preserve baseline keys, interpolation, URLs and valid localized Radar copy', () => {
+  const { execFileSync } = require('node:child_process');
+  const flatten = (value, prefix = '', out = {}) => {
+    for (const [key, child] of Object.entries(value)) {
+      const name = prefix ? `${prefix}.${key}` : key;
+      if (child !== null && typeof child === 'object') flatten(child, name, out);
+      else out[name] = child;
+    }
+    return out;
+  };
+  const en = flatten(JSON.parse(read('src/i18n/messages/en.json')));
+  for (const locale of locales) {
+    const file = `src/i18n/messages/${locale}.json`;
+    const raw = fs.readFileSync(file);
+    assert.ok(!raw.includes(13), `${file}: LF only`);
+    assert.notEqual(raw[0], 0xef, `${file}: no UTF-8 BOM`);
+    const dictionary = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw));
+    const current = flatten(dictionary);
+    const baseline = flatten(JSON.parse(execFileSync('git', ['show', `HEAD:${file}`], { encoding: 'utf8' })));
+    assert.deepEqual(Object.keys(current).sort(), Object.keys(en).sort(), file);
+    assert.deepEqual(Object.keys(current).sort(), Object.keys(baseline).sort(), file);
+    for (const [key, value] of Object.entries(current)) {
+      assert.equal(typeof value, 'string', `${file}:${key}`);
+      assert.ok(value.trim(), `${file}:${key}`);
+      const protectedParts = text => text.match(/\{\{?[^{}]+\}\}?|https?:\/\/[^\s"<>]+/g) ?? [];
+      assert.deepEqual(protectedParts(value), protectedParts(baseline[key]), `${file}:${key}`);
+    }
+    for (const key of ['radarNav', 'radarTitle', 'radarDescription', 'fixturesMonitored', 'auditUnavailable']) {
+      assert.doesNotMatch(dictionary.phase11[key], /\?|\uFFFD/, `${file}:phase11.${key}`);
+    }
+    assert.doesNotMatch(dictionary.phase11.picksRadarLink, /\p{L}\?\p{L}|\?{2,}/u, file);
+  }
+  assert.equal(JSON.parse(read('src/i18n/messages/es.json')).matchPage.viewProofLink, 'Página de verificación →');
+});
+
+test('technical data expressions are protected without changing native option content models', () => {
+  const files = [
+    'editorial/EditorialPicksView', 'editorial/EditorialLedgerView', 'editorial/FairPriceRadar',
+    'editorial/BookieOddsChecker', 'editorial/PickSealDrawer', 'editorial/MatchProofClient',
+    'ledger/UpcomingPicksBoard', 'ledger/VerifiedLedgerBoard', 'ledger/SettledLedgerRows', 'tennis/TennisSignalsView',
+    'tennis/TennisLedgerView', 'tennis/TennisSealDrawer',
+  ].map(file => `src/components/${file}.tsx`);
+  files.push('src/app/[locale]/fixtures/[slug]/page.tsx', 'src/app/[locale]/match/[pickId]/page.tsx');
+  const delegatedViews = new Set([
+    'src/components/editorial/EditorialLedgerView.tsx',
+    'src/components/ledger/VerifiedLedgerBoard.tsx',
+  ]);
+  for (const file of files) {
+    const source = ts.createSourceFile(file, read(file), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    let count = 0;
+    function visit(node) {
+      if (ts.isJsxElement(node) && node.openingElement.tagName.getText(source) === 'option') {
+        assert.ok(!node.children.some(child => ts.isJsxElement(child)), `${file}: options must remain text-only`);
+      }
+      if (ts.isJsxExpression(node) && node.expression && ts.isJsxElement(node.parent)
+        && /^(?:(?:p|pick|fixture)\.(?:home_team|away_team|player_a|player_b|league_code|seal_hash|seal_payload|soft_book|best_bookmaker)(?:\b|\.)|odds\(p\)|signedNumber\((?:p\.pnl_units|value),)/.test(node.expression.getText(source))) {
+        let protectedToken = false;
+        for (let parent = node.parent; parent; parent = parent.parent) {
+          if (!ts.isJsxElement(parent)) continue;
+          const attrs = parent.openingElement.attributes.getText(source);
+          if (/translate="no"/.test(attrs) && /notranslate/.test(attrs)) protectedToken = true;
+        }
+        assert.ok(protectedToken, `${file}: ${node.getText(source)}`);
+        count++;
+      }
+      ts.forEachChild(node, visit);
+    }
+    visit(source);
+    assert.match(read(file), /translate="no"/);
+    if (delegatedViews.has(file)) {
+      assert.match(read(file), /import \{ SettledLedgerRows \} from ['"][^'"]*SettledLedgerRows['"]/);
+      assert.match(read(file), /<SettledLedgerRows rows=\{settledRows\}/);
+    } else if (!file.includes('BookieOddsChecker')) assert.ok(count > 0, file);
+  }
+  // EV is shown in the shared drawer, not added as a seventh settled-ledger column.
+  const rows = read('src/components/ledger/SettledLedgerRows.tsx');
+  assert.match(rows, /<PickSealDrawerContent[^>]*pick=\{activePick\}/);
+  assert.match(read('src/components/editorial/PickSealDrawer.tsx'), /<span translate="no" className="notranslate">\{Number\(pick\.ev_pct\)\.toFixed\(2\)\}/);
 });
 
 test('fair formulas and checker boundary verdicts never recommend subthreshold stakes', () => {

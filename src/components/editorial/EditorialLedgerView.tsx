@@ -125,7 +125,7 @@ export function EditorialLedgerView({
               <BarChart3 className="h-3.5 w-3.5 text-[var(--quant-positive)]" />
               <span>
                 {dict.ledger.tabAudit} ({auditPreview.headlineStrategy.bets.toLocaleString()} · +
-                {auditPreview.headlineStrategy.flatYieldPct.toFixed(2)}%)
+                <span translate="no" className="notranslate">{auditPreview.headlineStrategy.flatYieldPct.toFixed(2)}</span>%)
               </span>
             </button>
           )}
@@ -158,7 +158,7 @@ export function EditorialLedgerView({
                       : 'var(--text-primary)',
                 }}
               >
-                {roi === null ? '—' : fmtSigned(roi, 2, '%')}
+                <span translate="no" className="notranslate">{roi === null ? '—' : fmtSigned(roi, 2, '%')}</span>
               </p>
               <p className="mt-1 text-xs text-[var(--text-secondary)]">
                 {overall.total_settled_bets > 0
@@ -182,10 +182,10 @@ export function EditorialLedgerView({
                       : 'var(--text-primary)',
                 }}
               >
-                {fmtSigned(netU, 2, ' U')}
+                <span translate="no" className="notranslate">{fmtSigned(netU, 2, ' U')}</span>
               </p>
               <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                Win Rate: {overall.win_rate_pct == null ? '—' : `${Number(overall.win_rate_pct).toFixed(1)}%`}
+                Win Rate: <span translate="no" className="notranslate">{overall.win_rate_pct == null ? '—' : `${Number(overall.win_rate_pct).toFixed(1)}%`}</span>
               </p>
             </div>
 
@@ -218,15 +218,15 @@ export function EditorialLedgerView({
                 />
               </p>
               <p className="font-quant mt-2.5 text-3xl font-bold text-[var(--text-primary)]">
-                {fmtSigned(overall.mean_clv_pct, 2, '%')}{' '}
+                <span translate="no" className="notranslate">{fmtSigned(overall.mean_clv_pct, 2, '%')}</span>{' '}
                 <span className="text-base font-normal text-[var(--text-tertiary)]">/</span>{' '}
-                {formatOdds(overall.avg_odds, oddsFormat)}
+                <span translate="no" className="notranslate">{formatOdds(overall.avg_odds, oddsFormat)}</span>
               </p>
               <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                <strong>PIN</strong> · Pinnacle no-vig close · n = {overall.clv_matched_count ?? '—'}/{overall.total_settled_bets} matched
+                <strong>PIN</strong> · Pinnacle no-vig close · n = <span translate="no" className="notranslate">{overall.clv_matched_count ?? '—'}</span>/{overall.total_settled_bets} matched
               </p>
               <div className="mt-3 border-t border-[var(--border-hairline)] pt-3 text-xs text-[var(--text-secondary)]">
-                <p><strong>BFE</strong> {dict.ledger.bfeSecondary}: {fmtSigned(clvBenchmarks?.secondary_bfe_clv.mean_clv_pct, 2, '%')} | {clvBenchmarks?.secondary_bfe_clv.matched_count ?? 0}/{clvBenchmarks?.secondary_bfe_clv.settled_count ?? overall.total_settled_bets} | {dict.ledger.beatClose}: {fmtSigned(clvBenchmarks?.secondary_bfe_clv.beat_close_pct, 2, '%')}</p>
+                <p><strong>BFE</strong> {dict.ledger.bfeSecondary}: <span translate="no" className="notranslate">{fmtSigned(clvBenchmarks?.secondary_bfe_clv.mean_clv_pct, 2, '%')}</span> | {clvBenchmarks?.secondary_bfe_clv.matched_count ?? 0}/{clvBenchmarks?.secondary_bfe_clv.settled_count ?? overall.total_settled_bets} | {dict.ledger.beatClose}: <span translate="no" className="notranslate">{fmtSigned(clvBenchmarks?.secondary_bfe_clv.beat_close_pct, 2, '%')}</span></p>
                 <p className="mt-1">{dict.ledger.sharpCoverage}: {clvBenchmarks?.sharp_clv_coverage.covered_count ?? 0}/{clvBenchmarks?.sharp_clv_coverage.settled_count ?? overall.total_settled_bets} ({dict.ledger.unblendedBenchmarks})</p>
               </div>
             </div>
@@ -242,7 +242,7 @@ export function EditorialLedgerView({
               </h2>
               {hovered && (
                 <div className="rounded-full bg-[var(--bg-subtle)] px-3 py-1 font-quant text-xs text-[var(--text-primary)]">
-                  {hovered.label} · PnL {fmtSigned(hovered.pnl, 2, ' U')} · Cum {fmtSigned(hovered.equity, 2, ' U')}
+                  {hovered.label} · PnL <span translate="no" className="notranslate">{fmtSigned(hovered.pnl, 2, ' U')}</span> · Cum <span translate="no" className="notranslate">{fmtSigned(hovered.equity, 2, ' U')}</span>
                 </div>
               )}
             </div>
@@ -334,8 +334,8 @@ export function EditorialLedgerView({
                         <td className="py-2.5 pr-3 font-semibold leading-snug text-[var(--text-primary)]">{formatMarketLabel(m.market, locale)}</td>
                         <td className="py-2.5 text-right">{m.total_settled_bets}</td>
                         <td className="py-2.5 text-right text-[var(--accent-terracotta)]">{m.pending_bets}</td>
-                        <td className="py-2.5 text-right">{fmtSigned(m.net_profit_units, 2)}</td>
-                        <td className="py-2.5 text-right font-semibold">{fmtSigned(m.roi_yield_pct, 2, '%')}</td>
+                        <td className="py-2.5 text-right"><span translate="no" className="notranslate">{fmtSigned(m.net_profit_units, 2)}</span></td>
+                        <td className="py-2.5 text-right font-semibold"><span translate="no" className="notranslate">{fmtSigned(m.roi_yield_pct, 2, '%')}</span></td>
                       </tr>
                     ))}
                   </tbody>
@@ -366,7 +366,7 @@ export function EditorialLedgerView({
                     {byLeague.map((l) => (
                       <tr key={l.league_code ?? 'l'}>
                         <td className="py-2.5 font-semibold text-[var(--accent-terracotta)]">
-                          {l.league_code}{' '}
+                          <span translate="no" className="notranslate">{l.league_code}</span>{' '}
                           <ForwardTrackRecord
                             locale={locale}
                             leagueCode={l.league_code ?? undefined}
@@ -375,8 +375,8 @@ export function EditorialLedgerView({
                         </td>
                         <td className="py-2.5 text-right">{l.total_settled_bets}</td>
                         <td className="py-2.5 text-right">{l.pending_bets}</td>
-                        <td className="py-2.5 text-right">{fmtSigned(l.net_profit_units, 2)}</td>
-                        <td className="py-2.5 text-right font-semibold">{fmtSigned(l.roi_yield_pct, 2, '%')}</td>
+                        <td className="py-2.5 text-right"><span translate="no" className="notranslate">{fmtSigned(l.net_profit_units, 2)}</span></td>
+                        <td className="py-2.5 text-right font-semibold"><span translate="no" className="notranslate">{fmtSigned(l.roi_yield_pct, 2, '%')}</span></td>
                       </tr>
                     ))}
                   </tbody>
@@ -403,7 +403,7 @@ export function EditorialLedgerView({
             <div className="rounded-xl border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] p-4 text-xs text-[var(--text-primary)]">
               <strong>Verified Out-of-Sample Walk-Forward Audit (Separated from Live Forward PnL)</strong> —{' '}
               {auditPreview.totalOosMatches.toLocaleString()} OOS matches (`2324`–`2627`),{' '}
-              {auditPreview.sharpCloseCoveragePct.toFixed(2)}% unified sharp-close coverage, 1,000x weekly
+              <span translate="no" className="notranslate">{auditPreview.sharpCloseCoveragePct.toFixed(2)}</span>% unified sharp-close coverage, 1,000x weekly
               block-bootstrap. Supabase Run ID:{' '}
               <code className="font-quant text-[var(--accent-terracotta)]">{auditPreview.backtestRunId}</code>.
             </div>
@@ -412,10 +412,10 @@ export function EditorialLedgerView({
               <div className="bento-card p-5">
                 <p className="font-quant text-[10px] uppercase text-[var(--text-secondary)]">OOS Flat Yield</p>
                 <p className="font-quant mt-2 text-3xl font-bold text-[var(--quant-positive)]">
-                  +{auditPreview.headlineStrategy.flatYieldPct.toFixed(2)}%
+                  +<span translate="no" className="notranslate">{auditPreview.headlineStrategy.flatYieldPct.toFixed(2)}</span>%
                 </p>
                 <p className="font-quant mt-1 text-[11px] text-[var(--text-secondary)]">
-                  p = {auditPreview.headlineStrategy.pValue.toFixed(4)}
+                  p = <span translate="no" className="notranslate">{auditPreview.headlineStrategy.pValue.toFixed(4)}</span>
                 </p>
               </div>
               <div className="bento-card p-5">
@@ -424,16 +424,16 @@ export function EditorialLedgerView({
                   {auditPreview.headlineStrategy.bets.toLocaleString()}
                 </p>
                 <p className="font-quant mt-1 text-[11px] text-[var(--quant-positive)]">
-                  Mean CLV +{auditPreview.headlineStrategy.meanClvPct.toFixed(2)}%
+                  Mean CLV +<span translate="no" className="notranslate">{auditPreview.headlineStrategy.meanClvPct.toFixed(2)}</span>%
                 </p>
               </div>
               <div className="bento-card p-5">
                 <p className="font-quant text-[10px] uppercase text-[var(--text-secondary)]">0.25x Kelly Growth</p>
                 <p className="font-quant mt-2 text-3xl font-bold text-[var(--quant-positive)]">
-                  +{auditPreview.headlineStrategy.kellyGrowthPct.toFixed(2)}%
+                  +<span translate="no" className="notranslate">{auditPreview.headlineStrategy.kellyGrowthPct.toFixed(2)}</span>%
                 </p>
                 <p className="font-quant mt-1 text-[11px] text-[var(--text-secondary)]">
-                  Sharpe {auditPreview.headlineStrategy.sharpeWeekly.toFixed(2)}
+                  Sharpe <span translate="no" className="notranslate">{auditPreview.headlineStrategy.sharpeWeekly.toFixed(2)}</span>
                 </p>
               </div>
               <div className="bento-card p-5">
@@ -462,9 +462,9 @@ export function EditorialLedgerView({
                       <tr key={s.seasonCode}>
                         <td className="py-2.5 font-semibold">{s.seasonCode}</td>
                         <td className="py-2.5 text-right">{s.bets}</td>
-                        <td className="py-2.5 text-right">{fmtSigned(s.meanClvPct, 2, '%')}</td>
+                        <td className="py-2.5 text-right"><span translate="no" className="notranslate">{fmtSigned(s.meanClvPct, 2, '%')}</span></td>
                         <td className="py-2.5 text-right font-semibold text-[var(--quant-positive)]">
-                          {fmtSigned(s.flatYieldPct, 2, '%')}
+                          <span translate="no" className="notranslate">{fmtSigned(s.flatYieldPct, 2, '%')}</span>
                         </td>
                       </tr>
                     ))}
@@ -492,7 +492,7 @@ export function EditorialLedgerView({
                           {v.strategy === 'M4_TopDown_SharpOpen' ? 'M4 Open' : 'M3 Hybrid'} · {formatMarketLabel(v.market, locale)}
                         </td>
                         <td className="py-2.5 text-right">{v.bets}</td>
-                        <td className="py-2.5 text-right font-semibold">{fmtSigned(v.flatYieldPct, 2, '%')}</td>
+                        <td className="py-2.5 text-right font-semibold"><span translate="no" className="notranslate">{fmtSigned(v.flatYieldPct, 2, '%')}</span></td>
                         <td className="py-2.5 text-right">
                           <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-[10px] font-semibold">
                             {v.verdict === 'GO' && <CheckCircle2 className="h-3 w-3 text-[var(--quant-positive)]" />}

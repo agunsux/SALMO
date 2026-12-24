@@ -85,7 +85,7 @@ export function EditorialShell({
 
   const dashboardPill = member && <Link href={`/${locale}/dashboard`} onClick={() => setMobileOpen(false)}
     className="whitespace-nowrap rounded-full border border-[var(--border-strong)] px-2.5 py-2 text-xs font-semibold hover:underline">
-    {memberCode ? `${memberCode} · ` : ''}{dict.dashboard.title}
+    {memberCode && <span translate="no" className="notranslate">{memberCode} · </span>}{dict.dashboard.title}
   </Link>;
   const authPill = member ? (
     <form action={`/api/auth/logout?locale=${locale}`} method="post">
@@ -381,14 +381,14 @@ export function EditorialShell({
 
             {/* Right: utility controls and member access */}
             <div className="flex shrink-0 items-center gap-2">
-              <select
+              <select translate="no"
                 aria-label="Odds format"
                 value={oddsFormat}
                 onChange={(e) => setOddsFormat(e.target.value as OddsFormat)}
-                className="hidden rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-quant text-[11px] font-medium text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--accent-terracotta)] sm:block"
+                className="notranslate hidden rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-quant text-[11px] font-medium text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--accent-terracotta)] sm:block"
               >
                 {ODDS_FORMATS.map((f) => (
-                  <option key={f.id} value={f.id} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
+                  <option translate="no" key={f.id} value={f.id} className="notranslate bg-[var(--bg-surface)] text-[var(--text-primary)]">
                     {f.shortLabel}
                   </option>
                 ))}
@@ -396,14 +396,14 @@ export function EditorialShell({
 
               <div className="relative flex items-center">
                 <Globe className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--text-secondary)]" />
-                <select
+                <select translate="no"
                   aria-label="Language"
                   value={locale}
                   onChange={(e) => switchLocale(e.target.value as AppLocale)}
-                  className="max-w-24 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] py-1.5 pl-7 pr-2.5 font-quant text-[11px] font-medium text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--accent-terracotta)] sm:max-w-none"
+                  className="notranslate max-w-24 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] py-1.5 pl-7 pr-2.5 font-quant text-[11px] font-medium text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--accent-terracotta)] sm:max-w-none"
                 >
                   {APP_LOCALES.map((loc) => (
-                    <option key={loc} value={loc} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
+                    <option translate="no" key={loc} value={loc} className="notranslate bg-[var(--bg-surface)] text-[var(--text-primary)]">
                       {LOCALE_META[loc].label}
                     </option>
                   ))}
@@ -558,7 +558,7 @@ export function EditorialShell({
                             : 'Core GO · Live'
                         }
                       >
-                        {lg.name}
+                        <span translate="no" className="notranslate">{lg.name}</span>
                       </Link>
                       {lg.policyTier === 'PILOT_WATCHLIST' && (
                         <span className="rounded bg-[var(--accent-terracotta-soft)] px-1 py-0.5 font-quant text-[9px] font-bold uppercase text-[var(--accent-terracotta)]">
@@ -574,7 +574,7 @@ export function EditorialShell({
                         className="text-[var(--text-tertiary)] hover:text-[var(--accent-terracotta)]"
                         title="Shadow · Private Observation"
                       >
-                        {lg.name}
+                        <span translate="no" className="notranslate">{lg.name}</span>
                       </Link>
                       <span className="rounded bg-[var(--bg-subtle)] px-1 py-0.5 font-quant text-[9px] font-semibold uppercase text-[var(--text-tertiary)]">
                         SHADOW
@@ -591,7 +591,7 @@ export function EditorialShell({
               <TelegramLink dict={dict} />
             </div>
             <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-6 font-quant text-[11px] text-[var(--text-tertiary)]">
-              <span>© {new Date().getFullYear()} {dict.footer.rights}</span>
+              <span>© {new Date().getFullYear()} {dict.footer.rights.split(/(SALMO)/g).map((part, index) => part === 'SALMO' ? <span key={index} translate="no" className="notranslate">{part}</span> : part)}</span>
               <span>18+ · Independent Analytics Only · Not a Gambling Site · Zero Bookmaker Affiliation</span>
             </div>
           </div>
@@ -709,14 +709,14 @@ export function EditorialShell({
                 <span className="font-quant text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
                   Odds Format
                 </span>
-                <select
+                <select translate="no"
                   aria-label="Mobile odds format"
                   value={oddsFormat}
                   onChange={(e) => setOddsFormat(e.target.value as OddsFormat)}
-                  className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1.5 font-quant text-xs text-[var(--text-primary)]"
+                  className="notranslate rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1.5 font-quant text-xs text-[var(--text-primary)]"
                 >
                   {ODDS_FORMATS.map((f) => (
-                    <option key={f.id} value={f.id}>
+                    <option translate="no" className="notranslate" key={f.id} value={f.id}>
                       {f.label}
                     </option>
                   ))}
@@ -735,7 +735,7 @@ export function EditorialShell({
                       onClick={() => setMobileOpen(false)}
                       className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] text-[var(--text-primary)]"
                     >
-                      <span>{lg.name}</span>
+                      <span><span translate="no" className="notranslate">{lg.name}</span></span>
                       {lg.policyTier === 'PILOT_WATCHLIST' && (
                         <span className="rounded bg-[var(--accent-terracotta-soft)] px-1 font-quant text-[9px] font-bold uppercase text-[var(--accent-terracotta)]">
                           {pilotTrackRecordLabel(locale)}

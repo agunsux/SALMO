@@ -48,16 +48,16 @@ export function SealBadge({ pick, compact = false }: { pick: LedgerPick; compact
         style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
       >
         <Lock className="h-3 w-3 text-sky-400" />
-        <span>SHA-256 {pick.seal_hash.slice(0, 12)}</span>
+        <span><span translate="no" className="notranslate">SHA-256</span> <span translate="no" className="notranslate">{pick.seal_hash.slice(0, 12)}</span></span>
       </summary>
       <div
         className="mt-2.5 max-w-md rounded-md border border-[#303339] bg-[#141517] p-3 text-[11px] text-[#94A3B8]"
         style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
       >
         <p className="text-[10px] uppercase tracking-widest text-[#64748B]">Immutable Digest</p>
-        <p className="mt-1 break-all text-sky-200">{pick.seal_hash}</p>
+        <p className="mt-1 break-all text-sky-200"><span translate="no" className="notranslate">{pick.seal_hash}</span></p>
         <p className="mt-2.5 text-[10px] uppercase tracking-widest text-[#64748B]">Canonical Payload</p>
-        <p className="mt-1 break-all text-[#CBD5E1]">{pick.seal_payload}</p>
+        <p className="mt-1 break-all text-[#CBD5E1]"><span translate="no" className="notranslate">{pick.seal_payload}</span></p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button
             type="button"

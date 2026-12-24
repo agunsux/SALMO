@@ -463,11 +463,11 @@
     }
   },
   "phase11": {
-    "radarNav": "Adil Oran Radar?",
-    "radarTitle": "Adil Oran Radar?",
-    "radarDescription": "SALMO taraf?ndan hesaplanan adil oranlar ve oynanabilir e?ikler; sekiz herkese a??k lig.",
-    "picksRadarLink": "Aktif tahmin yok mu? Yakla?an adil fiyatlar? inceleyin.",
-    "fixturesMonitored": "ma? izleniyor",
+    "radarNav": "Adil Oran Radarı",
+    "radarTitle": "Adil Oran Radarı",
+    "radarDescription": "SALMO tarafından hesaplanan adil oranlar ve oynanabilir eşikler; sekiz herkese açık lig.",
+    "picksRadarLink": "Aktif tahmin yok mu? Yaklaşan maçların adil oranlarını inceleyin.",
+    "fixturesMonitored": "maç izleniyor",
     "auditUnavailable": "Denetim verisi yok",
     "positioning": "Sharp Piyasaya Göre Futbol Değeri ve Adil Fiyat Motoru",
     "productionScope": "Üretim Moneyline ve katı Asya Handikabına odaklanır. Alt/Üst ve Karşılıklı Gol, örneklem dışı pozitif CLV kanıtlanana dek kilitlidir.",

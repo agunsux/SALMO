@@ -6,6 +6,30 @@ const sharp = require('sharp');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file));
 
+test('all shared logo variants and desktop/mobile token controls opt out of browser translation', () => {
+  const ts = require('typescript');
+  const logo = read('src/components/brand/SalmoBrandLogo.tsx').toString('utf8');
+  assert.match(logo, /<span translate="no" className=\{`notranslate /);
+  assert.match(logo, /data-salmo-brand=\{variant\}/);
+  const file = 'src/components/editorial/EditorialShell.tsx';
+  const source = ts.createSourceFile(file, read(file).toString('utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const controls = [];
+  function visit(node) {
+    if (ts.isJsxOpeningElement(node) && node.tagName.getText(source) === 'select') {
+      const attributes = node.attributes.getText(source);
+      assert.match(attributes, /translate="no"/);
+      assert.match(attributes, /className="notranslate /);
+      controls.push(attributes);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+  assert.equal(controls.length, 3, 'desktop language/odds and mobile odds controls');
+  const shell = read(file).toString('utf8');
+  assert.match(shell, /<span translate="no" className="notranslate">\{memberCode\}/);
+  assert.match(shell, /part === 'SALMO' \? <span key=\{index\} translate="no" className="notranslate">/);
+});
+
 test('official SVGs decode and the lockup marks are transparent geometry, not system-font text', async () => {
   for (const file of ['public/brand/salmo-symbol-dark.svg', 'public/brand/salmo-symbol-light.svg', 'public/favicon.svg']) {
     const svg = read(file);

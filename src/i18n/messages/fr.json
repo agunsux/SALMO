@@ -465,8 +465,8 @@
   "phase11": {
     "radarNav": "Radar des cotes justes",
     "radarTitle": "Radar des cotes justes",
-    "radarDescription": "Cotes justes et seuils jouables calcul?s par SALMO pour huit ligues publiques.",
-    "picksRadarLink": "Aucun pronostic actif ? Consultez les prochains prix ?quitables.",
+    "radarDescription": "Cotes justes et seuils jouables calculés par SALMO pour huit ligues publiques.",
+    "picksRadarLink": "Aucun pronostic actif ? Consultez les cotes justes des prochains matchs.",
     "fixturesMonitored": "matchs suivis",
     "auditUnavailable": "Audit indisponible",
     "positioning": "Moteur de Valeur et de Juste Prix du Football Référencé au Marché Efficace",

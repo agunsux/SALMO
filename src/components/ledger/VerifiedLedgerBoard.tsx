@@ -103,7 +103,7 @@ export function VerifiedLedgerBoard({
               <BarChart3 className="h-3.5 w-3.5 text-emerald-400" />
               <span>
                 VERIFIED 2023–2026 WALK-FORWARD AUDIT ({auditPreview.headlineStrategy.bets.toLocaleString()} BETS,{' '}
-                +{auditPreview.headlineStrategy.flatYieldPct.toFixed(2)}% YIELD)
+                +<span translate="no" className="notranslate">{auditPreview.headlineStrategy.flatYieldPct.toFixed(2)}</span>% YIELD)
               </span>
             </button>
           )}
@@ -404,7 +404,7 @@ export function VerifiedLedgerBoard({
                     {byLeague.map((row) => (
                       <tr key={row.league_code ?? 'l'} className="border-b border-[#1C1E21]">
                         <td className="py-2.5 text-sky-300">
-                          {row.league_code}{' '}
+                          <span translate="no" className="notranslate">{row.league_code}</span>{' '}
                           <ForwardTrackRecord
                             locale="en"
                             leagueCode={row.league_code ?? undefined}
@@ -505,7 +505,7 @@ export function VerifiedLedgerBoard({
                   </strong>
                   <p className="mt-1 text-amber-100/80">
                     Computed strictly out-of-sample across {auditPreview.totalOosMatches.toLocaleString()}{' '}
-                    historical matches (`2324`–`2627`, {auditPreview.sharpCloseCoveragePct.toFixed(2)}% unified
+                    historical matches (`2324`–`2627`, <span translate="no" className="notranslate">{auditPreview.sharpCloseCoveragePct.toFixed(2)}</span>% unified
                     sharp-close coverage, 1,000x weekly block-bootstrap, FeedOutlierGuard EV ≤ +15%). Supabase
                     Archive Run ID: <code className="text-amber-300">{auditPreview.backtestRunId}</code>.
                   </p>
@@ -525,12 +525,12 @@ export function VerifiedLedgerBoard({
                   className="mt-2 text-3xl font-semibold text-emerald-400 font-tabular"
                   style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
                 >
-                  +{auditPreview.headlineStrategy.flatYieldPct.toFixed(2)}%
+                  +<span translate="no" className="notranslate">{auditPreview.headlineStrategy.flatYieldPct.toFixed(2)}</span>%
                 </p>
                 <p className="mt-1 text-xs text-[#6E7D91]">
-                  95% CI [+{auditPreview.headlineStrategy.yieldCi95[0].toFixed(2)}%, +
-                  {auditPreview.headlineStrategy.yieldCi95[1].toFixed(2)}%] · p ={' '}
-                  {auditPreview.headlineStrategy.pValue.toFixed(4)}
+                  95% CI [+<span translate="no" className="notranslate">{auditPreview.headlineStrategy.yieldCi95[0].toFixed(2)}</span>%, +
+                  <span translate="no" className="notranslate">{auditPreview.headlineStrategy.yieldCi95[1].toFixed(2)}</span>%] · p ={' '}
+                  <span translate="no" className="notranslate">{auditPreview.headlineStrategy.pValue.toFixed(4)}</span>
                 </p>
               </div>
 
@@ -548,7 +548,7 @@ export function VerifiedLedgerBoard({
                   {auditPreview.headlineStrategy.bets.toLocaleString()}
                 </p>
                 <p className="mt-1 text-xs text-sky-300">
-                  Mean CLV +{auditPreview.headlineStrategy.meanClvPct.toFixed(2)}%
+                  Mean CLV +<span translate="no" className="notranslate">{auditPreview.headlineStrategy.meanClvPct.toFixed(2)}</span>%
                 </p>
               </div>
 
@@ -563,10 +563,10 @@ export function VerifiedLedgerBoard({
                   className="mt-2 text-3xl font-semibold text-emerald-300 font-tabular"
                   style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
                 >
-                  +{auditPreview.headlineStrategy.kellyGrowthPct.toFixed(2)}%
+                  +<span translate="no" className="notranslate">{auditPreview.headlineStrategy.kellyGrowthPct.toFixed(2)}</span>%
                 </p>
                 <p className="mt-1 text-xs text-[#6E7D91]">
-                  Weekly Sharpe {auditPreview.headlineStrategy.sharpeWeekly.toFixed(2)}
+                  Weekly Sharpe <span translate="no" className="notranslate">{auditPreview.headlineStrategy.sharpeWeekly.toFixed(2)}</span>
                 </p>
               </div>
 
@@ -619,7 +619,7 @@ export function VerifiedLedgerBoard({
                         <td className="py-2.5 text-right font-semibold text-emerald-400">
                           {signedNumber(s.flatYieldPct, 2, '%')}
                         </td>
-                        <td className="py-2.5 text-right text-[#94A3B8]">{s.pValue.toFixed(4)}</td>
+                        <td className="py-2.5 text-right text-[#94A3B8]"><span translate="no" className="notranslate">{s.pValue.toFixed(4)}</span></td>
                       </tr>
                     ))}
                   </tbody>

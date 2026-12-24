@@ -94,7 +94,7 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
             className="mt-2 text-3xl font-semibold text-emerald-400 font-tabular"
             style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
           >
-            {avgEv === null ? '—' : `+${avgEv.toFixed(2)}%`}
+            <span translate="no" className="notranslate">{avgEv === null ? '—' : `+${avgEv.toFixed(2)}%`}</span>
           </p>
           <p className="mt-1 text-xs text-[#6E7D91]">FeedOutlierGuard cap ≤ +15.0% EV</p>
         </div>
@@ -249,9 +249,9 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
                     >
                       <div className="flex items-center gap-2">
                         <span className="rounded bg-[#24272B] px-2 py-0.5 font-semibold text-sky-300">
-                          {pick.league_code}
+                          <span translate="no" className="notranslate">{pick.league_code}</span>
                         </span>
-                        <span className="text-[#94A3B8]">{pick.league_name}</span>
+                        <span className="text-[#94A3B8]"><span translate="no" className="notranslate">{pick.league_name}</span></span>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
                         {isPocketPilotWatchlist(pick.league_code, pick.market) && (
@@ -279,9 +279,9 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
                       className="mt-3 text-xl font-semibold tracking-tight text-white"
                       style={{ fontFamily: 'var(--font-salmo-serif), serif' }}
                     >
-                      {pick.home_team}{' '}
+                      <span translate="no" className="notranslate">{pick.home_team}</span>{' '}
                       <span className="text-sm font-normal text-[#64748B]">vs</span>{' '}
-                      {pick.away_team}
+                      <span translate="no" className="notranslate">{pick.away_team}</span>
                     </h2>
                     <p
                       className="mt-1 text-xs text-[#8B9BB0]"
@@ -310,9 +310,9 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
                           BEST SOFT
                         </p>
                         <p className="mt-1 text-sm font-semibold text-white font-tabular">
-                          {number(pick.best_odds)}
+                          <span translate="no" className="notranslate">{number(pick.best_odds)}</span>
                         </p>
-                        <p className="text-[10px] uppercase text-sky-400">{pick.best_bookmaker}</p>
+                        <p className="text-[10px] uppercase text-sky-400"><span translate="no" className="notranslate">{pick.best_bookmaker}</span></p>
                       </div>
 
                       <div>
@@ -320,10 +320,10 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
                           SHARP FAIR
                         </p>
                         <p className="mt-1 text-sm font-semibold text-[#CBD5E1] font-tabular">
-                          {number(pick.sharp_fair_odds)}
+                          <span translate="no" className="notranslate">{number(pick.sharp_fair_odds)}</span>
                         </p>
                         <p className="text-[10px] text-[#64748B]">
-                          {fairProbPct}% · {pick.sharp_source}
+                          <span translate="no" className="notranslate">{fairProbPct}</span>% · {pick.sharp_source}
                         </p>
                       </div>
 
@@ -332,7 +332,7 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
                           EDGE / STAKE
                         </p>
                         <p className="mt-1 text-sm font-semibold text-emerald-400 font-tabular">
-                          +{number(pick.ev_pct)}% EV
+                          +<span translate="no" className="notranslate">{number(pick.ev_pct)}</span>% EV
                         </p>
                         <p className="text-[10px] text-[#94A3B8]">1.00 U Flat</p>
                       </div>

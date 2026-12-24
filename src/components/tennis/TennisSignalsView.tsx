@@ -220,7 +220,7 @@ export function TennisSignalsView({
                     <tr key={p.pick_id} className="transition-colors hover:bg-[var(--bg-subtle)]">
                       <td className="px-4 py-3.5">
                         <p className="font-display text-sm font-bold text-[var(--text-primary)]">
-                          {p.player_a} <span className="font-normal text-[var(--text-tertiary)]">vs</span> {p.player_b}
+                          <span translate="no" className="notranslate">{p.player_a}</span> <span className="font-normal text-[var(--text-tertiary)]">vs</span> <span translate="no" className="notranslate">{p.player_b}</span>
                         </p>
                         <p className="font-quant mt-0.5 text-[11px] text-[var(--text-secondary)]">
                           <span className="font-semibold text-[var(--accent-terracotta)]">{p.selection}</span>
@@ -239,19 +239,19 @@ export function TennisSignalsView({
                       </td>
                       <td className="px-3 py-3.5 text-right font-quant">
                         <span className="font-semibold text-[var(--text-primary)]">
-                          {formatOdds(p.sharp_fair_odds, oddsFormat)}
+                          <span translate="no" className="notranslate">{formatOdds(p.sharp_fair_odds, oddsFormat)}</span>
                         </span>
                         <div className="text-[10px] uppercase text-[var(--text-tertiary)]">{p.sharp_book}</div>
                       </td>
                       <td className="px-3 py-3.5 text-right font-quant">
                         <span className="font-bold text-[var(--accent-terracotta)]">
-                          {formatOdds(p.soft_odds, oddsFormat)}
+                          <span translate="no" className="notranslate">{formatOdds(p.soft_odds, oddsFormat)}</span>
                         </span>
-                        <div className="text-[10px] uppercase text-[var(--text-secondary)]">{p.soft_book}</div>
+                        <div className="text-[10px] uppercase text-[var(--text-secondary)]"><span translate="no" className="notranslate">{p.soft_book}</span></div>
                       </td>
                       <td className="px-3 py-3.5 text-right">
                         <span className="inline-flex rounded-full bg-[var(--quant-positive-soft)] px-2.5 py-1 font-quant text-xs font-semibold text-[var(--quant-positive)]">
-                          {formatTennisEvPct(p.ev_pct, 1)}
+                          <span translate="no" className="notranslate">{formatTennisEvPct(p.ev_pct, 1)}</span>
                         </span>
                       </td>
                       <td className="px-3 py-3.5 text-center">
@@ -266,7 +266,7 @@ export function TennisSignalsView({
                           {isWarming ? t.eloWarmingBadge : t.eloActiveBadge}
                         </span>
                         <div className="font-quant mt-0.5 text-[10px] text-[var(--text-tertiary)]">
-                          {(Number(p.elo_prob) * 100).toFixed(1)}% Elo
+                          <span translate="no" className="notranslate">{(Number(p.elo_prob) * 100).toFixed(1)}</span>% Elo
                         </div>
                       </td>
                       <td className="px-4 py-3.5 text-right">
@@ -277,7 +277,7 @@ export function TennisSignalsView({
                           className="inline-flex items-center gap-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1 font-quant text-[10px] text-[var(--text-primary)] hover:border-[var(--accent-terracotta)]"
                         >
                           <Lock className="h-3 w-3 text-[var(--accent-terracotta)]" />
-                          {p.seal_hash.slice(0, 8)}
+                          <span translate="no" className="notranslate">{p.seal_hash.slice(0, 8)}</span>
                         </button>
                       </td>
                     </tr>
@@ -313,7 +313,7 @@ export function TennisSignalsView({
                     </span>
                   </div>
                   <p className="font-display text-sm font-bold text-[var(--text-primary)]">
-                    {p.player_a} <span className="font-normal text-[var(--text-tertiary)]">vs</span> {p.player_b}
+                    <span translate="no" className="notranslate">{p.player_a}</span> <span className="font-normal text-[var(--text-tertiary)]">vs</span> <span translate="no" className="notranslate">{p.player_b}</span>
                   </p>
                   <p className="font-quant text-xs text-[var(--text-secondary)]">
                     <strong className="text-[var(--accent-terracotta)]">{p.selection}</strong> ·{' '}
@@ -321,8 +321,8 @@ export function TennisSignalsView({
                   </p>
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2 font-quant text-xs">
                     <span>
-                      {formatOdds(p.soft_odds, oddsFormat)} ({p.soft_book}) ·{' '}
-                      <strong className="text-[var(--quant-positive)]">{formatTennisEvPct(p.ev_pct, 1)}</strong>
+                      <span translate="no" className="notranslate">{formatOdds(p.soft_odds, oddsFormat)}</span> (<span translate="no" className="notranslate">{p.soft_book}</span>) ·{' '}
+                      <strong className="text-[var(--quant-positive)]"><span translate="no" className="notranslate">{formatTennisEvPct(p.ev_pct, 1)}</span></strong>
                     </span>
                     <button
                       type="button"
@@ -331,7 +331,7 @@ export function TennisSignalsView({
                       className="inline-flex items-center gap-1 rounded border border-[var(--border-hairline)] px-2 py-1 text-[10px] text-[var(--text-primary)]"
                     >
                       <Lock className="h-3 w-3 text-[var(--accent-terracotta)]" />
-                      {p.seal_hash.slice(0, 8)}
+                      <span translate="no" className="notranslate">{p.seal_hash.slice(0, 8)}</span>
                     </button>
                   </div>
                 </li>

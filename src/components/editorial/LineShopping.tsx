@@ -54,7 +54,7 @@ export function MyBookmakers({ locale, books, selected, select }: {
             <label key={key} className="flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--bg-subtle)] px-3 py-1 text-xs text-[var(--text-primary)]">
               <input type="checkbox" checked={selected.includes(key)} onChange={e =>
                 select(e.target.checked ? [...selected, key] : selected.filter(k => k !== key))} />
-              {label}
+              <span translate="no" className="notranslate">{label}</span>
             </label>
           ))}
         </fieldset>
@@ -78,7 +78,7 @@ export function ExecutionStrip({ pick, locale, selected, now }: {
   const best = bestSelectedOffer(offers, selected);
   if (!offers.length || pick.min_playable_odds == null || pick.fair_odds == null) {
     return <div className="space-y-1 px-5 pb-4 text-xs text-[var(--text-secondary)]">
-      {!selected.length && <p className="font-quant">{odds(pick.best_odds)} · {pick.best_bookmaker} · {ev(pick.ev_pct)} EV</p>}
+      {!selected.length && <p className="font-quant"><span translate="no" className="notranslate">{odds(pick.best_odds)}</span> · <span translate="no" className="notranslate">{pick.best_bookmaker}</span> · <span translate="no" className="notranslate">{ev(pick.ev_pct)}</span> EV</p>}
       <p>{l.unavailable}</p>
     </div>;
   }
@@ -88,13 +88,13 @@ export function ExecutionStrip({ pick, locale, selected, now }: {
     <div className="mx-4 mb-4 border-l-2 border-[var(--accent-terracotta)] bg-[var(--bg-subtle)] px-3 py-2.5 md:mx-5">
       <dl className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-xs">
         {best && <div><dt className="text-[var(--text-secondary)]">{l.best}</dt><dd className="font-quant text-sm font-bold">
-          {odds(best.decimal_odds)} <span className="text-xs">{best.bookmaker_label} · {ev(best.ev_pct)} EV</span>
+          <span translate="no" className="notranslate">{odds(best.decimal_odds)}</span> <span className="text-xs"><span translate="no" className="notranslate">{best.bookmaker_label}</span> · <span translate="no" className="notranslate">{ev(best.ev_pct)}</span> EV</span>
           {Number(best.net_odds) !== Number(best.decimal_odds) && <span className="ml-1 text-xs font-normal text-[var(--text-secondary)]">
-            ({l.net}: {Number(best.net_odds).toFixed(3)})
+            ({l.net}: <span translate="no" className="notranslate">{Number(best.net_odds).toFixed(3)}</span>)
           </span>}
         </dd></div>}
-        <div><dt className="text-[var(--text-secondary)]">{l.minimum}</dt><dd className="font-quant font-semibold">{odds(pick.min_playable_odds)}</dd></div>
-        <div><dt className="text-[var(--text-secondary)]">{l.fair}</dt><dd className="font-quant font-semibold">{odds(pick.fair_odds)}</dd></div>
+        <div><dt className="text-[var(--text-secondary)]">{l.minimum}</dt><dd className="font-quant font-semibold"><span translate="no" className="notranslate">{odds(pick.min_playable_odds)}</span></dd></div>
+        <div><dt className="text-[var(--text-secondary)]">{l.fair}</dt><dd className="font-quant font-semibold"><span translate="no" className="notranslate">{odds(pick.fair_odds)}</span></dd></div>
         <div className="rounded-full border border-[var(--border-hairline)] px-2 py-0.5 font-quant">
           <dt className="sr-only">{l.coverage}</dt><dd>{pick.playable_books_count}/{pick.total_books_quoted} {l.coverage}</dd>
         </div>
@@ -104,19 +104,19 @@ export function ExecutionStrip({ pick, locale, selected, now }: {
           </time>{stale ? ` · ${l.stale}` : ''}</dd>
         </div>}
       </dl>
-      {!best && <p role="status" className="mt-2 text-xs text-[var(--text-secondary)]">{l.noPick} {odds(pick.min_playable_odds)}</p>}
+      {!best && <p role="status" className="mt-2 text-xs text-[var(--text-secondary)]">{l.noPick} <span translate="no" className="notranslate">{odds(pick.min_playable_odds)}</span></p>}
       <details className="mt-2 border-t border-[var(--border-hairline)] pt-2">
         <summary className="cursor-pointer text-xs font-semibold">{l.compare}</summary>
         <div className="overflow-x-auto">
           <table className="mt-1 w-full whitespace-nowrap text-left font-quant text-xs" aria-label={l.compare}>
             <thead><tr>{[l.bookmaker, l.odds, l.net, 'EV', l.band].map(label => <th key={label} scope="col" className="px-2 py-1">{label}</th>)}</tr></thead>
             <tbody>{offers.map(o => <tr key={o.bookmaker_key} className="border-t border-[var(--border-hairline)]">
-              <th scope="row" className="px-2 py-1.5">{o.bookmaker_label}</th>
-              <td className="px-2">{odds(o.decimal_odds)}</td><td className="px-2">{odds(o.net_odds)}</td>
-              <td className="px-2">{ev(o.ev_pct)}</td><td className="px-2">
+              <th scope="row" className="px-2 py-1.5"><span translate="no" className="notranslate">{o.bookmaker_label}</span></th>
+              <td className="px-2"><span translate="no" className="notranslate">{odds(o.decimal_odds)}</span></td><td className="px-2">{odds(o.net_odds)}</td>
+              <td className="px-2"><span translate="no" className="notranslate">{ev(o.ev_pct)}</span></td><td className="px-2">
                 <span className={`rounded-full px-2 py-0.5 ${badgeStyles[o.execution_band]}`}>{l.badge[o.execution_band]}</span>
                 {o.execution_band === 'SKIP' && <span className="ml-1.5 text-[var(--text-secondary)]">
-                  {o.ev_pct < 0 ? l.below : Number(o.ev_pct) === 0 ? l.atFair : l.outside}</span>}
+                  <span translate="no" className="notranslate">{o.ev_pct < 0 ? l.below : Number(o.ev_pct) === 0 ? l.atFair : l.outside}</span></span>}
               </td>
             </tr>)}</tbody>
           </table>

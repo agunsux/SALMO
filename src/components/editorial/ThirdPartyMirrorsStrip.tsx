@@ -41,7 +41,7 @@ export function ThirdPartyMirrorsStrip(props: Props) {
       <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">{copy.scope}</p>
       {props.variant === 'b2b' && (
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-t border-[var(--border-hairline)] pt-3 text-xs">
-          <Link href={`/${props.locale}/ledger`} className={linkClass}>{copy.sha256Ledger}</Link>
+          <Link href={`/${props.locale}/ledger`} className={linkClass}><span translate="no" className="notranslate">{copy.sha256Ledger}</span></Link>
           <Link href="/api/public/proof" prefetch={false} className={`font-quant ${linkClass}`}>/api/public/proof</Link>
         </div>
       )}

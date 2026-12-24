@@ -69,11 +69,11 @@ export function BlurredLockedPicksOverlay({
             className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4"
           >
             <div className="flex items-center justify-between gap-2 font-quant text-[11px] text-[var(--text-secondary)]">
-              <span>{p.league_code} · {p.league_name}</span>
+              <span><span translate="no" className="notranslate">{p.league_code}</span> · <span translate="no" className="notranslate">{p.league_name}</span></span>
               <span>{new Date(p.kickoff_utc).toLocaleString('en-GB', { timeZone: 'UTC', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} UTC</span>
             </div>
             <p className="mt-1.5 font-display text-sm font-bold text-[var(--text-primary)]">
-              {p.home_team} vs {p.away_team}
+              <span translate="no" className="notranslate">{p.home_team}</span> vs <span translate="no" className="notranslate">{p.away_team}</span>
             </p>
             <div className="mt-3 flex items-center justify-between font-quant text-xs">
               <span className="rounded bg-[var(--bg-subtle)] px-2 py-0.5 text-[var(--text-secondary)]">
@@ -81,7 +81,7 @@ export function BlurredLockedPicksOverlay({
               </span>
               <span className="font-bold text-[var(--accent-terracotta)]">Odds •.••</span>
               <span className="rounded-full bg-[var(--quant-positive-soft)] px-2 py-0.5 font-semibold text-[var(--quant-positive)]">
-                +{Number(p.ev_pct).toFixed(1)}% EV
+                +<span translate="no" className="notranslate">{Number(p.ev_pct).toFixed(1)}</span>% EV
               </span>
             </div>
           </div>

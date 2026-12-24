@@ -77,7 +77,7 @@ export const InlineWhy: React.FC<{ market: MarketView }> = ({ market }) => {
             {formatEdge(market.edgePercentagePoints)}
           </div>
           <div className="mt-0.5 text-[10px] text-[#5B6370]">
-            Price: {formatOdds(market.odds)} ({market.bookmaker})
+            Price: <span translate="no" className="notranslate">{formatOdds(market.odds)}</span> (<span translate="no" className="notranslate">{market.bookmaker}</span>)
           </div>
         </div>
 

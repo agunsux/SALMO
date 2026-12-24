@@ -463,12 +463,12 @@
     }
   },
   "phase11": {
-    "radarNav": "Radar de cota??es justas",
-    "radarTitle": "Radar de cota??es justas",
-    "radarDescription": "Cota??es justas e limites oper?veis calculados pela SALMO para oito ligas p?blicas.",
-    "picksRadarLink": "Sem palpite ativo? Explore os pr?ximos pre?os justos.",
+    "radarNav": "Radar de cotações justas",
+    "radarTitle": "Radar de cotações justas",
+    "radarDescription": "Cotações justas e limites jogáveis calculados pela SALMO para oito ligas públicas.",
+    "picksRadarLink": "Sem palpite ativo? Explore as cotações justas dos próximos jogos.",
     "fixturesMonitored": "jogos monitorados",
-    "auditUnavailable": "Auditoria indispon?vel",
+    "auditUnavailable": "Auditoria indisponível",
     "positioning": "Motor de Valor e Preço Justo do Futebol Referenciado ao Mercado Sharp",
     "productionScope": "A produção foca Moneyline e handicap asiático rigoroso. Acima/Abaixo e Ambas Marcam ficam bloqueados até CLV positivo fora da amostra.",
     "median": "Mediana",

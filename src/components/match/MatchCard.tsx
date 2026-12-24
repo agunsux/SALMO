@@ -129,7 +129,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({
             {match.scoreGridSummary && (
               <span className="inline-flex items-center gap-1 rounded bg-purple-500/10 border border-purple-500/20 px-1.5 py-0.5 text-[10px] text-purple-300">
                 <Activity className="h-2.5 w-2.5" />
-                <span>xG: {match.scoreGridSummary.homeXG.toFixed(2)} - {match.scoreGridSummary.awayXG.toFixed(2)}</span>
+                <span>xG: <span translate="no" className="notranslate">{match.scoreGridSummary.homeXG.toFixed(2)}</span> - <span translate="no" className="notranslate">{match.scoreGridSummary.awayXG.toFixed(2)}</span></span>
               </span>
             )}
           </div>
@@ -186,11 +186,11 @@ export const MatchCard: React.FC<MatchCardProps> = ({
                   </span>
                   <div className="text-right">
                     <span className="font-tabular text-sm font-semibold text-emerald-400">
-                      {view.odds ? `@ ${formatOdds(view.odds)}` : '—'}
+                      <span translate="no" className="notranslate">{view.odds ? `@ ${formatOdds(view.odds)}` : '—'}</span>
                     </span>
                     {view.fairOdds && (
                       <span className="block text-[10px] text-[#8A93A0] font-tabular">
-                        Fair: {formatOdds(view.fairOdds)}
+                        Fair: <span translate="no" className="notranslate">{formatOdds(view.fairOdds)}</span>
                       </span>
                     )}
                   </div>

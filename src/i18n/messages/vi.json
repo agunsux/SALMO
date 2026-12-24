@@ -463,12 +463,12 @@
     }
   },
   "phase11": {
-    "radarNav": "Radar t? l? c?ng b?ng",
-    "radarTitle": "Radar t? l? c?ng b?ng",
-    "radarDescription": "T? l? c?ng b?ng v? ng??ng kh? d?ng do SALMO t?nh cho t?m gi?i b?ng ?? c?ng khai.",
-    "picksRadarLink": "Ch?a c? d? ?o?n ho?t ??ng? Xem gi? c?ng b?ng c?a c?c tr?n s?p t?i.",
-    "fixturesMonitored": "tr?n ?ang theo d?i",
-    "auditUnavailable": "Ch?a c? d? li?u ki?m to?n",
+    "radarNav": "Radar tỷ lệ hợp lý",
+    "radarTitle": "Radar tỷ lệ hợp lý",
+    "radarDescription": "Tỷ lệ hợp lý và ngưỡng có thể đặt cược do SALMO tính cho tám giải bóng đá công khai.",
+    "picksRadarLink": "Chưa có dự đoán đang hoạt động? Xem tỷ lệ hợp lý của các trận sắp tới.",
+    "fixturesMonitored": "trận đang theo dõi",
+    "auditUnavailable": "Chưa có dữ liệu kiểm toán",
     "positioning": "Công cụ Giá trị và Giá Hợp lý Bóng đá Đối chiếu Thị trường Sắc bén",
     "productionScope": "Sản phẩm tập trung Moneyline và kèo châu Á nghiêm ngặt. Tài/Xỉu và Hai Đội Cùng Ghi Bàn bị khóa đến khi CLV ngoài mẫu dương.",
     "median": "Trung vị",

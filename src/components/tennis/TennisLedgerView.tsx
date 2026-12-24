@@ -167,7 +167,7 @@ export function TennisLedgerView({
                   : 'var(--text-primary)',
             }}
           >
-            {roi === null ? '0.00%' : fmtSigned(roi, 2, '%')}
+            <span translate="no" className="notranslate">{roi === null ? '0.00%' : fmtSigned(roi, 2, '%')}</span>
           </p>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
             {activeKpi.total_staked_units > 0
@@ -191,10 +191,10 @@ export function TennisLedgerView({
                   : 'var(--text-primary)',
             }}
           >
-            {fmtSigned(netU, 2, ' U')}
+            <span translate="no" className="notranslate">{fmtSigned(netU, 2, ' U')}</span>
           </p>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            Win Rate: {activeKpi.win_rate_pct == null ? '—' : `${Number(activeKpi.win_rate_pct).toFixed(1)}%`}
+            Win Rate: <span translate="no" className="notranslate">{activeKpi.win_rate_pct == null ? '—' : `${Number(activeKpi.win_rate_pct).toFixed(1)}%`}</span>
           </p>
         </div>
 
@@ -217,7 +217,7 @@ export function TennisLedgerView({
             {t.kpiAvg}
           </p>
           <p className="font-quant mt-2.5 text-3xl font-bold text-[var(--text-primary)]">
-            {formatOdds(activeKpi.avg_odds, oddsFormat)}{' '}
+            <span translate="no" className="notranslate">{formatOdds(activeKpi.avg_odds, oddsFormat)}</span>{' '}
             <span className="text-base font-normal text-[var(--text-tertiary)]">/</span>{' '}
             {formatTennisEvPct(activeKpi.avg_ev_pct, 1)}
           </p>
@@ -233,7 +233,7 @@ export function TennisLedgerView({
           <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">{t.curveTitle}</h2>
           {hovered && (
             <div className="rounded-full bg-[var(--bg-subtle)] px-3 py-1 font-quant text-xs text-[var(--text-primary)]">
-              {hovered.label} · PnL {fmtSigned(hovered.pnl, 2, ' U')} · Cum {fmtSigned(hovered.equity, 2, ' U')}
+              {hovered.label} · PnL <span translate="no" className="notranslate">{fmtSigned(hovered.pnl, 2, ' U')}</span> · Cum <span translate="no" className="notranslate">{fmtSigned(hovered.equity, 2, ' U')}</span>
             </div>
           )}
         </div>
@@ -287,8 +287,8 @@ export function TennisLedgerView({
                     <td className="py-2.5 font-semibold text-[var(--accent-terracotta)]">{row.tour}</td>
                     <td className="py-2.5 text-right">{row.total_settled_bets}</td>
                     <td className="py-2.5 text-right">{row.pending_bets}</td>
-                    <td className="py-2.5 text-right">{fmtSigned(row.net_profit_units, 2)}</td>
-                    <td className="py-2.5 text-right font-semibold">{fmtSigned(row.roi_yield_pct, 2, '%')}</td>
+                    <td className="py-2.5 text-right"><span translate="no" className="notranslate">{fmtSigned(row.net_profit_units, 2)}</span></td>
+                    <td className="py-2.5 text-right font-semibold"><span translate="no" className="notranslate">{fmtSigned(row.roi_yield_pct, 2, '%')}</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -349,7 +349,7 @@ export function TennisLedgerView({
                       <tr key={p.pick_id} className="align-top">
                         <td className="py-3 pr-2">
                           <p className="font-bold text-[var(--text-primary)]">
-                            {p.player_a} vs {p.player_b}
+                            <span translate="no" className="notranslate">{p.player_a}</span> vs <span translate="no" className="notranslate">{p.player_b}</span>
                             {p.score_summary && (
                               <span className="ml-1.5 font-normal text-[var(--text-secondary)]">({p.score_summary})</span>
                             )}
@@ -364,7 +364,7 @@ export function TennisLedgerView({
                         <td className="py-3 pr-2 font-quant">
                           <span className="font-semibold text-[var(--text-primary)]">{p.selection}</span>
                           <div className="text-[11px] text-[var(--text-secondary)]">
-                            {formatOdds(p.soft_odds, oddsFormat)} ({p.soft_book}) · {p.settlement_status}
+                            <span translate="no" className="notranslate">{formatOdds(p.soft_odds, oddsFormat)}</span> (<span translate="no" className="notranslate">{p.soft_book}</span>) · {p.settlement_status}
                           </div>
                         </td>
                         <td className="py-3 pr-2 text-center">
@@ -379,7 +379,7 @@ export function TennisLedgerView({
                           </span>
                         </td>
                         <td className="py-3 text-right font-quant font-semibold text-[var(--text-primary)]">
-                          {fmtSigned(p.pnl_units, 2, ' U')}
+                          <span translate="no" className="notranslate">{fmtSigned(p.pnl_units, 2, ' U')}</span>
                         </td>
                         <td className="py-2.5 text-right">
                           <button
@@ -389,7 +389,7 @@ export function TennisLedgerView({
                             className="inline-flex min-h-8 items-center gap-1 rounded border border-[var(--border-hairline)] px-2 font-quant text-[10px] text-[var(--text-primary)] hover:border-[var(--accent-terracotta)]"
                           >
                             <Lock className="h-3 w-3 text-[var(--accent-terracotta)]" />
-                            <span>{p.seal_hash.slice(0, 10)}</span>
+                            <span><span translate="no" className="notranslate">{p.seal_hash.slice(0, 10)}</span></span>
                           </button>
                         </td>
                       </tr>
@@ -414,14 +414,14 @@ export function TennisLedgerView({
                         {dt ? ` · ${dt.label}` : ''}
                       </span>
                       <span className="font-quant text-[10px] font-bold text-[var(--text-primary)]">
-                        {p.settlement_status} · {fmtSigned(p.pnl_units, 2, ' U')}
+                        {p.settlement_status} · <span translate="no" className="notranslate">{fmtSigned(p.pnl_units, 2, ' U')}</span>
                       </span>
                     </div>
                     <h4 className="mt-1.5 text-sm font-bold text-[var(--text-primary)]">
-                      {p.player_a} vs {p.player_b}
+                      <span translate="no" className="notranslate">{p.player_a}</span> vs <span translate="no" className="notranslate">{p.player_b}</span>
                     </h4>
                     <p className="mt-1 font-quant text-xs text-[var(--text-secondary)]">
-                      {p.selection} · {formatOdds(p.soft_odds, oddsFormat)} ({p.soft_book})
+                      {p.selection} · <span translate="no" className="notranslate">{formatOdds(p.soft_odds, oddsFormat)}</span> (<span translate="no" className="notranslate">{p.soft_book}</span>)
                     </p>
                     <div className="mt-2 flex items-center justify-between border-t border-[var(--border-hairline)] pt-2">
                       <span className="font-quant text-[10px] font-semibold uppercase text-[var(--text-secondary)]">
@@ -434,7 +434,7 @@ export function TennisLedgerView({
                         className="inline-flex items-center gap-1 rounded border border-[var(--border-hairline)] px-2 py-1 font-quant text-[10px] text-[var(--text-primary)]"
                       >
                         <Lock className="h-3 w-3 text-[var(--accent-terracotta)]" />
-                        {p.seal_hash.slice(0, 10)}
+                        <span translate="no" className="notranslate">{p.seal_hash.slice(0, 10)}</span>
                       </button>
                     </div>
                   </li>

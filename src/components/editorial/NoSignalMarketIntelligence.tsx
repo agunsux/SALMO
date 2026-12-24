@@ -110,7 +110,7 @@ export function NoSignalMarketIntelligence({
                   <li key={row.pick_id} className="py-2.5 first:pt-1 last:pb-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-mono text-[10px] font-semibold uppercase text-[var(--accent-terracotta)]">
-                        {row.league_code} • {formatMarketSide(formatMarketSelection(row.selection, locale), locale)}
+                        <span translate="no" className="notranslate">{row.league_code}</span> • {formatMarketSide(formatMarketSelection(row.selection, locale), locale)}
                       </span>
                       <span className="inline-flex items-center gap-0.5 font-mono text-[11px] font-semibold text-[var(--text-primary)]">
                         {row.direction === 'steamed' && (
@@ -119,21 +119,21 @@ export function NoSignalMarketIntelligence({
                         {row.direction === 'drifted' && (
                           <ArrowDownRight className="h-3.5 w-3.5 text-amber-700" />
                         )}
-                        {row.clv_pct !== null
+                        <span translate="no" className="notranslate">{row.clv_pct !== null
                           ? `CLV ${row.clv_pct > 0 ? '+' : ''}${row.clv_pct.toFixed(2)}%`
                           : row.drift_pct_pts !== null
                             ? `${row.drift_pct_pts > 0 ? '+' : ''}${row.drift_pct_pts.toFixed(1)} pp`
-                            : copy.flatLabel}
+                            : copy.flatLabel}</span>
                       </span>
                     </div>
                     <p className="mt-0.5 truncate text-xs font-medium text-[var(--text-primary)]">
                       {row.match_label} {row.final_score && <span className="font-mono text-[10px] tabular-nums">{row.final_score}</span>}
                     </p>
                     <p className="mt-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
-                      Open {row.opening_fair_odds.toFixed(2)} ({row.opening_fair_prob}%) →{' '}
-                      {row.closing_fair_odds
+                      Open <span translate="no" className="notranslate">{row.opening_fair_odds.toFixed(2)}</span> ({row.opening_fair_prob}%) →{' '}
+                      <span translate="no" className="notranslate">{row.closing_fair_odds
                         ? `Close ${row.closing_fair_odds.toFixed(2)} (${row.closing_sharp_prob}%)`
-                        : 'Close n/a'}
+                        : 'Close n/a'}</span>
                     </p>
                   </li>
                 ))}
@@ -178,7 +178,7 @@ export function NoSignalMarketIntelligence({
                       }`}
                     >
                       {weeklyRecap.net_pnl_units >= 0 ? '+' : ''}
-                      {weeklyRecap.net_pnl_units.toFixed(2)}u
+                      <span translate="no" className="notranslate">{weeklyRecap.net_pnl_units.toFixed(2)}</span>u
                     </div>
                   </div>
                   <div>
@@ -186,9 +186,9 @@ export function NoSignalMarketIntelligence({
                       Mean CLV
                     </div>
                     <div className="font-mono text-sm font-bold text-[var(--text-primary)]">
-                      {weeklyRecap.mean_clv_pct !== null
+                      <span translate="no" className="notranslate">{weeklyRecap.mean_clv_pct !== null
                         ? `${weeklyRecap.mean_clv_pct > 0 ? '+' : ''}${weeklyRecap.mean_clv_pct.toFixed(2)}%`
-                        : '—'}
+                        : '—'}</span>
                     </div>
                   </div>
                 </div>
@@ -201,7 +201,7 @@ export function NoSignalMarketIntelligence({
                         className="flex items-center justify-between rounded-md border border-[var(--border-subtle)] px-3 py-1.5 font-mono text-xs"
                       >
                         <span className="font-semibold text-[var(--text-primary)]">
-                          {lg.league_code} ({lg.settled_count})
+                          <span translate="no" className="notranslate">{lg.league_code}</span> ({lg.settled_count})
                         </span>
                         <span
                           className={`font-bold ${
@@ -209,7 +209,7 @@ export function NoSignalMarketIntelligence({
                           }`}
                         >
                           {lg.net_pnl_units >= 0 ? '+' : ''}
-                          {lg.net_pnl_units.toFixed(2)}u
+                          <span translate="no" className="notranslate">{lg.net_pnl_units.toFixed(2)}</span>u
                         </span>
                       </li>
                     ))}
@@ -305,15 +305,15 @@ export function NoSignalMarketIntelligence({
                   }`}
                 >
                   {kelly.evPct > 0 ? '+' : ''}
-                  {kelly.evPct.toFixed(2)}%
+                  <span translate="no" className="notranslate">{kelly.evPct.toFixed(2)}</span>%
                 </span>
               </div>
               <div className="flex items-center justify-between font-mono text-xs">
                 <span className="text-[var(--text-muted)]">{copy.kellyStakeLabel}</span>
                 <span className="font-bold text-[var(--text-primary)]">
-                  {kelly.isPositiveEv
+                  <span translate="no" className="notranslate">{kelly.isPositiveEv
                     ? `${kelly.recommendedStake.toFixed(2)} (${kelly.fractionPct.toFixed(2)}%)`
-                    : copy.kellyNoBet}
+                    : copy.kellyNoBet}</span>
                 </span>
               </div>
             </div>

@@ -268,7 +268,7 @@ export function EditorialPicksView({
                   <div className={previewMode ? 'md:col-span-4' : 'md:col-span-8'}>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-quant text-[10px] font-semibold text-[var(--text-primary)]">
-                        {p.league_code}
+                        <span translate="no" className="notranslate">{p.league_code}</span>
                       </span>
                       {!previewMode && !isPocketPilotWatchlist(p.league_code, p.market) && (
                         <ForwardTrackRecord
@@ -296,9 +296,9 @@ export function EditorialPicksView({
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
                       <p className="font-display text-sm font-bold text-[var(--text-primary)]">
-                        {p.home_team}{' '}
+                        <span translate="no" className="notranslate">{p.home_team}</span>{' '}
                         <span className="font-normal text-[var(--text-tertiary)]">vs</span>{' '}
-                        {p.away_team}
+                        <span translate="no" className="notranslate">{p.away_team}</span>
                       </p>
                       <Link
                         href={`/${locale}/match/${buildMatchSlug(p)}`}
@@ -332,7 +332,7 @@ export function EditorialPicksView({
                     </span>
                     <div>
                       <span className="font-quant text-sm font-medium text-[var(--text-primary)]">
-                        {formatOdds(p.sharp_fair_odds, oddsFormat)}
+                        <span translate="no" className="notranslate">{formatOdds(p.sharp_fair_odds, oddsFormat)}</span>
                       </span>
                       <span className="ml-1.5 font-quant text-[10px] uppercase text-[var(--text-tertiary)] md:block md:ml-0">
                         {p.sharp_source}
@@ -347,10 +347,10 @@ export function EditorialPicksView({
                     </span>
                     <div>
                       <span className="font-quant text-sm font-bold text-[var(--accent-terracotta)]">
-                        {formatOdds(p.best_odds, oddsFormat)}
+                        <span translate="no" className="notranslate">{formatOdds(p.best_odds, oddsFormat)}</span>
                       </span>
                       <span className="ml-1.5 rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-quant text-[10px] uppercase text-[var(--text-secondary)] md:ml-0 md:mt-0.5 md:inline-block">
-                        {p.best_bookmaker}
+                        <span translate="no" className="notranslate">{p.best_bookmaker}</span>
                       </span>
                     </div>
                   </div>}
@@ -361,7 +361,7 @@ export function EditorialPicksView({
                       {dict.picks.colEv}
                     </span>
                     <span className="inline-flex rounded-full bg-[var(--quant-positive-soft)] px-2.5 py-1 font-quant text-xs font-semibold text-[var(--quant-positive)]">
-                      +{Number(p.ev_pct).toFixed(1)}%
+                      +<span translate="no" className="notranslate">{Number(p.ev_pct).toFixed(1)}</span>%
                     </span>
                   </div>}
 
@@ -370,7 +370,7 @@ export function EditorialPicksView({
                     <span className="text-[11px] text-[var(--text-secondary)] md:hidden">1.00 U Flat</span>
                     <span className="inline-flex items-center gap-1 font-quant text-[10px] text-[var(--text-secondary)]">
                       <Lock className="h-3 w-3 text-[var(--accent-terracotta)]" />
-                      {p.seal_hash.slice(0, 6)}
+                      <span translate="no" className="notranslate">{p.seal_hash.slice(0, 6)}</span>
                     </span>
                   </div>
                 </button>
@@ -413,13 +413,13 @@ export function EditorialPicksView({
                     className="grid grid-cols-12 items-center gap-3 px-5 py-4 font-quant text-xs"
                   >
                     <div className="col-span-4 font-bold">
-                      {p.league_code} · {p.home_team} vs {p.away_team}
+                      <span translate="no" className="notranslate">{p.league_code}</span> · <span translate="no" className="notranslate">{p.home_team}</span> vs <span translate="no" className="notranslate">{p.away_team}</span>
                     </div>
                     <div className="col-span-2">{formatMarketLabel(p.market, locale)}</div>
                     <div className="col-span-2 text-right">•.••</div>
                     <div className="col-span-2 text-right">•.••</div>
                     <div className="col-span-2 text-right text-[var(--quant-positive)]">
-                      +{Number(p.ev_pct).toFixed(1)}% EV
+                      +<span translate="no" className="notranslate">{Number(p.ev_pct).toFixed(1)}</span>% EV
                     </div>
                   </div>
                 ))}

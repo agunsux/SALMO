@@ -23,7 +23,7 @@ function MatchMeta({ pick, mobile = false, children }: { pick: LedgerPick; mobil
   const league = getLeagueName(pick.league_code);
   const date = formatSettledMatchDate(pick.kickoff_utc, pick.match_date);
   return (
-    <p className={`min-w-0 text-xs leading-relaxed [overflow-wrap:anywhere] ${muted}`}>
+    <p translate="no" className={`notranslate min-w-0 text-xs leading-relaxed [overflow-wrap:anywhere] ${muted}`}>
       <span className="rounded border border-[var(--border-hairline)] px-1 font-quant font-semibold text-[var(--accent-terracotta)]">
         {pick.league_code}
       </span>
@@ -48,14 +48,14 @@ export function SettledLedgerRows({ rows, locale, dict, oddsFormat = 'decimal' }
 }) {
   const [activePick, setActivePick] = useState<LedgerPick | null>(null);
   const match = (p: LedgerPick) => (
-    <Link href={`/${locale}/match/${buildMatchSlug(p)}`} className={`font-bold [overflow-wrap:anywhere] hover:underline ${ink}`}>
+    <Link translate="no" href={`/${locale}/match/${buildMatchSlug(p)}`} className={`notranslate font-bold [overflow-wrap:anywhere] hover:underline ${ink}`}>
       {p.home_team} vs {p.away_team}
     </Link>
   );
   const score = (p: LedgerPick, compact = false) => {
     if (!p.final_score) return null;
     const label = `${dict.ledger.finalScore}: ${p.home_team} ${p.final_score} ${p.away_team}`;
-    return <span title={label} aria-label={label} className="ml-1 inline-block shrink-0 whitespace-nowrap rounded border border-[var(--border-hairline)] px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-[var(--text-secondary)]">{compact ? '' : 'FT '}{p.final_score}</span>;
+    return <span translate="no" title={label} aria-label={label} className="notranslate ml-1 inline-block shrink-0 whitespace-nowrap rounded border border-[var(--border-hairline)] px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-[var(--text-secondary)]">{compact ? '' : 'FT '}{p.final_score}</span>;
   };
   const market = (p: LedgerPick) => formatMarketSelection(p.market, locale, p.selection, p.line);
   const odds = (p: LedgerPick) => `${formatOdds(p.best_odds, oddsFormat)} (${p.best_bookmaker})`;
@@ -69,14 +69,14 @@ export function SettledLedgerRows({ rows, locale, dict, oddsFormat = 'decimal' }
     const evidence = p.clv_evidence?.benchmark_source === 'betfair_exchange_close' ? p.clv_evidence : null;
     const value = primary ? p.clv_pct : evidence?.clv_pct;
     if (value == null) return '\u2014';
-    return <span title={primary ? dict.ledger.pinTitle : dict.ledger.bfeTitle}>{signedNumber(value, 2, '%')} <strong>{primary ? 'PIN' : 'BFE'}</strong></span>;
+    return <span translate="no" className="notranslate" title={primary ? dict.ledger.pinTitle : dict.ledger.bfeTitle}>{signedNumber(value, 2, '%')} <strong>{primary ? 'PIN' : 'BFE'}</strong></span>;
   };
   const seal = (p: LedgerPick) => (
     <button type="button" onClick={() => setActivePick(p)} aria-haspopup="dialog"
       aria-label={`SHA-256 Seal: ${p.home_team} vs ${p.away_team}`}
       className={`inline-flex min-h-9 max-w-full items-center gap-1 rounded border border-[var(--border-hairline)] px-1.5 font-quant text-[10px] hover:border-[var(--accent-terracotta)] ${ink}`}>
       <Lock aria-hidden="true" className="h-3 w-3 shrink-0 text-[var(--accent-terracotta)]" />
-      <span className="break-all">{p.seal_hash.slice(0, 10)}</span>
+      <span translate="no" className="notranslate break-all">{p.seal_hash.slice(0, 10)}</span>
     </button>
   );
 
@@ -101,8 +101,8 @@ export function SettledLedgerRows({ rows, locale, dict, oddsFormat = 'decimal' }
               <tr key={p.pick_id} className="align-top">
                 <td className="py-3 pr-2"><p className="mb-0.5">{match(p)}</p><MatchMeta pick={p}>{score(p)}</MatchMeta></td>
                 <td className={`py-3 pr-2 font-quant [overflow-wrap:anywhere] ${muted}`}>{market(p)}{pilot(p)}</td>
-                <td className={`py-3 pr-2 font-quant [overflow-wrap:anywhere] ${ink}`}><p className="mb-1 font-semibold">{odds(p)}</p><Outcome status={p.settlement_status} /></td>
-                <td className={`py-3 text-right font-quant font-semibold [overflow-wrap:anywhere] ${ink}`}>{signedNumber(p.pnl_units, 2, ' U')}</td>
+                <td className={`py-3 pr-2 font-quant [overflow-wrap:anywhere] ${ink}`}><p translate="no" className="notranslate mb-1 font-semibold">{odds(p)}</p><Outcome status={p.settlement_status} /></td>
+                <td translate="no" className={`notranslate py-3 text-right font-quant font-semibold [overflow-wrap:anywhere] ${ink}`}>{signedNumber(p.pnl_units, 2, ' U')}</td>
                 <td title={p.clv_pct == null && !p.clv_evidence ? dict.ledger.pendingClose : undefined} className={`py-3 text-right font-quant [overflow-wrap:anywhere] ${muted}`}>{clv(p)}</td>
                 <td className="py-2 text-right">{seal(p)}</td>
               </tr>
@@ -117,11 +117,11 @@ export function SettledLedgerRows({ rows, locale, dict, oddsFormat = 'decimal' }
               <MatchMeta pick={p} mobile />
               <div className="min-w-0 text-right">
                 <Outcome status={p.settlement_status} />
-                <p className={`mt-1 font-quant text-[11px] [overflow-wrap:anywhere] ${ink}`}><span className={muted}>PnL (1U) </span>{signedNumber(p.pnl_units, 2, ' U')}</p>
+                <p translate="no" className={`notranslate mt-1 font-quant text-[11px] [overflow-wrap:anywhere] ${ink}`}><span className={muted}>PnL (1U) </span>{signedNumber(p.pnl_units, 2, ' U')}</p>
               </div>
             </header>
             <h4 className="mt-2 flex items-start justify-between gap-2 text-sm">{match(p)}{score(p, true)}</h4>
-            <p className={`mt-1 font-quant text-xs [overflow-wrap:anywhere] ${muted}`}>{market(p)} · {odds(p)}</p>
+            <p translate="no" className={`notranslate mt-1 font-quant text-xs [overflow-wrap:anywhere] ${muted}`}>{market(p)} · {odds(p)}</p>
             {pilot(p)}
             <footer className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2">
               <p title={p.clv_pct == null && !p.clv_evidence ? dict.ledger.pendingClose : undefined} className={`font-quant text-[11px] ${muted}`}>CLV % {clv(p)}</p>

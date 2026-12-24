@@ -41,7 +41,7 @@ export function ForwardLayout({
                 className="text-2xl font-semibold tracking-tight text-white transition-colors group-hover:text-emerald-400"
                 style={{ fontFamily: 'var(--font-salmo-serif), serif' }}
               >
-                SALMO
+                <span translate="no" className="notranslate">SALMO</span>
               </span>
               <span
                 className="text-[10px] uppercase tracking-[0.22em] text-[#6E7D91]"

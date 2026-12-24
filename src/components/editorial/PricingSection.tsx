@@ -86,7 +86,7 @@ export function PricingSection({
             Pro Plans Coming Soon — 100% Free for Registered Members during Public Beta
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
-            Paid tiers, billing, and payment gateways are intentionally disabled while SALMO validates its live forward track record in public. Create a free account with a one-click Magic Link to unlock every active prematch pick — zero credit card, zero subscription, zero hidden paywall.
+            Paid tiers, billing, and payment gateways are intentionally disabled while <span translate="no" className="notranslate">SALMO</span> validates its live forward track record in public. Create a free account with a one-click Magic Link to unlock every active prematch pick — zero credit card, zero subscription, zero hidden paywall.
           </p>
 
           <div className="mt-7 grid gap-5 md:grid-cols-2">
@@ -102,7 +102,7 @@ export function PricingSection({
                   </span>
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  Full access to SALMO&apos;s quantitative prematch intelligence at zero cost during Public Beta.
+                  Full access to <span translate="no" className="notranslate">SALMO</span>&apos;s quantitative prematch intelligence at zero cost during Public Beta.
                 </p>
                 <ul className="mt-5 space-y-2.5 text-xs text-[var(--text-primary)]">
                   {[
@@ -181,7 +181,7 @@ export function PricingSection({
                 18+ Informational & Quantitative Analytics Disclaimer
               </p>
               <p className="leading-relaxed">
-                SALMO is an independent sports analytics, statistical modeling, and data visualization platform strictly for informational, educational, and research purposes (18+). SALMO is NOT a bookmaker, does not accept or place wagers, does not handle gambling deposits, and holds zero bookmaker affiliation. Historical walk-forward backtests and prior CLV/ROI performance do not guarantee future outcomes.
+                <span translate="no" className="notranslate">SALMO</span> is an independent sports analytics, statistical modeling, and data visualization platform strictly for informational, educational, and research purposes (18+). <span translate="no" className="notranslate">SALMO</span> is NOT a bookmaker, does not accept or place wagers, does not handle gambling deposits, and holds zero bookmaker affiliation. Historical walk-forward backtests and prior CLV/ROI performance do not guarantee future outcomes.
               </p>
             </div>
           </div>
@@ -257,7 +257,7 @@ export function PricingSection({
           <span>{bannerText}</span>
         </div>
         <span className="font-quant text-[11px] text-[var(--text-secondary)]">
-          PPP Tier {pricing.tier} · {pricing.multiplier.toFixed(2)}x · {pricing.currency}
+          PPP Tier {pricing.tier} · <span translate="no" className="notranslate">{pricing.multiplier.toFixed(2)}</span>x · {pricing.currency}
         </span>
       </div>
 
@@ -439,13 +439,13 @@ export function PricingSection({
                 <th className="py-2.5">Platform</th>
                 <th className="py-2.5">Monthly Cost</th>
                 <th className="py-2.5">PPP Regional Pricing</th>
-                <th className="py-2.5">SHA-256 Public 1U Ledger</th>
+                <th className="py-2.5"><span translate="no" className="notranslate">SHA-256</span> Public 1U Ledger</th>
                 <th className="py-2.5">Asian Quarter Totals (0.75–4.25)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)]">
               <tr className="bg-[var(--accent-terracotta-soft)]">
-                <td className="py-3 font-bold text-[var(--accent-terracotta)]">SALMO Pro Pass</td>
+                <td className="py-3 font-bold text-[var(--accent-terracotta)]"><span translate="no" className="notranslate">SALMO</span> Pro Pass</td>
                 <td className="py-3 font-quant font-semibold text-[var(--text-primary)]">
                   {pricing.proPassLocalDisplay} (No Auto-Renew)
                 </td>

@@ -127,8 +127,8 @@ export function PickSealDrawerContent({ pick, dict, onClose, oddsFormat, locale 
             <h3 className="font-semibold">{dict.ledger.provenance}</h3>
             {pick.clv_pct != null ? <p>{dict.ledger.pinTitle}</p> : pick.clv_evidence && <>
               <p>{dict.ledger.bfeTitle}</p><p>{dict.ledger.grossNote}</p>
-              <p>{pick.clv_evidence.devig_method} ? {pick.clv_evidence.source_dataset}</p>
-              <p className="break-all">{JSON.stringify(pick.clv_evidence.raw_close_odds)}</p>
+                  <p><span translate="no" className="notranslate">{pick.clv_evidence.devig_method}</span> · <span translate="no" className="notranslate">{pick.clv_evidence.source_dataset}</span></p>
+              <p className="break-all"><span translate="no" className="notranslate">{JSON.stringify(pick.clv_evidence.raw_close_odds)}</span></p>
             </>}
           </section>
         )}
@@ -136,7 +136,7 @@ export function PickSealDrawerContent({ pick, dict, onClose, oddsFormat, locale 
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <p className="font-quant text-[11px] uppercase tracking-[0.18em] text-[var(--accent-terracotta)]">
-                {pick.league_code} · {pick.league_name}
+                <span translate="no" className="notranslate">{pick.league_code}</span> · <span translate="no" className="notranslate">{pick.league_name}</span>
               </p>
               {isPocketPilotWatchlist(pick.league_code, pick.market) && (
                 <span
@@ -148,7 +148,7 @@ export function PickSealDrawerContent({ pick, dict, onClose, oddsFormat, locale 
               )}
             </div>
             <h2 className="font-display mt-1 text-xl font-bold text-[var(--text-primary)]">
-              {pick.home_team} vs {pick.away_team} {pick.final_score && <span title={dict.ledger.finalScore} className="font-mono text-xs tabular-nums">FT {pick.final_score}</span>}
+              <span translate="no" className="notranslate">{pick.home_team}</span> vs <span translate="no" className="notranslate">{pick.away_team}</span> {pick.final_score && <span title={dict.ledger.finalScore} className="font-mono text-xs tabular-nums">FT {pick.final_score}</span>}
             </h2>
             <p className="font-quant mt-1 text-xs text-[var(--text-secondary)]">
               <time dateTime={pick.kickoff_utc}>{formatKickoffWib(pick.kickoff_utc)}</time>
@@ -182,7 +182,7 @@ export function PickSealDrawerContent({ pick, dict, onClose, oddsFormat, locale 
               {dict.picks.colEv}
             </p>
             <p className="font-quant mt-1 text-xl font-semibold text-[var(--quant-positive)]">
-              +{Number(pick.ev_pct).toFixed(2)}%
+              +<span translate="no" className="notranslate">{Number(pick.ev_pct).toFixed(2)}</span>%
             </p>
             <p className="font-quant mt-0.5 text-[11px] text-[var(--text-secondary)]">
               {pick.strategy_tag.replaceAll('_', ' ')}
@@ -194,19 +194,19 @@ export function PickSealDrawerContent({ pick, dict, onClose, oddsFormat, locale 
               {dict.picks.colSharpFair} ({pick.sharp_source})
             </p>
             <p className="font-quant mt-1 text-lg font-semibold text-[var(--text-primary)]">
-              {formatOdds(pick.sharp_fair_odds, oddsFormat)}
+              <span translate="no" className="notranslate">{formatOdds(pick.sharp_fair_odds, oddsFormat)}</span>
             </p>
-            <p className="font-quant text-[11px] text-[var(--text-secondary)]">Fair Prob {fairProbPct}%</p>
+            <p className="font-quant text-[11px] text-[var(--text-secondary)]">Fair Prob <span translate="no" className="notranslate">{fairProbPct}</span>%</p>
           </div>
 
           <div className="bento-subtle p-3.5">
             <p className="font-quant text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-              {dict.picks.colBestSoft} ({pick.best_bookmaker})
+              {dict.picks.colBestSoft} (<span translate="no" className="notranslate">{pick.best_bookmaker}</span>)
             </p>
             <p className="font-quant mt-1 text-lg font-semibold text-[var(--accent-terracotta)]">
-              {formatOdds(pick.best_odds, oddsFormat)}
+              <span translate="no" className="notranslate">{formatOdds(pick.best_odds, oddsFormat)}</span>
             </p>
-            <p className="font-quant text-[11px] text-[var(--text-secondary)]">Implied {softImpliedPct}%</p>
+            <p className="font-quant text-[11px] text-[var(--text-secondary)]">Implied <span translate="no" className="notranslate">{softImpliedPct}</span>%</p>
           </div>
         </div>
 
@@ -245,7 +245,7 @@ export function PickSealDrawerContent({ pick, dict, onClose, oddsFormat, locale 
                         }}
                       >
                         {pos ? '+' : ''}
-                        {row.pnl.toFixed(2)} U
+                        <span translate="no" className="notranslate">{row.pnl.toFixed(2)}</span> U
                       </td>
                     </tr>
                   );
@@ -259,10 +259,10 @@ export function PickSealDrawerContent({ pick, dict, onClose, oddsFormat, locale 
         <div className="mt-6 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4">
           <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
             <Lock className="h-3.5 w-3.5 text-[var(--accent-terracotta)]" />
-            <span>SHA-256 Pre-Kickoff Seal</span>
+            <span><span translate="no" className="notranslate">SHA-256</span> Pre-Kickoff Seal</span>
           </div>
-          <p className="font-quant mt-2 break-all text-[11px] text-[var(--text-primary)]">{pick.seal_hash}</p>
-          <p className="font-quant mt-2 break-all text-[10px] text-[var(--text-secondary)]">
+          <p className="font-quant mt-2 break-all text-[11px] text-[var(--text-primary)]"><span translate="no" className="notranslate">{pick.seal_hash}</span></p>
+          <p translate="no" className="notranslate font-quant mt-2 break-all text-[10px] text-[var(--text-secondary)]">
             {pick.seal_payload}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">

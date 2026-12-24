@@ -136,7 +136,7 @@ export function MatchProofClient({
             />
           </p>
           <p className="font-quant mt-2 text-3xl font-bold text-[var(--quant-positive)]">
-            +{Number(pick.ev_pct).toFixed(2)}%
+            +<span translate="no" className="notranslate">{Number(pick.ev_pct).toFixed(2)}</span>%
           </p>
           <p className="font-quant mt-1 text-xs text-[var(--text-secondary)]">
             {pick.strategy_tag.replaceAll('_', ' ')}
@@ -148,10 +148,10 @@ export function MatchProofClient({
             {dict.matchPage.sharpCard} ({pick.sharp_source})
           </p>
           <p className="font-quant mt-2 text-2xl font-bold text-[var(--text-primary)]">
-            {formatOdds(pick.sharp_fair_odds, oddsFormat)}
+            <span translate="no" className="notranslate">{formatOdds(pick.sharp_fair_odds, oddsFormat)}</span>
           </p>
           <p className="font-quant mt-1 text-xs text-[var(--text-secondary)]">
-            De-vigged Fair Prob {fairProbPct}%
+            De-vigged Fair Prob <span translate="no" className="notranslate">{fairProbPct}</span>%
           </p>
         </div>
 
@@ -160,10 +160,10 @@ export function MatchProofClient({
             {dict.matchPage.bestCard}
           </p>
           <p className="font-quant mt-2 text-2xl font-bold text-[var(--accent-terracotta)]">
-            {formatOdds(pick.best_odds, oddsFormat)}
+            <span translate="no" className="notranslate">{formatOdds(pick.best_odds, oddsFormat)}</span>
           </p>
           <p className="font-quant mt-1 text-xs text-[var(--text-secondary)]">
-            {pick.best_bookmaker} · Implied {softImpliedPct}%
+            <span translate="no" className="notranslate">{pick.best_bookmaker}</span> · Implied <span translate="no" className="notranslate">{softImpliedPct}</span>%
           </p>
         </div>
       </div>
@@ -195,9 +195,9 @@ export function MatchProofClient({
                     : 'var(--text-primary)',
               }}
             >
-              {pick.pnl_units == null
+              <span translate="no" className="notranslate">{pick.pnl_units == null
                 ? '—'
-                : `${Number(pick.pnl_units) > 0 ? '+' : ''}${Number(pick.pnl_units).toFixed(2)} U`}
+                : `${Number(pick.pnl_units) > 0 ? '+' : ''}${Number(pick.pnl_units).toFixed(2)} U`}</span>
             </p>
           </div>
           <div>
@@ -205,9 +205,9 @@ export function MatchProofClient({
               Closing Line Value (CLV)
             </p>
             <p className="font-quant mt-1.5 text-xl font-bold text-[var(--text-primary)]">
-              {pick.clv_pct == null
+              <span translate="no" className="notranslate">{pick.clv_pct == null
                 ? '—'
-                : `${Number(pick.clv_pct) > 0 ? '+' : ''}${Number(pick.clv_pct).toFixed(2)}%`}
+                : `${Number(pick.clv_pct) > 0 ? '+' : ''}${Number(pick.clv_pct).toFixed(2)}%`}</span>
             </p>
           </div>
         </section>
@@ -237,7 +237,7 @@ export function MatchProofClient({
                   className={offer.is_best_price ? 'bg-[var(--accent-terracotta-soft)]' : ''}
                 >
                   <td className="py-2.5 font-semibold text-[var(--text-primary)]">
-                    {offer.bookmaker_label}
+                    <span translate="no" className="notranslate">{offer.bookmaker_label}</span>
                     {offer.is_best_price && (
                       <span className="ml-2 rounded-full bg-[var(--accent-terracotta)] px-2 py-0.5 text-[9px] text-white">
                         BEST
@@ -245,13 +245,13 @@ export function MatchProofClient({
                     )}
                   </td>
                   <td className="py-2.5 text-[var(--text-secondary)]">
-                    {offer.bookmaker_role.replaceAll('_', ' ')}
+                    <span translate="no" className="notranslate">{offer.bookmaker_role.replaceAll('_', ' ')}</span>
                   </td>
-                  <td className="py-2.5 text-right">{formatOdds(offer.decimal_odds, oddsFormat)}</td>
-                  <td className="py-2.5 text-right font-semibold">{formatOdds(offer.net_odds, oddsFormat)}</td>
+                  <td className="py-2.5 text-right"><span translate="no" className="notranslate">{formatOdds(offer.decimal_odds, oddsFormat)}</span></td>
+                  <td className="py-2.5 text-right font-semibold"><span translate="no" className="notranslate">{formatOdds(offer.net_odds, oddsFormat)}</span></td>
                   <td className="py-2.5 text-right">
-                    {offer.ev_pct > 0 ? '+' : ''}
-                    {Number(offer.ev_pct).toFixed(2)}%
+                    <span translate="no" className="notranslate">{offer.ev_pct > 0 ? '+' : ''}</span>
+                    <span translate="no" className="notranslate">{Number(offer.ev_pct).toFixed(2)}</span>%
                   </td>
                   <td className="py-2.5 text-right text-[10px]">{offer.execution_band}</td>
                 </tr>
@@ -292,7 +292,7 @@ export function MatchProofClient({
                     }}
                   >
                     {row.pnl > 0 ? '+' : ''}
-                    {row.pnl.toFixed(2)} U
+                    <span translate="no" className="notranslate">{row.pnl.toFixed(2)}</span> U
                   </td>
                 </tr>
               ))}
@@ -319,14 +319,14 @@ export function MatchProofClient({
 
             <div className="mt-3 space-y-2.5 font-quant text-[11px]">
               <div>
-                <p className="text-[10px] uppercase text-[var(--text-tertiary)]">SHA-256 Digest</p>
+                <p className="text-[10px] uppercase text-[var(--text-tertiary)]"><span translate="no" className="notranslate">SHA-256</span> Digest</p>
                 <p className="mt-0.5 break-all rounded-lg bg-[var(--bg-subtle)] p-2.5 text-[var(--text-primary)]">
-                  {pick.seal_hash}
+                  <span translate="no" className="notranslate">{pick.seal_hash}</span>
                 </p>
               </div>
               <div>
                 <p className="text-[10px] uppercase text-[var(--text-tertiary)]">Canonical Pre-Kickoff Payload</p>
-                <p className="mt-0.5 break-all rounded-lg bg-[var(--bg-subtle)] p-2.5 text-[10px] text-[var(--text-secondary)]">
+                <p translate="no" className="notranslate mt-0.5 break-all rounded-lg bg-[var(--bg-subtle)] p-2.5 text-[10px] text-[var(--text-secondary)]">
                   {pick.seal_payload}
                 </p>
               </div>

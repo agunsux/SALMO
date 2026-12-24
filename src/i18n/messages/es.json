@@ -272,7 +272,7 @@
     "verifiedOk": "SHA-256 Verificado · Sellado antes del inicio",
     "verifiedFail": "Discrepancia en la verificación",
     "settledResultTitle": "Liquidación Oficial Post-Partido y CLV",
-    "viewProofLink": "Página de Prueba →"
+    "viewProofLink": "Página de verificación →"
   },
   "guides": {
     "eyebrow": "GUÍAS DE METODOLOGÍA CUANTITATIVA",
@@ -465,10 +465,10 @@
   "phase11": {
     "radarNav": "Radar de cuotas justas",
     "radarTitle": "Radar de cuotas justas",
-    "radarDescription": "Cuotas justas y umbrales operables calculados por SALMO para ocho ligas p?blicas.",
-    "picksRadarLink": "?No hay pron?sticos activos? Explora los pr?ximos precios justos.",
+    "radarDescription": "Cuotas justas y umbrales jugables calculados por SALMO para ocho ligas públicas.",
+    "picksRadarLink": "¿No hay pronósticos activos? Explora las cuotas justas de los próximos partidos.",
     "fixturesMonitored": "partidos monitorizados",
-    "auditUnavailable": "Auditor?a no disponible",
+    "auditUnavailable": "Auditoría no disponible",
     "positioning": "Motor de Valor y Precio Justo del Fútbol Referenciado al Mercado Eficiente",
     "productionScope": "La producción se centra en Moneyline y hándicap asiático estricto. Más/Menos y Ambos Marcan siguen bloqueados hasta demostrar CLV positivo fuera de muestra.",
     "median": "Mediana",
