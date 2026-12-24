@@ -63,11 +63,11 @@ export default function PerformancePage() {
   const modelVersion = data?.modelVersion ?? 'poisson_v1_rescue';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0D10] text-[#E6E9EE]">
+    <div className="min-h-screen flex flex-col bg-[#141517] text-[#E6E9EE]">
       <Header />
 
       <section className="mx-auto w-full max-w-7xl px-4 pt-6 pb-4 sm:px-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#232830] pb-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#303339] pb-5">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-purple-400">
               <Activity className="h-3.5 w-3.5" />
@@ -130,7 +130,7 @@ export default function PerformancePage() {
               </p>
 
               <div className="mt-8 grid grid-cols-2 sm:grid-cols-5 gap-3 max-w-4xl mx-auto text-left">
-                <div className="rounded-lg border border-[#232830] bg-[#111418] p-3">
+                <div className="rounded-lg border border-[#303339] bg-[#1C1E21] p-3">
                   <span className="block text-[10px] uppercase text-[#8A93A0]">Qualified Public Picks</span>
                   <span className="font-tabular font-bold text-emerald-400 text-sm">
                     {perfReport?.headlineGreenCohort?.settled ?? 0} settled
@@ -139,7 +139,7 @@ export default function PerformancePage() {
                     {perfReport?.headlineGreenCohort?.displayStatus || 'No settled bets'}
                   </span>
                 </div>
-                <div className="rounded-lg border border-[#232830] bg-[#111418] p-3">
+                <div className="rounded-lg border border-[#303339] bg-[#1C1E21] p-3">
                   <span className="block text-[10px] uppercase text-[#8A93A0]">Diagnostic Settled</span>
                   <span className="font-tabular font-bold text-white text-sm">
                     {perfReport?.controlFullCohort?.settled ?? settledCount}{' '}
@@ -149,7 +149,7 @@ export default function PerformancePage() {
                     NOT PUBLIC PICKS
                   </span>
                 </div>
-                <div className="rounded-lg border border-[#232830] bg-[#111418] p-3">
+                <div className="rounded-lg border border-[#303339] bg-[#1C1E21] p-3">
                   <span className="block text-[10px] uppercase text-[#8A93A0]">Binary Leg Brier</span>
                   <span className="font-tabular font-bold text-white text-sm">
                     {perfReport?.controlFullCohort?.brierScore !== null &&
@@ -161,21 +161,21 @@ export default function PerformancePage() {
                     {perfReport?.controlFullCohort?.nBrierLegsResolved ?? 0} legs ({perfReport?.controlFullCohort?.nBrierLegsExcludedPush ?? 0} push excl.)
                   </span>
                 </div>
-                <div className="rounded-lg border border-[#232830] bg-[#111418] p-3">
+                <div className="rounded-lg border border-[#303339] bg-[#1C1E21] p-3">
                   <span className="block text-[10px] uppercase text-[#8A93A0]">Pending Settlement</span>
                   <span className="font-tabular font-bold text-amber-400 text-sm">
                     {perfReport?.controlFullCohort?.pending ?? pendingCount}
                   </span>
                   <span className="block text-[10px] text-zinc-500 mt-0.5">Pre-kickoff production</span>
                 </div>
-                <div className="rounded-lg border border-[#232830] bg-[#111418] p-3">
+                <div className="rounded-lg border border-[#303339] bg-[#1C1E21] p-3">
                   <span className="block text-[10px] uppercase text-[#8A93A0]">Total Ingested</span>
                   <span className="font-tabular font-bold text-white text-sm">{totalArchived}</span>
                   <span className="block text-[10px] text-zinc-500 mt-0.5">15-league archive</span>
                 </div>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-[#232830] max-w-md mx-auto">
+              <div className="mt-8 pt-6 border-t border-[#303339] max-w-md mx-auto">
                 <p className="text-xs text-[#8A93A0] mb-4">
                   Per pre-registered governance gates, closing line value (CLV) and headline performance metrics require a minimum sample of {HEADLINE_COHORT_MIN_SETTLED_POSITIONS} independently settled positions before public reporting.
                 </p>
@@ -191,8 +191,8 @@ export default function PerformancePage() {
 
             {/* Audited Settled Positions Ledger Table (12 Settled Positions) */}
             {settledPositions.length > 0 && (
-              <div className="rounded-xl border border-[#232830] bg-[#111418] overflow-hidden">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#232830] bg-[#161B22] px-5 py-4">
+              <div className="rounded-xl border border-[#303339] bg-[#1C1E21] overflow-hidden">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#303339] bg-[#1C1E21] px-5 py-4">
                   <div>
                     <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-amber-400">
                       <ShieldCheck className="h-3.5 w-3.5" />
@@ -213,7 +213,7 @@ export default function PerformancePage() {
                           HEADLINE_COHORT_MIN_SETTLED_POSITIONS
                         )}
                     </span>
-                    <span className="rounded border border-[#232830] bg-[#0B0D10] px-2.5 py-1 text-zinc-300">
+                    <span className="rounded border border-[#303339] bg-[#141517] px-2.5 py-1 text-zinc-300">
                       Staked: <strong>{perfReport?.controlFullCohort?.unitsStaked ?? settledPositions.length}.0u</strong>
                     </span>
                     <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-emerald-400 font-bold">
@@ -223,11 +223,11 @@ export default function PerformancePage() {
                     </span>
                     {perfReport?.controlFullCohort?.brierScore !== null &&
                       perfReport?.controlFullCohort?.brierScore !== undefined && (
-                        <span className="rounded border border-[#232830] bg-[#0B0D10] px-2.5 py-1 text-zinc-300">
+                        <span className="rounded border border-[#303339] bg-[#141517] px-2.5 py-1 text-zinc-300">
                           Binary Leg Brier: <strong>{perfReport.controlFullCohort.brierScore.toFixed(4)}</strong> (n={perfReport.controlFullCohort.nBrierLegsResolved} legs)
                         </span>
                       )}
-                    <span className="rounded border border-[#232830] bg-[#0B0D10] px-2.5 py-1 text-zinc-400">
+                    <span className="rounded border border-[#303339] bg-[#141517] px-2.5 py-1 text-zinc-400">
                       Last Sync: {observability?.lastSettlementRunAt ? observability.lastSettlementRunAt.replace('T', ' ').slice(0, 16) : '2026-10-10 18:47'} UTC
                     </span>
                   </div>
@@ -236,7 +236,7 @@ export default function PerformancePage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-[#232830] bg-[#0B0D10] text-[10px] font-mono uppercase tracking-wider text-[#8A93A0]">
+                      <tr className="border-b border-[#303339] bg-[#141517] text-[10px] font-mono uppercase tracking-wider text-[#8A93A0]">
                         <th className="px-4 py-3">Matchup</th>
                         <th className="px-4 py-3">Kickoff (UTC)</th>
                         <th className="px-3 py-3">Market</th>
@@ -248,14 +248,14 @@ export default function PerformancePage() {
                         <th className="px-4 py-3 text-right">Profit (Units)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#232830] font-mono">
+                    <tbody className="divide-y divide-[#303339] font-mono">
                       {settledPositions.map((pos: any) => {
                         const isWin = pos.result === 'WIN' || pos.result === 'HALF_WIN';
                         const isLoss = pos.result === 'LOSS' || pos.result === 'HALF_LOSS';
                         const profit = Number(pos.profitUnits ?? 0);
 
                         return (
-                          <tr key={pos.predictionId} className="hover:bg-[#161B22]/60 transition-colors">
+                          <tr key={pos.predictionId} className="hover:bg-[#1C1E21]/60 transition-colors">
                             <td className="px-4 py-3 font-sans">
                               <div className="font-semibold text-white">
                                 {pos.homeTeam} <span className="text-[#8A93A0] font-normal">vs</span> {pos.awayTeam}
@@ -268,7 +268,7 @@ export default function PerformancePage() {
                               {pos.kickoffUtc ? pos.kickoffUtc.replace('T', ' ').slice(0, 16) : '—'}
                             </td>
                             <td className="px-3 py-3">
-                              <span className="rounded border border-[#232830] bg-[#161B22] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                              <span className="rounded border border-[#303339] bg-[#1C1E21] px-1.5 py-0.5 text-[10px] font-bold text-white">
                                 {formatMarketLabel(pos.market)}
                               </span>
                             </td>
@@ -321,8 +321,8 @@ export default function PerformancePage() {
           </div>
         ) : (
           <div className="space-y-6">
-            <div className="rounded-xl border border-emerald-500/30 bg-[#111418] p-6 sm:p-8">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#232830] pb-6">
+            <div className="rounded-xl border border-emerald-500/30 bg-[#1C1E21] p-6 sm:p-8">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#303339] pb-6">
                 <div>
                   <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400">
                     <ShieldCheck className="h-4 w-4" />
@@ -347,7 +347,7 @@ export default function PerformancePage() {
 
               {/* Key Financial Metrics */}
               <div className="mt-6 grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <div className="rounded-lg border border-[#232830] bg-[#161B22] p-4">
+                <div className="rounded-lg border border-[#303339] bg-[#1C1E21] p-4">
                   <span className="block text-[10px] uppercase tracking-wider text-[#8A93A0]">Units Staked</span>
                   <span className="mt-1 block font-tabular font-bold text-xl text-white">
                     {perfReport?.controlFullCohort?.unitsStaked !== undefined
@@ -355,7 +355,7 @@ export default function PerformancePage() {
                       : '0.0u'}
                   </span>
                 </div>
-                <div className="rounded-lg border border-[#232830] bg-[#161B22] p-4">
+                <div className="rounded-lg border border-[#303339] bg-[#1C1E21] p-4">
                   <span className="block text-[10px] uppercase tracking-wider text-[#8A93A0]">Net Profit</span>
                   <span className="mt-1 block font-tabular font-bold text-xl text-emerald-400">
                     {perfReport?.controlFullCohort?.profitUnits !== undefined
@@ -363,7 +363,7 @@ export default function PerformancePage() {
                       : '0.00u'}
                   </span>
                 </div>
-                <div className="rounded-lg border border-[#232830] bg-[#161B22] p-4">
+                <div className="rounded-lg border border-[#303339] bg-[#1C1E21] p-4">
                   <span className="block text-[10px] uppercase tracking-wider text-[#8A93A0]">Realized Yield</span>
                   <span className="mt-1 block font-tabular font-bold text-xl text-emerald-400">
                     {perfReport?.controlFullCohort?.yield !== null &&
@@ -372,7 +372,7 @@ export default function PerformancePage() {
                       : '—'}
                   </span>
                 </div>
-                <div className="rounded-lg border border-[#232830] bg-[#161B22] p-4">
+                <div className="rounded-lg border border-[#303339] bg-[#1C1E21] p-4">
                   <span className="block text-[10px] uppercase tracking-wider text-[#8A93A0]">Record (W-L-HL)</span>
                   <span className="mt-1 block font-tabular font-bold text-xl text-white">
                     {perfReport?.controlFullCohort
@@ -380,7 +380,7 @@ export default function PerformancePage() {
                       : '—'}
                   </span>
                 </div>
-                <div className="rounded-lg border border-[#232830] bg-[#161B22] p-4">
+                <div className="rounded-lg border border-[#303339] bg-[#1C1E21] p-4">
                   <span className="block text-[10px] uppercase tracking-wider text-[#8A93A0]">Settled Sample</span>
                   <span className="mt-1 block font-tabular font-bold text-xl text-white">
                     {settledCount} <span className="text-xs text-zinc-500 font-normal">/ {totalArchived}</span>
@@ -389,13 +389,13 @@ export default function PerformancePage() {
               </div>
 
               {/* Dimensional Market Breakdown */}
-              <div className="mt-6 border-t border-[#232830] pt-6">
+              <div className="mt-6 border-t border-[#303339] pt-6">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[#8A93A0] mb-3">
                   Market Breakdown (Quarter-Line Split Accounting)
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="rounded-lg border border-[#232830] bg-[#161B22] p-4">
-                    <div className="flex items-center justify-between border-b border-[#232830] pb-2 mb-2">
+                  <div className="rounded-lg border border-[#303339] bg-[#1C1E21] p-4">
+                    <div className="flex items-center justify-between border-b border-[#303339] pb-2 mb-2">
                       <span className="font-bold text-white text-sm">Asian Handicap (AH)</span>
                       <span className="text-xs font-semibold text-emerald-400">
                         {perfReport?.breakdowns?.byMarket?.AH?.displayStatus || 'No settled bets'}
@@ -427,8 +427,8 @@ export default function PerformancePage() {
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-[#232830] bg-[#161B22] p-4">
-                    <div className="flex items-center justify-between border-b border-[#232830] pb-2 mb-2">
+                  <div className="rounded-lg border border-[#303339] bg-[#1C1E21] p-4">
+                    <div className="flex items-center justify-between border-b border-[#303339] pb-2 mb-2">
                       <span className="font-bold text-white text-sm">Asian Over/Under (OU)</span>
                       <span className="text-xs font-semibold text-emerald-400">
                         {perfReport?.breakdowns?.byMarket?.OU?.displayStatus || 'No settled bets'}
@@ -463,7 +463,7 @@ export default function PerformancePage() {
               </div>
 
               {/* Integrity & Reconciliation Footer */}
-              <div className="mt-6 border-t border-[#232830] pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#8A93A0]">
+              <div className="mt-6 border-t border-[#303339] pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#8A93A0]">
                 <div className="flex items-center gap-2">
                   <Database className="h-3.5 w-3.5 text-purple-400" />
                   <span>Settlement reconciled with API-Football Pro Matchweek 5 results. Zero synthetic data.</span>

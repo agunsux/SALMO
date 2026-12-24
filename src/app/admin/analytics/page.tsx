@@ -7,6 +7,7 @@ import { getAdminAnalyticsSummary } from '@/lib/analytics/analyticsQueries';
 import { AdminAnalyticsDashboard } from '@/components/admin/AdminAnalyticsDashboard';
 import { countFreeMembers, isPhaseAdmin } from '@/lib/b2b/admin';
 import { getB2BProof } from '@/lib/b2b/signals';
+import { getShadowEvTelemetrySummary } from '@/lib/ledger/fairPriceQueries';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,9 +46,10 @@ export default async function AdminAnalyticsPage() {
     );
   }
 
-  const [initialData, proof, members] = await Promise.all([
+  const [initialData, proof, members, shadowTelemetry] = await Promise.all([
     getAdminAnalyticsSummary('7d'), getB2BProof().catch(() => null), countFreeMembers().catch(() => null),
+    getShadowEvTelemetrySummary(),
   ]);
-  return <AdminAnalyticsDashboard initialData={initialData} adminEmail={status.email}
+  return <AdminAnalyticsDashboard initialData={initialData} adminEmail={status.email} shadowTelemetry={shadowTelemetry}
     hybrid={{ metrics: proof?.metrics ?? null, members, locked: process.env.NEXT_PUBLIC_MONETIZATION_ENABLED !== 'true' }} />;
 }

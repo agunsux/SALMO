@@ -72,7 +72,7 @@ export default function MatchDetailPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0D10] text-[#E6E9EE]">
+    <div className="min-h-screen flex flex-col bg-[#141517] text-[#E6E9EE]">
       <Header />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6">
@@ -100,8 +100,8 @@ export default function MatchDetailPage() {
             </p>
           </div>
         ) : !match || status === 'NOT_FOUND' ? (
-          <div className="rounded-xl border border-[#232830] bg-[#111418] p-12 text-center">
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#171B20] text-[#8A93A0] mb-3">
+          <div className="rounded-xl border border-[#303339] bg-[#1C1E21] p-12 text-center">
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#24272B] text-[#8A93A0] mb-3">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <h3 className="text-sm font-semibold text-[#E6E9EE]">MATCH NOT FOUND</h3>
@@ -112,8 +112,8 @@ export default function MatchDetailPage() {
         ) : (
           <div className="space-y-6">
             {/* Match Header Card */}
-            <div className="rounded-xl border border-[#232830] bg-[#111418] p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#8A93A0] border-b border-[#232830] pb-3 mb-4">
+            <div className="rounded-xl border border-[#303339] bg-[#1C1E21] p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#8A93A0] border-b border-[#303339] pb-3 mb-4">
                 <div className="flex items-center gap-2">
                   <Calendar className="h-3.5 w-3.5 text-emerald-400" />
                   <span className="font-semibold text-white">{match.league}</span>
@@ -150,20 +150,20 @@ export default function MatchDetailPage() {
 
               {/* Dixon-Coles Score Grid / Model Stats */}
               {match.scoreGridSummary && (
-                <div className="mt-6 pt-4 border-t border-[#232830] grid grid-cols-3 gap-3 text-center">
-                  <div className="rounded bg-[#171B20] p-2.5 border border-[#232830]">
+                <div className="mt-6 pt-4 border-t border-[#303339] grid grid-cols-3 gap-3 text-center">
+                  <div className="rounded bg-[#24272B] p-2.5 border border-[#303339]">
                     <span className="text-[10px] uppercase text-[#8A93A0] block">Home Expected Goals (xG)</span>
                     <span className="font-tabular font-extrabold text-emerald-400 text-base">
                       {match.scoreGridSummary.homeXG.toFixed(2)}
                     </span>
                   </div>
-                  <div className="rounded bg-[#171B20] p-2.5 border border-[#232830]">
+                  <div className="rounded bg-[#24272B] p-2.5 border border-[#303339]">
                     <span className="text-[10px] uppercase text-[#8A93A0] block">Away Expected Goals (xG)</span>
                     <span className="font-tabular font-extrabold text-emerald-400 text-base">
                       {match.scoreGridSummary.awayXG.toFixed(2)}
                     </span>
                   </div>
-                  <div className="rounded bg-[#171B20] p-2.5 border border-[#232830]">
+                  <div className="rounded bg-[#24272B] p-2.5 border border-[#303339]">
                     <span className="text-[10px] uppercase text-[#8A93A0] block">Low-Score Correlation (Rho)</span>
                     <span className="font-tabular font-extrabold text-blue-400 text-base">
                       {match.scoreGridSummary.rho.toFixed(2)}

@@ -40,11 +40,11 @@ const config: Config = {
         },
         salmo: {
           dark: {
-            bg: "#070B14",
-            surface: "#0F1624",
-            elevated: "#161F30",
-            border: "#1E293B",
-            borderSubtle: "#141D2C",
+            bg: "#141517",
+            surface: "#1C1E21",
+            elevated: "#24272B",
+            border: "#303339",
+            borderSubtle: "#303339",
             textPrimary: "#F8FAFC",
             textSecondary: "#94A3B8",
             textTertiary: "#64748B",

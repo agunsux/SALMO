@@ -96,11 +96,11 @@ export default function DailyPicksPage() {
   const lewatiCount = currentPicks.filter(p => p.verdict === 'LEWATI').length;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0D10] text-[#E6E9EE]">
+    <div className="min-h-screen flex flex-col bg-[#141517] text-[#E6E9EE]">
       <Header />
 
       <section className="mx-auto w-full max-w-7xl px-4 pt-6 pb-4 sm:px-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#232830] pb-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#303339] pb-5">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
               <CheckCircle2 className="h-3.5 w-3.5" />
@@ -128,7 +128,7 @@ export default function DailyPicksPage() {
         </div>
 
         {/* Filter Bar */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#232830] bg-[#111418] p-3">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#303339] bg-[#1C1E21] p-3">
           <div className="flex items-center gap-2 overflow-x-auto text-xs">
             <span className="text-[11px] font-bold uppercase text-[#8A93A0] mr-1 flex items-center gap-1">
               <Filter className="h-3 w-3" /> Verdict:
@@ -144,7 +144,7 @@ export default function DailyPicksPage() {
                       : v === 'PANTAU'
                       ? 'bg-amber-500 text-black font-bold'
                       : 'bg-zinc-200 text-black font-bold'
-                    : 'bg-[#171B20] text-[#8A93A0] hover:text-white border border-[#232830]'
+                    : 'bg-[#24272B] text-[#8A93A0] hover:text-white border border-[#303339]'
                 }`}
               >
                 {v}
@@ -166,7 +166,7 @@ export default function DailyPicksPage() {
                 className={`rounded px-2.5 py-1 font-medium transition-colors ${
                   marketFilter === m.id
                     ? 'bg-blue-600 text-white font-semibold'
-                    : 'bg-[#171B20] text-[#8A93A0] hover:text-white border border-[#232830]'
+                    : 'bg-[#24272B] text-[#8A93A0] hover:text-white border border-[#303339]'
                 }`}
               >
                 {m.label}
@@ -207,7 +207,7 @@ export default function DailyPicksPage() {
 
               {/* Provider Telemetry Breakdown */}
               <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-left">
-                <div className="rounded border border-[#232830] bg-[#111418] p-2.5">
+                <div className="rounded border border-[#303339] bg-[#1C1E21] p-2.5">
                   <div className="text-[10px] uppercase font-bold text-zinc-500">API-Football Pro</div>
                   <div className="text-xs font-semibold text-rose-400 mt-0.5">
                     {providerStatus?.apiFootball?.status || 'AUTH_FAILED'}
@@ -216,7 +216,7 @@ export default function DailyPicksPage() {
                     {providerStatus?.apiFootball?.reason || 'Account suspended upstream'}
                   </div>
                 </div>
-                <div className="rounded border border-[#232830] bg-[#111418] p-2.5">
+                <div className="rounded border border-[#303339] bg-[#1C1E21] p-2.5">
                   <div className="text-[10px] uppercase font-bold text-zinc-500">OddsPapi Sharp Odds</div>
                   <div className="text-xs font-semibold text-amber-400 mt-0.5">
                     {providerStatus?.oddsPapi?.status || 'QUOTA_BLOCKED'}
@@ -225,7 +225,7 @@ export default function DailyPicksPage() {
                     {providerStatus?.oddsPapi?.reason || 'Monthly quota exhausted (260/250)'}
                   </div>
                 </div>
-                <div className="rounded border border-[#232830] bg-[#111418] p-2.5">
+                <div className="rounded border border-[#303339] bg-[#1C1E21] p-2.5">
                   <div className="text-[10px] uppercase font-bold text-zinc-500">FootyStats Free</div>
                   <div className="text-xs font-semibold text-zinc-400 mt-0.5">
                     {providerStatus?.footyStats?.status || 'AUTH_FAILED'}
@@ -238,7 +238,7 @@ export default function DailyPicksPage() {
 
               {/* Audit Log Reasons */}
               {missingDataReasons.length > 0 && (
-                <div className="mt-4 rounded border border-[#232830] bg-[#0E1013] p-3 text-left">
+                <div className="mt-4 rounded border border-[#303339] bg-[#141517] p-3 text-left">
                   <div className="text-[11px] font-semibold text-zinc-400 mb-1">Audit Log Reasons:</div>
                   <ul className="list-disc list-inside text-[11px] text-zinc-400 space-y-0.5">
                     {missingDataReasons.map((r, i) => (
@@ -269,8 +269,8 @@ export default function DailyPicksPage() {
               </p>
             </div>
           ) : (
-            <div className="rounded-xl border border-[#232830] bg-[#111418] p-12 text-center">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#171B20] text-[#8A93A0] mb-3">
+            <div className="rounded-xl border border-[#303339] bg-[#1C1E21] p-12 text-center">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#24272B] text-[#8A93A0] mb-3">
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <h3 className="text-sm font-semibold text-[#E6E9EE]">No Qualified Picks Today</h3>
@@ -290,15 +290,15 @@ export default function DailyPicksPage() {
                   key={pick.id}
                   className={`rounded-xl border p-4 flex flex-col justify-between transition-all ${
                     isLayak
-                      ? 'border-emerald-500/40 bg-[#111613] hover:border-emerald-500/70 shadow-sm'
+                      ? 'border-emerald-500/40 bg-[#1C1E21] hover:border-emerald-500/70 shadow-sm'
                       : isPantau
                       ? 'border-amber-500/30 bg-[#161410] hover:border-amber-500/50'
-                      : 'border-[#232830] bg-[#111418] opacity-75'
+                      : 'border-[#303339] bg-[#1C1E21] opacity-75'
                   }`}
                 >
                   <div>
                     {/* Card Top: Market & Verdict Badge */}
-                    <div className="flex items-center justify-between border-b border-[#232830] pb-2.5 mb-3">
+                    <div className="flex items-center justify-between border-b border-[#303339] pb-2.5 mb-3">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-[#8A93A0]">
                         {pick.marketType.replace('_', ' ')}
                       </span>
@@ -324,7 +324,7 @@ export default function DailyPicksPage() {
                     </h3>
 
                     {/* Selection & Reference Line */}
-                    <div className="rounded-lg bg-[#171B20] p-2.5 mb-3 border border-[#232830]">
+                    <div className="rounded-lg bg-[#24272B] p-2.5 mb-3 border border-[#303339]">
                       <div className="text-[11px] text-[#8A93A0]">Recommended Position</div>
                       <div className="text-sm font-extrabold text-emerald-400 mt-0.5">
                         {pick.selection}
@@ -333,25 +333,25 @@ export default function DailyPicksPage() {
 
                     {/* Metrics Grid */}
                     <div className="grid grid-cols-2 gap-2 text-xs mb-3">
-                      <div className="rounded border border-[#232830] bg-[#0E1013] p-2">
+                      <div className="rounded border border-[#303339] bg-[#141517] p-2">
                         <span className="block text-[10px] uppercase text-[#8A93A0]">P_model</span>
                         <span className="font-tabular font-bold text-white">
                           {pick.modelProbabilityPct !== null ? `${pick.modelProbabilityPct}%` : 'N/A'}
                         </span>
                       </div>
-                      <div className="rounded border border-[#232830] bg-[#0E1013] p-2">
+                      <div className="rounded border border-[#303339] bg-[#141517] p-2">
                         <span className="block text-[10px] uppercase text-[#8A93A0]">Fair Odds</span>
                         <span className="font-tabular font-bold text-white">
                           {pick.fairOdds !== null ? pick.fairOdds.toFixed(2) : 'N/A'}
                         </span>
                       </div>
-                      <div className="rounded border border-[#232830] bg-[#0E1013] p-2">
+                      <div className="rounded border border-[#303339] bg-[#141517] p-2">
                         <span className="block text-[10px] uppercase text-[#8A93A0]">Benchmark Odds</span>
                         <span className="font-tabular font-bold text-emerald-300">
                           {pick.marketOdds !== null ? pick.marketOdds.toFixed(2) : 'N/A'}
                         </span>
                       </div>
-                      <div className="rounded border border-[#232830] bg-[#0E1013] p-2">
+                      <div className="rounded border border-[#303339] bg-[#141517] p-2">
                         <span className="block text-[10px] uppercase text-[#8A93A0]">Confidence</span>
                         <span className="font-tabular font-bold text-blue-400">
                           {pick.confidence}/100
@@ -360,7 +360,7 @@ export default function DailyPicksPage() {
                     </div>
 
                     {/* Edge & EV pill */}
-                    <div className="flex items-center justify-between text-[11px] text-[#8A93A0] border-t border-[#232830] pt-2 mb-2">
+                    <div className="flex items-center justify-between text-[11px] text-[#8A93A0] border-t border-[#303339] pt-2 mb-2">
                       <span>Edge: <strong className={pick.edgePct > 0 ? 'text-emerald-400' : 'text-zinc-400'}>{pick.edgePct > 0 ? `+${pick.edgePct}%` : `${pick.edgePct}%`}</strong></span>
                       <span>EV: <strong className={pick.expectedValuePct && pick.expectedValuePct > 0 ? 'text-emerald-400' : 'text-zinc-400'}>{pick.expectedValuePct ? `${pick.expectedValuePct > 0 ? '+' : ''}${pick.expectedValuePct}%` : '0%'}</strong></span>
                     </div>
@@ -371,7 +371,7 @@ export default function DailyPicksPage() {
                     </p>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-[#232830] flex items-center justify-between text-[10px] text-zinc-500">
+                  <div className="mt-4 pt-3 border-t border-[#303339] flex items-center justify-between text-[10px] text-zinc-500">
                     <span>Source: {pick.marketBookmaker || 'Benchmark'}</span>
                     <Link
                       href={`/match/${pick.fixtureId}`}

@@ -93,7 +93,8 @@ test('Admin analytics API and CSV export enforce 401/403/200 and private no-stor
     },
     '@/lib/auth/adminSession': { getAdminSessionStatus: async () => ({ state }) },
     '@/lib/analytics/analyticsCore': { parseAnalyticsRange: () => '7d' },
-    '@/lib/analytics/analyticsQueries': { getAdminAnalyticsSummary: async () => (++reads, { ok: true }) },
+    '@/lib/ledger/fairPriceQueries': { getShadowEvTelemetrySummary: async () => ({ available: false, uniqueUnitsByBucket: {}, settledCount: 0, target: 200 }) },
+      '@/lib/analytics/analyticsQueries': { getAdminAnalyticsSummary: async () => (++reads, { ok: true }) },
   });
 
   const csvRoute = loadTs('src/app/api/admin/analytics/members-csv/route.ts', {
@@ -186,7 +187,8 @@ test('Admin analytics page enforces guest redirect, non-admin 403 UI, and admin 
         email: state === 'authorized' ? 'admin@salmo.dev' : 'member@example.com',
       }),
     },
-    '@/lib/analytics/analyticsQueries': {
+    '@/lib/ledger/fairPriceQueries': { getShadowEvTelemetrySummary: async () => ({ available: false, uniqueUnitsByBucket: {}, settledCount: 0, target: 200 }) },
+      '@/lib/analytics/analyticsQueries': {
       getAdminAnalyticsSummary: async () => {
         summaryCalls += 1;
         return { kpis: {} };

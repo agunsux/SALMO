@@ -3,6 +3,7 @@
 import { formatMarketSelection, formatMarketSide } from '@/lib/markets/marketLabels';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { getDictionary } from '@/i18n/locales';
 import {
   Activity,
   ArrowDownRight,
@@ -24,6 +25,7 @@ interface NoSignalMarketIntelligenceProps {
   marketDrift: MarketDriftRow[];
   weeklyRecap: WeeklySettlementRecap;
   isFilteredEmpty?: boolean;
+  radarCount?: number;
 }
 
 export function NoSignalMarketIntelligence({
@@ -31,8 +33,10 @@ export function NoSignalMarketIntelligence({
   marketDrift,
   weeklyRecap,
   isFilteredEmpty = false,
+  radarCount = 0,
 }: NoSignalMarketIntelligenceProps) {
   const copy = getNoSignalCopy(locale);
+  const radarCopy = getDictionary(locale).phase11;
 
   const [bankroll, setBankroll] = useState<string>('1000');
   const [winProbPct, setWinProbPct] = useState<string>('54');
@@ -80,6 +84,8 @@ export function NoSignalMarketIntelligence({
           </Link>
         </div>
       </div>
+
+      <Link href={`/${locale}/radar`} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--accent-terracotta)] px-4 py-2 text-xs font-semibold">{radarCopy.radarTitle} · {radarCount} {radarCopy.fixturesMonitored}</Link>
 
       {/* 2-4. Three-Column Market Intelligence Strip */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">

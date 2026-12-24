@@ -1,20 +1,20 @@
-/* SALMO — Kambaba Dark Default & Mineral Paper Light Mode Design Tokens */
+/* SALMO — Neutral Matte Charcoal Dark Default & Mineral Paper Light Mode Design Tokens */
 
 :root:not([data-salmo-theme='light']):not([data-theme='light']),
 [data-salmo-theme='dark'],
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --bg-canvas: #131712;
-  --bg-surface: #1B2019;
-  --bg-subtle: #2C3228;
-  --bg-elevated: #2C3228;
-  --border-hairline: rgba(218, 226, 210, 0.10);
-  --border-strong: rgba(218, 226, 210, 0.18);
-  --text-primary: #F2F4EE;
-  --text-secondary: #9EA899;
-  --text-tertiary: #727C6E;
-  --text-muted: #727C6E;
+  --bg-canvas: #141517;
+  --bg-surface: #1C1E21;
+  --bg-subtle: #24272B;
+  --bg-elevated: #24272B;
+  --border-hairline: #303339;
+  --border-strong: #3F434A;
+  --text-primary: #F3F0E8;
+  --text-secondary: #B4B7BD;
+  --text-tertiary: #8A8E96;
+  --text-muted: #8A8E96;
 
   --accent-terracotta: #D9683F;
   --accent-terracotta-hover: #E37850;

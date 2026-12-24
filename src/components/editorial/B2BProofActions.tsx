@@ -46,7 +46,7 @@ export function B2BProofActions({ locale }: { locale: AppLocale }) {
         <button className={action} onClick={() => clipboard(`curl -fsS '${window.location.origin}/api/v1/signals/sample'`)}>{t.copyCurl}</button>
         <span role="status" className="text-xs">{copy}</span>
       </div>
-      <pre tabIndex={0} aria-label="JSON" className="max-h-96 overflow-auto rounded-lg bg-[#142422] p-4 text-xs leading-relaxed text-[#d0f0dc]">{preview || (unavailable ? t.unavailable : '…')}</pre>
+      <pre tabIndex={0} aria-label="JSON" className="max-h-96 overflow-auto rounded-lg bg-[#1C1E21] p-4 text-xs leading-relaxed text-[#d0f0dc]">{preview || (unavailable ? t.unavailable : '…')}</pre>
     </section>
     <section className="bento-card min-w-0 space-y-4 p-5" id="pilot">
       <h2 className="font-display text-xl font-bold">{t.request}</h2>

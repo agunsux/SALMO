@@ -239,11 +239,11 @@ export default function ShadowOperationsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0D10] text-[#E6E9EE] p-4 sm:p-6 lg:p-8 font-sans">
+    <div className="min-h-screen bg-[#141517] text-[#E6E9EE] p-4 sm:p-6 lg:p-8 font-sans">
       <div className="max-w-7xl mx-auto space-y-6">
         
         {/* Top Header & Institutional Breadcrumb */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#232830] gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#303339] gap-4">
           <div>
             <div className="flex items-center gap-2">
               <span className="font-mono text-xs tracking-wider text-[#8A93A0] uppercase">SALMO.DEV / OPERATOR CONSOLE</span>
@@ -261,14 +261,14 @@ export default function ShadowOperationsPage() {
             <button
               onClick={fetchOverview}
               disabled={loading || isExecuting}
-              className="px-3 py-1.5 rounded bg-[#171B20] border border-[#232830] hover:border-[#38404D] text-xs font-mono flex items-center gap-1.5 transition-colors disabled:opacity-50"
+              className="px-3 py-1.5 rounded bg-[#24272B] border border-[#303339] hover:border-[#303339] text-xs font-mono flex items-center gap-1.5 transition-colors disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
             </button>
             <Link
               href="/dashboard"
-              className="px-3 py-1.5 rounded bg-[#171B20] border border-[#232830] hover:border-[#38404D] text-xs font-mono text-[#8A93A0] hover:text-[#E6E9EE] transition-colors"
+              className="px-3 py-1.5 rounded bg-[#24272B] border border-[#303339] hover:border-[#303339] text-xs font-mono text-[#8A93A0] hover:text-[#E6E9EE] transition-colors"
             >
               User Dashboard
             </Link>
@@ -277,7 +277,7 @@ export default function ShadowOperationsPage() {
 
         {/* Action Status Toast Banner */}
         {actionMessage && (
-          <div className="p-3 rounded bg-[#171B20] border border-[#232830] text-xs font-mono text-[#E6E9EE] flex items-center justify-between">
+          <div className="p-3 rounded bg-[#24272B] border border-[#303339] text-xs font-mono text-[#E6E9EE] flex items-center justify-between">
             <span>{actionMessage}</span>
             <button onClick={() => setActionMessage(null)} className="text-[#8A93A0] hover:text-[#E6E9EE]">×</button>
           </div>
@@ -285,7 +285,7 @@ export default function ShadowOperationsPage() {
 
         {/* Operator Authentication Gate */}
         {authError && !kpis && (
-          <div className="max-w-md mx-auto my-12 p-6 rounded-lg bg-[#12151A] border border-rose-500/30 text-center space-y-4">
+          <div className="max-w-md mx-auto my-12 p-6 rounded-lg bg-[#1C1E21] border border-rose-500/30 text-center space-y-4">
             <Lock className="w-10 h-10 text-rose-400 mx-auto" />
             <h2 className="text-lg font-bold text-white">Operator Authentication Required</h2>
             <p className="text-xs text-[#8A93A0]">
@@ -297,7 +297,7 @@ export default function ShadowOperationsPage() {
                 placeholder="Enter Operator / Admin Secret..."
                 value={inputToken}
                 onChange={(e) => setInputToken(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-[#171B20] border border-[#232830] text-sm text-white font-mono focus:outline-none focus:border-amber-500"
+                className="w-full px-3 py-2 rounded bg-[#24272B] border border-[#303339] text-sm text-white font-mono focus:outline-none focus:border-amber-500"
               />
               <button
                 onClick={() => {
@@ -317,14 +317,14 @@ export default function ShadowOperationsPage() {
         <>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {/* Card 1: Today Predictions */}
-          <div className="bg-[#111418] border border-[#232830] rounded p-3">
+          <div className="bg-[#1C1E21] border border-[#303339] rounded p-3">
             <div className="text-[10px] font-mono text-[#8A93A0] uppercase">Today's Signals</div>
             <div className="text-xl font-mono font-bold text-[#E6E9EE] mt-1">{kpis?.todayPredictionsCount ?? '—'}</div>
             <div className="text-[10px] text-[#5B6370] mt-0.5">Upcoming slate</div>
           </div>
 
           {/* Card 2: Qualified Picks */}
-          <div className="bg-[#111418] border border-[#232830] rounded p-3">
+          <div className="bg-[#1C1E21] border border-[#303339] rounded p-3">
             <div className="text-[10px] font-mono text-[#8A93A0] uppercase">Qualified Picks</div>
             <div className="text-xl font-mono font-bold text-emerald-400 mt-1">
               {kpis ? (recordsByProvenance.LIVE_SHADOW_SIGNAL?.filter(r => r.predictionStatus === 'QUALIFIED_VALUE_BET').length ?? 0) : '—'}
@@ -333,14 +333,14 @@ export default function ShadowOperationsPage() {
           </div>
 
           {/* Card 3: Settled Events */}
-          <div className="bg-[#111418] border border-[#232830] rounded p-3">
+          <div className="bg-[#1C1E21] border border-[#303339] rounded p-3">
             <div className="text-[10px] font-mono text-[#8A93A0] uppercase">Settled Events</div>
             <div className="text-xl font-mono font-bold text-[#E6E9EE] mt-1">{kpis?.settledPredictionsCount ?? '—'}</div>
             <div className="text-[10px] text-[#5B6370] mt-0.5">Verified final scores</div>
           </div>
 
           {/* Card 4: 5Dollar Quota */}
-          <div className="bg-[#111418] border border-[#232830] rounded p-3">
+          <div className="bg-[#1C1E21] border border-[#303339] rounded p-3">
             <div className="text-[10px] font-mono text-[#8A93A0] uppercase">5Dollar Free Quota</div>
             <div className="text-xl font-mono font-bold text-[#E6E9EE] mt-1">
               {kpis ? `${kpis.provider5DollarBudgetRemaining}/${kpis.provider5DollarHourlyLimit}` : '—'}
@@ -351,14 +351,14 @@ export default function ShadowOperationsPage() {
           </div>
 
           {/* Card 5: API-Football */}
-          <div className="bg-[#111418] border border-[#232830] rounded p-3">
+          <div className="bg-[#1C1E21] border border-[#303339] rounded p-3">
             <div className="text-[10px] font-mono text-[#8A93A0] uppercase">API-Football</div>
             <div className="text-xl font-mono font-bold text-rose-400 mt-1">BLOCKED</div>
             <div className="text-[10px] text-rose-500/80 mt-0.5">Suspension active</div>
           </div>
 
           {/* Card 6: Cumulative ROI */}
-          <div className="bg-[#111418] border border-[#232830] rounded p-3">
+          <div className="bg-[#1C1E21] border border-[#303339] rounded p-3">
             <div className="text-[10px] font-mono text-[#8A93A0] uppercase">Sample Size & ROI</div>
             <div className="text-xl font-mono font-bold text-zinc-300 mt-1">
               {kpis?.cumulativeRoiPct !== null && kpis?.cumulativeRoiPct !== undefined ? `${kpis.cumulativeRoiPct}%` : 'N/A'}
@@ -373,8 +373,8 @@ export default function ShadowOperationsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           
           {/* Panel A: Provider Health */}
-          <div className="bg-[#111418] border border-[#232830] rounded p-4 space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-[#1C2026]">
+          <div className="bg-[#1C1E21] border border-[#303339] rounded p-4 space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-[#24272B]">
               <span className="font-mono text-xs font-semibold text-[#E6E9EE] flex items-center gap-1.5">
                 <Activity className="w-4 h-4 text-emerald-400" />
                 PROVIDER CONNECTIVITY & QUOTAS
@@ -384,7 +384,7 @@ export default function ShadowOperationsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
               {/* 5Dollar Free */}
-              <div className="bg-[#171B20] border border-[#232830] rounded p-3 space-y-1.5">
+              <div className="bg-[#24272B] border border-[#303339] rounded p-3 space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-[#E6E9EE]">5DollarFootballAPI</span>
                   <span className={`px-1.5 py-0.5 rounded text-[10px] ${
@@ -402,7 +402,7 @@ export default function ShadowOperationsPage() {
               </div>
 
               {/* API-Football */}
-              <div className="bg-[#171B20] border border-[#232830] rounded p-3 space-y-1.5">
+              <div className="bg-[#24272B] border border-[#303339] rounded p-3 space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-[#E6E9EE]">API-Football (v3)</span>
                   <span className="px-1.5 py-0.5 rounded text-[10px] bg-rose-500/10 text-rose-400">
@@ -420,8 +420,8 @@ export default function ShadowOperationsPage() {
           </div>
 
           {/* Panel B: Market Readiness */}
-          <div className="bg-[#111418] border border-[#232830] rounded p-4 space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-[#1C2026]">
+          <div className="bg-[#1C1E21] border border-[#303339] rounded p-4 space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-[#24272B]">
               <span className="font-mono text-xs font-semibold text-[#E6E9EE] flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
                 FOUR-MARKET READINESS & GOVERNANCE
@@ -430,7 +430,7 @@ export default function ShadowOperationsPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-              <div className="bg-[#171B20] border border-[#232830] rounded p-2.5">
+              <div className="bg-[#24272B] border border-[#303339] rounded p-2.5">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-[#E6E9EE]">Asian Handicap</span>
                   <span className="text-[10px] text-emerald-400 font-semibold">PASS</span>
@@ -439,7 +439,7 @@ export default function ShadowOperationsPage() {
                 <div className="text-[10px] text-[#5B6370]">Brier: {kpis?.ahBrierScore ?? '0.267'} | Quarter-line split active</div>
               </div>
 
-              <div className="bg-[#171B20] border border-[#232830] rounded p-2.5">
+              <div className="bg-[#24272B] border border-[#303339] rounded p-2.5">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-[#E6E9EE]">Over/Under</span>
                   <span className="text-[10px] text-emerald-400 font-semibold">PASS</span>
@@ -448,7 +448,7 @@ export default function ShadowOperationsPage() {
                 <div className="text-[10px] text-[#5B6370]">Brier: {kpis?.ouBrierScore ?? '0.249'} | Total goals Poisson</div>
               </div>
 
-              <div className="bg-[#171B20] border border-[#232830] rounded p-2.5">
+              <div className="bg-[#24272B] border border-[#303339] rounded p-2.5">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-[#E6E9EE]">Moneyline (1X2)</span>
                   <span className="text-[10px] text-amber-400 font-semibold">RESEARCH</span>
@@ -457,7 +457,7 @@ export default function ShadowOperationsPage() {
                 <div className="text-[10px] text-[#5B6370]">3-way devig & independent backtest req</div>
               </div>
 
-              <div className="bg-[#171B20] border border-[#232830] rounded p-2.5">
+              <div className="bg-[#24272B] border border-[#303339] rounded p-2.5">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-[#E6E9EE]">Both Teams to Score</span>
                   <span className="text-[10px] text-rose-400 font-semibold">RESEARCH ONLY</span>
@@ -470,11 +470,11 @@ export default function ShadowOperationsPage() {
         </div>
 
         {/* Ledger Navigation Tabs */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#232830] pb-2 text-xs font-mono">
+        <div className="flex flex-wrap items-center gap-2 border-b border-[#303339] pb-2 text-xs font-mono">
           <button
             onClick={() => setActiveTab('LIVE')}
             className={`px-3 py-1.5 rounded transition-colors ${
-              activeTab === 'LIVE' ? 'bg-[#232830] text-[#E6E9EE] font-bold' : 'text-[#8A93A0] hover:text-[#E6E9EE]'
+              activeTab === 'LIVE' ? 'bg-[#303339] text-[#E6E9EE] font-bold' : 'text-[#8A93A0] hover:text-[#E6E9EE]'
             }`}
           >
             Today's Signals ({recordsByProvenance.LIVE_SHADOW_SIGNAL?.length || 0})
@@ -482,7 +482,7 @@ export default function ShadowOperationsPage() {
           <button
             onClick={() => setActiveTab('HIST_PRED')}
             className={`px-3 py-1.5 rounded transition-colors ${
-              activeTab === 'HIST_PRED' ? 'bg-[#232830] text-[#E6E9EE] font-bold' : 'text-[#8A93A0] hover:text-[#E6E9EE]'
+              activeTab === 'HIST_PRED' ? 'bg-[#303339] text-[#E6E9EE] font-bold' : 'text-[#8A93A0] hover:text-[#E6E9EE]'
             }`}
           >
             Genuine Historical Predictions ({recordsByProvenance.HISTORICAL_PREDICTION?.length || 0})
@@ -490,7 +490,7 @@ export default function ShadowOperationsPage() {
           <button
             onClick={() => setActiveTab('HIST_REC')}
             className={`px-3 py-1.5 rounded transition-colors ${
-              activeTab === 'HIST_REC' ? 'bg-[#232830] text-[#E6E9EE] font-bold' : 'text-[#8A93A0] hover:text-[#E6E9EE]'
+              activeTab === 'HIST_REC' ? 'bg-[#303339] text-[#E6E9EE] font-bold' : 'text-[#8A93A0] hover:text-[#E6E9EE]'
             }`}
           >
             Reconstructed Research ({recordsByProvenance.HISTORICAL_RECONSTRUCTION?.length || 0})
@@ -498,7 +498,7 @@ export default function ShadowOperationsPage() {
           <button
             onClick={() => setActiveTab('RESULT_ONLY')}
             className={`px-3 py-1.5 rounded transition-colors ${
-              activeTab === 'RESULT_ONLY' ? 'bg-[#232830] text-[#E6E9EE] font-bold' : 'text-[#8A93A0] hover:text-[#E6E9EE]'
+              activeTab === 'RESULT_ONLY' ? 'bg-[#303339] text-[#E6E9EE] font-bold' : 'text-[#8A93A0] hover:text-[#E6E9EE]'
             }`}
           >
             Historical Results Only ({recordsByProvenance.HISTORICAL_RESULT_ONLY?.length || 0})
@@ -506,7 +506,7 @@ export default function ShadowOperationsPage() {
           <button
             onClick={() => setActiveTab('UNVERIFIED')}
             className={`px-3 py-1.5 rounded transition-colors ${
-              activeTab === 'UNVERIFIED' ? 'bg-[#232830] text-[#E6E9EE] font-bold' : 'text-[#8A93A0] hover:text-[#E6E9EE]'
+              activeTab === 'UNVERIFIED' ? 'bg-[#303339] text-[#E6E9EE] font-bold' : 'text-[#8A93A0] hover:text-[#E6E9EE]'
             }`}
           >
             Quarantined ({recordsByProvenance.UNVERIFIED?.length || 0})
@@ -514,7 +514,7 @@ export default function ShadowOperationsPage() {
           <button
             onClick={() => setActiveTab('PERF')}
             className={`px-3 py-1.5 rounded transition-colors ${
-              activeTab === 'PERF' ? 'bg-[#232830] text-[#E6E9EE] font-bold' : 'text-[#8A93A0] hover:text-[#E6E9EE]'
+              activeTab === 'PERF' ? 'bg-[#303339] text-[#E6E9EE] font-bold' : 'text-[#8A93A0] hover:text-[#E6E9EE]'
             }`}
           >
             Performance Analytics
@@ -522,7 +522,7 @@ export default function ShadowOperationsPage() {
           <button
             onClick={() => setActiveTab('CONTROLS')}
             className={`px-3 py-1.5 rounded transition-colors ${
-              activeTab === 'CONTROLS' ? 'bg-[#232830] text-[#E6E9EE] font-bold' : 'text-[#8A93A0] hover:text-[#E6E9EE]'
+              activeTab === 'CONTROLS' ? 'bg-[#303339] text-[#E6E9EE] font-bold' : 'text-[#8A93A0] hover:text-[#E6E9EE]'
             }`}
           >
             Operator Controls &amp; Runs
@@ -531,10 +531,10 @@ export default function ShadowOperationsPage() {
 
         {/* Tab Content: Data Tables (Tabs: LIVE, HIST_PRED, HIST_REC, RESULT_ONLY, UNVERIFIED) */}
         {activeTab !== 'PERF' && activeTab !== 'CONTROLS' && (
-          <div className="bg-[#111418] border border-[#232830] rounded p-4 space-y-4">
+          <div className="bg-[#1C1E21] border border-[#303339] rounded p-4 space-y-4">
             
             {/* Filter Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#1C2026] text-xs font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#24272B] text-xs font-mono">
               <div className="flex items-center gap-3">
                 <span className="text-[#8A93A0] flex items-center gap-1">
                   <Filter className="w-3.5 h-3.5" /> Filter:
@@ -542,7 +542,7 @@ export default function ShadowOperationsPage() {
                 <select
                   value={marketFilter}
                   onChange={(e) => setMarketFilter(e.target.value)}
-                  className="bg-[#171B20] border border-[#232830] rounded px-2 py-1 text-[#E6E9EE]"
+                  className="bg-[#24272B] border border-[#303339] rounded px-2 py-1 text-[#E6E9EE]"
                 >
                   <option value="ALL">All Markets</option>
                   <option value="AH">{formatMarketLabel('AH')}</option>
@@ -554,7 +554,7 @@ export default function ShadowOperationsPage() {
                 <select
                   value={verdictFilter}
                   onChange={(e) => setVerdictFilter(e.target.value)}
-                  className="bg-[#171B20] border border-[#232830] rounded px-2 py-1 text-[#E6E9EE]"
+                  className="bg-[#24272B] border border-[#303339] rounded px-2 py-1 text-[#E6E9EE]"
                 >
                   <option value="ALL">All Statuses</option>
                   <option value="QUALIFIED_VALUE_BET">QUALIFIED_VALUE_BET</option>
@@ -574,7 +574,7 @@ export default function ShadowOperationsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs font-mono">
                 <thead>
-                  <tr className="border-b border-[#232830] text-[#8A93A0]">
+                  <tr className="border-b border-[#303339] text-[#8A93A0]">
                     <th className="py-2 px-2.5">Date / Kickoff</th>
                     <th className="py-2 px-2.5">Match Identity</th>
                     <th className="py-2 px-2.5">Mkt</th>
@@ -589,7 +589,7 @@ export default function ShadowOperationsPage() {
                     <th className="py-2 px-2.5 text-right">Profit</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1C2026]">
+                <tbody className="divide-y divide-[#24272B]">
                   {currentList.length === 0 ? (
                     <tr>
                       <td colSpan={12} className="py-8 text-center text-[#5B6370]">
@@ -598,7 +598,7 @@ export default function ShadowOperationsPage() {
                     </tr>
                   ) : (
                     currentList.slice(0, 50).map((r, i) => (
-                      <tr key={r.predictionId || i} className="hover:bg-[#171B20] transition-colors">
+                      <tr key={r.predictionId || i} className="hover:bg-[#24272B] transition-colors">
                         <td className="py-2 px-2.5 text-[#8A93A0] whitespace-nowrap">
                           {r.kickoffAt?.slice(0, 16).replace('T', ' ')}
                         </td>
@@ -606,7 +606,7 @@ export default function ShadowOperationsPage() {
                           {r.canonicalMatchId}
                         </td>
                         <td className="py-2 px-2.5">
-                          <span className="px-1.5 py-0.5 rounded text-[10px] bg-[#232830] text-[#E6E9EE]">
+                          <span className="px-1.5 py-0.5 rounded text-[10px] bg-[#303339] text-[#E6E9EE]">
                             {formatMarketLabel(r.market)}
                           </span>
                         </td>
@@ -687,8 +687,8 @@ export default function ShadowOperationsPage() {
 
         {/* Tab Content: Performance Analytics */}
         {activeTab === 'PERF' && (
-          <div className="bg-[#111418] border border-[#232830] rounded p-6 space-y-6">
-            <div className="border-b border-[#232830] pb-3">
+          <div className="bg-[#1C1E21] border border-[#303339] rounded p-6 space-y-6">
+            <div className="border-b border-[#303339] pb-3">
               <h2 className="text-sm font-bold font-mono uppercase text-[#E6E9EE]">Market-Segregated Performance &amp; Calibration</h2>
               <p className="text-xs text-[#8A93A0] mt-0.5">
                 Strict invariant: Unsettled bets and research markets (Moneyline &amp; Both Teams to Score) are strictly quarantined from betting ROI.
@@ -696,7 +696,7 @@ export default function ShadowOperationsPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-[#171B20] border border-[#232830] rounded p-4 space-y-2">
+              <div className="bg-[#24272B] border border-[#303339] rounded p-4 space-y-2">
                 <div className="text-xs font-mono text-[#8A93A0]">Official Qualified Bets ROI</div>
                 <div className="text-2xl font-mono font-bold text-zinc-300">
                   {kpis?.cumulativeRoiPct !== null ? `${kpis?.cumulativeRoiPct}%` : 'N/A'}
@@ -709,7 +709,7 @@ export default function ShadowOperationsPage() {
                 </div>
               </div>
 
-              <div className="bg-[#171B20] border border-[#232830] rounded p-4 space-y-2">
+              <div className="bg-[#24272B] border border-[#303339] rounded p-4 space-y-2">
                 <div className="text-xs font-mono text-[#8A93A0]">Average Closing Line Value (CLV)</div>
                 <div className="text-2xl font-mono font-bold text-zinc-300">
                   {kpis?.averageClvPct !== null ? `${kpis?.averageClvPct}%` : 'N/A'}
@@ -722,7 +722,7 @@ export default function ShadowOperationsPage() {
                 </div>
               </div>
 
-              <div className="bg-[#171B20] border border-[#232830] rounded p-4 space-y-2">
+              <div className="bg-[#24272B] border border-[#303339] rounded p-4 space-y-2">
                 <div className="text-xs font-mono text-[#8A93A0]">Brier Calibration Scores</div>
                 <div className="text-sm font-mono space-y-1">
                   <div className="flex justify-between">
@@ -744,8 +744,8 @@ export default function ShadowOperationsPage() {
 
         {/* Tab Content: Operator Controls & Runs */}
         {activeTab === 'CONTROLS' && (
-          <div className="bg-[#111418] border border-[#232830] rounded p-6 space-y-6">
-            <div className="border-b border-[#232830] pb-3">
+          <div className="bg-[#1C1E21] border border-[#303339] rounded p-6 space-y-6">
+            <div className="border-b border-[#303339] pb-3">
               <h2 className="text-sm font-bold font-mono uppercase text-[#E6E9EE]">Operator Controls &amp; Execution Logs</h2>
               <p className="text-xs text-[#8A93A0] mt-0.5">
                 Trigger isolated shadow ingestion, test rate limits, and export immutable ledger records.
@@ -757,7 +757,7 @@ export default function ShadowOperationsPage() {
               <button
                 onClick={handleTriggerBackfill}
                 disabled={isExecuting}
-                className="p-3 rounded bg-[#171B20] border border-[#232830] hover:border-emerald-500/50 hover:bg-[#1C2026] text-left transition-colors disabled:opacity-50"
+                className="p-3 rounded bg-[#24272B] border border-[#303339] hover:border-emerald-500/50 hover:bg-[#24272B] text-left transition-colors disabled:opacity-50"
               >
                 <div className="font-bold text-[#E6E9EE] flex items-center gap-1.5">
                   <Database className="w-4 h-4 text-emerald-400" />
@@ -769,7 +769,7 @@ export default function ShadowOperationsPage() {
               <button
                 onClick={handleTestConnection}
                 disabled={isExecuting}
-                className="p-3 rounded bg-[#171B20] border border-[#232830] hover:border-amber-500/50 hover:bg-[#1C2026] text-left transition-colors disabled:opacity-50"
+                className="p-3 rounded bg-[#24272B] border border-[#303339] hover:border-amber-500/50 hover:bg-[#24272B] text-left transition-colors disabled:opacity-50"
               >
                 <div className="font-bold text-[#E6E9EE] flex items-center gap-1.5">
                   <Activity className="w-4 h-4 text-amber-400" />
@@ -780,7 +780,7 @@ export default function ShadowOperationsPage() {
 
               <button
                 onClick={handleExportLedger}
-                className="p-3 rounded bg-[#171B20] border border-[#232830] hover:border-blue-500/50 hover:bg-[#1C2026] text-left transition-colors"
+                className="p-3 rounded bg-[#24272B] border border-[#303339] hover:border-blue-500/50 hover:bg-[#24272B] text-left transition-colors"
               >
                 <div className="font-bold text-[#E6E9EE] flex items-center gap-1.5">
                   <Download className="w-4 h-4 text-blue-400" />
@@ -792,7 +792,7 @@ export default function ShadowOperationsPage() {
               <button
                 onClick={fetchOverview}
                 disabled={isExecuting}
-                className="p-3 rounded bg-[#171B20] border border-[#232830] hover:border-zinc-500 hover:bg-[#1C2026] text-left transition-colors"
+                className="p-3 rounded bg-[#24272B] border border-[#303339] hover:border-zinc-500 hover:bg-[#24272B] text-left transition-colors"
               >
                 <div className="font-bold text-[#E6E9EE] flex items-center gap-1.5">
                   <RefreshCw className="w-4 h-4 text-zinc-400" />
@@ -803,7 +803,7 @@ export default function ShadowOperationsPage() {
             </div>
 
             {/* Execution History */}
-            <div className="space-y-3 pt-4 border-t border-[#1C2026]">
+            <div className="space-y-3 pt-4 border-t border-[#24272B]">
               <h3 className="text-xs font-mono font-bold uppercase text-[#8A93A0]">Recent Execution History</h3>
               {runHistory.length === 0 ? (
                 <div className="text-xs font-mono text-[#5B6370]">No automated executions logged in current session.</div>
@@ -811,7 +811,7 @@ export default function ShadowOperationsPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs font-mono border-collapse">
                     <thead>
-                      <tr className="border-b border-[#232830] text-[#8A93A0]">
+                      <tr className="border-b border-[#303339] text-[#8A93A0]">
                         <th className="py-2">Run ID</th>
                         <th className="py-2">Started At</th>
                         <th className="py-2">Status</th>
@@ -821,7 +821,7 @@ export default function ShadowOperationsPage() {
                         <th className="py-2 text-right">Picks</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1C2026]">
+                    <tbody className="divide-y divide-[#24272B]">
                       {runHistory.map((run, i) => (
                         <tr key={run.runId || i}>
                           <td className="py-2 text-[#E6E9EE]">{run.runId}</td>

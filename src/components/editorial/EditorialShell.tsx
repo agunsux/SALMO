@@ -17,6 +17,7 @@ import {
   Globe,
   HelpCircle,
   Home,
+  Radar,
   Menu,
   Moon,
   PanelLeftClose,
@@ -96,6 +97,7 @@ export function EditorialShell({
   const primaryNav = [
     { href: `/${locale}`, label: dict.nav.overview, icon: Home, exact: true, prefixes: [] as string[] },
     { href: `/${locale}/picks`, label: dict.nav.picks, icon: Flame, exact: false, prefixes: [`/${locale}/picks`] },
+    { href: `/${locale}/radar`, label: dict.phase11.radarTitle, icon: Radar, exact: false, prefixes: [`/${locale}/radar`, `/${locale}/fixtures`] },
     {
       href: `/${locale}/ledger`,
       label: dict.nav.ledger,
@@ -130,6 +132,7 @@ export function EditorialShell({
   const mobileTabs = [
     { href: `/${locale}`, label: dict.nav.home, icon: Home, exact: true, prefixes: [] as string[] },
     { href: `/${locale}/picks`, label: dict.nav.picks, icon: Flame, exact: false, prefixes: [`/${locale}/picks`] },
+    { href: `/${locale}/radar`, label: dict.phase11.radarNav, icon: Radar, exact: false, prefixes: [`/${locale}/radar`, `/${locale}/fixtures`] },
     {
       href: `/${locale}/ledger`,
       label: dict.nav.ledger,
@@ -182,7 +185,7 @@ export function EditorialShell({
       {/* Desktop Slim Left Navigation Rail (lg+) */}
       <aside
         aria-label="Primary sidebar navigation"
-        className={`sticky top-0 hidden h-screen shrink-0 flex-col justify-between border-r border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 backdrop-blur-md transition-[width] duration-200 lg:flex ${
+        className={`sticky top-0 hidden h-screen shrink-0 flex-col justify-between border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] backdrop-blur-md transition-[width] duration-200 lg:flex ${
           collapsed ? 'w-[72px]' : 'w-56'
         }`}
       >
@@ -333,7 +336,7 @@ export function EditorialShell({
 
       {/* Main Column: Minimal Top Utility Bar + Airy Canvas + Footer */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]/90 backdrop-blur-md">
+        <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] backdrop-blur-md">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-10">
             {/* Left: Mobile Brand Mark / Desktop Calm Status Pill */}
             <div className="flex min-w-0 items-center gap-3">
@@ -598,7 +601,7 @@ export function EditorialShell({
       {/* Mobile Native-App Sticky Bottom Tab Bar (< lg) */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       >
         <div className="mx-auto grid max-w-lg grid-cols-5">
           {mobileTabs.map((tab) => {

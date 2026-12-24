@@ -23,6 +23,8 @@ import { SettledLedgerRows } from '../ledger/SettledLedgerRows';
 import { TermTooltip } from './TermTooltip';
 import { ThirdPartyMirrorsStrip } from './ThirdPartyMirrorsStrip';
 import { MONETIZATION_ENABLED } from '@/config/entitlements';
+import { ClvFirstSummary } from './ClvFirstSummary';
+import type { RoiUncertainty } from '@/lib/ledger/uncertainty';
 
 function fmtSigned(v: number | null | undefined, digits = 2, suffix = ''): string {
   if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
@@ -40,6 +42,7 @@ export function EditorialLedgerView({
   settledRows,
   auditPreview,
   clvBenchmarks,
+  roiUncertainty,
 }: {
   locale: AppLocale;
   dict: EditorialDictionary;
@@ -50,6 +53,7 @@ export function EditorialLedgerView({
   settledRows: LedgerPick[];
   auditPreview: WalkForwardAuditPreview | null;
   clvBenchmarks: ClvBenchmarkSummary | null;
+  roiUncertainty?: RoiUncertainty;
 }) {
   const { oddsFormat, pricing } = useEditorial();
   const [tab, setTab] = useState<'LIVE' | 'AUDIT'>('LIVE');
@@ -88,6 +92,7 @@ export function EditorialLedgerView({
 
   return (
     <div className="space-y-6">
+      <ClvFirstSummary benchmarks={clvBenchmarks} uncertainty={roiUncertainty} dict={dict} />
       {/* Honest Two-Tab Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex flex-wrap rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1 font-quant text-xs">
@@ -153,7 +158,7 @@ export function EditorialLedgerView({
                       : 'var(--text-primary)',
                 }}
               >
-                {roi === null ? '0.00%' : fmtSigned(roi, 2, '%')}
+                {roi === null ? '—' : fmtSigned(roi, 2, '%')}
               </p>
               <p className="mt-1 text-xs text-[var(--text-secondary)]">
                 {overall.total_settled_bets > 0
@@ -282,7 +287,7 @@ export function EditorialLedgerView({
                 </svg>
               </div>
             ) : (
-              <div className="mt-4 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)]/50 p-8 text-center">
+              <div className="mt-4 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)] p-8 text-center">
                 <Activity className="mx-auto h-6 w-6 text-[var(--accent-terracotta)]" />
                 <p className="font-display mt-3 text-sm font-bold text-[var(--text-primary)]">
                   {dict.ledger.curveEmptyTitle}
@@ -506,7 +511,7 @@ export function EditorialLedgerView({
 
       {/* Subtle Dismissible Bottom Sticky CTA Bar */}
       {!stickyDismissed && (
-        <div className="lg:sticky lg:bottom-4 z-30 mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 px-5 py-3 shadow-lg backdrop-blur">
+        <div className="lg:sticky lg:bottom-4 z-30 mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-3 shadow-lg backdrop-blur">
           <p className="text-xs font-medium text-[var(--text-primary)]">
             {MONETIZATION_ENABLED ? dict.ledger.stickyCta : dict.ledger.validationCta}
             {MONETIZATION_ENABLED && <> ·{' '}

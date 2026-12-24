@@ -57,7 +57,7 @@ function policyTierBadge(tier: string, locale: string): { label: string; cls: st
   if (tier === 'GO') {
     return {
       label: locale === 'id' ? 'CORE GO · LIVE' : 'CORE GO · LIVE',
-      cls: 'bg-[var(--semantic-edge-soft)] text-[var(--semantic-edge)] border border-[var(--semantic-edge)]/25',
+      cls: 'bg-[var(--semantic-edge-soft)] text-[var(--semantic-edge)] border border-[var(--semantic-edge)]',
     };
   }
   if (tier === 'PILOT_WATCHLIST') {

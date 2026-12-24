@@ -56,7 +56,7 @@ export default async function LocalizedTennisLedgerPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--quant-positive)]/30 bg-[var(--quant-positive-soft)] px-3.5 py-1.5 font-quant text-xs font-semibold text-[var(--quant-positive)]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--quant-positive)] bg-[var(--quant-positive-soft)] px-3.5 py-1.5 font-quant text-xs font-semibold text-[var(--quant-positive)]">
             <ShieldCheck className="h-3.5 w-3.5" />
             SHA-256 Trigger Guarded
           </span>

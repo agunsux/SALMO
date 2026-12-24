@@ -10,7 +10,7 @@ export const InlineWhy: React.FC<{ market: MarketView }> = ({ market }) => {
 
   if (!market.available) {
     return (
-      <div className="mt-3 rounded-lg border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#171B20]/60 dark:bg-[#171B20]/60 light:bg-[#EFF1F5]/60 p-3.5 text-xs text-[#8A93A0]">
+      <div className="mt-3 rounded-lg border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#24272B]/60 dark:bg-[#24272B]/60 light:bg-[#EFF1F5]/60 p-3.5 text-xs text-[#8A93A0]">
         <div className="flex items-center gap-2 font-medium text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C]">
           <span className="h-2 w-2 rounded-full bg-zinc-500" />
           <span>{t.states.oddsUnavailable}</span>
@@ -23,8 +23,8 @@ export const InlineWhy: React.FC<{ market: MarketView }> = ({ market }) => {
   const isPositive = (market.edgePercentagePoints ?? 0) > 0;
 
   return (
-    <div className="mt-3 rounded-lg border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#171B20] dark:bg-[#171B20] light:bg-[#EFF1F5] p-4 text-xs transition-all">
-      <div className="flex items-center justify-between border-b border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pb-2.5 mb-3">
+    <div className="mt-3 rounded-lg border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#24272B] dark:bg-[#24272B] light:bg-[#EFF1F5] p-4 text-xs transition-all">
+      <div className="flex items-center justify-between border-b border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pb-2.5 mb-3">
         <span className="font-semibold uppercase tracking-wider text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C]">
           {t.why.title} — {market.marketType.replace('_', ' ')}
         </span>
@@ -42,7 +42,7 @@ export const InlineWhy: React.FC<{ market: MarketView }> = ({ market }) => {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* Sample */}
-        <div className="rounded border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] p-2.5">
+        <div className="rounded border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] p-2.5">
           <div className="flex items-center gap-1 text-[11px] text-[#8A93A0]">
             <Hash className="h-3 w-3" />
             <span>{t.why.sampleSize}</span>
@@ -54,7 +54,7 @@ export const InlineWhy: React.FC<{ market: MarketView }> = ({ market }) => {
         </div>
 
         {/* Probabilities */}
-        <div className="rounded border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] p-2.5">
+        <div className="rounded border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] p-2.5">
           <div className="flex items-center gap-1 text-[11px] text-[#8A93A0]">
             <BarChart3 className="h-3 w-3" />
             <span>{t.why.coverRate}</span>
@@ -68,7 +68,7 @@ export const InlineWhy: React.FC<{ market: MarketView }> = ({ market }) => {
         </div>
 
         {/* Net Edge */}
-        <div className="rounded border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] p-2.5">
+        <div className="rounded border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] p-2.5">
           <div className="flex items-center gap-1 text-[11px] text-[#8A93A0]">
             <TrendingUp className="h-3 w-3" />
             <span>{t.why.estimatedEdge}</span>
@@ -82,7 +82,7 @@ export const InlineWhy: React.FC<{ market: MarketView }> = ({ market }) => {
         </div>
 
         {/* Quality */}
-        <div className="rounded border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] p-2.5">
+        <div className="rounded border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] p-2.5">
           <div className="text-[11px] text-[#8A93A0]">{t.why.dataQuality}</div>
           <div className="mt-1 font-tabular text-sm font-semibold text-emerald-400">
             {market.dataQuality}
@@ -91,7 +91,7 @@ export const InlineWhy: React.FC<{ market: MarketView }> = ({ market }) => {
         </div>
       </div>
 
-      <p className="mt-2.5 text-[11px] text-[#8A93A0] italic border-t border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pt-2">
+      <p className="mt-2.5 text-[11px] text-[#8A93A0] italic border-t border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pt-2">
         "{market.reason}"
       </p>
     </div>

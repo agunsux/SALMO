@@ -24,7 +24,7 @@ export function ForwardLayout({
 }) {
   return (
     <div
-      className="min-h-screen bg-[#07090D] text-[#EEF2F6] selection:bg-emerald-500/25 selection:text-emerald-200"
+      className="min-h-screen bg-[#141517] text-[#EEF2F6] selection:bg-emerald-500/25 selection:text-emerald-200"
       style={{
         ...forwardFontVars,
         fontFamily: 'var(--font-salmo-sans), sans-serif',
@@ -33,7 +33,7 @@ export function ForwardLayout({
         backgroundSize: '100% 100%, 100% 100%, 28px 28px',
       }}
     >
-      <header className="sticky top-0 z-40 border-b border-[#1A222E] bg-[#07090D]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#24272B] bg-[#141517]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
           <div className="flex items-center gap-8">
             <Link href="/" className="group flex items-baseline gap-2">
@@ -60,7 +60,7 @@ export function ForwardLayout({
                 className={`rounded-md px-3 py-1.5 transition-all ${
                   active === 'picks'
                     ? 'border border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                    : 'text-[#8B9BB0] hover:bg-[#111722] hover:text-white'
+                    : 'text-[#8B9BB0] hover:bg-[#1C1E21] hover:text-white'
                 }`}
               >
                 01 / HIGH CONFIDENCE PICKS
@@ -70,14 +70,14 @@ export function ForwardLayout({
                 className={`rounded-md px-3 py-1.5 transition-all ${
                   active === 'ledger'
                     ? 'border border-sky-400/40 bg-sky-400/10 text-sky-300'
-                    : 'text-[#8B9BB0] hover:bg-[#111722] hover:text-white'
+                    : 'text-[#8B9BB0] hover:bg-[#1C1E21] hover:text-white'
                 }`}
               >
                 02 / 1-UNIT VERIFIED LEDGER
               </Link>
               <Link
                 href="/research"
-                className="hidden rounded-md px-3 py-1.5 text-[#8B9BB0] transition-all hover:bg-[#111722] hover:text-white md:inline-block"
+                className="hidden rounded-md px-3 py-1.5 text-[#8B9BB0] transition-all hover:bg-[#1C1E21] hover:text-white md:inline-block"
               >
                 03 / RESEARCH
               </Link>
@@ -95,7 +95,7 @@ export function ForwardLayout({
       </header>
 
       <main className="mx-auto max-w-7xl px-5 pb-24 pt-10 sm:px-8">
-        <div className="mb-9 border-b border-[#1A222E] pb-7">
+        <div className="mb-9 border-b border-[#24272B] pb-7">
           <p
             className="text-[11px] uppercase tracking-[0.26em] text-emerald-400"
             style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
@@ -118,7 +118,7 @@ export function ForwardLayout({
   );
 }
 
-export const desk = 'rounded-lg border border-[#1B2432] bg-[#0D1219]/95 p-5 shadow-[0_8px_30px_rgba(0,0,0,0.32)]';
+export const desk = 'rounded-lg border border-[#24272B] bg-[#141517]/95 p-5 shadow-[0_8px_30px_rgba(0,0,0,0.32)]';
 
 export function formatLine(market: string, line: number | null): string {
   if (line === null || line === undefined) return '';

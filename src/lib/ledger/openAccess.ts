@@ -7,6 +7,7 @@
  * are openly visible to anonymous visitors while preserving Magic Link auth for future use.
  */
 export const PUBLIC_READ_CACHE_CONTROL = 'public, s-maxage=60, stale-while-revalidate=300';
+export const FAIR_PRICE_RADAR_CACHE_CONTROL = 'public, s-maxage=120, stale-while-revalidate=300';
 
 export function isPublicOpenAccess(
   env: Record<string, string | undefined> = process.env
@@ -18,7 +19,7 @@ export function isPublicOpenAccess(
 }
 
 const ALWAYS_PUBLIC_PAGE_RE =
-  /^\/(en|es|pt-br|id|tr|it|de|fr|vi|th)\/(ledger|tennis(\/ledger)?|blog(\/[^/]+)?|guides(\/[^/]+)?|glossary|tools|disclaimer|pricing)\/?$/i;
+  /^\/(en|es|pt-br|id|tr|it|de|fr|vi|th)\/(ledger|tennis(\/ledger)?|blog(\/[^/]+)?|guides(\/[^/]+)?|glossary|tools|disclaimer|pricing|radar|fixtures\/[^/]+)\/?$/i;
 
 const OPEN_ACCESS_CACHEABLE_PAGE_RE =
   /^\/(en|es|pt-br|id|tr|it|de|fr|vi|th)(\/(picks|leagues\/[^/]+|match\/[^/]+))?\/?$/i;
@@ -41,6 +42,10 @@ export function resolvePublicPageCacheHeader({
   const upperMethod = method.toUpperCase();
   if (upperMethod !== 'GET' && upperMethod !== 'HEAD') return null;
   if (hasAuthCookie) return null;
+
+  if (/^\/(en|es|pt-br|id|tr|it|de|fr|vi|th)\/(radar|fixtures\/[^/]+)\/?$/i.test(pathname)) {
+    return FAIR_PRICE_RADAR_CACHE_CONTROL;
+  }
 
   if (ALWAYS_PUBLIC_PAGE_RE.test(pathname)) {
     return PUBLIC_READ_CACHE_CONTROL;

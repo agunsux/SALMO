@@ -10,6 +10,7 @@ import {
   extractRecentMarketDrift,
 } from '@/lib/ledger/marketIntelligence';
 import { buildLocalizedMetadata } from '@/lib/seo/metadata';
+import { getUpcomingFairPriceCount } from '@/lib/ledger/fairPriceQueries';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,10 +38,11 @@ export default async function LocalizedPicksPage({
   const { locale: rawLocale } = await params;
   const locale = normalizeLocale(rawLocale);
   const dict = getDictionary(locale);
-  const [{ picks: upcomingPicks, member, isAdmin, openAccess }, settledByLeague, settledPage] = await Promise.all([
+  const [{ picks: upcomingPicks, member, isAdmin, openAccess }, settledByLeague, settledPage, radarCount] = await Promise.all([
     getMemberSlate(),
     forwardTrackRecords().catch(() => ({})),
     settled(0).catch(() => ({ rows: [], count: 0 })),
+    getUpcomingFairPriceCount(),
   ]);
   const marketDrift = extractRecentMarketDrift(settledPage.rows, 5);
   const weeklyRecap = computeWeeklySettlementRecap(settledPage.rows);
@@ -57,7 +59,7 @@ export default async function LocalizedPicksPage({
             {dict.picks.title}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-            {dict.picks.subtitle}
+            {dict.phase11.positioning} {dict.phase11.productionScope}
           </p>
         </div>
 
@@ -85,6 +87,7 @@ export default async function LocalizedPicksPage({
         settledByLeague={settledByLeague}
         marketDrift={marketDrift}
         weeklyRecap={weeklyRecap}
+        radarCount={radarCount}
       />
     </div>
   );

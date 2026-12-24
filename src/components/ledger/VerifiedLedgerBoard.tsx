@@ -70,7 +70,7 @@ export function VerifiedLedgerBoard({
     <div className="space-y-6">
       {/* Primary Live vs Walk-Forward Benchmark Tabs */}
       <div
-        className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1A222E] pb-4"
+        className="flex flex-wrap items-center justify-between gap-3 border-b border-[#24272B] pb-4"
         style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
       >
         <div className="flex flex-wrap gap-2">
@@ -80,7 +80,7 @@ export function VerifiedLedgerBoard({
             className={`inline-flex items-center gap-2 rounded-md border px-4 py-2 text-xs font-medium transition-all ${
               tab === 'LIVE'
                 ? 'border-sky-400/50 bg-sky-400/10 text-sky-200'
-                : 'border-[#1E293B] bg-[#090D14] text-[#8B9BB0] hover:text-white'
+                : 'border-[#303339] bg-[#141517] text-[#8B9BB0] hover:text-white'
             }`}
           >
             <ShieldCheck className="h-3.5 w-3.5 text-sky-400" />
@@ -97,7 +97,7 @@ export function VerifiedLedgerBoard({
               className={`inline-flex items-center gap-2 rounded-md border px-4 py-2 text-xs font-medium transition-all ${
                 tab === 'AUDIT'
                   ? 'border-emerald-400/50 bg-emerald-400/10 text-emerald-200'
-                  : 'border-[#1E293B] bg-[#090D14] text-[#8B9BB0] hover:text-white'
+                  : 'border-[#303339] bg-[#141517] text-[#8B9BB0] hover:text-white'
               }`}
             >
               <BarChart3 className="h-3.5 w-3.5 text-emerald-400" />
@@ -130,7 +130,7 @@ export function VerifiedLedgerBoard({
                   className={`rounded border px-2 py-0.5 text-[10px] ${
                     roi !== null && roi >= 1.0
                       ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                      : 'border-[#253143] bg-[#090D14] text-[#8B9BB0]'
+                      : 'border-[#303339] bg-[#141517] text-[#8B9BB0]'
                   }`}
                   style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
                 >
@@ -303,7 +303,7 @@ export function VerifiedLedgerBoard({
                 </svg>
               </div>
             ) : (
-              <div className="mt-5 rounded-md border border-dashed border-[#243044] bg-[#080C12] p-8 text-center">
+              <div className="mt-5 rounded-md border border-dashed border-[#303339] bg-[#141517] p-8 text-center">
                 <Activity className="mx-auto h-6 w-6 text-sky-400" />
                 <p className="mt-3 text-sm font-semibold text-white">
                   0 Settled Bets (Forward Ledger Active)
@@ -343,7 +343,7 @@ export function VerifiedLedgerBoard({
                   className="w-full text-left text-xs"
                   style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
                 >
-                  <thead className="border-b border-[#1A2332] text-[10px] uppercase text-[#64748B]">
+                  <thead className="border-b border-[#24272B] text-[10px] uppercase text-[#64748B]">
                     <tr>
                       <th className="py-2">Market</th>
                       <th className="py-2 text-right">Settled</th>
@@ -354,7 +354,7 @@ export function VerifiedLedgerBoard({
                   </thead>
                   <tbody>
                     {byMarket.map((row) => (
-                      <tr key={row.market ?? 'm'} className="border-b border-[#141C27]">
+                      <tr key={row.market ?? 'm'} className="border-b border-[#1C1E21]">
                         <td className="py-2.5 text-white">{formatMarketLabel(row.market)}</td>
                         <td className="py-2.5 text-right">{row.total_settled_bets}</td>
                         <td className="py-2.5 text-right text-amber-300">{row.pending_bets}</td>
@@ -391,7 +391,7 @@ export function VerifiedLedgerBoard({
                   className="w-full text-left text-xs"
                   style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
                 >
-                  <thead className="border-b border-[#1A2332] text-[10px] uppercase text-[#64748B]">
+                  <thead className="border-b border-[#24272B] text-[10px] uppercase text-[#64748B]">
                     <tr>
                       <th className="py-2">League</th>
                       <th className="py-2 text-right">Settled</th>
@@ -402,7 +402,7 @@ export function VerifiedLedgerBoard({
                   </thead>
                   <tbody>
                     {byLeague.map((row) => (
-                      <tr key={row.league_code ?? 'l'} className="border-b border-[#141C27]">
+                      <tr key={row.league_code ?? 'l'} className="border-b border-[#1C1E21]">
                         <td className="py-2.5 text-sky-300">
                           {row.league_code}{' '}
                           <ForwardTrackRecord
@@ -599,7 +599,7 @@ export function VerifiedLedgerBoard({
                   className="w-full text-left text-xs"
                   style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
                 >
-                  <thead className="border-b border-[#1A2332] text-[10px] uppercase text-[#64748B]">
+                  <thead className="border-b border-[#24272B] text-[10px] uppercase text-[#64748B]">
                     <tr>
                       <th className="py-2">Season</th>
                       <th className="py-2 text-right">Bets</th>
@@ -610,7 +610,7 @@ export function VerifiedLedgerBoard({
                   </thead>
                   <tbody>
                     {auditPreview.seasons.map((s) => (
-                      <tr key={s.seasonCode} className="border-b border-[#141C27]">
+                      <tr key={s.seasonCode} className="border-b border-[#1C1E21]">
                         <td className="py-2.5 text-white">{s.seasonCode}</td>
                         <td className="py-2.5 text-right">{s.bets}</td>
                         <td className="py-2.5 text-right text-sky-300">
@@ -637,7 +637,7 @@ export function VerifiedLedgerBoard({
                   className="w-full text-left text-xs"
                   style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
                 >
-                  <thead className="border-b border-[#1A2332] text-[10px] uppercase text-[#64748B]">
+                  <thead className="border-b border-[#24272B] text-[10px] uppercase text-[#64748B]">
                     <tr>
                       <th className="py-2">Strategy · Market</th>
                       <th className="py-2 text-right">Bets</th>
@@ -648,7 +648,7 @@ export function VerifiedLedgerBoard({
                   </thead>
                   <tbody>
                     {auditPreview.marketVerdicts.map((v) => (
-                      <tr key={`${v.strategy}:${v.market}`} className="border-b border-[#141C27]">
+                      <tr key={`${v.strategy}:${v.market}`} className="border-b border-[#1C1E21]">
                         <td className="py-2.5 text-white">
                           {v.strategy === 'M4_TopDown_SharpOpen' ? 'M4 Open' : 'M3 Hybrid'} · {formatMarketLabel(v.market)}
                         </td>

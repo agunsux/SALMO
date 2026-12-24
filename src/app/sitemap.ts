@@ -5,6 +5,7 @@ import { LAUNCH_BLOG_POSTS } from '@/lib/content/blogPosts';
 import { QUANT_GUIDES } from '@/lib/guides/quantGuides';
 import { ACTIVE_10_LEAGUES } from '@/lib/leagues/leagueCatalog';
 import { listPublishedPickSlugs } from '@/lib/ledger/ledgerQueries';
+import { getActiveFairPriceSlugsForSitemap } from '@/lib/ledger/fairPriceQueries';
 import { buildHreflangMap, SITE_ORIGIN } from '@/lib/seo/metadata';
 
 export const revalidate = 3600;
@@ -17,6 +18,7 @@ const CORE_LOCALIZED_PATHS: ReadonlyArray<{
   { suffix: '/', changeFrequency: 'daily', priority: 1.0 },
   { suffix: '/picks', changeFrequency: 'hourly', priority: 0.95 },
   { suffix: '/ledger', changeFrequency: 'hourly', priority: 0.95 },
+  { suffix: '/radar', changeFrequency: 'hourly', priority: 0.92 },
   { suffix: '/tennis', changeFrequency: 'hourly', priority: 0.85 },
   { suffix: '/tennis/ledger', changeFrequency: 'hourly', priority: 0.85 },
   { suffix: '/pricing', changeFrequency: 'weekly', priority: 0.85 },
@@ -91,6 +93,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         alternates: { languages },
       });
     }
+  }
+
+  // Active fair-price fixture detail URLs are generated only from approved public snapshots.
+  try {
+    for (const fixture of await getActiveFairPriceSlugsForSitemap()) {
+      const suffix = `/fixtures/${fixture.slug}`;
+      const languages = buildHreflangMap(suffix);
+      for (const locale of APP_LOCALES) {
+        entries.push({ url: `${SITE_ORIGIN}/${locale}${suffix}`, lastModified: fixture.lastModified,
+          changeFrequency: 'hourly', priority: 0.8, alternates: { languages } });
+      }
+    }
+  } catch {
+    // Unreachable snapshot storage yields no fixture URLs; no placeholder slugs.
   }
 
   // 4. Programmatic match proof pages from Supabase (graceful fallback if DB unreachable at build time)

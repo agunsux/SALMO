@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function OfflinePage() {
   return (
-    <main className="grid min-h-dvh place-items-center px-6" style={{ background: '#0B100E', color: '#F3F0E8' }}>
+    <main className="grid min-h-dvh place-items-center px-6" style={{ background: '#141517', color: '#F3F0E8' }}>
       <section className="max-w-md space-y-5 text-center">
         <SalmoBrandLogo variant="stacked" surface="dark" align="center" />
         <h1 className="font-display text-3xl font-bold">You’re offline</h1>

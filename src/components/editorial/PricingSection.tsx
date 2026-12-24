@@ -136,7 +136,7 @@ export function PricingSection({
             </article>
 
             {/* Future Pro Plans Card (Coming Soon, No Checkout) */}
-            <article className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 p-6 flex flex-col justify-between">
+            <article className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-quant text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
@@ -165,7 +165,7 @@ export function PricingSection({
                 </ul>
               </div>
 
-              <div className="mt-6 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)]/70 px-4 py-3 text-center font-quant text-[11px] font-medium text-[var(--text-secondary)]">
+              <div className="mt-6 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-3 text-center font-quant text-[11px] font-medium text-[var(--text-secondary)]">
                 Not available for purchase yet · No payment gateway active
               </div>
             </article>

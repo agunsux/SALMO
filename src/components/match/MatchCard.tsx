@@ -33,7 +33,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({
   const renderBadge = (market: MarketView) => {
     if (!market.available) {
       return (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-zinc-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8A93A0]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-zinc-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8A93A0]">
           <span className="h-1.5 w-1.5 rounded-full bg-zinc-500" />
           {t.decisions.grey}
         </span>
@@ -64,7 +64,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#232830] bg-zinc-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8A93A0]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#303339] bg-zinc-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8A93A0]">
             <span className="h-1.5 w-1.5 rounded-full bg-zinc-500" />
             {t.decisions.grey}
           </span>
@@ -108,12 +108,12 @@ export const MatchCard: React.FC<MatchCardProps> = ({
   });
 
   return (
-    <div className="rounded-xl border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] p-4 sm:p-5 transition-all hover:border-[#333A46] shadow-sm">
+    <div className="rounded-xl border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] p-4 sm:p-5 transition-all hover:border-[#303339] shadow-sm">
       {/* Card Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pb-3.5 mb-4 gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pb-3.5 mb-4 gap-2">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded bg-[#171B20] dark:bg-[#171B20] light:bg-[#EFF1F5] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#8A93A0]">
+            <span className="rounded bg-[#24272B] dark:bg-[#24272B] light:bg-[#EFF1F5] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#8A93A0]">
               {match.league}
             </span>
             <span className="flex items-center gap-1 text-xs text-[#8A93A0]">
@@ -166,8 +166,8 @@ export const MatchCard: React.FC<MatchCardProps> = ({
               key={type}
               className={`flex flex-col justify-between rounded-lg border p-3.5 transition-all ${
                 isExpanded
-                  ? 'border-emerald-500/40 bg-[#171B20] dark:bg-[#171B20] light:bg-[#EFF1F5]'
-                  : 'border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] hover:border-[#384150]'
+                  ? 'border-emerald-500/40 bg-[#24272B] dark:bg-[#24272B] light:bg-[#EFF1F5]'
+                  : 'border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] hover:border-[#303339]'
               }`}
             >
               <div>
@@ -203,7 +203,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({
                 </div>
 
                 {/* Confidence & Edge teaser */}
-                <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#232830]/60 dark:border-[#232830]/60 light:border-[#DCE0E7]">
+                <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#303339]/60 dark:border-[#303339]/60 light:border-[#DCE0E7]">
                   <div>{renderConfidence(view)}</div>
                   {view.edgePercentagePoints !== null && (
                     <span className={`font-tabular text-xs font-bold ${view.edgePercentagePoints > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
@@ -214,7 +214,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({
               </div>
 
               {/* Action Buttons: Why, Evidence, Trace */}
-              <div className="mt-3.5 flex items-center justify-between border-t border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pt-2.5">
+              <div className="mt-3.5 flex items-center justify-between border-t border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pt-2.5">
                 <button
                   onClick={() => toggleWhy(type)}
                   className="flex items-center gap-1 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"

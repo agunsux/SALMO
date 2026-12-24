@@ -4,7 +4,7 @@ import { isAdminUser } from './lib/auth/adminIdentity';
 import { APP_LOCALES, detectLocaleFromAcceptLanguage } from './i18n/locales';
 import { resolvePublicPageCacheHeader } from './lib/ledger/openAccess';
 
-const LOCALIZED_BARE_ROUTES = new Set(['/', '/tools', '/pricing']);
+const LOCALIZED_BARE_ROUTES = new Set(['/', '/tools', '/pricing', '/radar']);
 
 function applyPrivateNoStore(response: NextResponse): void {
   response.headers.set('Cache-Control', 'private, no-store');
@@ -26,6 +26,11 @@ export async function middleware(request: NextRequest) {
   }
 
   const firstSeg = pathname.split('/')[1]?.toLowerCase();
+  if (pathname === '/radar' || /^\/fixtures\/[^/]+\/?$/i.test(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname === '/radar' ? '/en/radar' : `/en${pathname}`;
+    return NextResponse.redirect(url, 308);
+  }
   const isAdminPath = pathname === '/admin' || pathname.startsWith('/admin/');
   const isDashboard = /^\/[^/]+\/dashboard\/?$/.test(pathname);
 
@@ -116,6 +121,8 @@ export const config = {
     '/',
     '/tools',
     '/pricing',
+    '/radar',
+    '/fixtures/:path*',
     '/admin',
     '/admin/:path*',
     '/leagues/:path*',

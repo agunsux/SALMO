@@ -35,9 +35,9 @@ export const TraceModal: React.FC<TraceModalProps> = ({
 
       {/* Modal Dialog */}
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div className="relative w-full max-w-2xl rounded-xl border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div className="relative w-full max-w-2xl rounded-xl border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
           {/* Header */}
-          <div className="flex items-start justify-between border-b border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pb-4">
+          <div className="flex items-start justify-between border-b border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pb-4">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
                 <Calculator className="h-4 w-4" />
@@ -52,7 +52,7 @@ export const TraceModal: React.FC<TraceModalProps> = ({
             </div>
             <button
               onClick={onClose}
-              className="rounded-md p-1.5 text-[#8A93A0] hover:bg-[#232830] hover:text-white transition-colors"
+              className="rounded-md p-1.5 text-[#8A93A0] hover:bg-[#303339] hover:text-white transition-colors"
               aria-label="Close modal"
             >
               <X className="h-5 w-5" />
@@ -60,7 +60,7 @@ export const TraceModal: React.FC<TraceModalProps> = ({
           </div>
 
           {/* Quick Metrics Banner */}
-          <div className="mt-5 grid grid-cols-3 gap-3 rounded-lg border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#171B20] dark:bg-[#171B20] light:bg-[#EFF1F5] p-3 text-center">
+          <div className="mt-5 grid grid-cols-3 gap-3 rounded-lg border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#24272B] dark:bg-[#24272B] light:bg-[#EFF1F5] p-3 text-center">
             <div>
               <div className="text-[10px] text-[#8A93A0] uppercase font-medium">Model Prob</div>
               <div className="font-tabular text-sm font-bold text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C] mt-0.5">
@@ -90,11 +90,11 @@ export const TraceModal: React.FC<TraceModalProps> = ({
             {trace.arithmeticSteps.map((step) => (
               <div
                 key={step.step}
-                className="rounded-lg border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#171B20]/50 p-3.5 text-xs transition-colors hover:border-[#384150]"
+                className="rounded-lg border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#24272B]/50 p-3.5 text-xs transition-colors hover:border-[#303339]"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#232830] text-[10px] font-bold text-[#E6E9EE]">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#303339] text-[10px] font-bold text-[#E6E9EE]">
                       {step.step}
                     </span>
                     <span className="font-semibold text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C]">
@@ -106,7 +106,7 @@ export const TraceModal: React.FC<TraceModalProps> = ({
                   </span>
                 </div>
 
-                <div className="mt-2 text-[11px] text-[#8A93A0] font-mono bg-[#111418] rounded px-2 py-1 border border-[#232830]/60">
+                <div className="mt-2 text-[11px] text-[#8A93A0] font-mono bg-[#1C1E21] rounded px-2 py-1 border border-[#303339]/60">
                   {step.formula}
                 </div>
 

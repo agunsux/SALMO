@@ -190,7 +190,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0D10] text-[#E6E9EE] dark:bg-[#0B0D10] dark:text-[#E6E9EE] light:bg-[#F6F7F9] light:text-[#14171C]">
+    <div className="min-h-screen flex flex-col bg-[#141517] text-[#E6E9EE] dark:bg-[#141517] dark:text-[#E6E9EE] light:bg-[#F6F7F9] light:text-[#14171C]">
       {/* Structured Data injection */}
       {articleSchema && (
         <script
@@ -224,7 +224,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
       <main className="flex-1">
         {/* Breadcrumb Navigation */}
-        <div className="border-b border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#EFF1F5] py-2.5 px-4 sm:px-6">
+        <div className="border-b border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#EFF1F5] py-2.5 px-4 sm:px-6">
           <nav aria-label="Breadcrumb" className="mx-auto flex max-w-4xl items-center gap-2 text-xs text-[#8A93A0]">
             <Link href="/" className="hover:text-emerald-400 transition-colors">
               Home
@@ -241,7 +241,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         </div>
 
         {/* Article Header */}
-        <header className="border-b border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-gradient-to-b from-[#111418] to-[#0B0D10] py-12 px-4 sm:px-6">
+        <header className="border-b border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-gradient-to-b from-[#1C1E21] to-[#141517] py-12 px-4 sm:px-6">
           <div className="mx-auto max-w-4xl">
             <div className="flex flex-wrap items-center gap-3 text-xs">
               <span className={`rounded-md border px-2.5 py-1 font-semibold ${
@@ -280,7 +280,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             </p>
 
             {/* Author and Primary Keyword metadata */}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pt-4 text-xs">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pt-4 text-xs">
               <div className="flex items-center gap-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 font-bold border border-emerald-500/20">
                   S
@@ -298,7 +298,7 @@ export default async function BlogPostPage({ params }: PageProps) {
               <div className="flex items-center gap-2 text-[11px] text-[#8A93A0]">
                 <Tag className="h-3 w-3 text-emerald-400" />
                 <span>Primary Keyword:</span>
-                <span className="rounded bg-[#171B20] px-2 py-0.5 font-mono text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C]">
+                <span className="rounded bg-[#24272B] px-2 py-0.5 font-mono text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C]">
                   {post.primaryKeyword}
                 </span>
               </div>
@@ -309,7 +309,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         {/* Article Body Content */}
         <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
           {/* Table of Contents Box */}
-          <div className="mb-10 rounded-xl border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] p-5">
+          <div className="mb-10 rounded-xl border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] p-5">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
               Table of Contents
             </h2>
@@ -332,7 +332,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           <div className="space-y-12 text-sm sm:text-base leading-relaxed text-[#D2D7E0] dark:text-[#D2D7E0] light:text-[#2E3542]">
             {post.sections.map((section) => (
               <section key={section.id} id={section.id} className="scroll-mt-20">
-                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white dark:text-white light:text-[#14171C] border-b border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pb-3 mb-4">
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white dark:text-white light:text-[#14171C] border-b border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pb-3 mb-4">
                   {section.heading}
                 </h2>
 
@@ -379,14 +379,14 @@ export default async function BlogPostPage({ params }: PageProps) {
 
                 {/* Table Block */}
                 {section.table && (
-                  <div className="mt-6 overflow-x-auto rounded-xl border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF]">
+                  <div className="mt-6 overflow-x-auto rounded-xl border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF]">
                     {section.table.caption && (
-                      <div className="border-b border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] px-4 py-2.5 text-xs font-semibold text-emerald-400">
+                      <div className="border-b border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] px-4 py-2.5 text-xs font-semibold text-emerald-400">
                         {section.table.caption}
                       </div>
                     )}
                     <table className="w-full text-left text-xs sm:text-sm">
-                      <thead className="border-b border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#171B20] dark:bg-[#171B20] light:bg-[#EFF1F5] text-[#8A93A0]">
+                      <thead className="border-b border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#24272B] dark:bg-[#24272B] light:bg-[#EFF1F5] text-[#8A93A0]">
                         <tr>
                           {section.table.headers.map((h, hIdx) => (
                             <th key={hIdx} className="px-4 py-3 font-semibold text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C]">
@@ -395,9 +395,9 @@ export default async function BlogPostPage({ params }: PageProps) {
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#232830] dark:divide-[#232830] light:divide-[#DCE0E7]">
+                      <tbody className="divide-y divide-[#303339] dark:divide-[#303339] light:divide-[#DCE0E7]">
                         {section.table.rows.map((row, rIdx) => (
-                          <tr key={rIdx} className="hover:bg-[#171B20]/50 dark:hover:bg-[#171B20]/50 light:hover:bg-[#F6F7F9]">
+                          <tr key={rIdx} className="hover:bg-[#24272B]/50 dark:hover:bg-[#24272B]/50 light:hover:bg-[#F6F7F9]">
                             {row.map((cell, cIdx) => (
                               <td key={cIdx} className="px-4 py-3 text-xs leading-relaxed">
                                 {cell}
@@ -426,7 +426,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           </div>
 
           {/* Internal Links Graph & Cross-References */}
-          <div className="mt-14 rounded-xl border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] p-6">
+          <div className="mt-14 rounded-xl border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] p-6">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
               Related Research & Internal Guides
             </h3>
@@ -440,7 +440,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                   <Link
                     key={link}
                     href={link}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#171B20] dark:bg-[#171B20] light:bg-[#EFF1F5] px-3 py-1.5 text-xs text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C] hover:border-emerald-500 hover:text-emerald-400 transition-colors capitalize"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#24272B] dark:bg-[#24272B] light:bg-[#EFF1F5] px-3 py-1.5 text-xs text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C] hover:border-emerald-500 hover:text-emerald-400 transition-colors capitalize"
                   >
                     <span>{linkLabel.length > 0 ? linkLabel : 'SALMO Home'}</span>
                     <ChevronRight className="h-3 w-3 text-[#8A93A0]" />
@@ -451,7 +451,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           </div>
 
           {/* Conversion CTA Card */}
-          <div className="mt-10 rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-[#111418] via-[#111418] to-[#151f1a] p-6 sm:p-8 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
+          <div className="mt-10 rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-[#1C1E21] via-[#1C1E21] to-[#24272B] p-6 sm:p-8 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
             <div className="space-y-2">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400">
                 <ShieldCheck className="h-3.5 w-3.5" />
@@ -474,18 +474,18 @@ export default async function BlogPostPage({ params }: PageProps) {
           </div>
 
           {/* Responsible Betting Disclaimer */}
-          <div className="mt-12 rounded-xl border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418]/60 p-4 text-xs text-[#8A93A0] leading-relaxed">
+          <div className="mt-12 rounded-xl border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21]/60 p-4 text-xs text-[#8A93A0] leading-relaxed">
             <p>
               <strong className="text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C]">Responsible Gambling Notice:</strong> Football betting involves substantial risk of financial capital loss. No model prediction or statistical analysis can guarantee positive returns on any individual match. Never wager capital you cannot afford to lose. Please bet responsibly. 18+ only.
             </p>
           </div>
 
           {/* Next & Previous Navigation */}
-          <div className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 border-t border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pt-6">
+          <div className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 border-t border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pt-6">
             {prevPost ? (
               <Link
                 href={`/blog/${prevPost.slug}`}
-                className="flex items-center gap-2 rounded-lg border border-[#232830] p-3 text-xs text-[#8A93A0] hover:border-emerald-500 hover:text-white transition-colors"
+                className="flex items-center gap-2 rounded-lg border border-[#303339] p-3 text-xs text-[#8A93A0] hover:border-emerald-500 hover:text-white transition-colors"
               >
                 <ArrowLeft className="h-4 w-4 text-emerald-400" />
                 <div className="text-left">
@@ -498,7 +498,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             {nextPost && (
               <Link
                 href={`/blog/${nextPost.slug}`}
-                className="flex items-center gap-2 rounded-lg border border-[#232830] p-3 text-xs text-[#8A93A0] hover:border-emerald-500 hover:text-white transition-colors ml-auto"
+                className="flex items-center gap-2 rounded-lg border border-[#303339] p-3 text-xs text-[#8A93A0] hover:border-emerald-500 hover:text-white transition-colors ml-auto"
               >
                 <div className="text-right">
                   <div className="text-[10px] text-[#8A93A0] uppercase font-semibold">Next Article</div>

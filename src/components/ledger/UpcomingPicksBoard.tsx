@@ -145,7 +145,7 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
             className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-medium transition-all ${
               tierTab === 'HIGH_CONFIDENCE'
                 ? 'border-amber-400/50 bg-amber-400/10 text-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.12)]'
-                : 'border-[#1E293B] bg-[#090D14] text-[#8B9BB0] hover:border-[#334155] hover:text-white'
+                : 'border-[#303339] bg-[#141517] text-[#8B9BB0] hover:border-[#334155] hover:text-white'
             }`}
           >
             <Flame className="h-3.5 w-3.5 text-amber-400" />
@@ -159,7 +159,7 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
             className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-medium transition-all ${
               tierTab === 'ALL'
                 ? 'border-emerald-400/50 bg-emerald-400/10 text-emerald-200'
-                : 'border-[#1E293B] bg-[#090D14] text-[#8B9BB0] hover:border-[#334155] hover:text-white'
+                : 'border-[#303339] bg-[#141517] text-[#8B9BB0] hover:border-[#334155] hover:text-white'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
@@ -173,14 +173,14 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
           className="flex flex-wrap items-center gap-2 text-xs"
           style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
         >
-          <div className="flex flex-wrap items-center gap-2 rounded-md border border-[#1E293B] bg-[#090D14] p-1">
+          <div className="flex flex-wrap items-center gap-2 rounded-md border border-[#303339] bg-[#141517] p-1">
             {(['ALL', 'ML', 'AH', 'OU', 'BTTS'] as MarketFilter[]).map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => setMarket(m)}
                 className={`whitespace-nowrap rounded px-2.5 py-1 text-[11px] transition-colors ${
-                  market === m ? 'bg-[#1D283A] text-white' : 'text-[#8B9BB0] hover:text-white'
+                  market === m ? 'bg-[#24272B] text-white' : 'text-[#8B9BB0] hover:text-white'
                 }`}
               >
                 {m === 'ALL' ? 'All markets' : formatMarketLabel(m)}
@@ -192,7 +192,7 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
             aria-label="Filter by League Group"
             value={group}
             onChange={(e) => setGroup(e.target.value as GroupFilter)}
-            className="rounded-md border border-[#1E293B] bg-[#090D14] px-3 py-1.5 text-[11px] text-[#CBD5E1] outline-none focus:border-sky-400"
+            className="rounded-md border border-[#303339] bg-[#141517] px-3 py-1.5 text-[11px] text-[#CBD5E1] outline-none focus:border-sky-400"
           >
             <option value="ALL">ALL 10 LEAGUES</option>
             <option value="HIGH_DISPARITY">GROUP A · HIGH-DISPARITY (≥+3.0%)</option>
@@ -202,7 +202,7 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
           <button
             type="button"
             onClick={() => setSortBy(sortBy === 'KICKOFF' ? 'EV_DESC' : 'KICKOFF')}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#1E293B] bg-[#090D14] px-3 py-1.5 text-[11px] text-[#CBD5E1] hover:border-[#334155] hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#303339] bg-[#141517] px-3 py-1.5 text-[11px] text-[#CBD5E1] hover:border-[#334155] hover:text-white"
           >
             <ArrowUpDown className="h-3 w-3 text-sky-400" />
             {sortBy === 'KICKOFF' ? 'SORT: KICKOFF' : 'SORT: HIGHEST EV'}
@@ -230,7 +230,7 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
             return (
               <article
                 key={pick.pick_id}
-                className={`${desk} relative overflow-hidden transition-all duration-200 hover:border-[#2C3B52]`}
+                className={`${desk} relative overflow-hidden transition-all duration-200 hover:border-[#303339]`}
               >
                 <div
                   className={`absolute inset-x-0 top-0 h-[2px] ${
@@ -248,7 +248,7 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
                       style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
                     >
                       <div className="flex items-center gap-2">
-                        <span className="rounded bg-[#161F2D] px-2 py-0.5 font-semibold text-sky-300">
+                        <span className="rounded bg-[#24272B] px-2 py-0.5 font-semibold text-sky-300">
                           {pick.league_code}
                         </span>
                         <span className="text-[#94A3B8]">{pick.league_name}</span>
@@ -293,7 +293,7 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
 
                     {/* Pricing Telemetry Box */}
                     <div
-                      className="mt-4 grid grid-cols-2 gap-3 rounded-md border border-[#1A2332] bg-[#080C12] p-3.5 sm:grid-cols-4"
+                      className="mt-4 grid grid-cols-2 gap-3 rounded-md border border-[#24272B] bg-[#141517] p-3.5 sm:grid-cols-4"
                       style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
                     >
                       <div className="col-span-2 sm:col-span-1">
@@ -340,7 +340,7 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
                   </div>
 
                   {/* Seal Footer */}
-                  <div className="mt-4 flex items-center justify-between border-t border-[#18212F] pt-3">
+                  <div className="mt-4 flex items-center justify-between border-t border-[#24272B] pt-3">
                     <SealBadge pick={pick} />
                     <span
                       className="text-[10px] uppercase tracking-wider text-[#64748B]"

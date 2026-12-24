@@ -5,12 +5,12 @@
 
 /* Legacy terminal defaults — scoped so they NEVER overwrite Light Mode tokens */
 :root:not([data-salmo-theme='light']):not([data-theme='light']):not(.light) {
-  --terminal-canvas: #070B14;
-  --terminal-card: #0F1624;
-  --terminal-panel: #121A2A;
-  --terminal-elevated: #161F30;
-  --terminal-border: #1E293B;
-  --terminal-border-subtle: #141D2C;
+  --terminal-canvas: #141517;
+  --terminal-card: #1C1E21;
+  --terminal-panel: #1C1E21;
+  --terminal-elevated: #24272B;
+  --terminal-border: #303339;
+  --terminal-border-subtle: #303339;
   --terminal-text-primary: #F8FAFC;
   --terminal-text-secondary: #94A3B8;
   --terminal-text-muted: #64748B;
@@ -19,11 +19,11 @@
   --terminal-red: #EF4444;
   --terminal-cyan: #06B6D4;
 
-  --bg-base: #070B14;
-  --surface-1: #0F1624;
-  --surface-2: #161F30;
-  --border-default: #1E293B;
-  --border-subtle: #141D2C;
+  --bg-base: #141517;
+  --surface-1: #1C1E21;
+  --surface-2: #24272B;
+  --border-default: #303339;
+  --border-subtle: #303339;
 }
 
 /* Mineral Paper & Deep Kambaba Ink Light Mode alignment for terminal + editorial */
@@ -80,7 +80,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2C3228;
+  background: #303339;
   border-radius: 4px;
 }
 

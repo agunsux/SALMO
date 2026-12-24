@@ -48,6 +48,7 @@ export function EditorialPicksView({
   openAccess = false,
   marketDrift = [],
   weeklyRecap = DEFAULT_WEEKLY_RECAP,
+  radarCount = 0,
 }: {
   locale: AppLocale;
   dict: EditorialDictionary;
@@ -59,6 +60,7 @@ export function EditorialPicksView({
   openAccess?: boolean;
   marketDrift?: MarketDriftRow[];
   weeklyRecap?: WeeklySettlementRecap;
+  radarCount?: number;
 }) {
   const { oddsFormat } = useEditorial();
   const [tier, setTier] = useState<TierMode>('ALL');
@@ -232,6 +234,7 @@ export function EditorialPicksView({
           marketDrift={marketDrift}
           weeklyRecap={weeklyRecap}
           isFilteredEmpty={picks.length > 0}
+          radarCount={radarCount}
         />
       ) : (
         <div className="bento-card overflow-hidden">
@@ -259,7 +262,7 @@ export function EditorialPicksView({
                 <button
                   type="button"
                   onClick={() => setActivePick(p)}
-                  className="grid w-full grid-cols-1 gap-3 px-5 py-4 text-left transition-colors hover:bg-[var(--bg-subtle)]/70 md:grid-cols-12 md:items-center"
+                  className="grid w-full grid-cols-1 gap-3 px-5 py-4 text-left transition-colors hover:bg-[var(--bg-subtle)] md:grid-cols-12 md:items-center"
                 >
                   {/* Match & Kickoff */}
                   <div className={previewMode ? 'md:col-span-4' : 'md:col-span-8'}>
@@ -421,7 +424,7 @@ export function EditorialPicksView({
                   </div>
                 ))}
               </div>
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-[var(--bg-surface)] via-[var(--bg-surface)]/90 to-transparent px-4 py-6 text-center">
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-[var(--bg-surface)] via-[var(--bg-surface)] to-transparent px-4 py-6 text-center">
                 <p className="font-display text-sm font-bold text-[var(--text-primary)]">
                   +{lockedCount} {dict.hook.blurredTitle}
                 </p>

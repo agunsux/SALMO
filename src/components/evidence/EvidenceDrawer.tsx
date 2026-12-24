@@ -51,9 +51,9 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
       />
 
       {/* Drawer */}
-      <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] p-6 shadow-2xl overflow-y-auto">
+      <div className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] p-6 shadow-2xl overflow-y-auto">
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pb-4">
+        <div className="flex items-start justify-between border-b border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pb-4">
           <div>
             <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
               <ShieldCheck className="h-3.5 w-3.5" />
@@ -68,7 +68,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="rounded-md p-1.5 text-[#8A93A0] hover:bg-[#232830] hover:text-white transition-colors"
+            className="rounded-md p-1.5 text-[#8A93A0] hover:bg-[#303339] hover:text-white transition-colors"
             aria-label="Close drawer"
           >
             <X className="h-5 w-5" />
@@ -77,13 +77,13 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
 
         {/* Settlement Distribution */}
         {dist && (
-          <div className="mt-5 rounded-lg border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#171B20] dark:bg-[#171B20] light:bg-[#EFF1F5] p-4">
+          <div className="mt-5 rounded-lg border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#24272B] dark:bg-[#24272B] light:bg-[#EFF1F5] p-4">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8A93A0]">
               {t.evidence.distribution} (N = {market.sampleSize})
             </h3>
 
             {/* Distribution Bar */}
-            <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-[#232830]">
+            <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-[#303339]">
               <div style={{ width: `${dist.winPct}%` }} className="bg-emerald-500" title={`Win: ${dist.winPct}%`} />
               <div style={{ width: `${dist.halfWinPct}%` }} className="bg-emerald-400/70" title={`Half Win: ${dist.halfWinPct}%`} />
               <div style={{ width: `${dist.pushPct}%` }} className="bg-amber-400" title={`Push: ${dist.pushPct}%`} />
@@ -93,23 +93,23 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
 
             {/* Breakdown Grid */}
             <div className="mt-3.5 grid grid-cols-5 gap-2 text-center text-xs">
-              <div className="rounded bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] p-2 border border-[#232830]">
+              <div className="rounded bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] p-2 border border-[#303339]">
                 <div className="text-[10px] text-[#8A93A0]">{t.evidence.win}</div>
                 <div className="font-tabular font-bold text-emerald-400 mt-0.5">{formatPercent(dist.winPct)}</div>
               </div>
-              <div className="rounded bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] p-2 border border-[#232830]">
+              <div className="rounded bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] p-2 border border-[#303339]">
                 <div className="text-[10px] text-[#8A93A0]">{t.evidence.halfWin}</div>
                 <div className="font-tabular font-semibold text-emerald-300 mt-0.5">{formatPercent(dist.halfWinPct)}</div>
               </div>
-              <div className="rounded bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] p-2 border border-[#232830]">
+              <div className="rounded bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] p-2 border border-[#303339]">
                 <div className="text-[10px] text-[#8A93A0]">{t.evidence.push}</div>
                 <div className="font-tabular font-semibold text-amber-400 mt-0.5">{formatPercent(dist.pushPct)}</div>
               </div>
-              <div className="rounded bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] p-2 border border-[#232830]">
+              <div className="rounded bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] p-2 border border-[#303339]">
                 <div className="text-[10px] text-[#8A93A0]">{t.evidence.halfLoss}</div>
                 <div className="font-tabular font-semibold text-rose-300 mt-0.5">{formatPercent(dist.halfLossPct)}</div>
               </div>
-              <div className="rounded bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] p-2 border border-[#232830]">
+              <div className="rounded bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] p-2 border border-[#303339]">
                 <div className="text-[10px] text-[#8A93A0]">{t.evidence.loss}</div>
                 <div className="font-tabular font-bold text-rose-500 mt-0.5">{formatPercent(dist.lossPct)}</div>
               </div>
@@ -118,7 +118,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
         )}
 
         {/* Provenance Metadata */}
-        <div className="mt-4 rounded-lg border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#171B20]/60 p-3 text-xs text-[#8A93A0]">
+        <div className="mt-4 rounded-lg border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#24272B]/60 p-3 text-xs text-[#8A93A0]">
           <div className="flex items-center gap-2 font-medium text-[#E6E9EE]">
             <Database className="h-3.5 w-3.5 text-blue-400" />
             <span>Dataset Provenance</span>
@@ -150,7 +150,7 @@ export const EvidenceDrawer: React.FC<EvidenceDrawerProps> = ({
                 return (
                   <div
                     key={obs.matchId}
-                    className="flex items-center justify-between rounded-md border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#171B20]/40 p-2.5 text-xs hover:border-[#384150] transition-colors"
+                    className="flex items-center justify-between rounded-md border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#24272B]/40 p-2.5 text-xs hover:border-[#303339] transition-colors"
                   >
                     <div>
                       <div className="flex items-center gap-2 font-medium text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C]">

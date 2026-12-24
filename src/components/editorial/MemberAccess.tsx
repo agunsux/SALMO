@@ -89,7 +89,7 @@ export function BlurredLockedPicksOverlay({
       </div>
 
       {/* Centered Free Sign-Up / Login CTA Overlay */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-[var(--bg-surface)] via-[var(--bg-surface)]/90 to-[var(--bg-surface)]/65 px-5 py-8 text-center">
+      <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-[var(--bg-surface)] via-[var(--bg-surface)] to-[var(--bg-surface)] px-5 py-8 text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-3 py-1 font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-terracotta)]">
           <Lock className="h-3 w-3" aria-hidden="true" />
           +{locked.length} Active Prematch Picks Locked
@@ -131,6 +131,7 @@ export function MemberSlate({
   settledByLeague,
   marketDrift = [],
   weeklyRecap,
+  radarCount = 0,
 }: Localized & {
   picks: GatedPick[];
   member: boolean;
@@ -139,6 +140,7 @@ export function MemberSlate({
   settledByLeague: Record<string, number>;
   marketDrift?: MarketDriftRow[];
   weeklyRecap?: WeeklySettlementRecap;
+  radarCount?: number;
 }) {
   const locked = openAccess ? [] : picks.filter((p): p is LockedPick => p.isLocked);
   return <div className="space-y-5">
@@ -172,7 +174,7 @@ export function MemberSlate({
       </div>
     </div>}
     {!member && !openAccess && locked.length > 0 && (
-      <div className="bento-card flex flex-wrap items-center justify-between gap-3 border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)]/50 px-4 py-3 text-xs">
+      <div className="bento-card flex flex-wrap items-center justify-between gap-3 border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] px-4 py-3 text-xs">
         <span className="font-medium text-[var(--text-primary)]">
           Showing top {picks.filter(isOpenPick).length} free preview picks — sign up free to unlock all {picks.length} active signals.
         </span>
@@ -193,6 +195,7 @@ export function MemberSlate({
       openAccess={openAccess}
       marketDrift={marketDrift}
       weeklyRecap={weeklyRecap}
+      radarCount={radarCount}
     />
     {locked.length > 0 && (
       <BlurredLockedPicksOverlay

@@ -68,12 +68,12 @@ export default function BlogIndexPage() {
   const featuredPost = publishedPosts[0];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0D10] text-[#E6E9EE] dark:bg-[#0B0D10] dark:text-[#E6E9EE] light:bg-[#F6F7F9] light:text-[#14171C]">
+    <div className="min-h-screen flex flex-col bg-[#141517] text-[#E6E9EE] dark:bg-[#141517] dark:text-[#E6E9EE] light:bg-[#F6F7F9] light:text-[#14171C]">
       <Header />
 
       <main className="flex-1">
         {/* Hero Header Section */}
-        <section className="relative overflow-hidden border-b border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-gradient-to-b from-[#111418] via-[#0B0D10] to-[#0B0D10] py-14 px-4 sm:px-6">
+        <section className="relative overflow-hidden border-b border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-gradient-to-b from-[#1C1E21] via-[#141517] to-[#141517] py-14 px-4 sm:px-6">
           <div className="mx-auto max-w-7xl">
             <div className="flex flex-col items-start gap-4">
               <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
@@ -101,7 +101,7 @@ export default function BlogIndexPage() {
                     className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                       selectedCategory === cat
                         ? 'bg-emerald-500 text-black font-semibold'
-                        : 'border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#EFF1F5] text-[#8A93A0] hover:text-white'
+                        : 'border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#EFF1F5] text-[#8A93A0] hover:text-white'
                     }`}
                   >
                     {cat}
@@ -117,7 +117,7 @@ export default function BlogIndexPage() {
                   placeholder="Search articles, keywords, markets..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-lg border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-white pl-9 pr-4 py-1.5 text-xs text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C] placeholder-[#8A93A0] focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-white pl-9 pr-4 py-1.5 text-xs text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C] placeholder-[#8A93A0] focus:border-emerald-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -127,7 +127,7 @@ export default function BlogIndexPage() {
         {/* Featured Post Callout (when viewing All and no search) */}
         {selectedCategory === 'All' && !searchQuery && featuredPost && (
           <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
-            <div className="relative rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-[#111418] via-[#111418] to-[#151a22] p-6 sm:p-8 shadow-xl">
+            <div className="relative rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-[#1C1E21] via-[#1C1E21] to-[#1C1E21] p-6 sm:p-8 shadow-xl">
               <div className="flex items-center gap-3 text-xs text-emerald-400 font-semibold uppercase tracking-wider mb-3">
                 <span className="rounded bg-emerald-500/20 px-2 py-0.5">Latest Release</span>
                 <span>•</span>
@@ -143,7 +143,7 @@ export default function BlogIndexPage() {
               <p className="mt-3 text-xs sm:text-sm text-[#8A93A0] leading-relaxed max-w-4xl">
                 {featuredPost.summary}
               </p>
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#232830] pt-4">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#303339] pt-4">
                 <div className="flex items-center gap-4 text-xs text-[#8A93A0]">
                   <span className="flex items-center gap-1.5">
                     <Calendar className="h-3.5 w-3.5 text-emerald-400" />
@@ -165,7 +165,7 @@ export default function BlogIndexPage() {
 
         {/* Article Cards Grid */}
         <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-          <div className="flex items-center justify-between border-b border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pb-4 mb-6">
+          <div className="flex items-center justify-between border-b border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pb-4 mb-6">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#8A93A0]">
               <BookOpen className="h-4 w-4 text-emerald-400" />
               <span>Showing {filteredPosts.length} of {publishedPosts.length} Published Articles (Ordered Newest First)</span>
@@ -176,7 +176,7 @@ export default function BlogIndexPage() {
           </div>
 
           {filteredPosts.length === 0 ? (
-            <div className="rounded-xl border border-[#232830] bg-[#111418] p-12 text-center">
+            <div className="rounded-xl border border-[#303339] bg-[#1C1E21] p-12 text-center">
               <p className="text-sm text-[#8A93A0]">
                 No published articles match your search criteria. Try resetting your filter or search keywords.
               </p>
@@ -203,7 +203,7 @@ export default function BlogIndexPage() {
                 return (
                   <article
                     key={post.slug}
-                    className="flex flex-col justify-between rounded-xl border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] p-5 hover:border-emerald-500/50 hover:shadow-lg transition-all duration-200"
+                    className="flex flex-col justify-between rounded-xl border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] p-5 hover:border-emerald-500/50 hover:shadow-lg transition-all duration-200"
                   >
                     <div>
                       {/* Meta badge strip */}
@@ -237,7 +237,7 @@ export default function BlogIndexPage() {
                     </div>
 
                     {/* Bottom Date and Action */}
-                    <div className="mt-5 flex items-center justify-between border-t border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pt-3.5 text-xs">
+                    <div className="mt-5 flex items-center justify-between border-t border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pt-3.5 text-xs">
                       <span className="flex items-center gap-1 text-[11px] text-[#8A93A0]">
                         <Calendar className="h-3 w-3 text-[#8A93A0]" />
                         Published {formattedDate}
@@ -259,7 +259,7 @@ export default function BlogIndexPage() {
         {/* Upcoming Releases Section (Explicit Scheduled Status) */}
         {upcomingPosts.length > 0 && selectedCategory === 'All' && !searchQuery && (
           <section className="mx-auto max-w-7xl px-4 pt-4 pb-14 sm:px-6">
-            <div className="border-t border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pt-10">
+            <div className="border-t border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pt-10">
               <div className="flex items-center justify-between pb-4 mb-6">
                 <div>
                   <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400">
@@ -287,7 +287,7 @@ export default function BlogIndexPage() {
                   return (
                     <article
                       key={post.slug}
-                      className="flex flex-col justify-between rounded-xl border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418]/60 p-5 hover:border-amber-500/30 transition-all duration-200"
+                      className="flex flex-col justify-between rounded-xl border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21]/60 p-5 hover:border-amber-500/30 transition-all duration-200"
                     >
                       <div>
                         {/* Meta badge strip */}
@@ -321,7 +321,7 @@ export default function BlogIndexPage() {
                       </div>
 
                       {/* Bottom Scheduled Date and Action */}
-                      <div className="mt-5 flex items-center justify-between border-t border-[#232830] pt-3.5 text-xs">
+                      <div className="mt-5 flex items-center justify-between border-t border-[#303339] pt-3.5 text-xs">
                         <span className="flex items-center gap-1 text-[11px] text-amber-400/80">
                           <Calendar className="h-3 w-3 text-amber-400" />
                           Scheduled: {scheduledDate}

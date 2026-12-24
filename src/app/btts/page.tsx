@@ -57,11 +57,11 @@ export default function BttsPage() {
   const filteredMatches = matches.filter(m => matchesDynamicHorizon(m.kickoffIso, timeHorizon));
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0D10] text-[#E6E9EE]">
+    <div className="min-h-screen flex flex-col bg-[#141517] text-[#E6E9EE]">
       <Header />
 
       <section className="mx-auto w-full max-w-7xl px-4 pt-6 pb-4 sm:px-6">
-        <div className="border-b border-[#232830] pb-5">
+        <div className="border-b border-[#303339] pb-5">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
             <CheckCircle2 className="h-3.5 w-3.5" />
             <span>MARKET SPECIFIC INTELLIGENCE</span>
@@ -88,7 +88,7 @@ export default function BttsPage() {
                 className={`rounded px-2.5 py-1 font-medium transition-colors ${
                   timeHorizon === tab.id
                     ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold'
-                    : 'bg-[#171B20] text-[#8A93A0] hover:text-white border border-[#232830]'
+                    : 'bg-[#24272B] text-[#8A93A0] hover:text-white border border-[#303339]'
                 }`}
               >
                 {tab.label}
@@ -105,8 +105,8 @@ export default function BttsPage() {
             <p className="mt-4 text-xs font-medium text-[#8A93A0]">Loading Both Teams to Score canonical intelligence...</p>
           </div>
         ) : status === 'DATA_UNAVAILABLE' || filteredMatches.length === 0 ? (
-          <div className="rounded-xl border border-[#232830] bg-[#111418] p-12 text-center">
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#171B20] text-[#8A93A0] mb-3">
+          <div className="rounded-xl border border-[#303339] bg-[#1C1E21] p-12 text-center">
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#24272B] text-[#8A93A0] mb-3">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <h3 className="text-sm font-semibold text-[#E6E9EE]">

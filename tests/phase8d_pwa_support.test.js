@@ -20,9 +20,9 @@ function worker(overrides = {}) {
 
 test('manifest, viewport, registration and worker headers agree', () => {
   const manifest = read('src/app/manifest.ts');
-  assert.match(manifest, /background_color: '#0B100E',\s*theme_color: '#0B100E'/);
+  assert.match(manifest, /background_color: '#141517',\s*theme_color: '#141517'/);
   assert.match(manifest, /icon-maskable-512x512\.png[\s\S]*purpose: 'maskable'/);
-  assert.match(read('src/app/layout.tsx'), /themeColor: '#0B100E'/);
+  assert.match(read('src/app/layout.tsx'), /themeColor: '#141517'/);
   assert.match(read('src/components/brand/RegisterServiceWorker.tsx'), /register\('\/sw\.js'/);
   assert.match(read('next.config.ts'), /source: "\/sw\.js",\s*headers: \[\{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate"/);
 });

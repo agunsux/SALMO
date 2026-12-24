@@ -42,7 +42,7 @@ export function SealBadge({ pick, compact = false }: { pick: LedgerPick; compact
   return (
     <details className="group min-w-0 text-xs">
       <summary
-        className={`inline-flex cursor-pointer list-none items-center gap-1.5 rounded border border-[#1E293B] bg-[#090D14] px-2 py-1 text-[11px] text-sky-300 transition-colors hover:border-sky-400/50 hover:text-sky-200 ${
+        className={`inline-flex cursor-pointer list-none items-center gap-1.5 rounded border border-[#303339] bg-[#141517] px-2 py-1 text-[11px] text-sky-300 transition-colors hover:border-sky-400/50 hover:text-sky-200 ${
           compact ? '' : 'w-fit'
         }`}
         style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
@@ -51,7 +51,7 @@ export function SealBadge({ pick, compact = false }: { pick: LedgerPick; compact
         <span>SHA-256 {pick.seal_hash.slice(0, 12)}</span>
       </summary>
       <div
-        className="mt-2.5 max-w-md rounded-md border border-[#1E293B] bg-[#080B10] p-3 text-[11px] text-[#94A3B8]"
+        className="mt-2.5 max-w-md rounded-md border border-[#303339] bg-[#141517] p-3 text-[11px] text-[#94A3B8]"
         style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
       >
         <p className="text-[10px] uppercase tracking-widest text-[#64748B]">Immutable Digest</p>
@@ -70,7 +70,7 @@ export function SealBadge({ pick, compact = false }: { pick: LedgerPick; compact
           <button
             type="button"
             onClick={copyHash}
-            className="inline-flex items-center gap-1 rounded border border-[#263244] bg-[#111827] px-2.5 py-1 text-[11px] text-[#CBD5E1] transition-colors hover:border-[#3B4C66] hover:text-white"
+            className="inline-flex items-center gap-1 rounded border border-[#303339] bg-[#1C1E21] px-2.5 py-1 text-[11px] text-[#CBD5E1] transition-colors hover:border-[#3B4C66] hover:text-white"
           >
             {status === 'copied' ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
             Copy Hash

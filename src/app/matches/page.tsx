@@ -196,11 +196,11 @@ export default function MatchesPage() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0D10] text-[#E6E9EE] dark:bg-[#0B0D10] dark:text-[#E6E9EE] light:bg-[#F6F7F9] light:text-[#14171C]">
+    <div className="min-h-screen flex flex-col bg-[#141517] text-[#E6E9EE] dark:bg-[#141517] dark:text-[#E6E9EE] light:bg-[#F6F7F9] light:text-[#14171C]">
       <Header />
 
       <section className="mx-auto w-full max-w-7xl px-4 pt-6 pb-4 sm:px-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pb-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pb-5">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
               <Calendar className="h-3.5 w-3.5" />
@@ -215,7 +215,7 @@ export default function MatchesPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-[#232830] bg-[#111418] p-1">
+            <div className="inline-flex rounded-lg border border-[#303339] bg-[#1C1E21] p-1">
               <button
                 onClick={() => setViewMode('UPCOMING')}
                 className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
@@ -262,8 +262,8 @@ export default function MatchesPage() {
                 <p className="mt-4 text-xs font-medium text-[#8A93A0]">Loading canonical match intelligence...</p>
               </div>
             ) : status === 'DATA_TEMPORARILY_UNAVAILABLE' ? (
-              <div className="rounded-xl border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] p-12 text-center">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#171B20] text-[#8A93A0] mb-3">
+              <div className="rounded-xl border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] p-12 text-center">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#24272B] text-[#8A93A0] mb-3">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
                 <h3 className="text-sm font-semibold text-[#E6E9EE]">
@@ -274,8 +274,8 @@ export default function MatchesPage() {
                 </p>
               </div>
             ) : filteredMatches.length === 0 ? (
-              <div className="rounded-xl border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] p-12 text-center">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#171B20] text-[#8A93A0] mb-3">
+              <div className="rounded-xl border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] p-12 text-center">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#24272B] text-[#8A93A0] mb-3">
                   <Calendar className="h-5 w-5" />
                 </div>
                 <h3 className="text-sm font-semibold text-[#E6E9EE]">
@@ -304,7 +304,7 @@ export default function MatchesPage() {
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 space-y-6">
           {/* Archive KPI Summary Row */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl border border-[#232830] bg-[#111418] p-4">
+            <div className="rounded-xl border border-[#303339] bg-[#1C1E21] p-4">
               <span className="text-[10px] font-mono uppercase text-[#8A93A0] block">Verified Finished Results</span>
               <span className="mt-1 text-2xl font-mono font-bold text-emerald-400 block">
                 {archiveSummary ? archiveSummary.finishedCount.toLocaleString() : '11,657'}
@@ -313,7 +313,7 @@ export default function MatchesPage() {
                 2016–2026 Historical + Current Window
               </span>
             </div>
-            <div className="rounded-xl border border-[#232830] bg-[#111418] p-4">
+            <div className="rounded-xl border border-[#303339] bg-[#1C1E21] p-4">
               <span className="text-[10px] font-mono uppercase text-[#8A93A0] block">Current 15-League Window</span>
               <span className="mt-1 text-2xl font-mono font-bold text-white block">
                 {archiveSummary ? archiveSummary.activeWindowCount : '177'}
@@ -322,7 +322,7 @@ export default function MatchesPage() {
                 15Finished · {archiveSummary ? archiveSummary.upcomingCount : '162'} Upcoming
               </span>
             </div>
-            <div className="rounded-xl border border-[#232830] bg-[#111418] p-4">
+            <div className="rounded-xl border border-[#303339] bg-[#1C1E21] p-4">
               <span className="text-[10px] font-mono uppercase text-[#8A93A0] block">Historical Gold Archive</span>
               <span className="mt-1 text-2xl font-mono font-bold text-blue-400 block">
                 {archiveSummary ? archiveSummary.historicalArchiveCount.toLocaleString() : '11,642'}
@@ -331,7 +331,7 @@ export default function MatchesPage() {
                 Walk-Forward Calibration Dataset
               </span>
             </div>
-            <div className="rounded-xl border border-[#232830] bg-[#111418] p-4">
+            <div className="rounded-xl border border-[#303339] bg-[#1C1E21] p-4">
               <span className="text-[10px] font-mono uppercase text-[#8A93A0] block">Last Result Sync (UTC)</span>
               <span className="mt-1 text-sm font-mono font-bold text-white block truncate">
                 {archiveSummary?.lastResultSyncAt ? archiveSummary.lastResultSyncAt.replace('T', ' ').slice(0, 19) : '2026-10-10 18:47:36'}
@@ -344,7 +344,7 @@ export default function MatchesPage() {
           </div>
 
           {/* Archive Filter Controls */}
-          <div className="rounded-xl border border-[#232830] bg-[#111418] p-4 space-y-3">
+          <div className="rounded-xl border border-[#303339] bg-[#1C1E21] p-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 text-xs">
               <div className="relative">
                 <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#8A93A0]" />
@@ -356,7 +356,7 @@ export default function MatchesPage() {
                     setArchiveSearch(e.target.value);
                     setArchivePage(1);
                   }}
-                  className="w-full rounded-lg border border-[#232830] bg-[#0B0D10] pl-9 pr-3 py-2 text-xs text-white placeholder-[#8A93A0] focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[#303339] bg-[#141517] pl-9 pr-3 py-2 text-xs text-white placeholder-[#8A93A0] focus:border-emerald-500 focus:outline-none"
                 />
               </div>
 
@@ -366,7 +366,7 @@ export default function MatchesPage() {
                   setArchiveSource(e.target.value as any);
                   setArchivePage(1);
                 }}
-                className="rounded-lg border border-[#232830] bg-[#0B0D10] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                className="rounded-lg border border-[#303339] bg-[#141517] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
               >
                 <option value="ALL">All Archive Layers (11,819)</option>
                 <option value="LIVE_WINDOW">Current 15-League Window (177)</option>
@@ -379,7 +379,7 @@ export default function MatchesPage() {
                   setArchiveStatus(e.target.value as any);
                   setArchivePage(1);
                 }}
-                className="rounded-lg border border-[#232830] bg-[#0B0D10] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                className="rounded-lg border border-[#303339] bg-[#141517] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="FINISHED">Finished (Verified Score)</option>
@@ -392,7 +392,7 @@ export default function MatchesPage() {
                   setArchiveLeague(e.target.value);
                   setArchivePage(1);
                 }}
-                className="rounded-lg border border-[#232830] bg-[#0B0D10] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                className="rounded-lg border border-[#303339] bg-[#141517] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
               >
                 <option value="ALL">All 15 Canonical Leagues</option>
                 {(archiveSummary?.leaguesCovered || [
@@ -424,7 +424,7 @@ export default function MatchesPage() {
                   setArchiveSeason(e.target.value);
                   setArchivePage(1);
                 }}
-                className="rounded-lg border border-[#232830] bg-[#0B0D10] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                className="rounded-lg border border-[#303339] bg-[#141517] px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
               >
                 <option value="ALL">All Seasons (2016–2026)</option>
                 {(archiveSummary?.seasonsCovered || [
@@ -449,7 +449,7 @@ export default function MatchesPage() {
           </div>
 
           {/* Archive Table */}
-          <div className="rounded-xl border border-[#232830] bg-[#111418] overflow-hidden">
+          <div className="rounded-xl border border-[#303339] bg-[#1C1E21] overflow-hidden">
             {archiveLoading ? (
               <div className="flex flex-col items-center justify-center py-20 text-center">
                 <div className="h-7 w-7 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
@@ -464,7 +464,7 @@ export default function MatchesPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-[#232830] bg-[#161B22] text-[10px] font-mono uppercase tracking-wider text-[#8A93A0]">
+                      <tr className="border-b border-[#303339] bg-[#1C1E21] text-[10px] font-mono uppercase tracking-wider text-[#8A93A0]">
                         <th className="px-4 py-3">Date / Kickoff (UTC)</th>
                         <th className="px-4 py-3">Competition & Season</th>
                         <th className="px-4 py-3">Matchup</th>
@@ -473,9 +473,9 @@ export default function MatchesPage() {
                         <th className="px-4 py-3 text-right">Canonical ID</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#232830] font-mono">
+                    <tbody className="divide-y divide-[#303339] font-mono">
                       {archiveMatches.map(item => (
-                        <tr key={item.id} className="hover:bg-[#161B22]/60 transition-colors">
+                        <tr key={item.id} className="hover:bg-[#1C1E21]/60 transition-colors">
                           <td className="px-4 py-3 text-[#8A93A0] whitespace-nowrap">
                             <div>{item.kickoffUtc ? item.kickoffUtc.replace('T', ' ').slice(0, 16) : item.matchDate}</div>
                             <div className="text-[10px] text-zinc-500">
@@ -538,7 +538,7 @@ export default function MatchesPage() {
                 </div>
 
                 {/* Pagination Bar */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#232830] bg-[#161B22] px-4 py-3 text-xs text-[#8A93A0]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[#303339] bg-[#1C1E21] px-4 py-3 text-xs text-[#8A93A0]">
                   <div>
                     Showing page <span className="font-bold text-white">{archivePage}</span> of{' '}
                     <span className="font-bold text-white">{archiveTotalPages}</span> ({archiveTotalCount.toLocaleString()} total canonical matches)
@@ -547,7 +547,7 @@ export default function MatchesPage() {
                     <button
                       disabled={archivePage <= 1}
                       onClick={() => setArchivePage(p => Math.max(1, p - 1))}
-                      className="inline-flex items-center gap-1 rounded border border-[#232830] bg-[#111418] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40 hover:border-emerald-500/40"
+                      className="inline-flex items-center gap-1 rounded border border-[#303339] bg-[#1C1E21] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40 hover:border-emerald-500/40"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
                       <span>Previous</span>
@@ -555,7 +555,7 @@ export default function MatchesPage() {
                     <button
                       disabled={archivePage >= archiveTotalPages}
                       onClick={() => setArchivePage(p => Math.min(archiveTotalPages, p + 1))}
-                      className="inline-flex items-center gap-1 rounded border border-[#232830] bg-[#111418] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40 hover:border-emerald-500/40"
+                      className="inline-flex items-center gap-1 rounded border border-[#303339] bg-[#1C1E21] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40 hover:border-emerald-500/40"
                     >
                       <span>Next</span>
                       <ChevronRight className="h-3.5 w-3.5" />

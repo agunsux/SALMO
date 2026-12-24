@@ -113,7 +113,7 @@ export function GlossaryClient({
                   </p>
                 </div>
 
-                <div className="mt-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 p-3.5">
+                <div className="mt-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3.5">
                   <p className="font-quant text-[10px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
                     {dict.glossaryPage.exampleLabel}
                   </p>

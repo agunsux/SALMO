@@ -30,10 +30,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   const { t, locale } = useI18n();
 
   return (
-    <div className="flex flex-col gap-3 border-y border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418]/60 dark:bg-[#111418]/60 light:bg-[#EFF1F5]/60 px-4 py-3 sm:px-6">
+    <div className="flex flex-col gap-3 border-y border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21]/60 dark:bg-[#1C1E21]/60 light:bg-[#EFF1F5]/60 px-4 py-3 sm:px-6">
       {/* Time Horizon Selector Tabs */}
       {onTimeHorizonFilterChange && (
-        <div className="flex items-center gap-2 border-b border-[#232830]/50 pb-2.5 overflow-x-auto text-xs">
+        <div className="flex items-center gap-2 border-b border-[#303339]/50 pb-2.5 overflow-x-auto text-xs">
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#8A93A0] mr-1">Horizon:</span>
           {(
             [
@@ -49,7 +49,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                 timeHorizonFilter === tab.id
                   ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30 font-semibold'
-                  : 'bg-[#171B20] text-[#8A93A0] hover:text-white border border-[#232830]'
+                  : 'bg-[#24272B] text-[#8A93A0] hover:text-white border border-[#303339]'
               }`}
             >
               {tab.label}
@@ -66,7 +66,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             className={`rounded-md px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors ${
               marketFilter === 'ALL'
                 ? 'bg-emerald-500 text-black shadow-sm font-bold'
-                : 'bg-[#171B20] dark:bg-[#171B20] light:bg-[#FFFFFF] text-[#8A93A0] hover:text-white dark:hover:text-white light:hover:text-[#14171C] border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7]'
+                : 'bg-[#24272B] dark:bg-[#24272B] light:bg-[#FFFFFF] text-[#8A93A0] hover:text-white dark:hover:text-white light:hover:text-[#14171C] border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7]'
             }`}
           >
             {(t.filters as any).allMarkets || t.filters.allMatches || 'ALL'}
@@ -77,7 +77,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           className={`rounded-md px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors ${
             marketFilter === 'AH'
               ? 'bg-emerald-500 text-black shadow-sm font-bold'
-              : 'bg-[#171B20] dark:bg-[#171B20] light:bg-[#FFFFFF] text-[#8A93A0] hover:text-white dark:hover:text-white light:hover:text-[#14171C] border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7]'
+              : 'bg-[#24272B] dark:bg-[#24272B] light:bg-[#FFFFFF] text-[#8A93A0] hover:text-white dark:hover:text-white light:hover:text-[#14171C] border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7]'
           }`}
         >
           {formatMarketLabel('AH', locale)}
@@ -88,7 +88,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           className={`rounded-md px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors ${
             marketFilter === 'BTTS'
               ? 'bg-emerald-500 text-black shadow-sm font-bold'
-              : 'bg-[#171B20] dark:bg-[#171B20] light:bg-[#FFFFFF] text-[#8A93A0] hover:text-white dark:hover:text-white light:hover:text-[#14171C] border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7]'
+              : 'bg-[#24272B] dark:bg-[#24272B] light:bg-[#FFFFFF] text-[#8A93A0] hover:text-white dark:hover:text-white light:hover:text-[#14171C] border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7]'
           }`}
         >
           {formatMarketLabel('BTTS', locale)}
@@ -99,7 +99,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           className={`rounded-md px-3 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors ${
             marketFilter === 'OU'
               ? 'bg-emerald-500 text-black shadow-sm font-bold'
-              : 'bg-[#171B20] dark:bg-[#171B20] light:bg-[#FFFFFF] text-[#8A93A0] hover:text-white dark:hover:text-white light:hover:text-[#14171C] border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7]'
+              : 'bg-[#24272B] dark:bg-[#24272B] light:bg-[#FFFFFF] text-[#8A93A0] hover:text-white dark:hover:text-white light:hover:text-[#14171C] border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7]'
           }`}
         >
           {formatMarketLabel('OU', locale)}
@@ -114,7 +114,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               qualityFilter === 'VALUE_ONLY'
                 ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400 font-bold'
-                : 'border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#171B20] dark:bg-[#171B20] light:bg-[#FFFFFF] text-[#8A93A0] hover:text-white'
+                : 'border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#24272B] dark:bg-[#24272B] light:bg-[#FFFFFF] text-[#8A93A0] hover:text-white'
             }`}
           >
             {t.filters.valueOnly}
@@ -125,7 +125,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               qualityFilter === 'HIGH_CONFIDENCE'
                 ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-400 font-bold'
-                : 'border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#171B20] dark:bg-[#171B20] light:bg-[#FFFFFF] text-[#8A93A0] hover:text-white'
+                : 'border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#24272B] dark:bg-[#24272B] light:bg-[#FFFFFF] text-[#8A93A0] hover:text-white'
             }`}
           >
             {(t.filters as any).highConfidence || 'High Confidence'}

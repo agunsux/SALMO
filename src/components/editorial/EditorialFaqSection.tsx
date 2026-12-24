@@ -33,7 +33,7 @@ export function EditorialFaqSection({ dict }: { dict: EditorialDictionary }) {
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setOpenIdx(isOpen ? null : idx)}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[var(--bg-subtle)]/55 sm:px-6 sm:py-5"
+                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[var(--bg-subtle)] sm:px-6 sm:py-5"
               >
                 <span className="font-display text-base font-bold text-[var(--text-primary)]">
                   {item.q}

@@ -29,7 +29,7 @@ export function PrematchClock({ kickoff, children }: { kickoff: string; children
     <div className="flex h-full flex-col justify-between">
       <div className="mb-3 flex items-center justify-between gap-2">
         <span
-          className="inline-flex items-center gap-1.5 rounded border border-[#1E293B] bg-[#090D14] px-2 py-0.5 text-[11px] text-[#94A3B8]"
+          className="inline-flex items-center gap-1.5 rounded border border-[#303339] bg-[#141517] px-2 py-0.5 text-[11px] text-[#94A3B8]"
           style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
         >
           <Clock className="h-3 w-3 text-amber-400" />

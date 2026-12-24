@@ -51,7 +51,7 @@ export default async function LocalizedLedgerPage({
         data={buildLedgerDatasetJsonLd(
           locale,
           bundle.overall.total_settled_bets,
-          bundle.auditPreview?.totalOosMatches ?? 13446
+          bundle.auditPreview?.totalOosMatches ?? 0
         )}
       />
 
@@ -64,11 +64,11 @@ export default async function LocalizedLedgerPage({
             {dict.ledger.title}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-            {dict.ledger.subtitle}
+            {dict.phase11.positioning} {dict.phase11.productionScope}
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 self-start rounded-full border border-[var(--semantic-edge)]/25 bg-[var(--semantic-edge-soft)] px-3.5 py-1.5 font-quant text-xs font-semibold text-[var(--semantic-edge)] md:self-auto">
+        <div className="inline-flex items-center gap-2 self-start rounded-full border border-[var(--semantic-edge)] bg-[var(--semantic-edge-soft)] px-3.5 py-1.5 font-quant text-xs font-semibold text-[var(--semantic-edge)] md:self-auto">
           <ShieldCheck className="h-3.5 w-3.5" />
           100% Unlocked · SHA-256 Trigger Guarded
         </div>
@@ -84,6 +84,7 @@ export default async function LocalizedLedgerPage({
       />
 
       <EditorialLedgerView
+        roiUncertainty={bundle.roiUncertainty}
         clvBenchmarks={bundle.clvBenchmarks}
         locale={locale}
         dict={dict}

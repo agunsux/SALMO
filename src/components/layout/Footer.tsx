@@ -5,7 +5,7 @@ import { ShieldCheck, Scale, AlertCircle, ArrowUpRight, BookOpen, HelpCircle } f
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="border-t border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#0B0D10] dark:bg-[#0B0D10] light:bg-[#FFFFFF] mt-16 transition-colors">
+    <footer className="border-t border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#141517] dark:bg-[#141517] light:bg-[#FFFFFF] mt-16 transition-colors">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {/* Main Grid */}
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4 lg:grid-cols-5">
@@ -13,7 +13,7 @@ export const Footer: React.FC = () => {
           <div className="lg:col-span-2">
             <Link href="/" className="flex flex-wrap items-center gap-2 text-white dark:text-white light:text-[#14171C]">
               <SalmoBrandLogo variant="footer" />
-              <span className="rounded border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8A93A0] dark:text-[#8A93A0] light:text-[#5A6270]">
+              <span className="rounded border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8A93A0] dark:text-[#8A93A0] light:text-[#5A6270]">
                 DECISION INTELLIGENCE
               </span>
             </Link>
@@ -137,7 +137,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Responsible Betting / YMYL Disclaimer */}
-        <div className="mt-10 rounded-xl border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#F6F7F9] p-4 text-xs text-[#8A93A0] dark:text-[#8A93A0] light:text-[#5A6270]">
+        <div className="mt-10 rounded-xl border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#F6F7F9] p-4 text-xs text-[#8A93A0] dark:text-[#8A93A0] light:text-[#5A6270]">
           <div className="flex items-start gap-2.5">
             <AlertCircle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
             <div className="space-y-1">
@@ -152,7 +152,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom copyright */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pt-6 text-[11px] text-[#8A93A0] dark:text-[#8A93A0] light:text-[#5A6270]">
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pt-6 text-[11px] text-[#8A93A0] dark:text-[#8A93A0] light:text-[#5A6270]">
           <div>
             © {new Date().getFullYear()} SALMO.DEV. All rights reserved. Fewer But Qualified Picks.
           </div>

@@ -105,7 +105,7 @@ export default function FAQPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0D10] text-[#E6E9EE] dark:bg-[#0B0D10] dark:text-[#E6E9EE] light:bg-[#F6F7F9] light:text-[#14171C]">
+    <div className="min-h-screen flex flex-col bg-[#141517] text-[#E6E9EE] dark:bg-[#141517] dark:text-[#E6E9EE] light:bg-[#F6F7F9] light:text-[#14171C]">
       {/* Inject FAQPage Schema */}
       <script
         type="application/ld+json"
@@ -116,7 +116,7 @@ export default function FAQPage() {
 
       <main className="flex-1">
         {/* Header Hero Section */}
-        <section className="relative overflow-hidden border-b border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-gradient-to-b from-[#111418] via-[#0B0D10] to-[#0B0D10] py-14 px-4 sm:px-6">
+        <section className="relative overflow-hidden border-b border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-gradient-to-b from-[#1C1E21] via-[#141517] to-[#141517] py-14 px-4 sm:px-6">
           <div className="mx-auto max-w-5xl">
             <div className="flex flex-col items-start gap-4">
               <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
@@ -142,19 +142,19 @@ export default function FAQPage() {
                   placeholder="Search by question, market, formula (e.g. quarter line, EV, OddsJam, settlement)..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-xl border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-white pl-10 pr-4 py-2.5 text-xs sm:text-sm text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C] placeholder-[#8A93A0] focus:border-emerald-500 focus:outline-none shadow-sm"
+                  className="w-full rounded-xl border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-white pl-10 pr-4 py-2.5 text-xs sm:text-sm text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C] placeholder-[#8A93A0] focus:border-emerald-500 focus:outline-none shadow-sm"
                 />
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={expandAll}
-                  className="rounded-lg border border-[#232830] bg-[#111418] px-3 py-2 text-xs font-medium text-[#8A93A0] hover:text-white transition-colors"
+                  className="rounded-lg border border-[#303339] bg-[#1C1E21] px-3 py-2 text-xs font-medium text-[#8A93A0] hover:text-white transition-colors"
                 >
                   Expand All
                 </button>
                 <button
                   onClick={collapseAll}
-                  className="rounded-lg border border-[#232830] bg-[#111418] px-3 py-2 text-xs font-medium text-[#8A93A0] hover:text-white transition-colors"
+                  className="rounded-lg border border-[#303339] bg-[#1C1E21] px-3 py-2 text-xs font-medium text-[#8A93A0] hover:text-white transition-colors"
                 >
                   Collapse All
                 </button>
@@ -170,7 +170,7 @@ export default function FAQPage() {
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                     selectedCategory === cat
                       ? 'bg-emerald-500 text-black font-semibold shadow-sm'
-                      : 'border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#EFF1F5] text-[#8A93A0] hover:text-white'
+                      : 'border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#EFF1F5] text-[#8A93A0] hover:text-white'
                   }`}
                 >
                   {cat}
@@ -182,7 +182,7 @@ export default function FAQPage() {
 
         {/* FAQ Accordion Groups */}
         <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-          <div className="flex items-center justify-between border-b border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pb-3 mb-8">
+          <div className="flex items-center justify-between border-b border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pb-3 mb-8">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#8A93A0]">
               Showing {totalFilteredCount} Questions
             </span>
@@ -192,7 +192,7 @@ export default function FAQPage() {
           </div>
 
           {filteredGroups.length === 0 ? (
-            <div className="rounded-xl border border-[#232830] bg-[#111418] p-12 text-center">
+            <div className="rounded-xl border border-[#303339] bg-[#1C1E21] p-12 text-center">
               <p className="text-sm text-[#8A93A0]">
                 No questions found matching "{searchQuery}". Try searching with different terms.
               </p>
@@ -211,7 +211,7 @@ export default function FAQPage() {
               {filteredGroups.map((group, groupIdx) => (
                 <div key={group.category} className="space-y-4">
                   {/* Category Header */}
-                  <div className="flex items-center justify-between border-b border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] pb-2">
+                  <div className="flex items-center justify-between border-b border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] pb-2">
                     <div>
                       <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white dark:text-white light:text-[#14171C] flex items-center gap-2">
                         <span className="font-mono text-emerald-400 text-sm">{groupIdx + 1}.</span>
@@ -221,7 +221,7 @@ export default function FAQPage() {
                         {group.description}
                       </p>
                     </div>
-                    <span className="text-[11px] font-mono text-[#8A93A0] rounded bg-[#171B20] px-2 py-0.5">
+                    <span className="text-[11px] font-mono text-[#8A93A0] rounded bg-[#24272B] px-2 py-0.5">
                       {group.items.length} Qs
                     </span>
                   </div>
@@ -234,11 +234,11 @@ export default function FAQPage() {
                       return (
                         <div
                           key={item.id}
-                          className="rounded-xl border border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] bg-[#111418] dark:bg-[#111418] light:bg-[#FFFFFF] overflow-hidden transition-all duration-200"
+                          className="rounded-xl border border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-[#FFFFFF] overflow-hidden transition-all duration-200"
                         >
                           <button
                             onClick={() => toggleItem(item.id)}
-                            className="flex w-full items-center justify-between gap-4 p-4 text-left hover:bg-[#171B20]/40 transition-colors"
+                            className="flex w-full items-center justify-between gap-4 p-4 text-left hover:bg-[#24272B]/40 transition-colors"
                             aria-expanded={isOpen}
                           >
                             <span className="text-sm font-semibold text-[#E6E9EE] dark:text-[#E6E9EE] light:text-[#14171C]">
@@ -254,11 +254,11 @@ export default function FAQPage() {
                           </button>
 
                           {isOpen && (
-                            <div className="border-t border-[#232830] dark:border-[#232830] light:border-[#DCE0E7] p-4 bg-[#0E1013]/60 dark:bg-[#0E1013]/60 light:bg-[#FAFAFA] text-xs sm:text-sm text-[#D2D7E0] dark:text-[#D2D7E0] light:text-[#384150] space-y-3 leading-relaxed">
+                            <div className="border-t border-[#303339] dark:border-[#303339] light:border-[#DCE0E7] p-4 bg-[#141517]/60 dark:bg-[#141517]/60 light:bg-[#FAFAFA] text-xs sm:text-sm text-[#D2D7E0] dark:text-[#D2D7E0] light:text-[#384150] space-y-3 leading-relaxed">
                               <p>{item.answer}</p>
 
                               {item.keyPoints && item.keyPoints.length > 0 && (
-                                <div className="rounded-lg border border-[#232830] bg-[#111418] dark:bg-[#111418] light:bg-white p-3 space-y-1.5">
+                                <div className="rounded-lg border border-[#303339] bg-[#1C1E21] dark:bg-[#1C1E21] light:bg-white p-3 space-y-1.5">
                                   <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
                                     Key Takeaways:
                                   </div>
@@ -296,7 +296,7 @@ export default function FAQPage() {
           )}
 
           {/* Cross link to Educational Blogs */}
-          <div className="mt-14 rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-[#111418] to-[#151c22] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="mt-14 rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-[#1C1E21] to-[#24272B] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-2">
                 <BookOpen className="h-4 w-4" />

@@ -217,7 +217,7 @@ export function TennisSignalsView({
                 {filtered.map((p) => {
                   const isWarming = p.elo_status === 'WARMING_UP';
                   return (
-                    <tr key={p.pick_id} className="transition-colors hover:bg-[var(--bg-subtle)]/70">
+                    <tr key={p.pick_id} className="transition-colors hover:bg-[var(--bg-subtle)]">
                       <td className="px-4 py-3.5">
                         <p className="font-display text-sm font-bold text-[var(--text-primary)]">
                           {p.player_a} <span className="font-normal text-[var(--text-tertiary)]">vs</span> {p.player_b}

@@ -3,6 +3,7 @@
 import { SalmoBrandLogo } from '@/components/brand/SalmoBrandLogo';
 
 import { HybridMonetization } from './HybridMonetization';
+import type { ShadowEvTelemetrySummary } from '@/lib/ledger/fairPriceQueries';
 import type { ComponentProps } from 'react';
 
 import { formatMarketLabel } from '@/lib/markets/marketLabels';
@@ -127,10 +128,12 @@ export function AdminAnalyticsDashboard({
   initialData,
   adminEmail,
   hybrid,
+  shadowTelemetry,
 }: {
   initialData: AnalyticsDashboardSummary;
   adminEmail: string;
   hybrid: ComponentProps<typeof HybridMonetization>;
+  shadowTelemetry?: ShadowEvTelemetrySummary;
 }) {
   const [data, setData] = useState<AnalyticsDashboardSummary>(initialData);
   const [range, setRange] = useState<AnalyticsRange>(initialData.range);
@@ -229,6 +232,14 @@ export function AdminAnalyticsDashboard({
           </div>
         </header>
         <HybridMonetization {...hybrid} />
+        <section className="bento-card space-y-3 p-5" aria-label="Internal shadow research">
+          <h2 className="font-display text-lg font-bold">Shadow EV · unique settled fixtures</h2>
+          {!shadowTelemetry?.available ? <p className="text-sm">Telemetry unavailable. No sample count is inferred.</p> : <>
+            <p className="text-xs text-[var(--text-secondary)]">Read-only research. Repeated scans, selections and PIN/BFE evidence do not multiply fixture counts.</p>
+            <div className="grid gap-2 sm:grid-cols-2">{['LT_0', 'EV_0_05', 'EV_05_10', 'EV_10_15', 'EV_15_20', 'EV_20_30', 'EV_30_50', 'EV_GT_50'].map(bucket => <p className="rounded-lg bg-[var(--bg-subtle)] p-3 font-quant text-xs" key={bucket}>{bucket}: {shadowTelemetry.uniqueUnitsByBucket[bucket] ?? 0} / {shadowTelemetry.target}</p>)}</div>
+            <p className="text-xs">v2 review only: ≥200 unique settled fixtures per eligible bucket, mean CLV ≥+1.5%, 95% bootstrap lower bound &gt;0%, separate timing/model review. No automatic promotion.</p>
+          </>}
+        </section>
 
         {error && (
           <div className="rounded-xl border border-[var(--quant-negative-border)] bg-[var(--quant-negative-soft)] px-4 py-3 text-xs text-[var(--quant-negative)]">

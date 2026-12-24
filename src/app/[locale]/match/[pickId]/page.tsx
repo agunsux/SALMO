@@ -158,7 +158,7 @@ export default async function LocalizedMatchProofPage({
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 self-start rounded-full border border-[var(--semantic-edge)]/25 bg-[var(--semantic-edge-soft)] px-3.5 py-1.5 font-quant text-xs font-semibold text-[var(--semantic-edge)] md:self-auto">
+        <div className="inline-flex items-center gap-2 self-start rounded-full border border-[var(--semantic-edge)] bg-[var(--semantic-edge-soft)] px-3.5 py-1.5 font-quant text-xs font-semibold text-[var(--semantic-edge)] md:self-auto">
           <ShieldCheck className="h-3.5 w-3.5" />
           {pick.settlement_status} · {pick.seal_hash.slice(0, 12)}
         </div>

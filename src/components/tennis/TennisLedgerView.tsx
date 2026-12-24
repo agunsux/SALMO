@@ -258,7 +258,7 @@ export function TennisLedgerView({
             </svg>
           </div>
         ) : (
-          <div className="mt-4 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)]/50 p-8 text-center">
+          <div className="mt-4 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)] p-8 text-center">
             <Activity className="mx-auto h-6 w-6 text-[var(--accent-terracotta)]" />
             <p className="font-display mt-3 text-sm font-bold text-[var(--text-primary)]">{t.curveEmptyTitle}</p>
             <p className="mx-auto mt-1.5 max-w-xl text-xs text-[var(--text-secondary)]">{t.curveEmptyDesc}</p>

@@ -10,6 +10,7 @@ import {
   type LedgerPick,
   type WalkForwardAuditPreview,
 } from './ledgerQueries';
+import { calculateLedgerRoiUncertainty, type RoiUncertainty } from './uncertainty';
 
 const FALLBACK_OVERALL: LedgerKpi = {
   scope: 'OVERALL',
@@ -43,7 +44,9 @@ export interface SafeLedgerBundle {
   settledCount: number;
   clvBenchmarks: ClvBenchmarkSummary | null;
   auditPreview: WalkForwardAuditPreview | null;
+  ledgerAvailable: boolean;
   latestSealedAtUtc: string | null;
+  roiUncertainty: RoiUncertainty;
 }
 
 export function getLatestSealedTimestamp(
@@ -75,10 +78,22 @@ export async function getSafeLedgerBundle(): Promise<SafeLedgerBundle> {
   const auditPreview = loadHistoricalAuditPreview();
   const [upcomingRes, summaryRes, settledRes, clvRes] = await Promise.all([
     upcoming().catch(() => [] as LedgerPick[]),
-    summary().catch((e) => { console.error('[ledger] summary unavailable', e); return null; }),
+    summary().catch(() => null),
     settled(0).catch(() => ({ rows: [] as LedgerPick[], count: 0 })),
     clvBenchmarks().catch(() => null),
   ]);
+  // Load all actual public settled pages for uncertainty, not merely the 50-row UI preview.
+  const uncertaintyRows = [...settledRes.rows];
+  let complete = uncertaintyRows.length === settledRes.count;
+  try {
+    for (let page = 1; uncertaintyRows.length < settledRes.count; page++) {
+      const next = await settled(page);
+      if (!next.rows.length || next.count !== settledRes.count) break;
+      uncertaintyRows.push(...next.rows);
+    }
+    complete = uncertaintyRows.length === settledRes.count
+      && new Set(uncertaintyRows.map(row => row.pick_id)).size === settledRes.count;
+  } catch { complete = false; }
 
   const overall: LedgerKpi = summaryRes?.overall ?? {
     ...FALLBACK_OVERALL,
@@ -94,7 +109,9 @@ export async function getSafeLedgerBundle(): Promise<SafeLedgerBundle> {
     settledRows: settledRes.rows,
     settledCount: settledRes.count,
     clvBenchmarks: clvRes,
-    auditPreview,
+    auditPreview: summaryRes ? auditPreview : null,
+    ledgerAvailable: summaryRes !== null,
     latestSealedAtUtc: getLatestSealedTimestamp(upcomingRes, settledRes.rows),
+    roiUncertainty: calculateLedgerRoiUncertainty(complete ? uncertaintyRows : []),
   };
 }

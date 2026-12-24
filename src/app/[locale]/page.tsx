@@ -1,4 +1,5 @@
 import { formatMarketLabel } from '@/lib/markets/marketLabels';
+import { ClvFirstSummary } from '@/components/editorial/ClvFirstSummary';
 import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { softGate, isOpenPick, type LockedPick } from '@/lib/ledger/softGate';
 import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
@@ -84,10 +85,10 @@ export default async function LocalizedHomePage({
       }).format(new Date(latestSealedAtUtc))} UTC`
     : null;
 
-  const auditYield = auditPreview?.headlineStrategy.flatYieldPct ?? 6.63;
-  const auditClv = auditPreview?.headlineStrategy.meanClvPct ?? 2.22;
-  const auditBets = auditPreview?.headlineStrategy.bets ?? 2061;
-  const auditOosMatches = auditPreview?.totalOosMatches ?? 13446;
+  const auditYield = auditPreview?.headlineStrategy.flatYieldPct ?? null;
+  const auditClv = auditPreview?.headlineStrategy.meanClvPct ?? null;
+  const auditBets = auditPreview?.headlineStrategy.bets ?? null;
+  const auditOosMatches = auditPreview?.totalOosMatches ?? null;
 
   const steps = [
     { num: '01', title: dict.homeAiry.step1Title, desc: dict.homeAiry.step1Desc },
@@ -107,6 +108,7 @@ export default async function LocalizedHomePage({
       <JsonLd data={buildOrganizationJsonLd()} />
       <JsonLd data={buildSoftwareAppJsonLd(ppp, locale)} />
       <JsonLd data={buildFaqJsonLd(dict)} />
+      <ClvFirstSummary benchmarks={bundle.clvBenchmarks} uncertainty={bundle.roiUncertainty} dict={dict} />
 
       {/* 1. Shinerva-Inspired Airy Editorial Split Hero */}
       <section className="salmo-reveal grid items-start gap-10 pt-2 lg:grid-cols-12 lg:gap-12">
@@ -121,7 +123,7 @@ export default async function LocalizedHomePage({
           </h1>
 
           <p className="max-w-xl text-base leading-[1.7] text-[var(--text-secondary)] sm:text-[17px]">
-            {dict.homeAiry.subheadline}
+            {dict.phase11.positioning} {dict.phase11.productionScope}
           </p>
 
           <div className="flex flex-wrap items-center gap-3.5 pt-1">
@@ -145,7 +147,7 @@ export default async function LocalizedHomePage({
               <CheckCircle2 className="h-3.5 w-3.5 text-[var(--quant-positive)]" />
               {dict.brand.badge}
             </span>
-            <span>{auditOosMatches.toLocaleString()} OOS Matches</span>
+            <span>{auditOosMatches === null ? dict.phase11.auditUnavailable : `${auditOosMatches.toLocaleString()} OOS Matches`}</span>
             <span>Zero Bookmaker Ties</span>
           </div>
         </div>
@@ -160,7 +162,7 @@ export default async function LocalizedHomePage({
               <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{dict.hero.oosLabel}</p>
             </div>
             <span className="rounded-full bg-[var(--quant-positive-soft)] px-2.5 py-1 font-quant text-[11px] font-semibold text-[var(--quant-positive)]">
-              p = 0.0070
+              {auditPreview ? `p = ${auditPreview.headlineStrategy.pValue.toFixed(4)}` : dict.phase11.auditUnavailable}
             </span>
           </div>
 
@@ -170,7 +172,7 @@ export default async function LocalizedHomePage({
                 {dict.hero.yieldLabel}
               </div>
               <div className="font-quant mt-1 text-xl font-bold text-[var(--quant-positive)]">
-                +{auditYield.toFixed(2)}%
+                {auditYield === null ? '—' : `${auditYield > 0 ? '+' : ''}${auditYield.toFixed(2)}%`}
               </div>
             </div>
             <div className="bento-subtle p-3.5">
@@ -178,7 +180,7 @@ export default async function LocalizedHomePage({
                 {dict.hero.clvLabel}
               </div>
               <div className="font-quant mt-1 text-xl font-bold text-[var(--text-primary)]">
-                +{auditClv.toFixed(2)}%
+                {auditClv === null ? '—' : `${auditClv > 0 ? '+' : ''}${auditClv.toFixed(2)}%`}
               </div>
             </div>
             <div className="bento-subtle p-3.5">
@@ -186,13 +188,13 @@ export default async function LocalizedHomePage({
                 {dict.hero.betsLabel}
               </div>
               <div className="font-quant mt-1 text-xl font-bold text-[var(--text-primary)]">
-                {auditBets.toLocaleString()}
+                {auditBets === null ? '—' : auditBets.toLocaleString()}
               </div>
             </div>
           </div>
 
           {auditPreview && auditPreview.seasons.length > 0 && (
-            <div className="mt-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 p-3.5">
+            <div className="mt-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3.5">
               <div className="flex items-center justify-between font-quant text-[10px] uppercase tracking-wider text-[var(--text-tertiary)]">
                 <span>4/4 Positive OOS Seasons</span>
                 <span>M4 SharpOpen</span>
