@@ -128,7 +128,11 @@
     "bfeTitle": "Quota di chiusura Betfair Exchange (secondaria, sola aggiunta)",
     "provenance": "Provenienza del riferimento CLV",
     "grossNote": "Le quote back della borsa sono lorde prima delle commissioni e conservate separatamente senza modificare il registro sigillato.",
-    "freeInspect": "Consulta la lista +EV in diretta (accesso gratuito di validazione)"
+    "freeInspect": "Consulta la lista +EV in diretta (accesso gratuito di validazione)",
+    "researchNoteEyebrow": "Ultima Nota di Ricerca",
+    "researchNoteTitle": "Le API unificate di Polymarket–Kalshi e MCP hanno risolto l’esecuzione, non il pricing.",
+    "researchNoteSummary": "Perché l’esecuzione automatica richiede ancora probabilità calibrate per lega, CLV separati e verifica MCP in sola lettura.",
+    "researchNoteCta": "Leggi la nota →"
   },
   "pricing": {
     "eyebrow": "PREZZI TRASPARENTI AD ACCESSO EQUO",

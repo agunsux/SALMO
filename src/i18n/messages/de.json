@@ -128,7 +128,11 @@
     "bfeTitle": "Betfair-Exchange-Schlussquote (sekundär, nur Anhängen)",
     "provenance": "Herkunft des CLV-Referenzwerts",
     "grossNote": "Die Back-Quoten der Börse sind Bruttoquoten vor Provision und werden getrennt gespeichert, ohne das versiegelte Ledger zu ändern.",
-    "freeInspect": "Aktuelle +EV-Liste ansehen (kostenloser Validierungszugang)"
+    "freeInspect": "Aktuelle +EV-Liste ansehen (kostenloser Validierungszugang)",
+    "researchNoteEyebrow": "Neueste Forschungsnotiz",
+    "researchNoteTitle": "Vereinheitlichte Polymarket–Kalshi-APIs & MCP lösten die Ausführung, nicht das Pricing.",
+    "researchNoteSummary": "Warum Bots weiterhin ligakalibrierte Wahrscheinlichkeiten, getrennte CLV-Benchmarks und Read-Only-MCP-Nachweise brauchen.",
+    "researchNoteCta": "Notiz lesen →"
   },
   "pricing": {
     "eyebrow": "TRANSPARENTE FAIR-ACCESS-PREISE",

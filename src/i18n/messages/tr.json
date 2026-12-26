@@ -128,7 +128,11 @@
     "bfeTitle": "Betfair Exchange kapanış oranı (ikincil, yalnızca ekleme)",
     "provenance": "CLV referansının kaynağı",
     "grossNote": "Borsa back oranları komisyon öncesi brüttür ve mühürlü kayıt değiştirilmeden ayrı saklanır.",
-    "freeInspect": "Canlı +EV listesini incele (ücretsiz doğrulama erişimi)"
+    "freeInspect": "Canlı +EV listesini incele (ücretsiz doğrulama erişimi)",
+    "researchNoteEyebrow": "Son Araştırma Notu",
+    "researchNoteTitle": "Birleşik Polymarket–Kalshi API’leri ve MCP yürütmeyi çözdü, fiyatlamayı çözmedi.",
+    "researchNoteSummary": "Yönlendirme altyapısının neden hâlâ lig bazlı kalibre olasılıklara, ayrık CLV kıyaslamasına ve salt okunur MCP doğrulamasına ihtiyacı var.",
+    "researchNoteCta": "Notu oku →"
   },
   "pricing": {
     "eyebrow": "ŞEFFAF ADİL ERİŞİM FİYATLANDIRMASI",

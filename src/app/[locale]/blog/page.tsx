@@ -74,9 +74,11 @@ export default async function LocalizedBlogIndexPage({
         </div>
       </header>
 
-      {/* 3 Launch Articles */}
-      <div className="grid gap-6 md:grid-cols-3">
-        {LAUNCH_BLOG_POSTS.map((post) => {
+      {/* Launch & Research Articles (newest first by publishDate) */}
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {[...LAUNCH_BLOG_POSTS]
+          .sort((a, b) => b.publishDate.localeCompare(a.publishDate))
+          .map((post) => {
           const meta = post.meta[locale] ?? post.meta.en;
           return (
             <article key={post.slug} className="bento-card flex flex-col justify-between p-6">

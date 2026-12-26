@@ -128,7 +128,11 @@
     "bfeTitle": "Betfair Exchange closing line (secondary, append-only)",
     "provenance": "CLV benchmark provenance",
     "grossNote": "Exchange back prices are gross before commission, stored separately without changing the sealed ledger.",
-    "freeInspect": "Inspect Live +EV Slate (Free Validation Access)"
+    "freeInspect": "Inspect Live +EV Slate (Free Validation Access)",
+    "researchNoteEyebrow": "Latest Research Note",
+    "researchNoteTitle": "Unified Polymarket–Kalshi APIs & MCP Skills Solved Execution. They Didn't Solve Pricing.",
+    "researchNoteSummary": "Why execution plumbing still needs league-calibrated probabilities, unblended sharp CLV, and read-only MCP verification.",
+    "researchNoteCta": "Read Research Note →"
   },
   "pricing": {
     "eyebrow": "TRANSPARENT FAIR-ACCESS PRICING",

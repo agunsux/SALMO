@@ -1,8 +1,10 @@
 import type { AppLocale } from '@/i18n/locales';
 import { EV_BLOG_POST, EV_BLOG_SLUG } from './evFootballPost';
+import { MCP_PRICING_POST, MCP_PRICING_SLUG } from './mcpPricingPost';
 
 export type LaunchBlogSlug =
   | typeof EV_BLOG_SLUG
+  | typeof MCP_PRICING_SLUG
   | 'understanding-the-4-football-markets'
   | 'bankroll-and-risk-management-compounding'
   | 'independent-analytics-not-a-tipster';
@@ -18,11 +20,17 @@ export interface BlogTable {
   rows: string[][];
 }
 
+export interface BlogCodeBlock {
+  label: string;
+  code: string;
+}
+
 export interface BlogSection {
   heading: string;
   paragraphs: string[];
   callout?: BlogCallout;
   table?: BlogTable;
+  codeBlock?: BlogCodeBlock;
 }
 
 export interface LocalizedBlogMeta {
@@ -47,6 +55,7 @@ export interface LaunchBlogPost {
 
 export const LAUNCH_BLOG_POSTS: ReadonlyArray<LaunchBlogPost> = [
   EV_BLOG_POST,
+  MCP_PRICING_POST,
   {
     slug: 'understanding-the-4-football-markets',
     category: 'MARKETS 101',

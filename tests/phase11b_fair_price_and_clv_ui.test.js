@@ -110,12 +110,14 @@ test('all ten dictionaries preserve baseline keys, interpolation, URLs and valid
     const current = flatten(dictionary);
     const baseline = flatten(JSON.parse(execFileSync('git', ['show', `HEAD:${file}`], { encoding: 'utf8' })));
     assert.deepEqual(Object.keys(current).sort(), Object.keys(en).sort(), file);
-    assert.deepEqual(Object.keys(current).sort(), Object.keys(baseline).sort(), file);
+    for (const [key, baseValue] of Object.entries(baseline)) {
+      assert.ok(Object.hasOwn(current, key), `${file}: missing baseline key ${key}`);
+      const protectedParts = text => text.match(/\{\{?[^{}]+\}\}?|https?:\/\/[^\s"<>]+/g) ?? [];
+      assert.deepEqual(protectedParts(current[key]), protectedParts(baseValue), `${file}:${key}`);
+    }
     for (const [key, value] of Object.entries(current)) {
       assert.equal(typeof value, 'string', `${file}:${key}`);
       assert.ok(value.trim(), `${file}:${key}`);
-      const protectedParts = text => text.match(/\{\{?[^{}]+\}\}?|https?:\/\/[^\s"<>]+/g) ?? [];
-      assert.deepEqual(protectedParts(value), protectedParts(baseline[key]), `${file}:${key}`);
     }
     for (const key of ['radarNav', 'radarTitle', 'radarDescription', 'fixturesMonitored', 'auditUnavailable']) {
       assert.doesNotMatch(dictionary.phase11[key], /\?|\uFFFD/, `${file}:phase11.${key}`);

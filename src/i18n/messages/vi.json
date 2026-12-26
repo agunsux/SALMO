@@ -128,7 +128,11 @@
     "bfeTitle": "Tỷ lệ đóng Betfair Exchange (thứ cấp, chỉ bổ sung)",
     "provenance": "Nguồn gốc chuẩn CLV",
     "grossNote": "Giá back trên sàn là giá gộp trước hoa hồng, được lưu riêng và không thay đổi sổ cái đã niêm phong.",
-    "freeInspect": "Xem danh sách +EV trực tiếp (truy cập xác thực miễn phí)"
+    "freeInspect": "Xem danh sách +EV trực tiếp (truy cập xác thực miễn phí)",
+    "researchNoteEyebrow": "Ghi Chú Nghiên Cứu Mới Nhất",
+    "researchNoteTitle": "API hợp nhất Polymarket–Kalshi và MCP giải quyết thực thi, chưa giải quyết định giá.",
+    "researchNoteSummary": "Vì sao tự động hóa vẫn cần xác suất hiệu chỉnh theo giải, chuẩn CLV tách riêng và xác minh MCP chỉ đọc.",
+    "researchNoteCta": "Đọc ghi chú →"
   },
   "pricing": {
     "eyebrow": "BẢNG GIÁ CÔNG BẰNG THEO SỨC MUA (PPP)",

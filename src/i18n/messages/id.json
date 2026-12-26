@@ -128,7 +128,11 @@
     "bfeTitle": "Odds penutupan Betfair Exchange (sekunder, append-only)",
     "provenance": "Asal benchmark CLV",
     "grossNote": "Harga back bursa adalah harga kotor sebelum komisi, disimpan terpisah tanpa mengubah ledger tersegel.",
-    "freeInspect": "Lihat Slate +EV Langsung (Akses Validasi Gratis)"
+    "freeInspect": "Lihat Slate +EV Langsung (Akses Validasi Gratis)",
+    "researchNoteEyebrow": "Catatan Riset Terbaru",
+    "researchNoteTitle": "API Terpadu Polymarket–Kalshi & MCP Skill Menyelesaikan Eksekusi, Bukan Penentuan Harga Wajar.",
+    "researchNoteSummary": "Mengapa infrastruktur data tetap membutuhkan probabilitas terkalibrasi per liga, CLV terpisah, dan verifikasi MCP read-only.",
+    "researchNoteCta": "Baca Catatan Riset →"
   },
   "pricing": {
     "eyebrow": "HARGA AKSES ADIL TRANSPARAN",

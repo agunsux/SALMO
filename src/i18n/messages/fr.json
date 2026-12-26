@@ -128,7 +128,11 @@
     "bfeTitle": "Cote de clôture Betfair Exchange (secondaire, ajout uniquement)",
     "provenance": "Provenance de la référence CLV",
     "grossNote": "Les cotes back de la bourse sont brutes avant commission et conservées séparément sans modifier le registre scellé.",
-    "freeInspect": "Consulter la liste +EV en direct (accès gratuit de validation)"
+    "freeInspect": "Consulter la liste +EV en direct (accès gratuit de validation)",
+    "researchNoteEyebrow": "Dernière Note de Recherche",
+    "researchNoteTitle": "Les APIs unifiées Polymarket–Kalshi et MCP ont résolu l’exécution, pas la tarification.",
+    "researchNoteSummary": "Pourquoi l’exécution exige toujours des probabilités calibrées par ligue, des CLV séparés et une vérification MCP en lecture seule.",
+    "researchNoteCta": "Lire la note →"
   },
   "pricing": {
     "eyebrow": "TARIFICATION ÉQUITABLE PAR POUVOIR D'ACHAT",

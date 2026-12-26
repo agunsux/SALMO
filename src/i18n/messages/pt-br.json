@@ -128,7 +128,11 @@
     "bfeTitle": "Cotação de fechamento Betfair Exchange (secundária, somente acréscimo)",
     "provenance": "Origem da referência CLV",
     "grossNote": "As cotações back da bolsa são brutas antes da comissão e armazenadas separadamente, sem alterar o registro selado.",
-    "freeInspect": "Consultar a lista +EV ao vivo (acesso gratuito de validação)"
+    "freeInspect": "Consultar a lista +EV ao vivo (acesso gratuito de validação)",
+    "researchNoteEyebrow": "Última Nota de Pesquisa",
+    "researchNoteTitle": "APIs unificadas de Polymarket–Kalshi e MCP resolveram a execução, não a precificação.",
+    "researchNoteSummary": "Por que bots ainda precisam de probabilidades calibradas por liga, CLV separado e verificação MCP somente leitura.",
+    "researchNoteCta": "Ler nota →"
   },
   "pricing": {
     "eyebrow": "PREÇOS JUSTOS POR PODER DE COMPRA",

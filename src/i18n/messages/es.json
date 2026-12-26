@@ -128,7 +128,11 @@
     "bfeTitle": "Línea de cierre Betfair Exchange (secundaria, solo anexos)",
     "provenance": "Procedencia de la referencia CLV",
     "grossNote": "Los precios back de la bolsa son brutos antes de comisiones y se guardan por separado sin modificar el registro sellado.",
-    "freeInspect": "Consultar la lista +EV en directo (acceso gratuito de validación)"
+    "freeInspect": "Consultar la lista +EV en directo (acceso gratuito de validación)",
+    "researchNoteEyebrow": "Última Nota de Investigación",
+    "researchNoteTitle": "Las APIs unificadas de Polymarket–Kalshi y MCP resolvieron la ejecución, no el precio justo.",
+    "researchNoteSummary": "Por qué el enrutamiento sigue necesitando probabilidades calibradas por liga, CLV separado y verificación MCP de solo lectura.",
+    "researchNoteCta": "Leer nota →"
   },
   "pricing": {
     "eyebrow": "PRECIOS JUSTOS POR PARIDAD REGIONAL",

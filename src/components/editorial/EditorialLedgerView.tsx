@@ -234,6 +234,27 @@ export function EditorialLedgerView({
 
           <ThirdPartyMirrorsStrip variant="ledger" copy={dict.thirdPartyMirrors} />
 
+          {/* Latest Research Note (Football Efficiency & MCP Fair Pricing) */}
+          <aside className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#303339] bg-[#1C1E21] px-4 py-3 text-[#ecfff3]">
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <p className="font-quant text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a8d9c1]">
+                {dict.ledger.researchNoteEyebrow}
+              </p>
+              <p className="font-display text-sm font-bold leading-snug text-[#ecfff3]">
+                {dict.ledger.researchNoteTitle}
+              </p>
+              <p className="text-xs leading-relaxed text-[#c4ddd2]">
+                {dict.ledger.researchNoteSummary}
+              </p>
+            </div>
+            <Link
+              href={`/${locale}/blog/unified-prediction-market-apis-mcp-fair-pricing`}
+              className="shrink-0 whitespace-nowrap rounded-full border border-[#3F434A] bg-[#24272B] px-3.5 py-1.5 font-quant text-xs font-semibold text-[#ecfff3] transition-colors hover:border-[var(--accent-terracotta)] hover:text-white"
+            >
+              {dict.ledger.researchNoteCta}
+            </Link>
+          </aside>
+
           {/* Cumulative 1-Unit Equity Curve (Terracotta Stroke + Hover Tooltip) */}
           <section className="bento-card p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">

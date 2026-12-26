@@ -166,6 +166,22 @@ export default async function LocalizedBlogArticlePage({
               </div>
             )}
 
+            {section.codeBlock && (
+              <div className="rounded-xl border border-[#303339] bg-[#1C1E21] p-4 sm:p-5">
+                <p className="font-quant text-[10px] font-semibold uppercase tracking-wider text-[#a8d9c1]">
+                  {section.codeBlock.label}
+                </p>
+                <pre
+                  translate="no"
+                  className="notranslate mt-3 overflow-x-auto rounded-lg bg-[#141517] p-4 font-quant text-xs leading-relaxed text-[#d0f0dc]"
+                >
+                  <code translate="no" className="notranslate">
+                    {section.codeBlock.code}
+                  </code>
+                </pre>
+              </div>
+            )}
+
             {section.callout && (
               <div className="rounded-xl border border-[var(--accent-terracotta-border)] bg-[var(--accent-terracotta-soft)] p-5">
                 <p className="font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-terracotta)]">
