@@ -1,0 +1,55 @@
+name: SALMO Read-Only +50-Pick Evidence Report
+
+on:
+  schedule:
+    - cron: '23 11 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: salmo-evidence-report
+  cancel-in-progress: false
+
+jobs:
+  evidence-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install minimal read-only deps
+        run: pip install --no-cache-dir psycopg[binary] httpx python-dotenv
+
+      - name: Generate read-only evidence report (0 API credits)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python pipelines/scanner/generate_evidence_report.py \
+            --output-dir docs/research/evidence \
+            --milestone-only
+          python pipelines/scanner/generate_evidence_report.py \
+            --output-dir docs/research/evidence > evidence_summary.json
+          cat evidence_summary.json
+          {
+            echo "### SALMO Evidence Report Summary"
+            echo '```json'
+            cat evidence_summary.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload evidence report artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: salmo-evidence-report
+          path: docs/research/evidence/
+          retention-days: 90

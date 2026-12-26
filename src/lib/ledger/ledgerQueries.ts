@@ -5,6 +5,10 @@ import path from 'node:path';
 import { buildMatchSlug, parseMatchParam } from './matchSlug';
 
 import { scoreFields } from './finalScore';
+import {
+  computeAntiDoubleCountCoverage,
+  computeClvConfidence95,
+} from './statisticalConfidence';
 
 export type BookmakerOffer = {
   bookmaker_key: string;
@@ -25,9 +29,41 @@ export type ClvEvidence = {
 };
 
 export type ClvBenchmarkSummary = {
-  primary_pinnacle_clv: { benchmark_source: 'pinnacle_close_primary'; matched_count: number; settled_count: number; mean_clv_pct: number | null; median_clv_pct: number | null; beat_close_pct: number | null };
-  secondary_bfe_clv: { benchmark_source: 'betfair_exchange_close'; pricing_basis: 'gross_exchange_back_before_commission'; matched_count: number; settled_count: number; mean_clv_pct: number | null; median_clv_pct: number | null; beat_close_pct: number | null; devig_methods: Record<string, number> };
-  sharp_clv_coverage: { covered_count: number; settled_count: number; coverage_pct: number | null; blended: false };
+  primary_pinnacle_clv: {
+    benchmark_source: 'pinnacle_close_primary';
+    matched_count: number;
+    settled_count: number;
+    mean_clv_pct: number | null;
+    median_clv_pct: number | null;
+    beat_close_pct: number | null;
+    std_error_pct?: number | null;
+    ci_95?: readonly [number, number] | null;
+    ci_lower_gt_zero?: boolean;
+  };
+  secondary_bfe_clv: {
+    benchmark_source: 'betfair_exchange_close';
+    pricing_basis: 'gross_exchange_back_before_commission';
+    matched_count: number;
+    settled_count: number;
+    mean_clv_pct: number | null;
+    median_clv_pct: number | null;
+    beat_close_pct: number | null;
+    std_error_pct?: number | null;
+    ci_95?: readonly [number, number] | null;
+    ci_lower_gt_zero?: boolean;
+    devig_methods: Record<string, number>;
+  };
+  sharp_clv_coverage: {
+    covered_count: number;
+    settled_count: number;
+    coverage_pct: number | null;
+    pin_only_count?: number;
+    bfe_only_count?: number;
+    overlap_count?: number;
+    unmatched_count?: number;
+    double_count_delta?: 0;
+    blended: false;
+  };
 };
 
 export type LedgerPick = {
@@ -213,22 +249,55 @@ export const clvBenchmarks = unstable_cache(async (): Promise<ClvBenchmarkSummar
   }
   const evidence = await evidenceFor(rows.map(r => r.pick_id));
   const valid = (v: unknown): v is number => v !== null && v !== undefined && Number.isFinite(Number(v));
-  const primary = rows.filter(r => valid(r.clv_pct)).map(r => Number(r.clv_pct));
-  const ids = new Set(rows.map(r => r.pick_id));
-  const secondary = evidence.filter(e => ids.has(e.pick_id) && valid(e.clv_pct));
-  const stats = (xs: number[]) => {
-    const sorted = [...xs].sort((a,b) => a-b); const n = sorted.length;
-    return { mean_clv_pct: n ? sorted.reduce((a,b) => a+b,0)/n : null,
-      median_clv_pct: n ? (sorted[Math.floor((n-1)/2)] + sorted[Math.floor(n/2)])/2 : null,
-      beat_close_pct: n ? 100*sorted.filter(x => x > 0).length/n : null };
-  };
+  const settledIds = rows.map(r => r.pick_id);
+  const settledIdSet = new Set(settledIds);
+  const pinRows = rows.filter(r => valid(r.clv_pct));
+  const secondary = evidence.filter(e => settledIdSet.has(e.pick_id) && valid(e.clv_pct));
+  const pinStats = computeClvConfidence95(pinRows.map(r => Number(r.clv_pct)));
+  const bfeStats = computeClvConfidence95(secondary.map(e => Number(e.clv_pct)));
   const methods: Record<string, number> = {};
   for (const e of secondary) methods[e.devig_method] = (methods[e.devig_method] ?? 0) + 1;
-  const covered = new Set([...rows.filter(r => valid(r.clv_pct)).map(r => r.pick_id), ...secondary.map(e => e.pick_id)]).size;
+  const cov = computeAntiDoubleCountCoverage(
+    pinRows.map(r => r.pick_id),
+    secondary.map(e => e.pick_id),
+    settledIds
+  );
   return {
-    primary_pinnacle_clv: { benchmark_source: 'pinnacle_close_primary', matched_count: primary.length, settled_count: rows.length, ...stats(primary) },
-    secondary_bfe_clv: { benchmark_source: 'betfair_exchange_close', pricing_basis: 'gross_exchange_back_before_commission', matched_count: secondary.length, settled_count: rows.length, ...stats(secondary.map(e => Number(e.clv_pct))), devig_methods: methods },
-    sharp_clv_coverage: { covered_count: covered, settled_count: rows.length, coverage_pct: rows.length ? 100*covered/rows.length : null, blended: false },
+    primary_pinnacle_clv: {
+      benchmark_source: 'pinnacle_close_primary',
+      matched_count: pinStats.n,
+      settled_count: rows.length,
+      mean_clv_pct: pinStats.meanClvPct,
+      median_clv_pct: pinStats.medianClvPct,
+      beat_close_pct: pinStats.beatClosePct,
+      std_error_pct: pinStats.standardErrorPct,
+      ci_95: pinStats.ci95,
+      ci_lower_gt_zero: pinStats.ciLowerBoundPositive,
+    },
+    secondary_bfe_clv: {
+      benchmark_source: 'betfair_exchange_close',
+      pricing_basis: 'gross_exchange_back_before_commission',
+      matched_count: bfeStats.n,
+      settled_count: rows.length,
+      mean_clv_pct: bfeStats.meanClvPct,
+      median_clv_pct: bfeStats.medianClvPct,
+      beat_close_pct: bfeStats.beatClosePct,
+      std_error_pct: bfeStats.standardErrorPct,
+      ci_95: bfeStats.ci95,
+      ci_lower_gt_zero: bfeStats.ciLowerBoundPositive,
+      devig_methods: methods,
+    },
+    sharp_clv_coverage: {
+      covered_count: cov.distinctSharpCovered,
+      settled_count: cov.settledCount,
+      coverage_pct: cov.uniqueCoveragePct,
+      pin_only_count: cov.pinOnlyCount,
+      bfe_only_count: cov.bfeOnlyCount,
+      overlap_count: cov.overlapCount,
+      unmatched_count: cov.unmatchedCount,
+      double_count_delta: 0,
+      blended: false,
+    },
   };
 }, ['salmo-clv-benchmarks-v1'], { revalidate: PUBLIC_UPCOMING_REVALIDATE_SECONDS });
 

@@ -1,0 +1,342 @@
+{
+  "schema_version": "phase11c-evidence-v1",
+  "generated_at_utc": "2026-12-26T21:35:19.509972+00:00",
+  "bootstrap": {
+    "seed": 42,
+    "resamples": 10000
+  },
+  "read_only": true,
+  "milestone": {
+    "settled_count": 74,
+    "current_milestone": 50,
+    "next_milestone": 100,
+    "picks_to_next_milestone": 26
+  },
+  "coverage_anti_double_count": {
+    "pin_only": 29,
+    "bfe_only": 44,
+    "both": 0,
+    "unmatched": 1,
+    "distinct_sharp_covered": 73,
+    "settled_count": 74,
+    "unique_covered_pct": 98.6486,
+    "double_count_delta": 0,
+    "blended": false
+  },
+  "clv_unblended": {
+    "primary_pinnacle_clv": {
+      "n": 29,
+      "mean_clv_pct": 3.4778,
+      "median_clv_pct": 3.1093,
+      "standard_error_pct": 1.2776,
+      "normal_ci95_pct": [
+        0.9737,
+        5.9819
+      ],
+      "bootstrap_ci95_pct": [
+        1.0589,
+        5.9967
+      ],
+      "beat_close_pct": 68.9655,
+      "ci_lower_gt_zero": true
+    },
+    "secondary_bfe_clv": {
+      "n": 44,
+      "mean_clv_pct": 3.4414,
+      "median_clv_pct": 4.5218,
+      "standard_error_pct": 1.2238,
+      "normal_ci95_pct": [
+        1.0428,
+        5.8399
+      ],
+      "bootstrap_ci95_pct": [
+        1.0746,
+        5.8365
+      ],
+      "beat_close_pct": 68.1818,
+      "ci_lower_gt_zero": true
+    }
+  },
+  "roi_1u_flat": {
+    "n": 74,
+    "net_units": 13.43,
+    "roi_pct": 18.1486,
+    "standard_error_pct": 17.5269,
+    "normal_ci95_pct": [
+      -16.204,
+      52.5013
+    ],
+    "bootstrap_ci95_pct": [
+      -15.5973,
+      52.9632
+    ],
+    "avg_odds": 2.9014,
+    "win_rate_pct": 39.86,
+    "max_drawdown_units": 7.65,
+    "record": {
+      "wins": 29,
+      "half_wins": 1,
+      "pushes": 1,
+      "half_losses": 2,
+      "losses": 41,
+      "voids": 0
+    }
+  },
+  "calibration": {
+    "brier_n": 70,
+    "brier_score": 0.2438,
+    "log_loss": 0.6831
+  },
+  "breakdowns": {
+    "by_league": {
+      "D1": {
+        "n": 12,
+        "avg_odds": 2.8767,
+        "net_units": 7.81,
+        "roi_pct": 65.0833,
+        "pin_n": 2,
+        "pin_mean_clv_pct": -4.8234,
+        "pin_beat_close_pct": 50.0,
+        "bfe_n": 10,
+        "bfe_mean_clv_pct": 2.9143,
+        "bfe_beat_close_pct": 70.0
+      },
+      "E0": {
+        "n": 14,
+        "avg_odds": 3.6107,
+        "net_units": 0.6,
+        "roi_pct": 4.2857,
+        "pin_n": 5,
+        "pin_mean_clv_pct": 4.8517,
+        "pin_beat_close_pct": 60.0,
+        "bfe_n": 9,
+        "bfe_mean_clv_pct": 2.0896,
+        "bfe_beat_close_pct": 66.6667
+      },
+      "E1": {
+        "n": 24,
+        "avg_odds": 2.5196,
+        "net_units": 11.47,
+        "roi_pct": 47.7917,
+        "pin_n": 13,
+        "pin_mean_clv_pct": 4.6043,
+        "pin_beat_close_pct": 61.5385,
+        "bfe_n": 10,
+        "bfe_mean_clv_pct": 3.9377,
+        "bfe_beat_close_pct": 60.0
+      },
+      "E2": {
+        "n": 1,
+        "avg_odds": 2.94,
+        "net_units": -1.0,
+        "roi_pct": -100.0,
+        "pin_n": 0,
+        "pin_mean_clv_pct": null,
+        "pin_beat_close_pct": null,
+        "bfe_n": 1,
+        "bfe_mean_clv_pct": -5.6584,
+        "bfe_beat_close_pct": 0.0
+      },
+      "E3": {
+        "n": 1,
+        "avg_odds": 3.2,
+        "net_units": 2.2,
+        "roi_pct": 220.0,
+        "pin_n": 1,
+        "pin_mean_clv_pct": -2.2544,
+        "pin_beat_close_pct": 0.0,
+        "bfe_n": 0,
+        "bfe_mean_clv_pct": null,
+        "bfe_beat_close_pct": null
+      },
+      "I1": {
+        "n": 13,
+        "avg_odds": 3.2754,
+        "net_units": -1.75,
+        "roi_pct": -13.4615,
+        "pin_n": 1,
+        "pin_mean_clv_pct": 4.3685,
+        "pin_beat_close_pct": 100.0,
+        "bfe_n": 12,
+        "bfe_mean_clv_pct": 4.0155,
+        "bfe_beat_close_pct": 75.0
+      },
+      "I2": {
+        "n": 1,
+        "avg_odds": 3.1,
+        "net_units": 2.1,
+        "roi_pct": 210.0,
+        "pin_n": 0,
+        "pin_mean_clv_pct": null,
+        "pin_beat_close_pct": null,
+        "bfe_n": 1,
+        "bfe_mean_clv_pct": 19.3511,
+        "bfe_beat_close_pct": 100.0
+      },
+      "SP1": {
+        "n": 3,
+        "avg_odds": 1.929,
+        "net_units": -3.0,
+        "roi_pct": -100.0,
+        "pin_n": 3,
+        "pin_mean_clv_pct": 3.0108,
+        "pin_beat_close_pct": 100.0,
+        "bfe_n": 0,
+        "bfe_mean_clv_pct": null,
+        "bfe_beat_close_pct": null
+      },
+      "T1": {
+        "n": 5,
+        "avg_odds": 2.312,
+        "net_units": -5.0,
+        "roi_pct": -100.0,
+        "pin_n": 4,
+        "pin_mean_clv_pct": 3.8105,
+        "pin_beat_close_pct": 100.0,
+        "bfe_n": 1,
+        "bfe_mean_clv_pct": 2.2161,
+        "bfe_beat_close_pct": 100.0
+      }
+    },
+    "by_market": {
+      "AH": {
+        "n": 9,
+        "avg_odds": 1.8528,
+        "net_units": -0.79,
+        "roi_pct": -8.7778,
+        "pin_n": 9,
+        "pin_mean_clv_pct": 2.6765,
+        "pin_beat_close_pct": 55.5556,
+        "bfe_n": 0,
+        "bfe_mean_clv_pct": null,
+        "bfe_beat_close_pct": null
+      },
+      "ML": {
+        "n": 60,
+        "avg_odds": 3.1412,
+        "net_units": 13.59,
+        "roi_pct": 22.65,
+        "pin_n": 15,
+        "pin_mean_clv_pct": 3.8408,
+        "pin_beat_close_pct": 66.6667,
+        "bfe_n": 44,
+        "bfe_mean_clv_pct": 3.4414,
+        "bfe_beat_close_pct": 68.1818
+      },
+      "OU": {
+        "n": 5,
+        "avg_odds": 1.9124,
+        "net_units": 0.63,
+        "roi_pct": 12.6,
+        "pin_n": 5,
+        "pin_mean_clv_pct": 3.8312,
+        "pin_beat_close_pct": 100.0,
+        "bfe_n": 0,
+        "bfe_mean_clv_pct": null,
+        "bfe_beat_close_pct": null
+      }
+    },
+    "by_odds_bucket": {
+      "2.00-2.99": {
+        "n": 21,
+        "avg_odds": 2.5748,
+        "net_units": -1.66,
+        "roi_pct": -7.9048,
+        "pin_n": 8,
+        "pin_mean_clv_pct": 5.3936,
+        "pin_beat_close_pct": 87.5,
+        "bfe_n": 12,
+        "bfe_mean_clv_pct": 1.5079,
+        "bfe_beat_close_pct": 66.6667
+      },
+      "3.00+": {
+        "n": 36,
+        "avg_odds": 3.6636,
+        "net_units": 19.41,
+        "roi_pct": 53.9167,
+        "pin_n": 8,
+        "pin_mean_clv_pct": 4.4995,
+        "pin_beat_close_pct": 62.5,
+        "bfe_n": 28,
+        "bfe_mean_clv_pct": 4.8146,
+        "bfe_beat_close_pct": 71.4286
+      },
+      "<2.00": {
+        "n": 17,
+        "avg_odds": 1.691,
+        "net_units": -4.32,
+        "roi_pct": -25.4118,
+        "pin_n": 13,
+        "pin_mean_clv_pct": 1.6701,
+        "pin_beat_close_pct": 61.5385,
+        "bfe_n": 4,
+        "bfe_mean_clv_pct": -0.3708,
+        "bfe_beat_close_pct": 50.0
+      }
+    },
+    "by_benchmark_subset": {
+      "pin_matched": {
+        "n": 29,
+        "avg_odds": 2.5216,
+        "net_units": 6.56,
+        "roi_pct": 22.6207,
+        "pin_n": 29,
+        "pin_mean_clv_pct": 3.4778,
+        "pin_beat_close_pct": 68.9655,
+        "bfe_n": 0,
+        "bfe_mean_clv_pct": null,
+        "bfe_beat_close_pct": null
+      },
+      "bfe_matched": {
+        "n": 44,
+        "avg_odds": 3.1625,
+        "net_units": 5.44,
+        "roi_pct": 12.3636,
+        "pin_n": 0,
+        "pin_mean_clv_pct": null,
+        "pin_beat_close_pct": null,
+        "bfe_n": 44,
+        "bfe_mean_clv_pct": 3.4414,
+        "bfe_beat_close_pct": 68.1818
+      },
+      "unmatched": {
+        "n": 1,
+        "avg_odds": 2.43,
+        "net_units": 1.43,
+        "roi_pct": 143.0,
+        "pin_n": 0,
+        "pin_mean_clv_pct": null,
+        "pin_beat_close_pct": null,
+        "bfe_n": 0,
+        "bfe_mean_clv_pct": null,
+        "bfe_beat_close_pct": null
+      }
+    }
+  },
+  "seal_chain_summary": {
+    "batches_recorded": 6,
+    "confirmed_pre_kickoff": 3
+  },
+  "validation_gates": {
+    "gate1_b2b_pilot_200": {
+      "status": "PENDING",
+      "target_settled": 200,
+      "checks": {
+        "settled_ge_200": false,
+        "pin_mean_clv_gt_2pct": true,
+        "bfe_mean_clv_gt_2pct": true,
+        "clv_bootstrap_ci_lower_gt_zero": true,
+        "unique_sharp_coverage_ge_80pct": true
+      }
+    },
+    "gate2_roi_stability_500": {
+      "status": "PENDING",
+      "target_settled": 500,
+      "checks": {
+        "settled_ge_500": false,
+        "gate1_passed": false,
+        "positive_net_units": true
+      }
+    }
+  }
+}

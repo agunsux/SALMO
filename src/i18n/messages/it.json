@@ -515,5 +515,20 @@
     "disclaimer": "Riferimento analitico, non consiglio di scommessa o profitto garantito. I prezzi cambiano.",
     "nextScan": "Scansione prevista: 09:17 UTC / 16:17 WIB, subordinata a dati idonei e limiti di quota.",
     "priceSheet": "Prospetto prezzi equi SALMO"
+  },
+  "phase11c": {
+    "footballLedgerActive": "Registro Calcio (Attivo)",
+    "tennisBetaLink": "Tennis (Beta) →",
+    "footballScopeNote": "Registro solo calcio (8 leghe europee attive). Tennis Beta è tracciato separatamente.",
+    "tennisLedgerActive": "Tennis (Beta · Attivo)",
+    "footballLedgerLink": "← Registro Calcio",
+    "tennisScopeNote": "Registro solo tennis (salmo_tennis_picks_ledger). Mai miscelato con il Calcio.",
+    "uniquePicksNote": "pick unici · 0 doppio conteggio",
+    "highVarianceAt": "Varianza alta a n={n}",
+    "ci95Label": "IC 95%",
+    "gate1Title": "Soglia 1 · 150–200 Refertate (Pilota B2B e Edge Predittivo)",
+    "gate1Desc": "Valuta CLV separato positivo (> +2%, limite inf. IC > 0), copertura ≥ 80% e calibrazione Brier.",
+    "gate2Title": "Soglia 2 · 500+ Refertate (Stabilità Commerciale e ROI)",
+    "gate2Desc": "Valuta la stabilità del ROI nel lungo periodo con tutte le perdite incluse."
   }
 }

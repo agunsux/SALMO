@@ -358,9 +358,10 @@ export function EditorialShell({
               >
                 <Link
                   href={`/${locale}/picks`}
+                  aria-current={!isTennisRoute ? 'page' : undefined}
                   className={`rounded-full px-2.5 py-1 transition-colors ${
                     !isTennisRoute
-                      ? 'bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)] shadow-sm'
+                      ? 'bg-[var(--accent-terracotta)] font-semibold text-white shadow-sm'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
@@ -368,13 +369,14 @@ export function EditorialShell({
                 </Link>
                 <Link
                   href={`/${locale}/tennis`}
+                  aria-current={isTennisRoute ? 'page' : undefined}
                   className={`rounded-full px-2.5 py-1 transition-colors ${
                     isTennisRoute
-                      ? 'bg-[var(--bg-surface)] font-semibold text-[var(--accent-terracotta)] shadow-sm'
+                      ? 'bg-[var(--accent-terracotta)] font-semibold text-white shadow-sm'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  {dict.nav.tennis} <span className="text-[9px] font-bold uppercase text-[var(--accent-terracotta)]">· BETA</span>
+                  {dict.nav.tennis} <span className={`text-[9px] font-bold uppercase ${isTennisRoute ? 'text-white' : 'text-[var(--accent-terracotta)]'}`}>· BETA</span>
                 </Link>
               </div>
             </div>

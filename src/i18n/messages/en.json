@@ -515,5 +515,20 @@
     "disclaimer": "Analytical reference, not betting advice or guaranteed profit. Prices can change.",
     "nextScan": "Scheduled scan: 09:17 UTC / 16:17 WIB. Results depend on eligible payloads and quota safeguards.",
     "priceSheet": "SALMO fair-price sheet"
+  },
+  "phase11c": {
+    "footballLedgerActive": "Football Ledger (Active)",
+    "tennisBetaLink": "Tennis (Beta) →",
+    "footballScopeNote": "Football-only ledger (8 active European leagues). Tennis Beta is tracked separately.",
+    "tennisLedgerActive": "Tennis (Beta · Active)",
+    "footballLedgerLink": "← Football Ledger",
+    "tennisScopeNote": "Tennis-only ledger (salmo_tennis_picks_ledger). Never blended with Football.",
+    "uniquePicksNote": "unique picks · 0 double-count",
+    "highVarianceAt": "Variance high at n={n}",
+    "ci95Label": "95% CI",
+    "gate1Title": "Gate 1 · 150–200 Settled Picks (B2B Pilot & Predictive-Edge)",
+    "gate1Desc": "Evaluates positive unblended CLV (> +2%, CI lower > 0), ≥ 80% sharp coverage, and Brier calibration for limited B2B pilot readiness.",
+    "gate2Title": "Gate 2 · 500+ Settled Picks (Full Commercial & ROI Stability)",
+    "gate2Desc": "Evaluates long-run ROI stability across a complete public ledger including all losses."
   }
 }

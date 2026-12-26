@@ -515,5 +515,20 @@
     "disclaimer": "Analitik referanstır; bahis tavsiyesi veya kâr garantisi değildir. Fiyatlar değişebilir.",
     "nextScan": "Planlı tarama: 09:17 UTC / 16:17 WIB; uygun veriye ve kota sınırlarına bağlıdır.",
     "priceSheet": "SALMO adil fiyat çizelgesi"
+  },
+  "phase11c": {
+    "footballLedgerActive": "Futbol Kaydı (Aktif)",
+    "tennisBetaLink": "Tenis (Beta) →",
+    "footballScopeNote": "Yalnızca futbol kaydı (8 aktif Avrupa ligi). Tenis Beta ayrı izlenir.",
+    "tennisLedgerActive": "Tenis (Beta · Aktif)",
+    "footballLedgerLink": "← Futbol Kaydı",
+    "tennisScopeNote": "Yalnızca tenis kaydı (salmo_tennis_picks_ledger). Futbolla asla karıştırılmaz.",
+    "uniquePicksNote": "benzersiz seçim · 0 çift sayım",
+    "highVarianceAt": "n={n} için varyans yüksek",
+    "ci95Label": "%95 GA",
+    "gate1Title": "Aşama 1 · 150–200 Sonuçlanan (B2B Pilot ve Tahmin Avantajı)",
+    "gate1Desc": "Pozitif ayrık CLV (> +%2, alt sınır > 0), ≥ %80 kapsam ve Brier kalibrasyonunu değerlendirir.",
+    "gate2Title": "Aşama 2 · 500+ Sonuçlanan (Tam Ticari ve ROI İstikrarı)",
+    "gate2Desc": "Tüm kayıplar dahil uzun vadeli ROI istikrarını değerlendirir."
   }
 }

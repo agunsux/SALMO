@@ -1,7 +1,8 @@
 import { scoreFields } from '@/lib/ledger/finalScore';
-import { latestSealedPicks, loadHistoricalAuditPreview, summary, clvBenchmarks } from '@/lib/ledger/ledgerQueries';
+import { latestSealedPicks, loadHistoricalAuditPreview, settled, summary, clvBenchmarks } from '@/lib/ledger/ledgerQueries';
 import { buildMatchSlug } from '@/lib/ledger/matchSlug';
 import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
+import { buildValidationGatesStatus, computeRoiConfidence95 } from '@/lib/ledger/statisticalConfidence';
 import { SITE_ORIGIN } from '@/lib/seo/metadata';
 import { getPublicChainSeal } from '@/lib/ledger/chainSeal';
 
@@ -14,13 +15,37 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET() {
   try {
-    const [sum, latest, auditPreview, chain, clv] = await Promise.all([
+    const [sum, latest, auditPreview, chain, clv, firstSettled] = await Promise.all([
       summary(),
       latestSealedPicks(10),
       Promise.resolve(loadHistoricalAuditPreview()),
       getPublicChainSeal(),
       clvBenchmarks().catch(() => null),
+      settled(0).catch(() => ({ rows: [], count: 0 })),
     ]);
+    const settledRows = [...firstSettled.rows];
+    let settledComplete = settledRows.length === firstSettled.count;
+    if (!settledComplete && firstSettled.count > 0) {
+      try {
+        for (let page = 1; settledRows.length < firstSettled.count; page++) {
+          const next = await settled(page);
+          if (!next.rows.length || next.count !== firstSettled.count) break;
+          settledRows.push(...next.rows);
+        }
+        settledComplete = settledRows.length === firstSettled.count;
+      } catch {
+        settledComplete = false;
+      }
+    }
+    const roiCi = computeRoiConfidence95(settledComplete ? settledRows : []);
+    const gates = buildValidationGatesStatus({
+      settledCount: Number(sum.overall.total_settled_bets ?? 0),
+      pinMeanClvPct: clv?.primary_pinnacle_clv.mean_clv_pct ?? null,
+      bfeMeanClvPct: clv?.secondary_bfe_clv.mean_clv_pct ?? null,
+      pinCiLowPct: clv?.primary_pinnacle_clv.ci_95?.[0] ?? null,
+      bfeCiLowPct: clv?.secondary_bfe_clv.ci_95?.[0] ?? null,
+      uniqueCoveragePct: clv?.sharp_clv_coverage.coverage_pct ?? null,
+    });
     const o = sum.overall;
     const openAccess = isPublicOpenAccess();
 
@@ -55,6 +80,28 @@ export async function GET() {
           avg_odds: o.avg_odds == null ? null : Number(Number(o.avg_odds).toFixed(4)),
           ledger_url: `${SITE_ORIGIN}/en/ledger`,
         },
+        confidence_intervals: {
+          roi_95_ci: {
+            n: roiCi.n,
+            roi_pct: roiCi.roiPct == null ? null : Number(roiCi.roiPct.toFixed(4)),
+            standard_error_pct: roiCi.standardErrorPct == null ? null : Number(roiCi.standardErrorPct.toFixed(4)),
+            ci_95: roiCi.ci95 ? [Number(roiCi.ci95[0].toFixed(4)), Number(roiCi.ci95[1].toFixed(4))] : null,
+          },
+          primary_pinnacle_clv_95_ci: {
+            n: clv?.primary_pinnacle_clv.matched_count ?? 0,
+            mean_clv_pct: clv?.primary_pinnacle_clv.mean_clv_pct == null ? null : Number(clv.primary_pinnacle_clv.mean_clv_pct.toFixed(4)),
+            ci_95: clv?.primary_pinnacle_clv.ci_95 ? [Number(clv.primary_pinnacle_clv.ci_95[0].toFixed(4)), Number(clv.primary_pinnacle_clv.ci_95[1].toFixed(4))] : null,
+            ci_lower_gt_zero: Boolean(clv?.primary_pinnacle_clv.ci_lower_gt_zero),
+          },
+          secondary_bfe_clv_95_ci: {
+            n: clv?.secondary_bfe_clv.matched_count ?? 0,
+            mean_clv_pct: clv?.secondary_bfe_clv.mean_clv_pct == null ? null : Number(clv.secondary_bfe_clv.mean_clv_pct.toFixed(4)),
+            ci_95: clv?.secondary_bfe_clv.ci_95 ? [Number(clv.secondary_bfe_clv.ci_95[0].toFixed(4)), Number(clv.secondary_bfe_clv.ci_95[1].toFixed(4))] : null,
+            ci_lower_gt_zero: Boolean(clv?.secondary_bfe_clv.ci_lower_gt_zero),
+          },
+          blended: false,
+        },
+        validation_gates: gates,
         walk_forward_audit_benchmark: auditPreview
           ? {
               strictly_separated_from_live_pnl: true,

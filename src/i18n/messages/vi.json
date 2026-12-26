@@ -515,5 +515,20 @@
     "disclaimer": "Tham khảo phân tích, không tư vấn cược hoặc bảo đảm lời. Giá có thể thay đổi.",
     "nextScan": "Lịch quét: 09:17 UTC / 16:17 WIB, tùy dữ liệu đủ chuẩn và giới hạn hạn ngạch.",
     "priceSheet": "Bảng giá hợp lý SALMO"
+  },
+  "phase11c": {
+    "footballLedgerActive": "Sổ Bóng Đá (Đang mở)",
+    "tennisBetaLink": "Quần Vợt (Beta) →",
+    "footballScopeNote": "Chỉ sổ bóng đá (8 giải châu Âu đang hoạt động). Tennis Beta theo dõi tách riêng.",
+    "tennisLedgerActive": "Quần Vợt (Beta · Đang mở)",
+    "footballLedgerLink": "← Sổ Bóng Đá",
+    "tennisScopeNote": "Chỉ sổ quần vợt (salmo_tennis_picks_ledger). Không bao giờ trộn với Bóng Đá.",
+    "uniquePicksNote": "mẫu duy nhất · 0 đếm trùng",
+    "highVarianceAt": "Phương sai cao tại n={n}",
+    "ci95Label": "KTC 95%",
+    "gate1Title": "Cổng 1 · 150–200 Mẫu Đã Chốt (Thí Điểm B2B & Lợi Thế Dự Báo)",
+    "gate1Desc": "Đánh giá CLV tách riêng dương (> +2%, cận dưới > 0), độ phủ ≥ 80% và hiệu chỉnh Brier.",
+    "gate2Title": "Cổng 2 · 500+ Mẫu Đã Chốt (Ổn Định ROI & Thương Mại Đầy Đủ)",
+    "gate2Desc": "Đánh giá độ ổn định ROI dài hạn trên sổ công khai gồm toàn bộ lệnh thua."
   }
 }

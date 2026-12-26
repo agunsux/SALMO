@@ -37,8 +37,35 @@ export function projectProof(value: unknown) {
     .map((p) => ({ league_code: p.league_code, settlement_status: p.settlement_status, seal_hash: p.seal_hash }));
   const auditCounts = Object.fromEntries(['pre_kickoff', 'post_kickoff', 'failed', 'not_configured', 'not_confirmed_pre_kickoff']
     .map((key) => [key, { batches: numeric(obj(audit[key]).batches), picks: numeric(obj(audit[key]).picks) }]));
+  const rawCov = obj(live.sharp_clv_coverage);
+  const rawCi = obj(proof.confidence_intervals);
+  const rawGates = obj(proof.validation_gates);
+  const ciPair = (value: unknown) => Array.isArray(value) && value.length === 2 && numeric(value[0]) !== null && numeric(value[1]) !== null
+    ? [numeric(value[0]), numeric(value[1])] : null;
   return { settled_picks: numeric(live.settled_bets), mean_clv_pct: numeric(live.mean_clv_pct),
-    validation_target: '150–200 settled picks', chain_seal_audit: auditCounts, latest_settled_sealed_hashes: latest,
+    validation_target: '150–200 settled picks (Gate 1 B2B Pilot) · 500+ (Gate 2 ROI Stability)',
+    sharp_clv_coverage: Object.keys(rawCov).length ? {
+      covered_count: numeric(rawCov.covered_count),
+      settled_count: numeric(rawCov.settled_count),
+      coverage_pct: numeric(rawCov.coverage_pct),
+      pin_only_count: numeric(rawCov.pin_only_count),
+      bfe_only_count: numeric(rawCov.bfe_only_count),
+      overlap_count: numeric(rawCov.overlap_count),
+      unmatched_count: numeric(rawCov.unmatched_count),
+      double_count_delta: 0,
+      blended: false,
+    } : null,
+    confidence_intervals: Object.keys(rawCi).length ? {
+      roi_95_ci: ciPair(obj(rawCi.roi_95_ci).ci_95),
+      primary_pinnacle_clv_95_ci: ciPair(obj(rawCi.primary_pinnacle_clv_95_ci).ci_95),
+      secondary_bfe_clv_95_ci: ciPair(obj(rawCi.secondary_bfe_clv_95_ci).ci_95),
+      blended: false,
+    } : null,
+    validation_gates: Object.keys(rawGates).length ? {
+      gate1_b2b_pilot_200_status: typeof obj(rawGates.gate1B2bPilot200).status === 'string' ? obj(rawGates.gate1B2bPilot200).status : null,
+      gate2_roi_stability_500_status: typeof obj(rawGates.gate2RoiStability500).status === 'string' ? obj(rawGates.gate2RoiStability500).status : null,
+    } : null,
+    chain_seal_audit: auditCounts, latest_settled_sealed_hashes: latest,
     sealed_hashes_status: latest.length ? 'verified_explicit_settlement' : 'no_explicitly_verified_public_settled_hashes_in_proof' };
 }
 

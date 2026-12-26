@@ -32,6 +32,11 @@ function fmtSigned(v: number | null | undefined, digits = 2, suffix = ''): strin
   return `${n > 0 ? '+' : ''}${n.toFixed(digits)}${suffix}`;
 }
 
+function fmtUnsigned(v: number | null | undefined, digits = 2, suffix = ''): string {
+  if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+  return `${Number(v).toFixed(digits)}${suffix}`;
+}
+
 export function EditorialLedgerView({
   locale,
   dict,
@@ -92,6 +97,26 @@ export function EditorialLedgerView({
 
   return (
     <div className="space-y-6">
+      {/* Unmistakable Sport Scope Switcher (Football Ledger vs isolated Tennis Beta) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-2.5">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-1 font-quant text-xs" aria-label="Sport scope switcher">
+          <Link
+            href={`/${locale}/ledger`}
+            aria-current="page"
+            className="rounded-full bg-[var(--accent-terracotta)] px-3.5 py-1 font-semibold text-white shadow-sm"
+          >
+            {dict.phase11c.footballLedgerActive}
+          </Link>
+          <Link
+            href={`/${locale}/tennis/ledger`}
+            className="rounded-full px-3.5 py-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          >
+            {dict.phase11c.tennisBetaLink}
+          </Link>
+        </div>
+        <p className="text-xs text-[var(--text-secondary)]">{dict.phase11c.footballScopeNote}</p>
+      </div>
+
       <ClvFirstSummary benchmarks={clvBenchmarks} uncertainty={roiUncertainty} dict={dict} />
       {/* Honest Two-Tab Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -165,6 +190,12 @@ export function EditorialLedgerView({
                   ? `${overall.total_staked_units} U staked (1.00 U flat)`
                   : dict.ledger.curveEmptyTitle}
               </p>
+              {roiUncertainty?.ci95 && (
+                <p className="mt-1.5 font-quant text-[10px] leading-snug text-[var(--text-tertiary)]">
+                  {dict.phase11c.ci95Label}: <span translate="no" className="notranslate">{fmtSigned(roiUncertainty.ci95[0], 1, '%')} … {fmtSigned(roiUncertainty.ci95[1], 1, '%')}</span>
+                  {roiUncertainty.n < 200 ? ` · ${dict.phase11c.highVarianceAt.replace('{n}', String(roiUncertainty.n))}` : ''}
+                </p>
+              )}
             </div>
 
             <div className="bento-card p-5">
@@ -226,8 +257,8 @@ export function EditorialLedgerView({
                 <strong>PIN</strong> · Pinnacle no-vig close · n = <span translate="no" className="notranslate">{overall.clv_matched_count ?? '—'}</span>/{overall.total_settled_bets} matched
               </p>
               <div className="mt-3 border-t border-[var(--border-hairline)] pt-3 text-xs text-[var(--text-secondary)]">
-                <p><strong>BFE</strong> {dict.ledger.bfeSecondary}: <span translate="no" className="notranslate">{fmtSigned(clvBenchmarks?.secondary_bfe_clv.mean_clv_pct, 2, '%')}</span> | {clvBenchmarks?.secondary_bfe_clv.matched_count ?? 0}/{clvBenchmarks?.secondary_bfe_clv.settled_count ?? overall.total_settled_bets} | {dict.ledger.beatClose}: <span translate="no" className="notranslate">{fmtSigned(clvBenchmarks?.secondary_bfe_clv.beat_close_pct, 2, '%')}</span></p>
-                <p className="mt-1">{dict.ledger.sharpCoverage}: {clvBenchmarks?.sharp_clv_coverage.covered_count ?? 0}/{clvBenchmarks?.sharp_clv_coverage.settled_count ?? overall.total_settled_bets} ({dict.ledger.unblendedBenchmarks})</p>
+                <p><strong>BFE</strong> {dict.ledger.bfeSecondary}: <span translate="no" className="notranslate">{fmtSigned(clvBenchmarks?.secondary_bfe_clv.mean_clv_pct, 2, '%')}</span> | {clvBenchmarks?.secondary_bfe_clv.matched_count ?? 0}/{clvBenchmarks?.secondary_bfe_clv.settled_count ?? overall.total_settled_bets} | {dict.ledger.beatClose}: <span translate="no" className="notranslate">{fmtUnsigned(clvBenchmarks?.secondary_bfe_clv.beat_close_pct, 2, '%')}</span></p>
+                <p className="mt-1">{dict.ledger.sharpCoverage}: {clvBenchmarks?.sharp_clv_coverage.covered_count ?? 0}/{clvBenchmarks?.sharp_clv_coverage.settled_count ?? overall.total_settled_bets} ({dict.phase11c.uniquePicksNote})</p>
               </div>
             </div>
           </div>

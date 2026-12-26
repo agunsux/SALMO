@@ -1,0 +1,481 @@
+{
+  "phase": "11C",
+  "generated_at_utc": "2026-12-26T21:35:00Z",
+  "hard_rules": {
+    "db_mutation": false,
+    "oddspapi_probe_requests_made": 3,
+    "oddspapi_probe_cap": 3,
+    "monid_calls": 0,
+    "paid_odds_api_calls": 0
+  },
+  "block1_ledger_audit": {
+    "audit_scope": "READ_ONLY_SUPABASE_REST_GET",
+    "public_settled_total": 74,
+    "public_settled_leagues_including_legacy": [
+      "D1",
+      "E0",
+      "E1",
+      "E2",
+      "E3",
+      "I1",
+      "I2",
+      "SP1",
+      "T1"
+    ],
+    "active_8_public_leagues": [
+      "E0",
+      "E1",
+      "I1",
+      "I2",
+      "D1",
+      "T1",
+      "E2",
+      "E3"
+    ],
+    "legacy_settled_note": "SP1 has 3 pre-retirement immutable historical settled picks (status=NULL, is_published=true, -3.0 U, +3.01% PIN CLV). Zero SHADOW rows (SC0/G1) leak into public settled cohort.",
+    "duplicate_pick_ids_in_ledger": 0,
+    "duplicate_bfe_evidence_for_same_settled_pick": 0,
+    "tennis_ledger_row_count": 0,
+    "football_vs_tennis_pick_id_overlap": 0,
+    "anti_double_count_matrix": {
+      "pin_only_count": 29,
+      "bfe_only_count": 44,
+      "both_pin_and_bfe_count": 0,
+      "unmatched_count": 1,
+      "sum_check": 74,
+      "distinct_sharp_covered": 73,
+      "naive_sum_pin_plus_bfe": 73,
+      "double_count_delta": 0,
+      "unique_coverage_pct": 98.6486
+    },
+    "unmatched_details": [
+      {
+        "pick_id": "624bdaf7-178e-406b-af9a-9301e73a9564",
+        "league_code": "E1",
+        "match": "Wrexham AFC vs Queens Park Rangers",
+        "kickoff_utc": "2026-12-19T15:00:00+00:00",
+        "market": "ML",
+        "line": null,
+        "selection": "HOME",
+        "best_odds": 2.43,
+        "settlement_status": "WIN",
+        "pnl_units": 1.43,
+        "strategy_tag": "M4_TOPDOWN_SHARP",
+        "sharp_source": "pinnacle",
+        "fixture_key": "the_odds_api:44106665948f3a384bbf2a244d2eef7a",
+        "clv_pct": null,
+        "closing_sharp_prob": null
+      }
+    ],
+    "by_league": {
+      "D1": {
+        "overall": {
+          "n": 12,
+          "avg_odds": 2.8767,
+          "net_units": 7.81,
+          "roi_pct": 65.0833,
+          "clv_n": 2,
+          "mean_clv_pct": -4.8234,
+          "median_clv_pct": -4.8234,
+          "beat_close_pct": 50.0
+        },
+        "pin_clv_n": 2,
+        "bfe_clv_n": 10,
+        "pin_mean_clv": -4.8234,
+        "bfe_mean_clv": 2.9143
+      },
+      "E0": {
+        "overall": {
+          "n": 14,
+          "avg_odds": 3.6107,
+          "net_units": 0.6,
+          "roi_pct": 4.2857,
+          "clv_n": 5,
+          "mean_clv_pct": 4.8517,
+          "median_clv_pct": 3.1093,
+          "beat_close_pct": 60.0
+        },
+        "pin_clv_n": 5,
+        "bfe_clv_n": 9,
+        "pin_mean_clv": 4.8517,
+        "bfe_mean_clv": 2.0896
+      },
+      "E1": {
+        "overall": {
+          "n": 24,
+          "avg_odds": 2.5196,
+          "net_units": 11.47,
+          "roi_pct": 47.7917,
+          "clv_n": 13,
+          "mean_clv_pct": 4.6043,
+          "median_clv_pct": 0.8004,
+          "beat_close_pct": 61.5385
+        },
+        "pin_clv_n": 13,
+        "bfe_clv_n": 10,
+        "pin_mean_clv": 4.6043,
+        "bfe_mean_clv": 3.9377
+      },
+      "E2": {
+        "overall": {
+          "n": 1,
+          "avg_odds": 2.94,
+          "net_units": -1.0,
+          "roi_pct": -100.0
+        },
+        "pin_clv_n": 0,
+        "bfe_clv_n": 1,
+        "bfe_mean_clv": -5.6584
+      },
+      "E3": {
+        "overall": {
+          "n": 1,
+          "avg_odds": 3.2,
+          "net_units": 2.2,
+          "roi_pct": 220.0,
+          "clv_n": 1,
+          "mean_clv_pct": -2.2544,
+          "median_clv_pct": -2.2544,
+          "beat_close_pct": 0.0
+        },
+        "pin_clv_n": 1,
+        "bfe_clv_n": 0,
+        "pin_mean_clv": -2.2544
+      },
+      "I1": {
+        "overall": {
+          "n": 13,
+          "avg_odds": 3.2754,
+          "net_units": -1.75,
+          "roi_pct": -13.4615,
+          "clv_n": 1,
+          "mean_clv_pct": 4.3685,
+          "median_clv_pct": 4.3685,
+          "beat_close_pct": 100.0
+        },
+        "pin_clv_n": 1,
+        "bfe_clv_n": 12,
+        "pin_mean_clv": 4.3685,
+        "bfe_mean_clv": 4.0155
+      },
+      "I2": {
+        "overall": {
+          "n": 1,
+          "avg_odds": 3.1,
+          "net_units": 2.1,
+          "roi_pct": 210.0
+        },
+        "pin_clv_n": 0,
+        "bfe_clv_n": 1,
+        "bfe_mean_clv": 19.3511
+      },
+      "SP1": {
+        "overall": {
+          "n": 3,
+          "avg_odds": 1.929,
+          "net_units": -3.0,
+          "roi_pct": -100.0,
+          "clv_n": 3,
+          "mean_clv_pct": 3.0108,
+          "median_clv_pct": 3.3304,
+          "beat_close_pct": 100.0
+        },
+        "pin_clv_n": 3,
+        "bfe_clv_n": 0,
+        "pin_mean_clv": 3.0108
+      },
+      "T1": {
+        "overall": {
+          "n": 5,
+          "avg_odds": 2.312,
+          "net_units": -5.0,
+          "roi_pct": -100.0,
+          "clv_n": 4,
+          "mean_clv_pct": 3.8105,
+          "median_clv_pct": 3.4524,
+          "beat_close_pct": 100.0
+        },
+        "pin_clv_n": 4,
+        "bfe_clv_n": 1,
+        "pin_mean_clv": 3.8105,
+        "bfe_mean_clv": 2.2161
+      }
+    },
+    "by_market": {
+      "AH": {
+        "overall": {
+          "n": 9,
+          "avg_odds": 1.8528,
+          "net_units": -0.79,
+          "roi_pct": -8.7778,
+          "clv_n": 9,
+          "mean_clv_pct": 2.6765,
+          "median_clv_pct": 2.867,
+          "beat_close_pct": 55.5556
+        },
+        "pin_clv_n": 9,
+        "bfe_clv_n": 0,
+        "pin_mean_clv": 2.6765
+      },
+      "ML": {
+        "overall": {
+          "n": 60,
+          "avg_odds": 3.1412,
+          "net_units": 13.59,
+          "roi_pct": 22.65,
+          "clv_n": 15,
+          "mean_clv_pct": 3.8408,
+          "median_clv_pct": 3.1761,
+          "beat_close_pct": 66.6667
+        },
+        "pin_clv_n": 15,
+        "bfe_clv_n": 44,
+        "pin_mean_clv": 3.8408,
+        "bfe_mean_clv": 3.4414
+      },
+      "OU": {
+        "overall": {
+          "n": 5,
+          "avg_odds": 1.9124,
+          "net_units": 0.63,
+          "roi_pct": 12.6,
+          "clv_n": 5,
+          "mean_clv_pct": 3.8312,
+          "median_clv_pct": 2.2224,
+          "beat_close_pct": 100.0
+        },
+        "pin_clv_n": 5,
+        "bfe_clv_n": 0,
+        "pin_mean_clv": 3.8312
+      }
+    },
+    "by_odds_bucket": {
+      "2.00-2.99": {
+        "overall": {
+          "n": 21,
+          "avg_odds": 2.5748,
+          "net_units": -1.66,
+          "roi_pct": -7.9048,
+          "clv_n": 8,
+          "mean_clv_pct": 5.3936,
+          "median_clv_pct": 3.2532,
+          "beat_close_pct": 87.5
+        },
+        "pin_clv_n": 8,
+        "bfe_clv_n": 12,
+        "pin_mean_clv": 5.3936,
+        "bfe_mean_clv": 1.5079
+      },
+      "3.00+": {
+        "overall": {
+          "n": 36,
+          "avg_odds": 3.6636,
+          "net_units": 19.41,
+          "roi_pct": 53.9167,
+          "clv_n": 8,
+          "mean_clv_pct": 4.4996,
+          "median_clv_pct": 3.7389,
+          "beat_close_pct": 62.5
+        },
+        "pin_clv_n": 8,
+        "bfe_clv_n": 28,
+        "pin_mean_clv": 4.4996,
+        "bfe_mean_clv": 4.8146
+      },
+      "<2.00": {
+        "overall": {
+          "n": 17,
+          "avg_odds": 1.691,
+          "net_units": -4.32,
+          "roi_pct": -25.4118,
+          "clv_n": 13,
+          "mean_clv_pct": 1.6701,
+          "median_clv_pct": 2.2224,
+          "beat_close_pct": 61.5385
+        },
+        "pin_clv_n": 13,
+        "bfe_clv_n": 4,
+        "pin_mean_clv": 1.6701,
+        "bfe_mean_clv": -0.3708
+      }
+    },
+    "by_benchmark_subset": {
+      "pin_matched_all": {
+        "n": 29,
+        "avg_odds": 2.5216,
+        "net_units": 6.56,
+        "roi_pct": 22.6207,
+        "clv_n": 29,
+        "mean_clv_pct": 3.4778,
+        "median_clv_pct": 3.1093,
+        "beat_close_pct": 68.9655
+      },
+      "bfe_matched_all": {
+        "n": 44,
+        "avg_odds": 3.1625,
+        "net_units": 5.44,
+        "roi_pct": 12.3636,
+        "clv_n": 44,
+        "mean_clv_pct": 3.4414,
+        "median_clv_pct": 4.5218,
+        "beat_close_pct": 68.1818
+      },
+      "pin_only": {
+        "n": 29,
+        "avg_odds": 2.5216,
+        "net_units": 6.56,
+        "roi_pct": 22.6207,
+        "clv_n": 29,
+        "mean_clv_pct": 3.4778,
+        "median_clv_pct": 3.1093,
+        "beat_close_pct": 68.9655
+      },
+      "bfe_only": {
+        "n": 44,
+        "avg_odds": 3.1625,
+        "net_units": 5.44,
+        "roi_pct": 12.3636,
+        "clv_n": 44,
+        "mean_clv_pct": 3.4414,
+        "median_clv_pct": 4.5218,
+        "beat_close_pct": 68.1818
+      },
+      "both_pin_and_bfe_pin_view": {
+        "n": 0
+      },
+      "both_pin_and_bfe_bfe_view": {
+        "n": 0
+      },
+      "unmatched": {
+        "n": 1,
+        "avg_odds": 2.43,
+        "net_units": 1.43,
+        "roi_pct": 143.0
+      }
+    },
+    "strategy_tags": {
+      "M4_TOPDOWN_SHARP": 74
+    },
+    "sharp_sources": {
+      "pinnacle": 74
+    },
+    "fixture_key_prefixes": {
+      "the_odds_api": 45,
+      "oddspapi": 29
+    }
+  },
+  "block2_oddspapi_historical_probe": {
+    "account_before": {
+      "http_status": 200,
+      "plan_name": null,
+      "request_count": 124,
+      "request_limit": 250,
+      "is_free_tier": true
+    },
+    "probes": [
+      {
+        "label": "E1_oddspapi_settled",
+        "league_code": "E1",
+        "fixtureId": "id1000001872340154",
+        "match": "Bolton Wanderers vs Wrexham AFC",
+        "kickoff_utc": "2026-12-11T20:00:00+00:00",
+        "http_status": 200,
+        "bookmaker_keys": [
+          "pinnacle"
+        ],
+        "pinnacle_present": true,
+        "pinnacle_market_ids": [
+          "101",
+          "1010",
+          "101026",
+          "101066",
+          "1012",
+          "10131",
+          "10134",
+          "10137",
+          "1014",
+          "10140",
+          "101416",
+          "101418",
+          "101420",
+          "101422",
+          "101424",
+          "101426",
+          "101428",
+          "10143",
+          "101430",
+          "101432"
+        ],
+        "m101_tick_counts": {
+          "101": 458,
+          "102": 428,
+          "103": 453
+        },
+        "m101_latest_tick_utc": {
+          "101": "2026-12-11T21:48:58.511Z",
+          "102": "2026-12-11T21:48:58.511Z",
+          "103": "2026-12-11T21:48:58.511Z"
+        },
+        "sample_other_market_ids": [
+          "1010",
+          "101026",
+          "101066",
+          "1012",
+          "10131"
+        ]
+      },
+      {
+        "label": "D1_oddspapi_settled",
+        "league_code": "D1",
+        "fixtureId": "id1000003572513352",
+        "match": "SC Freiburg vs TSG Hoffenheim",
+        "kickoff_utc": "2026-12-05T14:30:00+00:00",
+        "http_status": 200,
+        "bookmaker_keys": [
+          "pinnacle"
+        ],
+        "pinnacle_present": true,
+        "pinnacle_market_ids": [
+          "101",
+          "1010",
+          "101000",
+          "101002",
+          "101026",
+          "101070",
+          "1012",
+          "10134",
+          "10137",
+          "1014",
+          "10140",
+          "101424",
+          "101426",
+          "101428",
+          "10143",
+          "101430",
+          "101432",
+          "101434",
+          "10146",
+          "101482"
+        ],
+        "m101_tick_counts": {
+          "101": 424,
+          "102": 438,
+          "103": 460
+        },
+        "m101_latest_tick_utc": {
+          "101": "2026-12-05T16:19:43.855Z",
+          "102": "2026-12-05T16:19:43.855Z",
+          "103": "2026-12-05T16:19:43.855Z"
+        },
+        "sample_other_market_ids": [
+          "1010",
+          "101000",
+          "101002",
+          "101026",
+          "101070"
+        ]
+      }
+    ],
+    "finding": "OddsPapi free tier /v4/historical-odds DOES return HTTP 200 with bookmaker=pinnacle and hundreds of 1X2 ticks (plus multi-market IDs) at 0 quota cost for settled OddsPapi fixture IDs (124/250 monthly quota used). The 45 The Odds API (ml-booster) picks miss Pinnacle CLV because settle_picks.py only invokes /historical-odds when data_provider == 'oddspapi' and The Odds API picks do not store an OddsPapi fixtureId."
+  }
+}

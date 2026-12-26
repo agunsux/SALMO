@@ -106,24 +106,28 @@ export function TennisLedgerView({
 
   return (
     <div className="space-y-6">
-      {/* Sport Switcher + Tour Filter Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
-          className="inline-flex rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1 font-quant text-xs"
-          aria-label="Sport switcher"
-        >
-          <Link
-            href={`/${locale}/ledger`}
-            className="rounded-full px-3.5 py-1.5 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+      {/* Unmistakable Sport Switcher + Tour Filter Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-2.5">
+        <div className="space-y-1">
+          <div
+            className="inline-flex flex-wrap items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-1 font-quant text-xs"
+            aria-label="Sport switcher"
           >
-            {t.switchFootball}
-          </Link>
-          <Link
-            href={`/${locale}/tennis/ledger`}
-            className="rounded-full bg-[var(--bg-surface)] px-3.5 py-1.5 font-semibold text-[var(--accent-terracotta)] shadow-sm"
-          >
-            {t.switchTennis}
-          </Link>
+            <Link
+              href={`/${locale}/ledger`}
+              className="rounded-full px-3.5 py-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+            >
+              {dict.phase11c.footballLedgerLink}
+            </Link>
+            <Link
+              href={`/${locale}/tennis/ledger`}
+              aria-current="page"
+              className="rounded-full bg-[var(--accent-terracotta)] px-3.5 py-1 font-semibold text-white shadow-sm"
+            >
+              {dict.phase11c.tennisLedgerActive}
+            </Link>
+          </div>
+          <p className="text-[11px] text-[var(--text-secondary)]">{dict.phase11c.tennisScopeNote}</p>
         </div>
 
         <div className="inline-flex rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1 font-quant text-xs">

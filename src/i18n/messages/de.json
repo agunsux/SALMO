@@ -515,5 +515,20 @@
     "disclaimer": "Analytische Referenz, keine Wettberatung oder Gewinngarantie. Preise können sich ändern.",
     "nextScan": "Geplanter Scan: 09:17 UTC / 16:17 WIB, abhängig von gültigen Daten und Quotenlimits.",
     "priceSheet": "SALMO-Fair-Price-Blatt"
+  },
+  "phase11c": {
+    "footballLedgerActive": "Fußball-Register (Aktiv)",
+    "tennisBetaLink": "Tennis (Beta) →",
+    "footballScopeNote": "Reines Fußball-Register (8 aktive europäische Ligen). Tennis Beta wird getrennt geführt.",
+    "tennisLedgerActive": "Tennis (Beta · Aktiv)",
+    "footballLedgerLink": "← Fußball-Register",
+    "tennisScopeNote": "Reines Tennis-Register (salmo_tennis_picks_ledger). Niemals mit Fußball gemischt.",
+    "uniquePicksNote": "eindeutige Picks · 0 Doppelzählung",
+    "highVarianceAt": "Hohe Varianz bei n={n}",
+    "ci95Label": "95%-KI",
+    "gate1Title": "Stufe 1 · 150–200 Abgerechnete (B2B-Pilot & Predictive Edge)",
+    "gate1Desc": "Prüft positiven ungemischten CLV (> +2 %, untere KI-Grenze > 0), ≥ 80 % Abdeckung und Brier-Kalibrierung.",
+    "gate2Title": "Stufe 2 · 500+ Abgerechnete (Kommerzielle & ROI-Stabilität)",
+    "gate2Desc": "Prüft die langfristige ROI-Stabilität im vollständigen Register inkl. aller Verluste."
   }
 }
