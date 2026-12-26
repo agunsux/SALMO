@@ -467,7 +467,7 @@ export function EditorialShell({
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[var(--text-primary)]">
                   <SalmoBrandLogo variant="footer" />
                   <span className="font-quant text-[11px] text-[var(--text-secondary)]">
-                    {dict.brand.tagline}
+                    {dict.phase11d.footerTagline}
                   </span>
                 </div>
                 <p className="mt-4 max-w-md text-xs leading-relaxed text-[var(--text-secondary)]">

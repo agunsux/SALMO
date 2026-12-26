@@ -13,7 +13,8 @@ type Props = { params: Promise<{ locale: string }> };
 export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: Props) {
   const locale = normalizeLocale((await params).locale);
-  return buildLocalizedMetadata({ locale, pathSuffix: '/b2b', title: 'B2B Signals JSON API — SALMO', description: getB2BCopy(locale).intro });
+  const dict = getDictionary(locale);
+  return buildLocalizedMetadata({ locale, pathSuffix: '/b2b', title: dict.phase11d.b2bTitle, description: dict.phase11d.b2bSubhead });
 }
 
 export default async function B2BPage({ params }: Props) {
@@ -36,9 +37,9 @@ export default async function B2BPage({ params }: Props) {
   return <div className="space-y-8">
     <header className="rounded-2xl border border-[#303339] bg-[#1C1E21] p-5 text-[#ecfff3] sm:p-9">
       <SalmoBrandLogo variant="stacked" surface="dark" />
-      <p className="mt-4 font-quant text-xs uppercase tracking-[0.23em] text-[#a8d9c1]">B2B / v1</p>
-      <h1 className="mt-3 max-w-2xl font-display text-4xl font-extrabold tracking-tight sm:text-6xl">B2B Signals JSON API</h1>
-      <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#c4ddd2]">{getDictionary(locale).phase11.positioning} {getDictionary(locale).phase11.productionScope}</p>
+      <p className="mt-4 font-quant text-xs uppercase tracking-[0.23em] text-[#a8d9c1]">{dict.phase11d.b2bEyebrow}</p>
+      <h1 className="mt-3 max-w-3xl font-display text-3xl font-extrabold tracking-tight sm:text-5xl">{dict.phase11d.b2bTitle}</h1>
+      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#c4ddd2]">{dict.phase11d.b2bSubhead} {dict.phase11.productionScope}</p>
       <p className="mb-2 mt-7 font-quant text-xs font-semibold uppercase tracking-wider text-[#a8d9c1]">{t.live}</p>
       {!m && <p role="status">{t.unavailable}</p>}
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#303339] bg-[#303339] lg:grid-cols-5">
@@ -89,7 +90,31 @@ export default async function B2BPage({ params }: Props) {
         {getDictionary(locale).ledger.researchNoteCta}
       </Link>
     </aside>
+    <section data-testid="b2b-who-uses" className="space-y-4">
+      <div className="space-y-1">
+        <h2 className="font-display text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">{dict.phase11d.whoUsesTitle}</h2>
+        <p className="text-sm text-[var(--text-secondary)]">{dict.phase11d.whoUsesSubtitle}</p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          [dict.phase11d.cohort1Title, dict.phase11d.cohort1Desc],
+          [dict.phase11d.cohort2Title, dict.phase11d.cohort2Desc],
+          [dict.phase11d.cohort3Title, dict.phase11d.cohort3Desc],
+          [dict.phase11d.cohort4Title, dict.phase11d.cohort4Desc],
+        ].map(([title, desc]) => (
+          <article key={title} className="bento-card space-y-2 p-4">
+            <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">{title}</h3>
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{desc}</p>
+          </article>
+        ))}
+      </div>
+    </section>
     <section aria-label="B2B" className="space-y-3">
+      <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-xs leading-relaxed text-[var(--text-secondary)] space-y-1.5">
+        <p className="font-quant text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)]">{dict.phase11d.b2bScopeLabel}</p>
+        <p>{dict.phase11d.b2bScopeDesc}</p>
+        <p data-testid="b2b-partner-note" className="border-t border-[var(--border-hairline)] pt-1.5 text-[var(--text-tertiary)]">{dict.phase11d.b2bPartnerNote}</p>
+      </div>
       <p className="text-sm text-[var(--text-secondary)]">{t.allocation}</p>
       <div className="grid gap-3 md:grid-cols-3">
         {tracks.map(([name, price, detail], i) => <article key={name} className={`bento-card flex flex-col gap-3 p-5 ${i === 1 ? 'border-t-2 border-t-[var(--accent-terracotta)]' : ''}`}>
