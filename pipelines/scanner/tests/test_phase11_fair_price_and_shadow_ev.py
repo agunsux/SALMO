@@ -160,8 +160,9 @@ def test_snapshot_upsert_uses_line_key_and_guards_provider():
     telemetry.write_observations(conn, [], radar[:1])
     sql, params = next((s, p) for s, p in conn.calls if s.startswith('INSERT INTO public.salmo_fair_price_snapshots'))
     assert 'ON CONFLICT (fixture_key, market, selection, line_key) DO UPDATE' in sql
+    assert 'LEFT JOIN LATERAL' in sql
+    assert "CASE WHEN lp.pick_id IS NULL THEN 'MONITORING' ELSE 'SIGNAL_ACTIVE' END" in sql
     assert params['line_key'] == 'NONE'
-    assert params['status'] == 'MONITORING' and params['linked_pick_id'] is None
     conn.calls.clear()
     telemetry.write_observations(conn, [], [dict(radar[0], source_provider='oddspapi')])
     assert not conn.calls

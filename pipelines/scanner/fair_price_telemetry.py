@@ -165,35 +165,137 @@ def savepoint_write(conn, operation):
         return False
 
 
-def _insert(conn, table, row, conflict):
-    # Table and column names originate exclusively in this module, never user data.
-    columns = ', '.join(row)
-    placeholders = ', '.join(f'%({name})s' for name in row)
-    return conn.execute(f'INSERT INTO public.{table} ({columns}) VALUES ({placeholders}) {conflict}', row)
+BATCH_CHUNK_SIZE = 250
+
+_SNAPSHOT_VALUE_COLS = (
+    ('fixture_key', 'text'),
+    ('slug', 'text'),
+    ('league_code', 'text'),
+    ('home_team', 'text'),
+    ('away_team', 'text'),
+    ('kickoff_utc', 'timestamptz'),
+    ('market', 'text'),
+    ('selection', 'text'),
+    ('line', 'numeric(6,3)'),
+    ('line_key', 'text'),
+    ('sharp_fair_odds', 'numeric'),
+    ('fair_prob', 'numeric'),
+    ('min_playable_odds', 'numeric'),
+    ('strong_value_odds', 'numeric'),
+    ('model_fair_odds', 'numeric'),
+    ('model_prob', 'numeric'),
+    ('model_prob_source', 'text'),
+    ('soft_median_spread_pct', 'numeric'),
+    ('source_provider', 'text'),
+    ('updated_at', 'timestamptz'),
+)
+_SNAPSHOT_CONFLICT_COLS = ('fixture_key', 'market', 'selection', 'line_key')
+
+_SHADOW_CONFLICT_COLS = ('fixture_key', 'market', 'selection', 'line_key', 'provider', 'observed_at')
 
 
-def write_observations(conn, observations, snapshots):
-    for row in observations:
-        savepoint_write(conn, lambda row=row: _insert(conn, 'salmo_shadow_ev_candidates', row,
-                        'ON CONFLICT (fixture_key, market, selection, line_key, provider, observed_at) DO NOTHING'))
-    for row in snapshots:
-        # Defense in depth independent of collection and database CHECKs.
+def _dedupe_first(rows, key_cols):
+    seen = set()
+    out = []
+    for row in rows:
+        key = tuple(row[c] for c in key_cols)
+        if key not in seen:
+            seen.add(key)
+            out.append(row)
+    return out
+
+
+def _dedupe_snapshots(rows):
+    # Match sequential ON CONFLICT DO UPDATE WHERE EXCLUDED.updated_at >= existing.updated_at.
+    chosen = {}
+    order = []
+    for row in rows:
         if row['source_provider'] != 'the-odds-api' or row['league_code'] not in PUBLISHED_LEAGUES:
             continue
+        key = tuple(row[c] for c in _SNAPSHOT_CONFLICT_COLS)
+        if key not in chosen:
+            order.append(key)
+            chosen[key] = row
+        elif row['updated_at'] >= chosen[key]['updated_at']:
+            chosen[key] = row
+    return [chosen[k] for k in order]
 
-        def upsert(row=row):
-            linked = conn.execute('''SELECT pick_id FROM public.salmo_picks_ledger
-                WHERE fixture_key = %(fixture_key)s AND market = %(market)s AND selection = %(selection)s
-                  AND line IS NOT DISTINCT FROM %(line)s::numeric AND is_published = true
-                  AND status = 'ACTIVE' AND confidence_tier IN ('HIGH_CONFIDENCE','STANDARD_VALUE')
-                  AND league_code = %(league_code)s AND ev_pct >= 2
-                ORDER BY sealed_at LIMIT 1''', row).fetchone()
-            values = dict(row, linked_pick_id=linked[0] if linked else None,
-                          status='SIGNAL_ACTIVE' if linked else 'MONITORING')
-            updates = ', '.join(f'{c} = EXCLUDED.{c}' for c in values
-                                if c not in ('fixture_key', 'market', 'selection', 'line_key'))
-            _insert(conn, 'salmo_fair_price_snapshots', values,
-                    f'ON CONFLICT (fixture_key, market, selection, line_key) DO UPDATE SET {updates} '
-                    'WHERE EXCLUDED.updated_at >= salmo_fair_price_snapshots.updated_at')
 
-        savepoint_write(conn, upsert)
+def _chunks(rows, size=BATCH_CHUNK_SIZE):
+    for start in range(0, len(rows), size):
+        yield rows[start:start + size]
+
+
+def _insert_shadow_chunk(conn, chunk):
+    # Table and column names originate exclusively in this module, never user data.
+    cols = tuple(chunk[0].keys())
+    col_sql = ', '.join(cols)
+    params = {}
+    tuples_sql = []
+    for i, row in enumerate(chunk):
+        suffix = '' if len(chunk) == 1 else f'_{i}'
+        placeholders = []
+        for col in cols:
+            pname = f'{col}{suffix}'
+            placeholders.append(f'%({pname})s')
+            params[pname] = row[col]
+        tuples_sql.append(f"({', '.join(placeholders)})")
+    conflict = ', '.join(_SHADOW_CONFLICT_COLS)
+    return conn.execute(
+        f'INSERT INTO public.salmo_shadow_ev_candidates ({col_sql}) '
+        f"VALUES {', '.join(tuples_sql)} "
+        f'ON CONFLICT ({conflict}) DO NOTHING',
+        params,
+    )
+
+
+def _upsert_snapshot_chunk(conn, chunk):
+    # Single atomic round-trip: resolve linked_pick_id and status via LEFT JOIN LATERAL.
+    col_names = tuple(name for name, _ in _SNAPSHOT_VALUE_COLS)
+    params = {}
+    tuples_sql = []
+    for i, row in enumerate(chunk):
+        suffix = '' if len(chunk) == 1 else f'_{i}'
+        placeholders = []
+        for name, pg_type in _SNAPSHOT_VALUE_COLS:
+            pname = f'{name}{suffix}'
+            placeholders.append(f'%({pname})s::{pg_type}')
+            params[pname] = row[name]
+        tuples_sql.append(f"({', '.join(placeholders)})")
+
+    insert_cols = ', '.join((*col_names, 'linked_pick_id', 'status'))
+    select_cols = ', '.join(f'v.{name}' for name in col_names)
+    alias_cols = ', '.join(col_names)
+    update_cols = [c for c in col_names if c not in _SNAPSHOT_CONFLICT_COLS] + ['linked_pick_id', 'status']
+    updates = ', '.join(f'{c} = EXCLUDED.{c}' for c in update_cols)
+
+    return conn.execute(
+        f'INSERT INTO public.salmo_fair_price_snapshots ({insert_cols}) '
+        f'SELECT {select_cols}, lp.pick_id, '
+        f"CASE WHEN lp.pick_id IS NULL THEN 'MONITORING' ELSE 'SIGNAL_ACTIVE' END "
+        f"FROM (VALUES {', '.join(tuples_sql)}) AS v({alias_cols}) "
+        'LEFT JOIN LATERAL ('
+        'SELECT p.pick_id FROM public.salmo_picks_ledger p '
+        'WHERE p.fixture_key = v.fixture_key AND p.market = v.market '
+        'AND p.selection = v.selection AND p.line IS NOT DISTINCT FROM v.line '
+        "AND p.is_published = true AND p.status = 'ACTIVE' "
+        "AND p.confidence_tier IN ('HIGH_CONFIDENCE','STANDARD_VALUE') "
+        'AND p.league_code = v.league_code AND p.ev_pct >= 2 '
+        'ORDER BY p.sealed_at LIMIT 1'
+        ') lp ON true '
+        f"ON CONFLICT ({', '.join(_SNAPSHOT_CONFLICT_COLS)}) DO UPDATE SET {updates} "
+        'WHERE EXCLUDED.updated_at >= salmo_fair_price_snapshots.updated_at',
+        params,
+    )
+
+
+def write_observations(conn, observations, snapshots, *, chunk_size=BATCH_CHUNK_SIZE):
+    if chunk_size < 1:
+        raise ValueError('chunk_size must be >= 1')
+    deduped_obs = _dedupe_first(observations, _SHADOW_CONFLICT_COLS)
+    for chunk in _chunks(deduped_obs, chunk_size):
+        savepoint_write(conn, lambda chunk=chunk: _insert_shadow_chunk(conn, chunk))
+
+    deduped_snaps = _dedupe_snapshots(snapshots)
+    for chunk in _chunks(deduped_snaps, chunk_size):
+        savepoint_write(conn, lambda chunk=chunk: _upsert_snapshot_chunk(conn, chunk))
