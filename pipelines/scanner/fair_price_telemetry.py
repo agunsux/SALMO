@@ -74,6 +74,29 @@ def valid_price(value):
     return not isinstance(value, bool) and isinstance(value, (float, int)) and isfinite(value) and value > 1
 
 
+def _valid_finite_num(value):
+    return not isinstance(value, bool) and isinstance(value, (float, int)) and isfinite(value)
+
+
+def _extract_lambdas(metadata, source):
+    """Extract optional (lam_home, lam_away) rounded for NUMERIC(8,5) without changing model logic."""
+    lh = metadata.get('lam_home')
+    la = metadata.get('lam_away')
+    if _valid_finite_num(lh) and _valid_finite_num(la) and 0 < lh < 999.99999 and 0 < la < 999.99999:
+        return round(float(lh), 5), round(float(la), 5)
+    if source == 'archive_dc_elo':
+        mu = metadata.get('mu')
+        home_elo = metadata.get('home_elo')
+        away_elo = metadata.get('away_elo')
+        if _valid_finite_num(mu) and _valid_finite_num(home_elo) and _valid_finite_num(away_elo) and mu > 0:
+            share = min(0.75, max(0.25, 1.0 / (1.0 + 10.0 ** ((away_elo - home_elo - 65.0) / 700.0))))
+            est_h = float(mu) * share
+            est_a = float(mu) * (1.0 - share)
+            if 0 < est_h < 999.99999 and 0 < est_a < 999.99999:
+                return round(est_h, 5), round(est_a, 5)
+    return None, None
+
+
 def build_observations(boards, grid, metadata, *, fixture_key, code, home, away, kickoff, observed_at, provider):
     """All sides/lines before PLAYABLE filtering, from already-validated scan boards.
 
@@ -89,6 +112,7 @@ def build_observations(boards, grid, metadata, *, fixture_key, code, home, away,
     source = ('archive_dc_elo' if grid is not None and metadata.get('model_source') == 'archive_elo'
               else 'sharp_grid_fallback' if grid is not None and metadata.get('model_source') == 'sharp_odds_fallback'
               else 'unavailable')
+    lam_home, lam_away = _extract_lambdas(metadata, source)
     common = dict(fixture_key=fixture_key, league_code=code, home_team=home, away_team=away, kickoff_utc=kickoff)
     observations, snapshots = [], []
     for (market, raw_line), books in boards.items():
@@ -115,9 +139,13 @@ def build_observations(boards, grid, metadata, *, fixture_key, code, home, away,
                     model_prob = value
             model_source = source if model_prob is not None else 'unavailable'
             # One quote per actual retail bookmaker; exchanges/sharp books excluded.
-            soft = [float(prices[index]) for book, prices in books.items()
-                    if book not in SHARP_BOOKS and book not in EXCHANGES
-                    and len(prices) > index and valid_price(prices[index])]
+            soft_quotes = [
+                (book, float(prices[index]))
+                for book, prices in books.items()
+                if book not in SHARP_BOOKS and book not in EXCHANGES
+                and len(prices) > index and valid_price(prices[index])
+            ]
+            soft = [price for _, price in soft_quotes]
             med = median(soft) if len(soft) >= 3 else None
             fair = 1 / prob
             spread = 100 * (med / fair - 1) if med is not None else None
@@ -131,7 +159,7 @@ def build_observations(boards, grid, metadata, *, fixture_key, code, home, away,
                                       source_provider=provider, updated_at=observed_at))
             if not soft:
                 continue
-            best = max(soft)
+            best_bookmaker, best = min(soft_quotes, key=lambda item: (-item[1], item[0]))
             ev = 100 * (prob * best - 1)
             observations.append(dict(side, observed_at=observed_at, provider=provider,
                                      is_public_league=code in PUBLISHED_LEAGUES,
@@ -140,7 +168,9 @@ def build_observations(boards, grid, metadata, *, fixture_key, code, home, away,
                                      model_vs_sharp_diff_pp=100 * (model_prob - prob) if model_prob else None,
                                      ev_vs_sharp_pct=ev, ev_vs_model_pct=100 * (model_prob * best - 1) if model_prob else None,
                                      ev_bucket=ev_bucket(ev), hours_to_kickoff=hours, timing_bucket=timing,
-                                     scan_slot_day=observed_at.astimezone(timezone.utc).date()))
+                                     scan_slot_day=observed_at.astimezone(timezone.utc).date(),
+                                     sharp_source=sharp, best_bookmaker=best_bookmaker,
+                                     lam_home=lam_home, lam_away=lam_away))
     return observations, snapshots
 
 
