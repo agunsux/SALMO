@@ -76,6 +76,7 @@ from pipelines.scanner.bookmaker_offers import SHARP_BOOKS, rank_offers
 from pipelines.scanner.admin_alert import alert_on_failure, send_admin_alert, record_run
 from pipelines.scanner.telegram_notify import notify_scan, save_scan_batch
 from pipelines.scanner.fair_price_telemetry import build_observations, write_observations
+from pipelines.scanner.team_dedupe import build_alias_lookup, fixtures_match_for_dedupe
 
 MODEL_VERSION = "live-dc-elo-bivariate-v1"
 POLICY_PATH = REPO_ROOT / "src/lib/archive/edgePolicyConfig.ts"
@@ -635,10 +636,7 @@ def evaluate(
         ):
             other_provider_picks[code].append((ko, home, away, market, side))
 
-    def team_key(code, name):
-        normalized = normalize_team_name(name)
-        ids = {team for alias, team in aliases[code] if normalize_team_name(alias) == normalized}
-        return next(iter(ids)) if len(ids) == 1 else normalized
+    alias_lookups = {code: build_alias_lookup(aliases[code]) for code in aliases}
 
     inserted: List[dict] = []
     preview_picks: List[dict] = []
@@ -652,9 +650,12 @@ def evaluate(
         fkey = f"{data_provider}:{fid}"
         other_markets = set()
         for ko, h, a, market, side in other_provider_picks[code]:
-            if (abs(ko - kickoff) <= timedelta(hours=4)
-                    and team_key(code, h) == team_key(code, home)
-                    and team_key(code, a) == team_key(code, away)):
+            if fixtures_match_for_dedupe(
+                code, ko, h, a,
+                code, kickoff, home, away,
+                alias_map=alias_lookups.get(code),
+                max_kickoff_delta_seconds=14_400.0,
+            ):
                 other_markets.add(market)
                 sealed_groups_by_fixture[fkey].add(correlated_side_group(market, side))
         cutoff = min(now.date(), kickoff.date())
@@ -819,14 +820,12 @@ def _all_events_already_sealed(
             (code, window_lo, window_hi),
         ).fetchall()
 
-    cross_ml: List[Tuple[datetime, str, str, str, str]] = []
+    cross_ml: List[Tuple[datetime, str, str]] = []
     for _, ko_db, h_db, a_db, mkt, _ in cross_rows:
         if mkt != "ML" or ko_db is None:
             continue
         ko_utc = ko_db.replace(tzinfo=timezone.utc) if ko_db.tzinfo is None else ko_db.astimezone(timezone.utc)
-        raw_h = str(h_db or "")
-        raw_a = str(a_db or "")
-        cross_ml.append((ko_utc, _norm_team(raw_h), _norm_team(raw_a), normalize_team_name(raw_h), normalize_team_name(raw_a)))
+        cross_ml.append((ko_utc, str(h_db or ""), str(a_db or "")))
 
     for ev in events:
         eid = ev.get("id")
@@ -838,23 +837,19 @@ def _all_events_already_sealed(
         raw_ko = ev.get("commence_time")
         ev_h_raw = str(ev.get("home_team") or "")
         ev_a_raw = str(ev.get("away_team") or "")
-        home_n = _norm_team(ev_h_raw)
-        away_n = _norm_team(ev_a_raw)
-        home_canon = normalize_team_name(ev_h_raw)
-        away_canon = normalize_team_name(ev_a_raw)
-        if not isinstance(raw_ko, str) or not home_n or not away_n:
+        if not isinstance(raw_ko, str) or not ev_h_raw.strip() or not ev_a_raw.strip():
             return False
         try:
             ko_ev = timestamp(raw_ko)
         except ValueError:
             return False
         matched_cross = any(
-            abs((ko_ev - ko_db).total_seconds()) <= 43_200
-            and (
-                (h_db == home_n and a_db == away_n)
-                or (bool(home_canon) and bool(away_canon) and hc_db == home_canon and ac_db == away_canon)
+            fixtures_match_for_dedupe(
+                code, ko_db, h_db, a_db,
+                code, ko_ev, ev_h_raw, ev_a_raw,
+                max_kickoff_delta_seconds=43_200.0,
             )
-            for ko_db, h_db, a_db, hc_db, ac_db in cross_ml
+            for ko_db, h_db, a_db in cross_ml
         )
         if not matched_cross:
             return False
