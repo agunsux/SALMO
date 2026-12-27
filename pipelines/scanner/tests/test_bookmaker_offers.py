@@ -14,13 +14,15 @@ def test_offer_bands_commission_and_exact_floor():
     offers = {o["bookmaker_key"]: o for o in summary["offers"]}
     assert offers["betfair"]["net_odds"] == pytest.approx(1 + (2.10 - 1) * .98)
     assert offers["betfair"]["bookmaker_role"] == "EXCHANGE"
+    assert offers["betfair"]["execution_band"] == "SKIP"
+    assert offers["betfair"]["is_best_price"] is False
     assert offers["outlier"]["execution_band"] == "OUTLIER_REJECTED"
     assert best is offers["boundary"] and best["ev_pct"] == 15
     assert offers["marginal"]["execution_band"] == "MARGINAL"
     assert offers["skip"]["execution_band"] == "SKIP"
     assert summary["min_playable_odds"] == pytest.approx((1 + .025) / .5)
     assert summary["fair_odds"] == 2
-    assert summary["playable_books_count"] == 3
+    assert summary["playable_books_count"] == 2
 
 
 def test_existing_payload_supplies_off_roster_exchange_and_partial_quotes_without_api_calls(monkeypatch):
@@ -56,9 +58,12 @@ def test_existing_payload_supplies_off_roster_exchange_and_partial_quotes_withou
     assert len(saved) == 1
     pick = saved[0]
     assert pick["status"] == "SHADOW"
-    assert pick["book"] == "betfair-ex"
-    assert pick["odds"] == pytest.approx(2.2838)
+    assert pick["book"] == "22bet"
+    assert pick["odds"] == pytest.approx(2.20)
     assert pick["total_books_quoted"] == 4
+    assert pick["playable_books_count"] == 1
     assert pick["offers"][0]["bookmaker_key"] == "off-roster"
     assert pick["offers"][0]["execution_band"] == "OUTLIER_REJECTED"
+    bf_offer = next(o for o in pick["offers"] if o["bookmaker_key"] == "betfair-ex")
+    assert bf_offer["bookmaker_role"] == "EXCHANGE" and bf_offer["execution_band"] == "SKIP"
     assert next(o for o in pick["offers"] if o["is_best_price"])["quoted_at"] == quote_time

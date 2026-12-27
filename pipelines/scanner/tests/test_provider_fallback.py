@@ -274,10 +274,20 @@ def test_core_only_and_the_odds_api_normalization_without_db():
             boards.setdefault(key, {})[book] = prices
             times.setdefault(key, {})[book] = ts
         metrics = Counter()
+        rows_ex_only = scan.prices_for_fixture(boards, None, "I1", "MID_SEASON", pockets, weights, metrics, quote_times=times)
+        # Phase 11H: exchanges (betfair_exchange) are excluded from PLAYABLE selection.
+        assert rows_ex_only == []
+        assert metrics["outlier_rejections"] == 1
+
+        # Add a non-exchange retail soft book matching the net price to verify CORE/HIGH_VARIANCE & offer metadata.
+        soft_price = 2.96 if high_variance else 2.24
+        boards[("ML", None)]["unibet_nl"] = [soft_price, 2.0, 2.0]
+        times[("ML", None)]["unibet_nl"] = times[("ML", None)]["betfair_exchange"]
+        metrics = Counter()
         rows = scan.prices_for_fixture(boards, None, "I1", "MID_SEASON", pockets, weights, metrics, quote_times=times)
         assert len(rows) == 1
         row = rows[0]
-        assert row["book"] == "betfair_exchange"
+        assert row["book"] == "unibet_nl"
         assert row["sharp"] == "pinnacle"
         assert row["risk_tier"] == expected_tier
         assert row["ref_stake_u"] == (0.50 if high_variance else 1.00)
@@ -285,6 +295,7 @@ def test_core_only_and_the_odds_api_normalization_without_db():
         offers = {o["bookmaker_key"]: o for o in row["offers"]}
         assert offers["pinnacle"]["bookmaker_role"] == "SHARP_ANCHOR"
         assert offers["betfair_exchange"]["bookmaker_role"] == "EXCHANGE"
+        assert offers["betfair_exchange"]["execution_band"] == "SKIP"
         assert offers["betfair_exchange"]["net_odds"] == pytest.approx(
             1 + (offers["betfair_exchange"]["decimal_odds"] - 1) * 0.98
         )

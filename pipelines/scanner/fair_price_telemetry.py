@@ -13,7 +13,7 @@ import re
 from statistics import median
 import unicodedata
 
-from pipelines.scanner.bookmaker_offers import EXCHANGES, SHARP_BOOKS
+from pipelines.scanner.bookmaker_offers import EXCHANGES, SHARP_BOOKS, is_exchange
 from pipelines.scanner.league_registry import LEAGUES, PUBLISHED_LEAGUES
 from pipelines.scanner.pricing import SIDES, devig_market, distribution
 
@@ -142,7 +142,7 @@ def build_observations(boards, grid, metadata, *, fixture_key, code, home, away,
             soft_quotes = [
                 (book, float(prices[index]))
                 for book, prices in books.items()
-                if book not in SHARP_BOOKS and book not in EXCHANGES
+                if book.strip().lower() not in SHARP_BOOKS and not is_exchange(book)
                 and len(prices) > index and valid_price(prices[index])
             ]
             soft = [price for _, price in soft_quotes]
