@@ -457,7 +457,7 @@ export function EditorialShell({
                 </>
               )}
 
-              <div className="hidden items-center gap-2 sm:flex">{dashboardPill}{authPill}</div>
+              <div className={`hidden items-center gap-2 ${isCryptoRoute ? 'lg:flex' : 'sm:flex'}`}>{dashboardPill}{authPill}</div>
 
               <button
                 type="button"
