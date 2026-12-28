@@ -42,6 +42,11 @@ export default async function ApiDocsPage({ params }: Props) {
       </div>
       <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{t.transport}</p>
     </section>
+    <section className="bento-card space-y-3 border-l-2 border-l-[var(--border-hairline)] p-5">
+      <h2 className="font-display text-2xl font-bold">{t.limitationsTitle}</h2>
+      <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{t.limitations}</p>
+      <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{t.disclaimer}</p>
+    </section>
     <section className="space-y-4">
       <h2 className="font-display text-2xl font-bold">{t.examples}</h2>
       <pre className="overflow-x-auto rounded-xl bg-[#1C1E21] p-5 font-quant text-xs leading-7 text-[#ecfff3]"><code>{`curl -sS https://salmo.dev/api/v1/proof

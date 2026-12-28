@@ -270,7 +270,7 @@ export const QUANT_GUIDES: ReadonlyArray<QuantGuide> = [
             rows: [
               ['Mean CLV (%)', '~30–50 settled picks', 'Execution price vs sharp close', 'Zero-quota Pinnacle `/historical-odds`'],
               ['Flat 1U Yield (%)', '~150–300+ settled picks', 'Realized financial return', 'Immutable `v_salmo_ledger_kpis`'],
-              ['4-Season OOS Audit', '2,061 bets / 13,446 matches', 'Out-of-sample walk-forward stability', 'Separated Audit Tab (never mixed w/ live)'],
+              ['Live Proof Snapshot', 'See /api/v1/proof', 'Current aggregate CLV & Brier (never mixed w/ historical audits)', 'Immutable `v_salmo_ledger_kpis`'],
             ],
           },
         },
@@ -301,7 +301,7 @@ export const QUANT_GUIDES: ReadonlyArray<QuantGuide> = [
             rows: [
               ['Mean CLV (%)', '~30–50 pick terselesaikan', 'Harga eksekusi vs penutupan sharp', 'Pinnacle `/historical-odds` (0 kuota)'],
               ['Flat 1U Yield (%)', '~150–300+ pick terselesaikan', 'Imbal hasil aktual 1-unit', '`v_salmo_ledger_kpis` immutable'],
-              ['Audit OOS 4-Musim', '2.061 bet / 13.446 laga', 'Stabilitas walk-forward historis', 'Tab Audit Terpisah (tidak dicampur live)'],
+              ['Snapshot Proof Live', 'Lihat /api/v1/proof', 'CLV & Brier agregat terkini (tidak dicampur audit historis)', '`v_salmo_ledger_kpis` immutable'],
             ],
           },
         },

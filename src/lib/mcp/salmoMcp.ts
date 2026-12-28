@@ -29,18 +29,39 @@ type JsonObject = Record<string, unknown>;
 const obj = (value: unknown): JsonObject => value && typeof value === 'object' && !Array.isArray(value) ? value as JsonObject : {};
 const numeric = (value: unknown) => typeof value === 'number' && Number.isFinite(value) ? value : null;
 export const DATA_POLICY = 'derived_probabilities_and_calibration_only_no_raw_third_party_odds';
+export const SCHEMA_VERSION = '1.0';
+export const VALIDATION_GATE = '150-200 settled picks';
+
+const REGISTERED_LEAGUES_COUNT = 10;
 
 export function publicLeagueCatalog() {
+  const publicCount = PUBLIC_PUBLISHED_LEAGUES.length;
   return {
+    schema_version: SCHEMA_VERSION,
+    generated_at_utc: new Date().toISOString(),
+    freshness_note: 'Public league catalog metadata; edge-cached for 300s (stale-while-revalidate=300).',
+    registered_leagues_count: REGISTERED_LEAGUES_COUNT,
+    public_leagues_count: publicCount,
+    shadow_leagues_count: Math.max(0, REGISTERED_LEAGUES_COUNT - publicCount),
     leagues: PUBLIC_PUBLISHED_LEAGUES.map(({ code, name, country, policyTier }) => ({ code, name, country, tier: policyTier === 'GO' ? 'GO' : 'PILOT', badge: policyTier === 'GO' ? 'GO' : 'Pilot · Building Track Record' })),
     active_markets: ['Moneyline 1X2', 'gated Asian Handicap'],
-    pruned_markets_note: 'O/U 2.5 and BTTS were pruned based on walk-forward testing; neither is an active public product.',
+    market_status: {
+      moneyline_1x2: 'active',
+      asian_handicap: 'active_gated',
+      over_under_2_5: 'disabled_legacy',
+      btts: 'shadow_only',
+    },
+    pruned_markets_note: 'O/U 2.5 is disabled/legacy and BTTS is shadow-only; neither is an active public product.',
     data_policy: DATA_POLICY,
   };
 }
 
 export function publicOverview() {
   return {
+    schema_version: SCHEMA_VERSION,
+    generated_at_utc: new Date().toISOString(),
+    freshness_note: 'Public API overview metadata; edge-cached for 300s (stale-while-revalidate=300).',
+    validation_gate: VALIDATION_GATE,
     name: 'SALMO',
     positioning: 'Quantitative Sports Probability & Prediction-Market Calibration Analytics',
     validation_status: 'Forward validation toward 150-200 settled picks; paid live signals remain locked (HTTP 503) until validation and provisioning.',
@@ -74,9 +95,22 @@ export function projectProof(value: unknown) {
     ? [numeric(value[0]), numeric(value[1])] : null;
   const benchmark = (value: unknown) => {
     const row = obj(value);
-    return { matched_count: numeric(row.matched_count), settled_count: numeric(row.settled_count),
-      mean_clv_pct: numeric(row.mean_clv_pct), median_clv_pct: numeric(row.median_clv_pct),
-      beat_close_pct: numeric(row.beat_close_pct), std_error_pct: numeric(row.std_error_pct), ci_95: ciPair(row.ci_95) };
+    const matched = numeric(row.matched_count);
+    const settled = numeric(row.settled_count);
+    const coverageRatio = matched !== null && settled !== null && settled > 0
+      ? Number((matched / settled).toFixed(4))
+      : null;
+    return {
+      matched_count: matched,
+      settled_count: settled,
+      coverage_ratio: coverageRatio,
+      blended: false,
+      mean_clv_pct: numeric(row.mean_clv_pct),
+      median_clv_pct: numeric(row.median_clv_pct),
+      beat_close_pct: numeric(row.beat_close_pct),
+      std_error_pct: numeric(row.std_error_pct),
+      ci_95: ciPair(row.ci_95),
+    };
   };
   return { as_of_utc: typeof proof.generated_at_utc === 'string' && Number.isFinite(Date.parse(proof.generated_at_utc)) ? new Date(proof.generated_at_utc).toISOString() : new Date().toISOString(),
     validation_gate: '150-200 settled picks', pending_picks: numeric(live.pending_sealed_bets),
@@ -115,7 +149,7 @@ export async function callTool(name: string, args: unknown): Promise<unknown> {
   const a = args as JsonObject;
   if (name !== 'get_salmo_sample_signals' && Object.keys(a).length) throw new Error('arguments');
   if (name === 'get_salmo_league_catalog') return publicLeagueCatalog();
-  if (name === 'get_salmo_b2b_overview') return { ...publicOverview(), schema_version: 'v1', sample_url: 'https://salmo.dev/api/v1/signals/sample', b2b_url: 'https://salmo.dev/en/b2b', tiers_usd: { entry: 150, pro: '225–250', syndicate: 300 }, b2b_api_enabled: process.env.B2B_API_ENABLED === 'true', validation: 'Pre-revenue forward test toward 150–200 settled picks; live feed returns 503 until provisioned.' };
+  if (name === 'get_salmo_b2b_overview') return { ...publicOverview(), sample_url: 'https://salmo.dev/api/v1/signals/sample', b2b_url: 'https://salmo.dev/en/b2b', tiers_usd: { entry: 150, pro: '225–250', syndicate: 300 }, tiers_status: 'planned_gate_locked', b2b_api_enabled: process.env.B2B_API_ENABLED === 'true', validation: 'Pre-revenue forward test toward 150–200 settled picks; live feed returns 503 until provisioned.' };
   if (name === 'get_salmo_sample_signals') {
     if (Object.keys(a).some((key) => !['limit', 'league_code'].includes(key)) || (a.limit !== undefined && (typeof a.limit !== 'number' || !Number.isFinite(a.limit))) || (a.league_code !== undefined && (typeof a.league_code !== 'string' || !codes.has(a.league_code)))) throw new Error('arguments');
     const { sample } = await getB2BProof();
@@ -131,8 +165,14 @@ export async function callTool(name: string, args: unknown): Promise<unknown> {
 /** REST and MCP share the same read-only evidence builder; REST exposes only this closed contract. */
 export async function publicLiveProof() {
   const p = obj(await callTool('get_salmo_live_proof', {}));
+  const asOfUtc = typeof p.as_of_utc === 'string' && Number.isFinite(Date.parse(p.as_of_utc))
+    ? p.as_of_utc
+    : new Date().toISOString();
   return {
-    as_of_utc: p.as_of_utc, validation_gate: p.validation_gate,
+    schema_version: SCHEMA_VERSION,
+    generated_at_utc: asOfUtc,
+    freshness_note: 'Aggregate settled calibration proof; edge-cached for 60s (stale-while-revalidate=300). Null indicates unavailable data.',
+    as_of_utc: asOfUtc, validation_gate: p.validation_gate,
     settled_picks: p.settled_picks, pending_picks: p.pending_picks,
     primary_pinnacle_clv: p.primary_pinnacle_clv, secondary_bfe_clv: p.secondary_bfe_clv,
     sharp_clv_coverage: { ...obj(p.sharp_clv_coverage), blended: false },

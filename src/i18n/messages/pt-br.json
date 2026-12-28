@@ -69,7 +69,7 @@
     "p2Title": "Linhas Asiáticas de Quartos e Cálculo 5-Desfechos",
     "p2Desc": "Suporte nativo para linhas 0.75, 1.0, 1.75, 2.0, 2.25, 2.75, 3.0 e handicaps quebrados com EV exato: Green / Meio Green / Devolvida / Meio Red / Red.",
     "p3Title": "Vantagem Top-Down Sharp vs Soft Validada",
-    "p3Desc": "Validado empiricamente em 13.446 jogos fora de amostra (+6,63% de yield fixo, +2,22% de CLV médio, p = 0,0070, positivo nas 4 temporadas)."
+    "p3Desc": "Cada sinal ativo é comparado separadamente ao fechamento da Pinnacle e da Betfair Exchange, com prova agregada ao vivo publicada em /api/v1/proof durante a validação prospectiva."
   },
   "picks": {
     "eyebrow": "PAINEL PRÉ-JOGO +EV · PRÓXIMOS 7 DIAS",
@@ -291,18 +291,18 @@
   },
   "homeAiry": {
     "headline": "Filtramos o ruído. Você aproveita a vantagem.",
-    "subheadline": "Inteligência quantitativa de futebol em apenas 4 mercados transparentes (Resultado da Partida, Handicap Asiático, Mais/Menos, Ambos os Times Marcam). Feita para disciplina e crescimento paciente de 1 unidade ao longo do tempo — sem hype de apostas.",
+    "subheadline": "Inteligência quantitativa de futebol focada em 2 mercados públicos ativos (1X2 e Handicap Asiático filtrado) em 8 ligas europeias públicas. Acompanhamento disciplinado de 1 unidade — sem hype de apostas.",
     "primaryCta": "Explorar Escolhas de Hoje",
     "secondaryCta": "Auditar Planilha Pública",
     "howEyebrow": "COMO A SALMO FUNCIONA",
     "howTitle": "Três passos simples das odds brutas à vantagem verificada.",
-    "step1Title": "Monitoramos 4 Mercados Diretos",
-    "step1Desc": "Apenas Resultado da Partida, Handicap Asiático, Mais/Menos e Ambos os Times Marcam em 10 ligas europeias. Sem ruído multiesportivo.",
+    "step1Title": "2 mercados públicos ativos",
+    "step1Desc": "As seleções públicas ativas focam apenas em 1X2 e Handicap Asiático filtrado em 8 ligas europeias públicas (6 Core GO + 2 Pilot). O/U 2.5 está desativado/legacy e BTTS apenas shadow.",
     "step2Title": "Você Revisa +EV Verificado",
     "step2Desc": "Cada sinal é pré-filtrado contra os preços sharp da Pinnacle e selado criptograficamente com SHA-256 pelo menos 15 minutos antes do início.",
     "step3Title": "Evolua com Disciplina",
     "step3Desc": "Gestão fixa de 1.00 U e controles rígidos de risco permitem que a vantagem matemática atue ao longo de centenas de partidas — com variância transparente e zero garantias.",
-    "marketsEyebrow": "APENAS 4 MERCADOS TRANSPARENTES",
+    "marketsEyebrow": "2 ATIVOS · 2 LEGACY / SHADOW",
     "marketsTitle": "Entenda toda a plataforma em 15 segundos.",
     "marketsSubtitle": "Sem múltiplas mirabolantes ou props confusos de jogadores. Cada termo é explicado em linguagem clara no nosso Blog de Lançamento e Glossário.",
     "mlName": "Resultado da Partida",
@@ -310,9 +310,9 @@
     "ahName": "Handicap Asiático",
     "ahDesc": "Linhas de vantagem de gols (incluindo linhas divididas de quarto como -0.75 ou +0.25) que equilibram confrontos desiguais.",
     "ouName": "Mais/Menos",
-    "ouDesc": "Total de gols da partida acima ou abaixo de uma linha asiática exata (de 0.75 a 4.25 gols).",
+    "ouDesc": "Total de gols acima ou abaixo de uma linha asiática. Desativado/legacy para seleções públicas após poda walk-forward — apenas referência no glossário.",
     "bttsName": "Ambos os Times Marcam",
-    "bttsDesc": "Sim ou Não direto: os dois times vão marcar pelo menos um gol em 90 minutos? (Pesquisa / acompanhamento Shadow).",
+    "bttsDesc": "Sim ou Não se ambos os times marcam em 90 minutos. Apenas monitoramento shadow/pesquisa — não é um produto público ativo.",
     "readBlogCta": "Ler Blog de Lançamento",
     "openGlossaryCta": "Navegar pelo Glossário Iniciante",
     "independenceTitle": "Análise 100% Independente · Não é Casa de Apostas · Zero Afiliação com Casas · 18+",
@@ -592,8 +592,11 @@
     "leagues": "Exatamente 6 ligas Core GO e 2 Pilot, mercados ativos e notas de remoção.",
     "architecture": "Perfil técnico, validação, endpoints oficiais e política de redistribuição.",
     "mcp": "MCP remoto somente leitura por streamable HTTP. JSON-RPC 2.0: initialize, tools/list, tools/call. Sem autenticação.",
-    "transport": "REST: 200 em sucesso; proof 503 / no-store se indisponível. JSON, CORS *, GET/OPTIONS. Cache s-maxage: proof 60s; catálogo/overview 300s; stale-while-revalidate 300s. MCP: no-store, 60 solicitações/minuto por cliente, limite 16 KiB. Esquemas REST: OpenAPI.",
+    "transport": "REST (schema_version 1.0): 200 em sucesso; proof 503 / no-store se indisponível; limite de taxa retorna 429 / no-store com Retry-After (60 req/min/IP). JSON, CORS *, GET/OPTIONS. Cache s-maxage: proof 60s; catálogo/overview 300s; stale-while-revalidate 300s. MCP: no-store, 60 req/min/cliente, limite 16 KiB. /api/v1/signals segue HTTP 503. Esquemas REST: OpenAPI.",
     "examples": "Exemplos de solicitações",
-    "resources": "Descoberta e evidências"
+    "resources": "Descoberta e evidências",
+    "limitationsTitle": "Limitações estatísticas e aviso apenas analítico",
+    "limitations": "A validação prospectiva mira 150–200 seleções liquidadas; amostras menores têm intervalos de confiança amplos. CLV da Pinnacle e CLV da Betfair Exchange são separados (blended: false); métricas indisponíveis retornam null. Totais ao vivo ficam apenas em /api/v1/proof. Endpoints de referência com cotações brutas de terceiros ficam fora do contrato derivado.",
+    "disclaimer": "Apenas analítica: a SALMO fornece pesquisa quantitativa de probabilidades esportivas para fins informativos. Sem execução de apostas, sem custódia de fundos, sem redistribuição de odds brutas e sem aconselhamento financeiro."
   }
 }

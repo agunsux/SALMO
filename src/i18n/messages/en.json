@@ -69,7 +69,7 @@
     "p2Title": "Full Asian Quarter Lines & 5-Outcome Math",
     "p2Desc": "Native support for 0.75, 1.0, 1.75, 2.0, 2.25, 2.75, 3.0 Asian Goal Lines and quarter-line handicaps with exact Win / Half-Win / Push / Half-Loss / Loss EV.",
     "p3Title": "Proven Sharp-vs-Soft Top-Down Edge",
-    "p3Desc": "Empirically validated across 13,446 out-of-sample matches (+6.63% flat yield, +2.22% mean CLV, p = 0.0070, positive in all 4 OOS seasons)."
+    "p3Desc": "Every active signal is benchmarked separately against Pinnacle and Betfair Exchange closing lines, with live aggregate proof published continuously at /api/v1/proof during forward validation."
   },
   "picks": {
     "eyebrow": "PREMATCH +EV BOARD · NEXT 7 DAYS",
@@ -291,18 +291,18 @@
   },
   "homeAiry": {
     "headline": "We filter the noise. You take the edge.",
-    "subheadline": "Quantitative football intelligence across just 4 transparent markets (Moneyline, Asian Handicap, Over/Under, Both Teams to Score). Built for patient, disciplined 1-unit compounding over time — not gambling hype.",
+    "subheadline": "Quantitative football intelligence focused on 2 active public markets (Moneyline 1X2 and gated Asian Handicap) across 8 public European leagues. Built for disciplined 1-unit tracking — not gambling hype.",
     "primaryCta": "Explore Today's Picks",
     "secondaryCta": "Audit Public Ledger",
     "howEyebrow": "HOW SALMO WORKS",
     "howTitle": "Three calm steps from raw market odds to verified edge.",
-    "step1Title": "We Scan 4 Focused Markets",
-    "step1Desc": "Only Moneyline, Asian Handicap, Over/Under, and Both Teams to Score across 10 European leagues. No cluttered multi-sport noise.",
+    "step1Title": "2 Active Public Markets",
+    "step1Desc": "Active public picks focus strictly on Moneyline 1X2 and gated Asian Handicap across 8 public European leagues (6 Core GO + 2 Pilot). O/U 2.5 is disabled/legacy and BTTS is shadow-only.",
     "step2Title": "You Review Verified +EV",
     "step2Desc": "Every signal is pre-filtered against sharp Pinnacle pricing and cryptographically SHA-256 sealed at least 15 minutes before kickoff.",
     "step3Title": "Compound with Discipline",
     "step3Desc": "Fixed 1.00 U sizing and strict risk guardrails let mathematical edge work over hundreds of matches — mirroring patient index-style compounding, with transparent variance and zero guarantees.",
-    "marketsEyebrow": "ONLY 4 TRANSPARENT MARKETS",
+    "marketsEyebrow": "2 ACTIVE · 2 LEGACY / SHADOW",
     "marketsTitle": "Understand the entire platform in 15 seconds.",
     "marketsSubtitle": "No novelty parlays or confusing player props. Every term is explained in plain language in our Launch Blog & Glossary.",
     "mlName": "Moneyline",
@@ -310,9 +310,9 @@
     "ahName": "Asian Handicap",
     "ahDesc": "Goal head-start lines (including split quarter lines like -0.75 or +0.25) that balance uneven fixtures.",
     "ouName": "Over/Under",
-    "ouDesc": "Total match goals finishing Over or Under an exact Asian line (from 0.75 to 4.25 goals).",
+    "ouDesc": "Total match goals Over or Under an exact Asian line. Legacy / disabled for public picks after walk-forward pruning — retained as glossary reference only.",
     "bttsName": "Both Teams to Score",
-    "bttsDesc": "Simple Yes or No: will both clubs score at least one goal in 90 minutes? (Research / Shadow tracking).",
+    "bttsDesc": "Simple Yes or No on whether both clubs score in 90 minutes. Shadow / research tracking only — not an active public pick product.",
     "readBlogCta": "Read Launch Blog",
     "openGlossaryCta": "Browse Beginner Glossary",
     "independenceTitle": "100% Independent Analytics · Not a Gambling Site · Zero Bookmaker Affiliation · 18+",
@@ -592,8 +592,11 @@
     "leagues": "Exactly 6 Core GO leagues and 2 Pilot leagues, active markets and explicit pruning notes.",
     "architecture": "Developer profile, validation status, official endpoints and redistribution policy.",
     "mcp": "Remote read-only MCP over streamable HTTP. JSON-RPC 2.0: initialize, tools/list, tools/call. No authentication.",
-    "transport": "REST: 200 on success; proof returns 503 / no-store if unavailable. JSON, CORS *, GET/OPTIONS. Cache s-maxage: proof 60s; catalog/overview 300s; stale-while-revalidate 300s. MCP: no-store, 60 requests/minute per caller, 16 KiB limit. Exact REST schemas: OpenAPI.",
+    "transport": "REST (schema_version 1.0): 200 on success; proof returns 503 / no-store if unavailable; rate-limited endpoints return 429 / no-store with Retry-After (60 req/min/IP). JSON, CORS *, GET/OPTIONS. Cache s-maxage: proof 60s; catalog/overview 300s; stale-while-revalidate 300s. MCP: no-store, 60 req/min/caller, 16 KiB limit. /api/v1/signals remains HTTP 503 during validation. Exact REST schemas: OpenAPI.",
     "examples": "Request examples",
-    "resources": "Discovery & evidence"
+    "resources": "Discovery & evidence",
+    "limitationsTitle": "Statistical limitations & analytics-only notice",
+    "limitations": "Forward validation is ongoing toward 150–200 settled picks; sample sizes below that threshold carry wide confidence intervals. Primary Pinnacle CLV and Secondary Betfair Exchange CLV are reported separately (blended: false), and unavailable metrics return null rather than synthetic zeroes. Live totals are served exclusively at /api/v1/proof rather than hardcoded in docs. Reference endpoints exposing raw third-party quotes are excluded from the derived discovery contract.",
+    "disclaimer": "Analytics-only disclaimer: SALMO provides quantitative sports probability and prediction-market calibration research for informational use only. No wager execution, no custody of funds, no raw bookmaker odds redistribution, and no financial or betting advice."
   }
 }

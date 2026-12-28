@@ -69,7 +69,7 @@
     "p2Title": "Asian Goal Lines Penuh & Matematika 5-Hasil",
     "p2Desc": "Dukungan penuh garis 0.75, 1.0, 1.75, 2.0, 2.25, 2.75, 3.0 serta voor seperempat dengan perhitungan EV eksak: Menang / Menang Setengah / Seri / Kalah Setengah / Kalah.",
     "p3Title": "Keunggulan Top-Down Sharp vs Soft Terbukti",
-    "p3Desc": "Teruji secara empiris pada 13.446 laga out-of-sample (yield flat +6,63%, rata-rata CLV +2,22%, p = 0,0070, positif di keempat musim OOS)."
+    "p3Desc": "Setiap sinyal aktif diukur terpisah terhadap garis penutupan Pinnacle dan Betfair Exchange, dengan bukti agregat live yang terus diperbarui di /api/v1/proof selama validasi berjalan."
   },
   "picks": {
     "eyebrow": "PAPAN PREMATCH +EV · 7 HARI KE DEPAN",
@@ -291,18 +291,18 @@
   },
   "homeAiry": {
     "headline": "Kami saring datanya. Anda ambil nilainya.",
-    "subheadline": "Intelijen sepak bola kuantitatif hanya pada 4 pasar transparan (Moneyline, Handikap Asia, Over/Under, Kedua Tim Mencetak Gol). Dirancang untuk disiplin compounding 1-unit jangka panjang — bukan hype judi.",
+    "subheadline": "Intelijen sepak bola kuantitatif berfokus pada 2 pasar publik aktif (Moneyline 1X2 dan Asian Handicap terfilter) di 8 liga Eropa publik. Dirancang untuk disiplin pelacakan 1-unit — bukan hype judi.",
     "primaryCta": "Lihat Prediksi Hari Ini",
     "secondaryCta": "Audit Ledger Publik",
     "howEyebrow": "CARA KERJA SALMO",
     "howTitle": "Tiga langkah tenang dari data odds mentah hingga edge terverifikasi.",
-    "step1Title": "Kami Pindai 4 Pasar Terfokus",
-    "step1Desc": "Hanya Moneyline, Handikap Asia, Over/Under, dan Kedua Tim Mencetak Gol di 10 liga Eropa. Bebas tampilan rumit yang membingungkan.",
+    "step1Title": "2 Pasar Publik Aktif",
+    "step1Desc": "Pick publik aktif fokus ketat pada Moneyline 1X2 dan Asian Handicap terfilter di 8 liga Eropa publik (6 Core GO + 2 Pilot). O/U 2.5 berstatus nonaktif/legacy dan BTTS khusus shadow.",
     "step2Title": "Anda Tinjau +EV Terverifikasi",
     "step2Desc": "Setiap sinyal disaring terhadap harga sharp Pinnacle dan disegel kriptografi SHA-256 minimal 15 menit sebelum kickoff.",
     "step3Title": "Compounding dengan Disiplin",
     "step3Desc": "Ukuran flat 1.00 U dan batas risiko ketat membantu keunggulan matematis bekerja melintasi ratusan laga — layaknya disiplin compounding indeks jangka panjang, dengan varians transparan dan tanpa jaminan profit.",
-    "marketsEyebrow": "HANYA 4 PASAR TRANSPARAN",
+    "marketsEyebrow": "2 AKTIF · 2 LEGACY / SHADOW",
     "marketsTitle": "Pahami seluruh pasar SALMO dalam 15 detik.",
     "marketsSubtitle": "Tanpa parlay rumit atau prop pemain yang membingungkan. Setiap istilah dijelaskan secara sederhana di Blog Peluncuran & Glosarium.",
     "mlName": "Moneyline",
@@ -310,9 +310,9 @@
     "ahName": "Handikap Asia",
     "ahDesc": "Garis voor gol (termasuk seperempat seperti -0.75 atau +0.25) untuk menyeimbangkan kekuatan tim.",
     "ouName": "Over/Under",
-    "ouDesc": "Total gol pertandingan berakhir di atas (Over) atau di bawah (Under) garis Asia eksak (0.75–4.25).",
+    "ouDesc": "Total gol pertandingan di atas (Over) atau di bawah (Under) garis Asia eksak. Nonaktif/legacy untuk pick publik pasca pruning walk-forward — disimpan sebagai referensi glosarium saja.",
     "bttsName": "Kedua Tim Mencetak Gol",
-    "bttsDesc": "Ya atau Tidak: apakah kedua tim sama-sama mencetak minimal 1 gol dalam 90 menit? (Mode Riset/Shadow).",
+    "bttsDesc": "Ya atau Tidak apakah kedua tim mencetak gol dalam 90 menit. Khusus pelacakan shadow/riset — bukan produk pick publik aktif.",
     "readBlogCta": "Baca Blog Peluncuran",
     "openGlossaryCta": "Buka Glosarium Pemula",
     "independenceTitle": "100% Analitik Independen · Bukan Situs Judi · Nol Afiliasi Bookmaker · 18+",
@@ -592,8 +592,11 @@
     "leagues": "Tepat 6 liga Core GO dan 2 Pilot, pasar aktif dan catatan pemangkasan.",
     "architecture": "Profil developer, status validasi, endpoint resmi dan kebijakan redistribusi.",
     "mcp": "MCP remote read-only melalui streamable HTTP. JSON-RPC 2.0: initialize, tools/list, tools/call. Tanpa autentikasi.",
-    "transport": "REST: 200 jika berhasil; proof 503 / no-store jika tidak tersedia. JSON, CORS *, GET/OPTIONS. Cache s-maxage: proof 60dtk; katalog/overview 300dtk; stale-while-revalidate 300dtk. MCP: no-store, 60 permintaan/menit per pemanggil, batas 16 KiB. Skema REST: OpenAPI.",
+    "transport": "REST (schema_version 1.0): 200 jika berhasil; proof 503 / no-store jika tidak tersedia; batas laju mengembalikan 429 / no-store dengan Retry-After (60 req/menit/IP). JSON, CORS *, GET/OPTIONS. Cache s-maxage: proof 60dtk; katalog/overview 300dtk; stale-while-revalidate 300dtk. MCP: no-store, 60 req/menit/pemanggil, batas 16 KiB. /api/v1/signals tetap HTTP 503 selama validasi. Skema REST: OpenAPI.",
     "examples": "Contoh permintaan",
-    "resources": "Discovery & bukti"
+    "resources": "Discovery & bukti",
+    "limitationsTitle": "Keterbatasan statistik & pemberitahuan analitik saja",
+    "limitations": "Validasi forward masih berlangsung menuju 150–200 sampel selesai; sampel di bawah ambang tersebut memiliki interval kepercayaan lebar. CLV Pinnacle primer dan CLV Betfair Exchange sekunder dilaporkan terpisah (blended: false), dan metrik yang tidak tersedia bernilai null, bukan nol buatan. Angka live hanya diambil dari /api/v1/proof, tidak dikodekan statis di dokumentasi. Endpoint referensi yang menampilkan kutipan pihak ketiga mentah dikecualikan dari kontrak discovery turunan.",
+    "disclaimer": "Penafian analitik saja: SALMO menyediakan riset probabilitas olahraga kuantitatif dan kalibrasi pasar prediksi hanya untuk informasi. Tidak ada eksekusi taruhan, tidak menyimpan dana, tidak mendistribusikan odds mentah bookmaker, dan bukan nasihat keuangan atau taruhan."
   }
 }

@@ -4,9 +4,10 @@
   "info": {
     "title": "SALMO Derived Public Analytics API",
     "version": "1.0.0",
-    "description": "Analytics-only, derived calibration outputs, zero raw third-party bookmaker odds, $0/call public read-only discovery tier. Quantitative Sports Probability & Prediction-Market Calibration Analytics. Eight European football leagues; pre-kickoff SHA-256 seals; separate unblended Pinnacle and Betfair Exchange CLV. Forward validation: 150-200 settled picks. No execution or pending selections.",
+    "description": "Analytics-only, derived calibration outputs, zero raw third-party bookmaker odds, $0/call public read-only discovery tier. Quantitative Sports Probability & Prediction-Market Calibration Analytics. Scope: 10 registered European football leagues, 8 public active leagues (6 Core GO + 2 Pilot) covering Moneyline 1X2 and gated Asian Handicap; O/U 2.5 is disabled/legacy and BTTS is shadow-only. Pre-kickoff SHA-256 seals; separate unblended Pinnacle and Betfair Exchange CLV (blended: false). Forward validation gate: 150-200 settled picks (statistical sample remains preliminary until cleared). Rate limit: 60 requests/minute per client IP (HTTP 429 with Retry-After). No wager execution, no financial advice, and no pending selections. Related surfaces: read-only streamable HTTP MCP at POST /api/mcp (tools/list), and validation-gated GET /api/v1/signals (currently HTTP 503). Reference endpoints containing raw sharp or bookmaker quote fields are excluded from this derived discovery contract.",
     "contact": {
       "name": "SALMO B2B",
+      "email": "admin@salmo.dev",
       "url": "https://salmo.dev/en/b2b"
     }
   },
@@ -25,7 +26,7 @@
         "operationId": "getSalmoProof",
         "summary": "Read SALMO proof",
         "security": [],
-        "description": "Live aggregate evidence only. Pinnacle and Betfair Exchange benchmarks are separate, never blended. Null means unavailable. The example is illustrative, not a live performance claim. Only active public market aggregates are included.",
+        "description": "Live aggregate evidence only. Pinnacle and Betfair Exchange benchmarks are separate, never blended (blended: false). Null means unavailable. The example is illustrative, not a live performance claim. Only active public market aggregates are included.",
         "responses": {
           "200": {
             "description": "Derived analytics; example values are illustrative, not live evidence.",
@@ -47,6 +48,18 @@
                   "type": "string",
                   "const": "GET, OPTIONS"
                 }
+              },
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "60"
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "59"
               }
             },
             "content": {
@@ -55,6 +68,9 @@
                   "$ref": "#/components/schemas/Proof"
                 },
                 "example": {
+                  "schema_version": "1.0",
+                  "generated_at_utc": "2026-12-28T00:00:00.000Z",
+                  "freshness_note": "Aggregate settled calibration proof; edge-cached for 60s (stale-while-revalidate=300). Null indicates unavailable data.",
                   "as_of_utc": "2026-12-28T00:00:00.000Z",
                   "validation_gate": "150-200 settled picks",
                   "settled_picks": 10,
@@ -62,6 +78,8 @@
                   "primary_pinnacle_clv": {
                     "matched_count": 8,
                     "settled_count": 10,
+                    "coverage_ratio": 0.8,
+                    "blended": false,
                     "mean_clv_pct": 1.2,
                     "median_clv_pct": null,
                     "beat_close_pct": null,
@@ -71,6 +89,8 @@
                   "secondary_bfe_clv": {
                     "matched_count": 4,
                     "settled_count": 10,
+                    "coverage_ratio": 0.4,
+                    "blended": false,
                     "mean_clv_pct": 0.8,
                     "median_clv_pct": null,
                     "beat_close_pct": null,
@@ -124,15 +144,24 @@
               }
             }
           },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
           "503": {
             "description": "Evidence unavailable; Cache-Control: no-store. No fabricated fallback.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "example": {
-                  "error": "Public calibration evidence unavailable"
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -145,7 +174,7 @@
         "operationId": "getSalmoLeagues",
         "summary": "Read SALMO leagues",
         "security": [],
-        "description": "Public read-only discovery; no authentication or payment required.",
+        "description": "Public read-only discovery; no authentication or payment required. Reports 10 registered leagues, 8 public active leagues (6 Core GO + 2 Pilot), and 2 shadow observation leagues without exposing shadow league identifiers. Active markets are strictly Moneyline 1X2 and gated Asian Handicap.",
         "responses": {
           "200": {
             "description": "Derived analytics; example values are illustrative, not live evidence.",
@@ -167,6 +196,18 @@
                   "type": "string",
                   "const": "GET, OPTIONS"
                 }
+              },
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "60"
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "59"
               }
             },
             "content": {
@@ -175,6 +216,12 @@
                   "$ref": "#/components/schemas/Leagues"
                 },
                 "example": {
+                  "schema_version": "1.0",
+                  "generated_at_utc": "2026-12-28T00:00:00.000Z",
+                  "freshness_note": "Public league catalog metadata; edge-cached for 300s (stale-while-revalidate=300).",
+                  "registered_leagues_count": 10,
+                  "public_leagues_count": 8,
+                  "shadow_leagues_count": 2,
                   "leagues": [
                     {
                       "code": "I1",
@@ -237,11 +284,20 @@
                     "Moneyline 1X2",
                     "gated Asian Handicap"
                   ],
-                  "pruned_markets_note": "O/U 2.5 and BTTS were pruned based on walk-forward testing; neither is an active public product.",
+                  "market_status": {
+                    "moneyline_1x2": "active",
+                    "asian_handicap": "active_gated",
+                    "over_under_2_5": "disabled_legacy",
+                    "btts": "shadow_only"
+                  },
+                  "pruned_markets_note": "O/U 2.5 is disabled/legacy and BTTS is shadow-only; neither is an active public product.",
                   "data_policy": "derived_probabilities_and_calibration_only_no_raw_third_party_odds"
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
@@ -251,7 +307,7 @@
         "operationId": "getSalmoOverview",
         "summary": "Read SALMO overview",
         "security": [],
-        "description": "Public read-only discovery; no authentication or payment required.",
+        "description": "Public read-only discovery; no authentication or payment required. Summarizes positioning, $0/call free discovery tier, validation gate status, and official endpoints without hardcoded live performance totals.",
         "responses": {
           "200": {
             "description": "Derived analytics; example values are illustrative, not live evidence.",
@@ -273,6 +329,18 @@
                   "type": "string",
                   "const": "GET, OPTIONS"
                 }
+              },
+              "X-RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "60"
+              },
+              "X-RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "59"
               }
             },
             "content": {
@@ -281,6 +349,10 @@
                   "$ref": "#/components/schemas/Overview"
                 },
                 "example": {
+                  "schema_version": "1.0",
+                  "generated_at_utc": "2026-12-28T00:00:00.000Z",
+                  "freshness_note": "Public API overview metadata; edge-cached for 300s (stale-while-revalidate=300).",
+                  "validation_gate": "150-200 settled picks",
                   "name": "SALMO",
                   "positioning": "Quantitative Sports Probability & Prediction-Market Calibration Analytics",
                   "validation_status": "Forward validation toward 150-200 settled picks; paid live signals remain locked (HTTP 503) until validation and provisioning.",
@@ -301,19 +373,89 @@
                 }
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
           }
         }
       }
     }
   },
   "components": {
+    "responses": {
+      "TooManyRequests": {
+        "description": "Per-IP rate limit exceeded (60 requests per minute). Respect the Retry-After header before retrying.",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "Retry-After": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "60"
+          },
+          "X-RateLimit-Limit": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "60"
+          },
+          "X-RateLimit-Remaining": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "0"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/TooManyRequestsError"
+            },
+            "example": {
+              "error": "Rate limit exceeded. Retry after the indicated delay.",
+              "code": "RATE_LIMITED",
+              "retry_after_seconds": 60
+            }
+          }
+        }
+      }
+    },
     "schemas": {
+      "TooManyRequestsError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error",
+          "code",
+          "retry_after_seconds"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "const": "RATE_LIMITED"
+          },
+          "retry_after_seconds": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
       "Benchmark": {
         "type": "object",
         "additionalProperties": false,
         "required": [
           "matched_count",
           "settled_count",
+          "coverage_ratio",
+          "blended",
           "mean_clv_pct",
           "median_clv_pct",
           "beat_close_pct",
@@ -334,6 +476,18 @@
               "null"
             ],
             "minimum": 0
+          },
+          "coverage_ratio": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "blended": {
+            "type": "boolean",
+            "const": false
           },
           "mean_clv_pct": {
             "type": [
@@ -465,6 +619,9 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
+          "schema_version",
+          "generated_at_utc",
+          "freshness_note",
           "as_of_utc",
           "validation_gate",
           "settled_picks",
@@ -479,6 +636,17 @@
           "data_policy"
         ],
         "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "1.0"
+          },
+          "generated_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "freshness_note": {
+            "type": "string"
+          },
           "as_of_utc": {
             "type": "string",
             "format": "date-time"
@@ -597,12 +765,42 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
+          "schema_version",
+          "generated_at_utc",
+          "freshness_note",
+          "registered_leagues_count",
+          "public_leagues_count",
+          "shadow_leagues_count",
           "leagues",
           "active_markets",
+          "market_status",
           "pruned_markets_note",
           "data_policy"
         ],
         "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "1.0"
+          },
+          "generated_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "freshness_note": {
+            "type": "string"
+          },
+          "registered_leagues_count": {
+            "type": "integer",
+            "const": 10
+          },
+          "public_leagues_count": {
+            "type": "integer",
+            "const": 8
+          },
+          "shadow_leagues_count": {
+            "type": "integer",
+            "const": 2
+          },
           "leagues": {
             "type": "array",
             "minItems": 8,
@@ -664,6 +862,34 @@
               "type": "string"
             }
           },
+          "market_status": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "moneyline_1x2",
+              "asian_handicap",
+              "over_under_2_5",
+              "btts"
+            ],
+            "properties": {
+              "moneyline_1x2": {
+                "type": "string",
+                "const": "active"
+              },
+              "asian_handicap": {
+                "type": "string",
+                "const": "active_gated"
+              },
+              "over_under_2_5": {
+                "type": "string",
+                "const": "disabled_legacy"
+              },
+              "btts": {
+                "type": "string",
+                "const": "shadow_only"
+              }
+            }
+          },
           "pruned_markets_note": {
             "type": "string"
           },
@@ -677,6 +903,10 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
+          "schema_version",
+          "generated_at_utc",
+          "freshness_note",
+          "validation_gate",
           "name",
           "positioning",
           "validation_status",
@@ -688,6 +918,21 @@
           "discovery_tier"
         ],
         "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "1.0"
+          },
+          "generated_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "freshness_note": {
+            "type": "string"
+          },
+          "validation_gate": {
+            "type": "string",
+            "const": "150-200 settled picks"
+          },
           "name": {
             "type": "string",
             "const": "SALMO"
@@ -721,18 +966,6 @@
             "const": "derived_probabilities_and_calibration_only_no_raw_third_party_odds"
           },
           "discovery_tier": {
-            "type": "string"
-          }
-        }
-      },
-      "Error": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "error"
-        ],
-        "properties": {
-          "error": {
             "type": "string"
           }
         }

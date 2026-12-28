@@ -69,7 +69,7 @@
     "p2Title": "Asya Çeyrek Baremleri ve 5-Sonuç Matematiği",
     "p2Desc": "0.75, 1.0, 1.75, 2.0, 2.25, 2.75, 3.0 gol baremleri ve çeyrek handikaplar için tam Kazanç / Yarım Kazanç / İade / Yarım Kayıp / Kayıp EV hesabı.",
     "p3Title": "Kanıtlanmış Sharp-vs-Soft Top-Down Üstünlüğü",
-    "p3Desc": "13.446 örneklem dışı maçta ampirik olarak doğrulandı (+%6,63 sabit getiri, +%2,22 ortalama CLV, p = 0,0070, 4 sezonun tamamında pozitif)."
+    "p3Desc": "Her aktif sinyal, Pinnacle ve Betfair Exchange kapanış çizgilerine karşı ayrı ayrı ölçülür; canlı toplu kanıt ileriye dönük doğrulama boyunca /api/v1/proof adresinde yayınlanır."
   },
   "picks": {
     "eyebrow": "MAÇ ÖNCESİ +EV PANOSU · GELECEK 7 GÜN",
@@ -291,18 +291,18 @@
   },
   "homeAiry": {
     "headline": "Gürültüyü eliyoruz. Avantajı siz alıyorsunuz.",
-    "subheadline": "Yalnızca 4 şeffaf markette (Maç Sonucu, Asya Handikabı, Alt/Üst, Karşılıklı Gol) nicel futbol analizi. Kumar abartısı değil, sabırlı ve disiplinli 1 birim birikim için tasarlandı.",
+    "subheadline": "8 herkese açık Avrupa liginde 2 aktif piyasaya (1X2 ve filtreli Asya Handikabı) odaklanan nicel futbol analizi. Disiplinli 1 birim takibi için — kumar abartısı değil.",
     "primaryCta": "Bugünün Seçimlerini Keşfet",
     "secondaryCta": "Açık Defteri Denetle",
     "howEyebrow": "SALMO NASIL ÇALIŞIR",
     "howTitle": "Ham piyasa oranlarından doğrulanmış avantaja üç sakin adım.",
-    "step1Title": "4 Odaklı Marketi Tarıyoruz",
-    "step1Desc": "10 Avrupa liginde yalnızca Maç Sonucu, Asya Handikabı, Alt/Üst ve Karşılıklı Gol. Karmaşık çoklu spor gürültüsü yok.",
+    "step1Title": "2 aktif genel piyasa",
+    "step1Desc": "Aktif genel seçimler yalnızca 8 Avrupa liginde (6 Core GO + 2 Pilot) 1X2 ve filtreli Asya Handikabına odaklanır. O/U 2.5 devre dışı/legacy ve BTTS yalnızca shadow durumundadır.",
     "step2Title": "Doğrulanmış +EV'yi İnceleyin",
     "step2Desc": "Her sinyal keskin Pinnacle fiyatlamasına karşı ön filtreden geçirilir ve maçtan en az 15 dakika önce SHA-256 ile kriptografik olarak mühürlenir.",
     "step3Title": "Disiplinle Biriktirin",
     "step3Desc": "Sabit 1.00 U birim boyutu ve sıkı risk sınırları, matematiksel avantajın yüzlerce maç boyunca çalışmasını sağlar — şeffaf varyans ve sıfır garanti ile.",
-    "marketsEyebrow": "SADECE 4 ŞEFFAF MARKET",
+    "marketsEyebrow": "2 AKTİF · 2 LEGACY / SHADOW",
     "marketsTitle": "Tüm platformu 15 saniyede anlayın.",
     "marketsSubtitle": "Gösterişli kombineler veya karmaşık oyuncu bahisleri yok. Her terim Başlangıç Blogu ve Sözlükte sade bir dille açıklanır.",
     "mlName": "Maç Sonucu",
@@ -310,9 +310,9 @@
     "ahName": "Asya Handikabı",
     "ahDesc": "Dengesiz eşleşmeleri dengeleyen gol avansı çizgileri (-0.75 veya +0.25 gibi bölünmüş çeyrek baremler dahil).",
     "ouName": "Alt/Üst",
-    "ouDesc": "Maçtaki toplam golün kesin bir Asya çizgisinin (0.75 ile 4.25 gol arası) Üstünde veya Altında bitmesi.",
+    "ouDesc": "Maç toplam golünün Asya çizgisinin üstü veya altı. Walk-forward eleme sonrası genel seçimler için devre dışı/legacy — yalnızca sözlük referansı.",
     "bttsName": "Karşılıklı Gol",
-    "bttsDesc": "Basit Evet veya Hayır: İki takım da 90 dakikada en az bir gol atacak mı? (Araştırma / Shadow takibi).",
+    "bttsDesc": "İki takımın 90 dakikada gol atıp atmayacağı. Yalnızca shadow/araştırma takibi — aktif genel ürün değildir.",
     "readBlogCta": "Başlangıç Blogunu Oku",
     "openGlossaryCta": "Başlangıç Sözlüğüne Göz At",
     "independenceTitle": "%100 Bağımsız Analitik · Kumar Sitesi Değildir · Sıfır Büro Ortaklığı · 18+",
@@ -592,8 +592,11 @@
     "leagues": "Tam olarak 6 Core GO ve 2 Pilot lig, aktif piyasalar ve çıkarma notları.",
     "architecture": "Geliştirici profili, doğrulama durumu, resmi uç noktalar ve yeniden dağıtım politikası.",
     "mcp": "Streamable HTTP ile uzaktan salt okunur MCP. JSON-RPC 2.0: initialize, tools/list, tools/call. Kimlik doğrulama yok.",
-    "transport": "REST: başarı 200; proof kullanılamazsa 503 / no-store. JSON, CORS *, GET/OPTIONS. Önbellek s-maxage: proof 60s; katalog/overview 300s; stale-while-revalidate 300s. MCP: no-store, istemci başına 60 istek/dakika, 16 KiB sınır. REST şemaları: OpenAPI.",
+    "transport": "REST (schema_version 1.0): başarı 200; proof kullanılamazsa 503 / no-store; hız sınırı Retry-After ile 429 / no-store döner (60 istek/dk/IP). JSON, CORS *, GET/OPTIONS. Önbellek s-maxage: proof 60s; katalog/overview 300s; stale-while-revalidate 300s. MCP: no-store, istemci başına 60 istek/dk, 16 KiB sınır. /api/v1/signals HTTP 503 kalır. REST şemaları: OpenAPI.",
     "examples": "İstek örnekleri",
-    "resources": "Keşif ve kanıt"
+    "resources": "Keşif ve kanıt",
+    "limitationsTitle": "İstatistiksel sınırlamalar ve yalnızca analiz bildirimi",
+    "limitations": "İleriye dönük doğrulama 150–200 sonuçlanan seçime doğru sürmektedir; daha küçük örneklemlerde güven aralıkları geniştir. Pinnacle ve Betfair Exchange CLV ayrı raporlanır (blended: false), mevcut olmayan metrikler null döner. Canlı toplamlar yalnızca /api/v1/proof üzerinden sunulur. Ham üçüncü taraf oranları içeren referans uç noktaları türetilmiş keşif sözleşmesinin dışındadır.",
+    "disclaimer": "Yalnızca analiz: SALMO bilgilendirme amaçlı nicel spor olasılığı araştırması sunar. Bahis yürütme, fon saklama, ham bahis oranı dağıtımı ve finansal tavsiye yoktur."
   }
 }
