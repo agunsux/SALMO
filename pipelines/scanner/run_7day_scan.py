@@ -75,7 +75,12 @@ from pipelines.scanner.seal import digest, insert_pick
 from pipelines.scanner.bookmaker_offers import SHARP_BOOKS, rank_offers
 from pipelines.scanner.admin_alert import alert_on_failure, send_admin_alert, record_run
 from pipelines.scanner.telegram_notify import notify_scan, save_scan_batch
-from pipelines.scanner.fair_price_telemetry import build_observations, write_observations
+from pipelines.scanner.fair_price_telemetry import (
+    build_matrix_signals,
+    build_observations,
+    write_matrix_signals,
+    write_observations,
+)
 from pipelines.scanner.team_dedupe import build_alias_lookup, fixtures_match_for_dedupe
 
 MODEL_VERSION = "live-dc-elo-bivariate-v1"
@@ -640,6 +645,7 @@ def evaluate(
 
     inserted: List[dict] = []
     preview_picks: List[dict] = []
+    phase11k_matrix_signals: List[dict] = []
     league_counts: Counter = Counter()
     league_params = {}
 
@@ -672,9 +678,9 @@ def evaluate(
         # never joins preview_picks, inserted, seal payloads, or notifications.
         telemetry = ([], [])
         if publish:
+            telemetry_grid = grid
+            telemetry_metadata = dict(metadata)
             try:
-                telemetry_grid = grid
-                telemetry_metadata = dict(metadata)
                 if telemetry_grid is None:
                     telemetry_grid = _sharp_grid_fallback(quotes, params, telemetry_metadata)
                 telemetry = build_observations(
@@ -683,6 +689,17 @@ def evaluate(
                 )
             except Exception as exc:
                 logger.warning('Phase11 collection skipped (%s)', type(exc).__name__)
+            if data_provider == "oddspapi" and scan_mode == "full":
+                try:
+                    phase11k_matrix_signals.extend(
+                        build_matrix_signals(
+                            quotes, telemetry_grid, telemetry_metadata, fixture_key=fkey, code=code,
+                            home=home, away=away, kickoff=kickoff, observed_at=now,
+                            provider=data_provider, quote_times=timestamps[fid],
+                        )
+                    )
+                except Exception as exc:
+                    logger.warning('Phase11K shadow matrix collection skipped (%s)', type(exc).__name__)
         for row in prices_for_fixture(
             quotes, grid, code, regime, pockets, weights, counts, params, metadata, timestamps[fid], scan_mode
         ):
@@ -766,6 +783,12 @@ def evaluate(
 
         if publish:
             write_observations(conn, *telemetry)
+
+    if publish and phase11k_matrix_signals:
+        try:
+            write_matrix_signals(conn, phase11k_matrix_signals)
+        except Exception as exc:
+            logger.warning('Phase11K shadow matrix write skipped (%s)', type(exc).__name__)
 
     return {
         "fixtures_scanned": len(fixtures),

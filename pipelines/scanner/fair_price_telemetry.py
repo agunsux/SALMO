@@ -16,6 +16,7 @@ import unicodedata
 from pipelines.scanner.bookmaker_offers import EXCHANGES, SHARP_BOOKS, is_exchange
 from pipelines.scanner.league_registry import LEAGUES, PUBLISHED_LEAGUES
 from pipelines.scanner.pricing import SIDES, devig_market, distribution
+from pipelines.scanner.sharp_matrix_v2 import build_phase11k_shadow_signals
 
 logger = logging.getLogger(__name__)
 RADAR_ALLOW_ODDSPAPI = False  # Written provider approval and a SQL migration required.
@@ -222,6 +223,52 @@ _SNAPSHOT_VALUE_COLS = (
 _SNAPSHOT_CONFLICT_COLS = ('fixture_key', 'market', 'selection', 'line_key')
 
 _SHADOW_CONFLICT_COLS = ('fixture_key', 'market', 'selection', 'line_key', 'provider', 'observed_at')
+_MATRIX_SIGNAL_CONFLICT_COLS = (
+    'fixture_key', 'market', 'selection', 'line_key', 'pricing_type', 'provider', 'observed_at'
+)
+
+
+def build_matrix_signals(
+    boards,
+    grid,
+    metadata,
+    *,
+    fixture_key,
+    code,
+    home,
+    away,
+    kickoff,
+    observed_at,
+    provider,
+    quote_times=None,
+):
+    """Build isolated Phase 11K SHADOW-only matrix signals (non-blocking helper).
+
+    Never alters public picks, fair_price_snapshots, or salmo_shadow_ev_candidates.
+    """
+    provider = canonical_provider(provider)
+    if code not in LEAGUES or kickoff <= observed_at:
+        return []
+    source = (
+        'archive_dc_elo' if grid is not None and metadata.get('model_source') == 'archive_elo'
+        else 'sharp_grid_fallback' if grid is not None and metadata.get('model_source') == 'sharp_odds_fallback'
+        else 'unavailable'
+    )
+    archive_lh, archive_la = _extract_lambdas(metadata, source)
+    return build_phase11k_shadow_signals(
+        boards,
+        fixture_key=fixture_key,
+        league_code=code,
+        home_team=home,
+        away_team=away,
+        kickoff_utc=kickoff,
+        observed_at=observed_at,
+        provider=provider,
+        quote_times=quote_times,
+        fallback_grid=grid,
+        archive_lh=archive_lh,
+        archive_la=archive_la,
+    )
 
 
 def _dedupe_first(rows, key_cols):
@@ -319,7 +366,41 @@ def _upsert_snapshot_chunk(conn, chunk):
     )
 
 
-def write_observations(conn, observations, snapshots, *, chunk_size=BATCH_CHUNK_SIZE):
+def _insert_matrix_signal_chunk(conn, chunk):
+    # Table and column names originate exclusively in sharp_matrix_v2, never user data.
+    cols = tuple(chunk[0].keys())
+    col_sql = ', '.join(cols)
+    params = {}
+    tuples_sql = []
+    for i, row in enumerate(chunk):
+        suffix = '' if len(chunk) == 1 else f'_{i}'
+        placeholders = []
+        for col in cols:
+            pname = f'{col}{suffix}'
+            placeholders.append(f'%({pname})s')
+            params[pname] = row[col]
+        tuples_sql.append(f"({', '.join(placeholders)})")
+    conflict = ', '.join(_MATRIX_SIGNAL_CONFLICT_COLS)
+    return conn.execute(
+        f'INSERT INTO public.salmo_shadow_matrix_signals ({col_sql}) '
+        f"VALUES {', '.join(tuples_sql)} "
+        f'ON CONFLICT ({conflict}) DO NOTHING',
+        params,
+    )
+
+
+def write_matrix_signals(conn, signals, *, chunk_size=BATCH_CHUNK_SIZE):
+    """Non-blocking batched multi-row insert into isolated public.salmo_shadow_matrix_signals."""
+    if chunk_size < 1:
+        raise ValueError('chunk_size must be >= 1')
+    if not signals:
+        return
+    deduped = _dedupe_first(signals, _MATRIX_SIGNAL_CONFLICT_COLS)
+    for chunk in _chunks(deduped, chunk_size):
+        savepoint_write(conn, lambda chunk=chunk: _insert_matrix_signal_chunk(conn, chunk))
+
+
+def write_observations(conn, observations, snapshots, *, chunk_size=BATCH_CHUNK_SIZE, matrix_signals=None):
     if chunk_size < 1:
         raise ValueError('chunk_size must be >= 1')
     deduped_obs = _dedupe_first(observations, _SHADOW_CONFLICT_COLS)
@@ -329,3 +410,6 @@ def write_observations(conn, observations, snapshots, *, chunk_size=BATCH_CHUNK_
     deduped_snaps = _dedupe_snapshots(snapshots)
     for chunk in _chunks(deduped_snaps, chunk_size):
         savepoint_write(conn, lambda chunk=chunk: _upsert_snapshot_chunk(conn, chunk))
+
+    if matrix_signals:
+        write_matrix_signals(conn, matrix_signals, chunk_size=chunk_size)

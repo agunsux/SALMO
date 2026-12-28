@@ -29,6 +29,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Decimal
 import math
 from math import isfinite
 from statistics import median
@@ -38,7 +39,7 @@ import numpy as np
 from scipy.optimize import brentq, least_squares
 from scipy.special import gammaln
 
-from pipelines.scanner.bookmaker_offers import EXCHANGES, SHARP_BOOKS
+from pipelines.scanner.bookmaker_offers import EXCHANGES, SHARP_BOOKS, is_exchange
 from pipelines.scanner.pricing import SIDES, power, shin_devig_3way
 
 MAX_GOALS = 12
@@ -77,9 +78,24 @@ MATRIX_DERIVED_MIN_EV_PCT = 3.5
 MATRIX_DERIVED_MAX_RMSE = 0.008
 MAX_FEED_EV_PCT = 15.0
 
+# Phase 11K locked forward-experiment constants (DO NOT mutate mid-experiment)
+EXPERIMENT_RULE_VERSION = "phase11k_v1"
+PHASE11K_MIN_SAMPLE_PER_GROUP = 100
+PRICING_TYPE_DIRECT_SHARP = "DIRECT_SHARP"
+PRICING_TYPE_MATRIX_DERIVED = "MATRIX_DERIVED"
+PHASE11K_DIRECT_MIN_EV_PCT = 2.0
+PHASE11K_MATRIX_OU_ALT_MIN_EV_PCT = 3.0
+PHASE11K_MATRIX_BTTS_YES_MIN_EV_PCT = 3.0
+PHASE11K_MATRIX_BTTS_NO_MIN_EV_PCT = 5.0
+PHASE11K_MAX_EV_PCT = 15.0
+PHASE11K_MATRIX_MAX_RMSE = 0.015
+
 _BLOCKED_EXCHANGE_PREFIXES: Tuple[str, ...] = (
     "matchbook",
-    "betfair",
+    "betfair_ex",
+    "betfair-ex",
+    "betfair_exchange",
+    "betfair-exchange",
     "smarkets",
     "betdaq",
     "orbitx",
@@ -170,12 +186,12 @@ def league_rho(league_code: Optional[str]) -> float:
 
 
 def is_blocked_exchange(book: Optional[str]) -> bool:
-    """Return True for any exchange (matchbook, betfair*, smarkets, betdaq, orbitx)."""
+    """Return True for any canonical exchange via `bookmaker_offers.is_exchange()` plus defensive exchange-only prefixes (never blocks retail `betfair_sb_uk`/`betfair_sb`)."""
     if not book:
         return False
-    key = str(book).strip().lower()
-    if key in EXCHANGES:
+    if is_exchange(book):
         return True
+    key = str(book).strip().lower()
     return any(key.startswith(prefix) for prefix in _BLOCKED_EXCHANGE_PREFIXES)
 
 
@@ -938,6 +954,8 @@ def evaluate_fixture_boards(
                 None if raw_line is None
                 else (-float(raw_line) if (market == "AH" and selection == "AWAY") else float(raw_line))
             )
+            if signed_line is not None and abs(signed_line) < 1e-12:
+                signed_line = 0.0
             best_book, best_odds, med_odds, soft_count = _extract_soft_quotes(books, idx)
             if best_book is None or best_odds is None:
                 continue
@@ -1044,3 +1062,379 @@ def evaluate_fixture_boards(
             )
 
     return fit, signals
+
+
+# ---------------------------------------------------------------------------
+# Phase 11K — Locked SHADOW-Only Multi-Market Signal Logger
+# (DIRECT_SHARP AH/OU + MATRIX_DERIVED Alt-OU/BTTS + Outlier Flagging)
+# ---------------------------------------------------------------------------
+
+def _canonical_line_key(line: Optional[float]) -> str:
+    if line is None:
+        return "NONE"
+    val = Decimal(str(line)).quantize(Decimal("0.001"))
+    return format(abs(val) if val == 0 else val, ".3f")
+
+
+def _extract_board_book_timestamp(
+    quote_times: Optional[Mapping[Tuple[str, Optional[float]], Mapping[str, Sequence[Optional[datetime]]]]],
+    board_key: Tuple[str, Optional[float]],
+    book: str,
+    side_index: Optional[int] = None,
+) -> Optional[datetime]:
+    """Return genuine provider timestamp for `(board_key, book[, side_index])` or None (never fabricated)."""
+    if not quote_times:
+        return None
+    ts_list = (quote_times.get(board_key) or {}).get(book)
+    if not ts_list:
+        return None
+    if side_index is not None and 0 <= side_index < len(ts_list):
+        ts = ts_list[side_index]
+        if isinstance(ts, datetime):
+            return ts
+    valid = [t for t in ts_list if isinstance(t, datetime)]
+    return max(valid) if valid else None
+
+
+def _is_half_line(line: Optional[float]) -> bool:
+    if line is None:
+        return False
+    return abs((float(line) % 1.0) - 0.5) < 1e-6
+
+
+def _resolve_quote_ts_source(
+    pinnacle_quote_at: Optional[datetime],
+    soft_quote_at: Optional[datetime],
+) -> str:
+    if pinnacle_quote_at is not None and soft_quote_at is not None:
+        return "provider_bookmaker_changed_at"
+    if pinnacle_quote_at is not None or soft_quote_at is not None:
+        return "partial_provider_timestamp"
+    return "unavailable"
+
+
+def _select_main_line(probs_by_line: Mapping[float, float], *, prefer_target: Optional[float] = None) -> float:
+    """Pick the most balanced line (fair prob closest to 0.50); tie-break deterministically."""
+    return min(
+        probs_by_line.keys(),
+        key=lambda lv: (
+            round(abs(probs_by_line[lv] - 0.5), 9),
+            abs(lv - prefer_target) if prefer_target is not None else abs(lv),
+            lv,
+        ),
+    )
+
+
+def build_phase11k_shadow_signals(
+    boards: Mapping[Tuple[str, Optional[float]], Mapping[str, Sequence[Optional[float]]]],
+    *,
+    fixture_key: str,
+    league_code: str,
+    home_team: str,
+    away_team: str,
+    kickoff_utc: datetime,
+    observed_at: datetime,
+    provider: str,
+    quote_times: Optional[Mapping[Tuple[str, Optional[float]], Mapping[str, Sequence[Optional[datetime]]]]] = None,
+    fallback_grid: Optional[np.ndarray] = None,
+    archive_lh: Optional[float] = None,
+    archive_la: Optional[float] = None,
+) -> List[Dict[str, Any]]:
+    """
+    Build Phase 11K locked (`experiment_rule_version = 'phase11k_v1'`) SHADOW-ONLY
+    signals across two strictly separated tracks:
+
+      Track 1 — `DIRECT_SHARP` (AH & OU, same-line Pinnacle only, no matrix pricing):
+        - Requires exact `'pinnacle'` (rejects `'pinnacle+30'` and all exchanges)
+          quoting the exact same `(market, line)` within `<= 300s`.
+        - Covers `.0`, `.25`, `.5`, and `.75` lines with exact push-adjusted
+          `EV = W * (odds - 1) - L` using worst-case 2-way de-vig (Power + Multiplicative).
+        - Gate: `2.0% <= true_ev_pct <= 15.0%`.
+
+      Track 2 — `MATRIX_DERIVED` (Alternate OU not quoted by Pinnacle, plus BTTS):
+        - Multi-line Pinnacle fit on synchronized (`<= 300s`) 1X2 + main OU + main AH
+          with clamped 13x13 Dixon-Coles and league prior rho; gate `fit_rmse <= 0.015`.
+        - Alternate OU (absent from Pinnacle): `3.0% <= true_ev_pct <= 15.0%`.
+        - BTTS YES: `3.0% <= true_ev_pct <= 15.0%`.
+        - BTTS NO: `5.0% <= true_ev_pct <= 15.0%` (absorbs DC systematic negative bias).
+
+    Outlier Flagging (NEVER drops `> 1.05x` median):
+      - Sets `is_outlier = True` iff `soft_book_count >= 3` and
+        `best_soft_odds > soft_median_odds * 1.05`, records `median_premium_pct`,
+        and records genuine provider `pinnacle_quote_at` & `soft_quote_at` (or NULL).
+    """
+    canonical_prov = {
+        "the_odds_api": "the-odds-api",
+        "the-odds-api": "the-odds-api",
+        "oddspapi": "oddspapi",
+    }.get(str(provider).strip().lower())
+    if canonical_prov is None:
+        raise ValueError(f"Unsupported provider: {provider}")
+    if observed_at >= kickoff_utc:
+        return []
+
+    # Step 1: Collect strict 'pinnacle' boards only (rejects pinnacle+30, singbet, sbobet)
+    raw_pinnacle_boards: Dict[Tuple[str, Optional[float]], List[float]] = {}
+    for key, books in boards.items():
+        market, _ = key
+        sides = SIDES.get(market)
+        if not sides:
+            continue
+        pin_prices = books.get("pinnacle")
+        if pin_prices is None or len(pin_prices) != len(sides) or not all(is_valid_odds(v) for v in pin_prices):
+            continue
+        # Within-board outcome timestamp sync check (<= 300s) when quote_times provided
+        if quote_times:
+            ts_list = (quote_times.get(key) or {}).get("pinnacle")
+            if ts_list:
+                valid_ts = [t for t in ts_list if isinstance(t, datetime)]
+                if len(valid_ts) == len(ts_list) and (max(valid_ts) - min(valid_ts)).total_seconds() > MAX_SYNC_DELTA_SECONDS:
+                    continue
+        raw_pinnacle_boards[key] = [float(v) for v in pin_prices]
+
+    if not raw_pinnacle_boards:
+        return []
+
+    # Step 2: Synchronized Pinnacle subset (<= 300s across markets) for Track 2 multi-line fit
+    sync_pin_keys = filter_synchronized_market_keys(
+        raw_pinnacle_boards.keys(),
+        quote_times,
+        "pinnacle",
+        max_sync_delta_seconds=MAX_SYNC_DELTA_SECONDS,
+    )
+    sync_pinnacle_boards = {k: v for k, v in raw_pinnacle_boards.items() if k in sync_pin_keys}
+
+    # Build Track 2 multi-line fit: Pinnacle 1X2 + main OU + main AH (BTTS strictly excluded)
+    fit: Optional[SharpFitResult] = None
+    fit_pinnacle_ts: Optional[datetime] = None
+    if ("ML", None) in sync_pinnacle_boards:
+        ml_prices = sync_pinnacle_boards[("ML", None)]
+        ml_shin = devig_all_methods("ML", ml_prices)["shin"]
+        ou_power_by_line: Dict[float, float] = {}
+        ah_power_by_line: Dict[float, float] = {}
+        for (mkt, raw_line), prices in sync_pinnacle_boards.items():
+            if mkt == "OU" and raw_line is not None:
+                ou_power_by_line[float(raw_line)] = devig_all_methods("OU", prices)["power"][0]
+            elif mkt == "AH" and raw_line is not None:
+                ah_power_by_line[float(raw_line)] = devig_all_methods("AH", prices)["power"][0]
+
+        if ou_power_by_line:
+            main_ou_line = _select_main_line(ou_power_by_line, prefer_target=2.5)
+            fit_targets: List[FitTarget] = [
+                FitTarget("ML", sel, None, float(ml_shin[i])) for i, sel in enumerate(SIDES["ML"])
+            ]
+            fit_targets.append(FitTarget("OU", "OVER", main_ou_line, float(ou_power_by_line[main_ou_line])))
+            used_fit_keys: List[Tuple[str, Optional[float]]] = [("ML", None), ("OU", main_ou_line)]
+
+            if ah_power_by_line:
+                main_ah_line = _select_main_line(ah_power_by_line, prefer_target=0.0)
+                fit_targets.append(FitTarget("AH", "HOME", main_ah_line, float(ah_power_by_line[main_ah_line])))
+                used_fit_keys.append(("AH", main_ah_line))
+
+            cand_fit = fit_sharp_matrix(fit_targets, league_code=league_code)
+            if cand_fit is not None and cand_fit.converged:
+                fit = cand_fit
+                fit_timestamps = [
+                    ts
+                    for k in used_fit_keys
+                    for ts in [_extract_board_book_timestamp(quote_times, k, "pinnacle")]
+                    if ts is not None
+                ]
+                fit_pinnacle_ts = max(fit_timestamps) if fit_timestamps else None
+
+    # Risk-structure matrix used ONLY to obtain push/half-push R on Track 1 .0/.25/.75 lines
+    risk_matrix: Optional[np.ndarray] = (
+        fit.matrix if fit is not None else fallback_grid
+    )
+    rho_prior = league_rho(league_code)
+
+    signals: List[Dict[str, Any]] = []
+    ordered_boards = sorted(
+        boards.items(),
+        key=lambda kv: (kv[0][0], -999.0 if kv[0][1] is None else float(kv[0][1])),
+    )
+
+    for board_key, books in ordered_boards:
+        market, raw_line = board_key
+        sides = SIDES.get(market)
+        if not sides:
+            continue
+
+        # ------------------------------------------------------------------
+        # Track 1: DIRECT_SHARP for AH and OU (exact same-line Pinnacle)
+        # ------------------------------------------------------------------
+        if market in ("AH", "OU") and raw_line is not None and board_key in sync_pinnacle_boards:
+            pin_prices = sync_pinnacle_boards[board_key]
+            for idx, selection in enumerate(sides):
+                signed_line = -float(raw_line) if (market == "AH" and selection == "AWAY") else float(raw_line)
+                if abs(signed_line) < 1e-12:
+                    signed_line = 0.0
+                best_book, best_odds, med_odds, soft_count = _extract_soft_quotes(books, idx)
+                if best_book is None or best_odds is None:
+                    continue
+
+                fair_prob, _ = worst_case_devig_prob(market, pin_prices, idx)
+                if not (0.01 < fair_prob < 0.99):
+                    continue
+
+                if _is_half_line(signed_line):
+                    eval_dist = FiveOutcomeDist(fair_prob, 0.0, 0.0, 0.0, 1.0 - fair_prob)
+                else:
+                    rmat = risk_matrix if risk_matrix is not None else clamped_dixon_coles_matrix(1.35, 1.15, rho=rho_prior)
+                    base_dist = five_outcome_distribution(rmat, market, signed_line, selection)
+                    eval_dist = anchor_five_outcome_dist(base_dist, fair_prob)
+
+                true_ev_pct = 100.0 * eval_dist.true_ev(best_odds)
+                naive_ev_pct = 100.0 * eval_dist.naive_ev(best_odds)
+                if not (isfinite(true_ev_pct) and isfinite(naive_ev_pct)):
+                    continue
+                rounded_true_ev = round(float(true_ev_pct), 4)
+                if not (PHASE11K_DIRECT_MIN_EV_PCT <= rounded_true_ev <= PHASE11K_MAX_EV_PCT):
+                    continue
+
+                rounded_best_odds = round(float(best_odds), 6)
+                rounded_med_odds = round(float(med_odds), 6) if med_odds is not None else None
+                rounded_active_r = min(1.0, max(0.0, round(float(eval_dist.active_stake_r), 6)))
+                if rounded_best_odds <= 1.0 or (rounded_med_odds is not None and rounded_med_odds <= 1.0) or rounded_active_r <= 0.0:
+                    continue
+
+                outlier_flag = is_stale_soft_outlier(best_odds, med_odds, soft_count)
+                med_prem = round(100.0 * (best_odds / med_odds - 1.0), 4) if med_odds is not None else None
+                pin_ts = _extract_board_book_timestamp(quote_times, board_key, "pinnacle", idx)
+                soft_ts = _extract_board_book_timestamp(quote_times, board_key, best_book, idx)
+                q_kelly_pct = max(0.0, round(100.0 * five_outcome_kelly_fraction(eval_dist, best_odds, kelly_scale=0.25), 4))
+
+                signals.append(
+                    {
+                        "observed_at": observed_at,
+                        "fixture_key": fixture_key,
+                        "league_code": league_code,
+                        "home_team": home_team,
+                        "away_team": away_team,
+                        "kickoff_utc": kickoff_utc,
+                        "provider": canonical_prov,
+                        "market": market,
+                        "selection": selection,
+                        "line": signed_line,
+                        "line_key": _canonical_line_key(signed_line),
+                        "experiment_rule_version": EXPERIMENT_RULE_VERSION,
+                        "pricing_type": PRICING_TYPE_DIRECT_SHARP,
+                        "pricing_source": "direct_pinnacle_same_line_worst_devig",
+                        "sharp_source": "pinnacle",
+                        "best_bookmaker": best_book,
+                        "best_soft_odds": rounded_best_odds,
+                        "soft_median_odds": rounded_med_odds,
+                        "soft_book_count": int(soft_count),
+                        "is_outlier": bool(outlier_flag),
+                        "median_premium_pct": med_prem,
+                        "pinnacle_quote_at": pin_ts,
+                        "soft_quote_at": soft_ts,
+                        "quote_ts_source": _resolve_quote_ts_source(pin_ts, soft_ts),
+                        "fair_odds": round(1.0 / fair_prob, 6),
+                        "fair_prob": round(float(fair_prob), 8),
+                        "active_stake_r": rounded_active_r,
+                        "true_ev_pct": rounded_true_ev,
+                        "naive_ev_pct": round(float(naive_ev_pct), 4),
+                        "quarter_kelly_pct": q_kelly_pct,
+                        "fit_rmse": round(float(fit.fit_rmse), 6) if fit is not None else None,
+                        "implied_lh": round(float(fit.lam_home), 5) if fit is not None else None,
+                        "implied_la": round(float(fit.lam_away), 5) if fit is not None else None,
+                        "archive_lh": round(float(archive_lh), 5) if archive_lh is not None else None,
+                        "archive_la": round(float(archive_la), 5) if archive_la is not None else None,
+                    }
+                )
+            continue
+
+        # ------------------------------------------------------------------
+        # Track 2: MATRIX_DERIVED for Alternate OU (absent from Pinnacle) & BTTS
+        # ------------------------------------------------------------------
+        if fit is None or fit.fit_rmse > PHASE11K_MATRIX_MAX_RMSE:
+            continue
+
+        is_alt_ou = market == "OU" and raw_line is not None and board_key not in raw_pinnacle_boards
+        is_btts = market == "BTTS"
+        if not (is_alt_ou or is_btts):
+            continue
+
+        for idx, selection in enumerate(sides):
+            signed_line = None if raw_line is None else float(raw_line)
+            best_book, best_odds, med_odds, soft_count = _extract_soft_quotes(books, idx)
+            if best_book is None or best_odds is None:
+                continue
+
+            eval_dist = five_outcome_distribution(fit.matrix, market, signed_line, selection)
+            fair_prob = eval_dist.fair_cover_prob
+            if not (0.01 < fair_prob < 0.99):
+                continue
+
+            true_ev_pct = 100.0 * eval_dist.true_ev(best_odds)
+            naive_ev_pct = 100.0 * eval_dist.naive_ev(best_odds)
+            if not (isfinite(true_ev_pct) and isfinite(naive_ev_pct)):
+                continue
+
+            if is_alt_ou:
+                min_ev = PHASE11K_MATRIX_OU_ALT_MIN_EV_PCT
+                pricing_source = "sharp_matrix_v2_ou_alt"
+            elif selection == "YES":
+                min_ev = PHASE11K_MATRIX_BTTS_YES_MIN_EV_PCT
+                pricing_source = "sharp_matrix_v2_btts_yes"
+            else:
+                min_ev = PHASE11K_MATRIX_BTTS_NO_MIN_EV_PCT
+                pricing_source = "sharp_matrix_v2_btts_no"
+
+            rounded_true_ev = round(float(true_ev_pct), 4)
+            if not (min_ev <= rounded_true_ev <= PHASE11K_MAX_EV_PCT):
+                continue
+
+            rounded_best_odds = round(float(best_odds), 6)
+            rounded_med_odds = round(float(med_odds), 6) if med_odds is not None else None
+            rounded_active_r = min(1.0, max(0.0, round(float(eval_dist.active_stake_r), 6)))
+            if rounded_best_odds <= 1.0 or (rounded_med_odds is not None and rounded_med_odds <= 1.0) or rounded_active_r <= 0.0:
+                continue
+
+            outlier_flag = is_stale_soft_outlier(best_odds, med_odds, soft_count)
+            med_prem = round(100.0 * (best_odds / med_odds - 1.0), 4) if med_odds is not None else None
+            soft_ts = _extract_board_book_timestamp(quote_times, board_key, best_book, idx)
+            q_kelly_pct = max(0.0, round(100.0 * five_outcome_kelly_fraction(eval_dist, best_odds, kelly_scale=0.25), 4))
+
+            signals.append(
+                {
+                    "observed_at": observed_at,
+                    "fixture_key": fixture_key,
+                    "league_code": league_code,
+                    "home_team": home_team,
+                    "away_team": away_team,
+                    "kickoff_utc": kickoff_utc,
+                    "provider": canonical_prov,
+                    "market": market,
+                    "selection": selection,
+                    "line": signed_line,
+                    "line_key": _canonical_line_key(signed_line),
+                    "experiment_rule_version": EXPERIMENT_RULE_VERSION,
+                    "pricing_type": PRICING_TYPE_MATRIX_DERIVED,
+                    "pricing_source": pricing_source,
+                    "sharp_source": "pinnacle",
+                    "best_bookmaker": best_book,
+                    "best_soft_odds": rounded_best_odds,
+                    "soft_median_odds": rounded_med_odds,
+                    "soft_book_count": int(soft_count),
+                    "is_outlier": bool(outlier_flag),
+                    "median_premium_pct": med_prem,
+                    "pinnacle_quote_at": fit_pinnacle_ts,
+                    "soft_quote_at": soft_ts,
+                    "quote_ts_source": _resolve_quote_ts_source(fit_pinnacle_ts, soft_ts),
+                    "fair_odds": round(1.0 / fair_prob, 6),
+                    "fair_prob": round(float(fair_prob), 8),
+                    "active_stake_r": rounded_active_r,
+                    "true_ev_pct": rounded_true_ev,
+                    "naive_ev_pct": round(float(naive_ev_pct), 4),
+                    "quarter_kelly_pct": q_kelly_pct,
+                    "fit_rmse": round(float(fit.fit_rmse), 6),
+                    "implied_lh": round(float(fit.lam_home), 5),
+                    "implied_la": round(float(fit.lam_away), 5),
+                    "archive_lh": round(float(archive_lh), 5) if archive_lh is not None else None,
+                    "archive_la": round(float(archive_la), 5) if archive_la is not None else None,
+                }
+            )
+
+    return signals

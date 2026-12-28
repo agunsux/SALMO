@@ -284,11 +284,11 @@ def test_realism_filters_block_p30_exchanges_stale_outliers_and_feed_errors():
     tiers = {s["pricing_tier"] for s in sig_ok}
     assert {sm.TIER_EQUIVALENCE, sm.TIER_DIRECT_SHARP, sm.TIER_MATRIX_DERIVED} <= tiers
 
-    # 3. All exchanges (matchbook, betfair*, smarkets, betdaq, orbitx) are blocked
-    for ex in ("matchbook", "betfair", "betfair-ex", "betfair_ex_eu", "betfair_sb_uk", "smarkets", "betdaq", "orbitx"):
+    # 3. Exchange variants are blocked while retail sportsbooks (incl. betfair_sb_uk / betfair_sb) stay allowed
+    for ex in ("matchbook", "betfair", "betfair-ex", "betfair_ex_eu", "betfair_ex_it", "betfair_exchange", "betfair-exchange", "smarkets", "betdaq", "orbitx"):
         assert sm.is_blocked_exchange(ex) is True
-    assert sm.is_blocked_exchange("bet365") is False
-    assert sm.is_blocked_exchange("unibet_nl") is False
+    for retail in ("bet365", "unibet_nl", "betfair_sb_uk", "betfair_sb"):
+        assert sm.is_blocked_exchange(retail) is False
 
     boards_ex, _, _ = _synthetic_consistent_boards(sharp_key="pinnacle")
     boards_ex[("BTTS", None)] = {
@@ -365,8 +365,11 @@ def test_zero_transport_zero_ledger_touch_and_non_blocking_shadow_isolation(monk
 
     fpt_source = (ROOT / "pipelines/scanner/fair_price_telemetry.py").read_text(encoding="utf-8")
     scan_source = (ROOT / "pipelines/scanner/run_7day_scan.py").read_text(encoding="utf-8")
-    assert "sharp_matrix_v2" not in fpt_source
+    # Phase 11K keeps sharp_matrix_v2 isolated inside shadow-only fair_price_telemetry;
+    # scanner never imports sharp_matrix_v2 directly and telemetry never writes to salmo_picks_ledger.
     assert "sharp_matrix_v2" not in scan_source
+    assert "INSERT INTO public.salmo_picks_ledger" not in fpt_source
+    assert "UPDATE public.salmo_picks_ledger" not in fpt_source
 
     # Behavioral check: a crash inside shadow telemetry NEVER disrupts public ML sealing
     def crash_shadow(*args, **kwargs):
