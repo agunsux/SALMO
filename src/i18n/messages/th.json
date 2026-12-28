@@ -77,6 +77,7 @@
     "subtitle": "วิเคราะห์เฉพาะก่อนเขี่ยบอลเทียบราคา Pinnacle ค่าน้ำขั้นต่ำ 1.50 เดินเงินคงที่ 1.00 U เลือกเส้นราคาที่ดีที่สุดไม่เกิน 1 เส้นต่อคู่และตลาด",
     "tabHighConfidence": "ความมั่นใจสูง",
     "tabAllValue": "รวมทุกคู่ +EV",
+    "latestPickBadge": "ตัวเลือกล่าสุด",
     "filterAllMarkets": "ทุกตลาด",
     "filterAllLeagues": "ครบทั้ง 10 ลีก",
     "filterHighDisparity": "กลุ่มส่วนต่างราคาสูง",

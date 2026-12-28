@@ -125,6 +125,7 @@ export function MemberSlate({
   locale,
   dict,
   picks,
+  latestWaveIds,
   member,
   isAdmin = false,
   openAccess = false,
@@ -134,6 +135,7 @@ export function MemberSlate({
   radarCount = 0,
 }: Localized & {
   picks: GatedPick[];
+  latestWaveIds?: string[];
   member: boolean;
   isAdmin?: boolean;
   openAccess?: boolean;
@@ -190,7 +192,8 @@ export function MemberSlate({
       locale={locale}
       dict={dict}
       picks={picks.filter(isOpenPick)}
-        member={member}
+      latestWaveIds={latestWaveIds}
+      member={member}
       settledByLeague={settledByLeague}
       openAccess={openAccess}
       marketDrift={marketDrift}

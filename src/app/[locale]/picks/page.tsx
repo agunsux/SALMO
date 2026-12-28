@@ -38,7 +38,7 @@ export default async function LocalizedPicksPage({
   const { locale: rawLocale } = await params;
   const locale = normalizeLocale(rawLocale);
   const dict = getDictionary(locale);
-  const [{ picks: upcomingPicks, member, isAdmin, openAccess }, settledByLeague, settledPage, radarCount] = await Promise.all([
+  const [{ picks: upcomingPicks, latestWaveIds, member, isAdmin, openAccess }, settledByLeague, settledPage, radarCount] = await Promise.all([
     getMemberSlate(),
     forwardTrackRecords().catch(() => ({})),
     settled(0).catch(() => ({ rows: [], count: 0 })),
@@ -81,6 +81,7 @@ export default async function LocalizedPicksPage({
         locale={locale}
         dict={dict}
         picks={upcomingPicks}
+        latestWaveIds={latestWaveIds}
         member={member}
         isAdmin={isAdmin}
         openAccess={openAccess}

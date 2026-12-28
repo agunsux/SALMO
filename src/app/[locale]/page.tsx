@@ -2,6 +2,7 @@ import { formatMarketLabel } from '@/lib/markets/marketLabels';
 import { ClvFirstSummary } from '@/components/editorial/ClvFirstSummary';
 import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { softGate, isOpenPick, type LockedPick } from '@/lib/ledger/softGate';
+import { getLatestPickWaveIds } from '@/lib/ledger/latestPickWave';
 import { isPublicOpenAccess } from '@/lib/ledger/openAccess';
 import { currentMember } from '@/lib/auth/supabaseServer';
 import type { Metadata } from 'next';
@@ -70,6 +71,7 @@ export default async function LocalizedHomePage({
   const marketDrift = extractRecentMarketDrift(settledRows, 5);
   const weeklyRecap = computeWeeklySettlementRecap(settledRows);
   const fullSlateUnlocked = openAccess || Boolean(member);
+  const latestWaveIds = Array.from(getLatestPickWaveIds(upcomingPicks));
   const gatedUpcoming = softGate(upcomingPicks, fullSlateUnlocked);
   const openUpcoming = gatedUpcoming.filter(isOpenPick);
   const lockedUpcoming = gatedUpcoming.filter((p): p is LockedPick => p.isLocked);
@@ -458,6 +460,7 @@ export default async function LocalizedHomePage({
           dict={dict}
           picks={openUpcoming}
           lockedPicks={lockedUpcoming}
+          latestWaveIds={latestWaveIds}
           previewMode
           openAccess={fullSlateUnlocked}
           marketDrift={marketDrift}

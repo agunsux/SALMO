@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { ArrowUpDown, Flame, Lock, SlidersHorizontal } from 'lucide-react';
 import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
 import type { LockedPick } from '@/lib/ledger/softGate';
+import { getLatestPickWaveIds, isLatestWavePick } from '@/lib/ledger/latestPickWave';
 import { buildMatchSlug } from '@/lib/ledger/matchSlug';
 import { formatKickoffWib } from '@/lib/ledger/formatKickoffWib';
 import type { AppLocale, EditorialDictionary } from '@/i18n/locales';
@@ -42,6 +43,7 @@ export function EditorialPicksView({
   dict,
   picks,
   lockedPicks = [],
+  latestWaveIds,
   settledByLeague = {},
   previewMode = false,
   member = false,
@@ -54,6 +56,7 @@ export function EditorialPicksView({
   dict: EditorialDictionary;
   picks: LedgerPick[];
   lockedPicks?: LockedPick[];
+  latestWaveIds?: string[];
   settledByLeague?: Record<string, number>;
   previewMode?: boolean;
   member?: boolean;
@@ -107,6 +110,11 @@ export function EditorialPicksView({
   const hcCount = useMemo(
     () => picks.filter((p) => p.confidence_tier === 'HIGH_CONFIDENCE').length,
     [picks]
+  );
+
+  const resolvedLatestWaveIds = useMemo(
+    () => (latestWaveIds !== undefined ? new Set(latestWaveIds) : getLatestPickWaveIds(picks)),
+    [latestWaveIds, picks]
   );
 
   const filtered = useMemo(() => {
@@ -257,8 +265,17 @@ export function EditorialPicksView({
           <div className="divide-y divide-[var(--border-hairline)]">
             {unlockedRows.map((p) => {
               const isHc = p.confidence_tier === 'HIGH_CONFIDENCE';
+              const isLatest = isLatestWavePick(p.pick_id, resolvedLatestWaveIds);
               return (
-                <div key={p.pick_id}>
+                <div
+                  key={p.pick_id}
+                  data-latest-wave={isLatest ? 'true' : 'false'}
+                  className={
+                    isLatest
+                      ? 'border-l-[3px] border-l-[var(--quant-positive)] bg-[color-mix(in_srgb,var(--quant-positive)_6%,var(--bg-surface))] ring-1 ring-inset ring-[var(--quant-positive-border)]'
+                      : undefined
+                  }
+                >
                 <button
                   type="button"
                   onClick={() => setActivePick(p)}
@@ -266,10 +283,22 @@ export function EditorialPicksView({
                 >
                   {/* Match & Kickoff */}
                   <div className={previewMode ? 'md:col-span-4' : 'md:col-span-8'}>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-quant text-[10px] font-semibold text-[var(--text-primary)]">
                         <span translate="no" className="notranslate">{p.league_code}</span>
                       </span>
+                      {isLatest && (
+                        <span
+                          data-badge="latest-pick-wave"
+                          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--quant-positive-border)] bg-[var(--quant-positive-soft)] px-2 py-0.5 font-quant text-[10px] font-bold uppercase tracking-wider text-[var(--quant-positive)]"
+                        >
+                          <span
+                            className="h-1.5 w-1.5 rounded-full bg-[var(--quant-positive)]"
+                            aria-hidden="true"
+                          />
+                          {dict.picks.latestPickBadge}
+                        </span>
+                      )}
                       {!previewMode && !isPocketPilotWatchlist(p.league_code, p.market) && (
                         <ForwardTrackRecord
                           locale={locale}

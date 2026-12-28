@@ -6,6 +6,7 @@ import { formatMarketLabel, formatMarketSide } from '@/lib/markets/marketLabels'
 import { useMemo, useState } from 'react';
 import { ArrowUpDown, Flame, Layers, ShieldAlert, Sparkles } from 'lucide-react';
 import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
+import { getLatestPickWaveIds, isLatestWavePick } from '@/lib/ledger/latestPickWave';
 import { isPocketPilotWatchlist } from '@/lib/archive/edgePolicyConfig';
 import { PrematchClock } from './PrematchClock';
 import { SealBadge } from './SealBadge';
@@ -23,6 +24,11 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
   const [sortBy, setSortBy] = useState<SortMode>('KICKOFF');
 
   const safePicks = initialPicks ?? [];
+
+  const latestWaveIds = useMemo(
+    () => getLatestPickWaveIds(safePicks),
+    [safePicks]
+  );
 
   const hcCount = useMemo(
     () => safePicks.filter((p) => p.confidence_tier === 'HIGH_CONFIDENCE').length,
@@ -225,16 +231,24 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
         <section className="grid gap-4 md:grid-cols-2" aria-label="Upcoming prematch picks">
           {filtered.map((pick) => {
             const isHc = pick.confidence_tier === 'HIGH_CONFIDENCE';
+            const isLatest = isLatestWavePick(pick.pick_id, latestWaveIds);
             const lineTxt = formatLine(pick.market, pick.line);
             const fairProbPct = (Number(pick.sharp_fair_prob) * 100).toFixed(1);
             return (
               <article
                 key={pick.pick_id}
-                className={`${desk} relative overflow-hidden transition-all duration-200 hover:border-[#303339]`}
+                data-latest-wave={isLatest ? 'true' : 'false'}
+                className={`${desk} relative overflow-hidden transition-all duration-200 ${
+                  isLatest
+                    ? 'border-emerald-500/45 bg-emerald-500/[0.04] ring-1 ring-emerald-500/30 hover:border-emerald-400/60'
+                    : 'hover:border-[#303339]'
+                }`}
               >
                 <div
                   className={`absolute inset-x-0 top-0 h-[2px] ${
-                    isHc
+                    isLatest
+                      ? 'bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-500'
+                      : isHc
                       ? 'bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-400'
                       : 'bg-gradient-to-r from-sky-500/60 to-emerald-500/40'
                   }`}
@@ -247,13 +261,22 @@ export function UpcomingPicksBoard({ initialPicks }: { initialPicks: LedgerPick[
                       className="flex flex-wrap items-center justify-between gap-2 text-[11px]"
                       style={{ fontFamily: 'var(--font-salmo-mono), monospace' }}
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="rounded bg-[#24272B] px-2 py-0.5 font-semibold text-sky-300">
                           <span translate="no" className="notranslate">{pick.league_code}</span>
                         </span>
                         <span className="text-[#94A3B8]"><span translate="no" className="notranslate">{pick.league_name}</span></span>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
+                        {isLatest && (
+                          <span
+                            data-badge="latest-pick-wave"
+                            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-500/45 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300"
+                          >
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                            Latest Pick
+                          </span>
+                        )}
                         {isPocketPilotWatchlist(pick.league_code, pick.market) && (
                           <span
                             data-badge="pilot-track-record"

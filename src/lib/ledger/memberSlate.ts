@@ -1,6 +1,7 @@
 import { currentMember } from '@/lib/auth/supabaseServer';
 import { isAdminUser } from '@/lib/auth/adminIdentity';
 import { getSafeUpcomingPicks } from './safeLedgerData';
+import { getLatestPickWaveIds } from './latestPickWave';
 import { isPublicOpenAccess } from './openAccess';
 import { softGate } from './softGate';
 import type { LedgerPick } from './ledgerQueries';
@@ -15,6 +16,7 @@ export async function getMemberSlate() {
   const isAdmin = isAdminUser(memberUser);
   return {
     picks: softGate(picks, openAccess || member || isAdmin),
+    latestWaveIds: Array.from(getLatestPickWaveIds(picks)),
     member,
     isAdmin,
     openAccess,

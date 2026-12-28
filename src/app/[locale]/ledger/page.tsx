@@ -2,6 +2,7 @@ import { getPublicChainSeal } from '@/lib/ledger/chainSeal';
 import { TelegramLink } from '@/components/editorial/MemberAccess';
 import { LeadCaptureCard } from '@/components/editorial/LeadCaptureCard';
 import { buildMatchSlug } from '@/lib/ledger/matchSlug';
+import { getLatestPickWaveIds, isLatestWavePick } from '@/lib/ledger/latestPickWave';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ShieldCheck } from 'lucide-react';
@@ -44,6 +45,7 @@ export default async function LocalizedLedgerPage({
   const highConfidenceCount = bundle.upcomingPicks.filter(
     (p) => p.confidence_tier === 'HIGH_CONFIDENCE'
   ).length;
+  const latestWaveIds = getLatestPickWaveIds(bundle.upcomingPicks);
 
   return (
     <div className="space-y-8">
@@ -110,10 +112,36 @@ export default async function LocalizedLedgerPage({
       {bundle.upcomingPicks.length > 0 && <section className="bento-card p-5">
         <h2 className="font-display text-xl font-bold">{dict.member.pending}</h2>
         <ul className="mt-3 space-y-2">
-          {bundle.upcomingPicks.map(p => <li key={p.pick_id}>
-            <Link href={`/${locale}/match/${buildMatchSlug(p)}`} className="hover:underline">{p.home_team} vs {p.away_team}</Link>
-            <code className="block break-all text-xs text-[var(--text-secondary)]">SHA-256: {p.seal_hash}</code>
-          </li>)}
+          {bundle.upcomingPicks.map(p => {
+            const isLatest = isLatestWavePick(p.pick_id, latestWaveIds);
+            return (
+              <li
+                key={p.pick_id}
+                data-latest-wave={isLatest ? 'true' : 'false'}
+                className={
+                  isLatest
+                    ? 'rounded-lg border border-[var(--quant-positive-border)] border-l-[3px] border-l-[var(--quant-positive)] bg-[color-mix(in_srgb,var(--quant-positive)_6%,var(--bg-surface))] px-3 py-2'
+                    : undefined
+                }
+              >
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Link href={`/${locale}/match/${buildMatchSlug(p)}`} className="font-medium hover:underline">
+                    {p.home_team} vs {p.away_team}
+                  </Link>
+                  {isLatest && (
+                    <span
+                      data-badge="latest-pick-wave"
+                      className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--quant-positive-border)] bg-[var(--quant-positive-soft)] px-2 py-0.5 font-quant text-[10px] font-bold uppercase tracking-wider text-[var(--quant-positive)]"
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--quant-positive)]" aria-hidden="true" />
+                      {dict.picks.latestPickBadge}
+                    </span>
+                  )}
+                </div>
+                <code className="block break-all text-xs text-[var(--text-secondary)]">SHA-256: {p.seal_hash}</code>
+              </li>
+            );
+          })}
         </ul>
       </section>}
       <LeadCaptureCard locale={locale} dict={dict} sourcePath={`/${locale}/ledger`} />
