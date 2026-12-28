@@ -17,3 +17,12 @@ Sample: `curl -s https://salmo.dev/api/v1/signals/sample`
 Connect a streamable HTTP MCP client to `https://salmo.dev/api/mcp`; no authentication is required.
 - Official X: @salmo_dev https://x.com/salmo_dev
 - Official Telegram bot (not a public seal channel): @salmodev_bot https://t.me/salmodev_bot
+
+## Derived public REST discovery ($0/call)
+
+Analytics-only: SALMO-derived calibration outputs; zero raw third-party bookmaker odds. Pinnacle and Betfair Exchange CLV remain unblended.
+- API documentation: https://salmo.dev/en/api-docs (all 10 site locales)
+- OpenAPI 3.1: https://salmo.dev/openapi.json
+- Derived proof: https://salmo.dev/api/v1/proof
+- Public league catalog: https://salmo.dev/api/v1/leagues
+- Developer overview: https://salmo.dev/api/v1/overview

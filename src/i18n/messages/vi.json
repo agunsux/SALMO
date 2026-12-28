@@ -577,5 +577,22 @@
     "pricingTrack2Title": "Bằng chứng công khai mở & gói nghiên cứu Pro tương lai",
     "pricingTrack2Note": "Bằng chứng công khai, sổ theo dõi, radar giá hợp lý và công cụ tính luôn mở. Các gói cá nhân tùy chọn vẫn tạm tắt đến khi vượt cổng kiểm chứng.",
     "footerTagline": "Trí tuệ định lượng cho thị trường thể thao"
+  },
+  "apiDocs": {
+    "title": "Tài liệu API công khai",
+    "overview": "Công cụ xác suất thể thao định lượng và hiệu chuẩn thị trường dự đoán: 8 giải châu Âu, sổ SHA-256 trước trận và CLV Pinnacle cùng Betfair Exchange tách biệt, không pha trộn.",
+    "download": "Tải OpenAPI 3.1",
+    "scopeTitle": "Tuân thủ và phạm vi dữ liệu",
+    "scope": "SALMO chỉ công bố xác suất và hiệu chuẩn phái sinh của mình. Không thực thi, phân phối tỷ lệ thô hay thu phí trong giai đoạn xác thực 150–200 mẫu đã quyết toán. /api/v1/signals vẫn khóa HTTP 503 đến khi xác thực và cấp quyền.",
+    "markets": "Moneyline 1X2 và Asian Handicap có điều kiện. O/U 2.5 và BTTS đã loại sau kiểm thử walk-forward, không phải sản phẩm hoạt động. Tennis Beta độc lập và không bao gồm.",
+    "reference": "Tham chiếu endpoint",
+    "response": "Phản hồi / phạm vi",
+    "proof": "Số lượng đã quyết toán và chờ xử lý, không có lựa chọn đang chờ; CLV riêng, độ phủ duy nhất (blended: false), Brier và số mẫu, kiểm toán niêm phong tổng hợp. Chỉ số chưa biết là null, không tạo số không.",
+    "leagues": "Đúng 6 giải Core GO và 2 Pilot, thị trường hoạt động và ghi chú loại bỏ.",
+    "architecture": "Hồ sơ kỹ thuật, trạng thái xác thực, endpoint chính thức và chính sách phân phối.",
+    "mcp": "MCP từ xa chỉ đọc qua streamable HTTP. JSON-RPC 2.0: initialize, tools/list, tools/call. Không cần xác thực.",
+    "transport": "REST: thành công 200; proof 503 / no-store khi không khả dụng. JSON, CORS *, GET/OPTIONS. Cache s-maxage: proof 60s; danh mục/overview 300s; stale-while-revalidate 300s. MCP: no-store, 60 yêu cầu/phút mỗi bên gọi, giới hạn 16 KiB. Lược đồ REST: OpenAPI.",
+    "examples": "Ví dụ yêu cầu",
+    "resources": "Khám phá và bằng chứng"
   }
 }

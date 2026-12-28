@@ -125,5 +125,9 @@ export default async function B2BPage({ params }: Props) {
       </div>
     </section>
     <B2BProofActions locale={locale} />
+    <nav className="flex flex-wrap gap-4 font-quant text-sm underline" aria-label={dict.apiDocs.title}>
+      <Link href={`/${locale}/api-docs`}>{dict.apiDocs.title}</Link>
+      <Link href="/openapi.json">OpenAPI 3.1 · JSON</Link>
+    </nav>
   </div>;
 }

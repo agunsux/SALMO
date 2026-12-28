@@ -577,5 +577,22 @@
     "pricingTrack2Title": "Prova pública aberta e futuro passe Pro de pesquisa",
     "pricingTrack2Note": "Prova pública, registro, radar e calculadoras permanecem abertos. Planos de varejo opcionais continuam desativados até os gates serem cumpridos.",
     "footerTagline": "Inteligência quantitativa para mercados esportivos"
+  },
+  "apiDocs": {
+    "title": "Documentação da API pública",
+    "overview": "Motor quantitativo de probabilidades esportivas e calibração de mercados de previsão: 8 ligas europeias, registro SHA-256 pré-jogo e CLV Pinnacle e Betfair Exchange separados, sem combinação.",
+    "download": "Baixar OpenAPI 3.1",
+    "scopeTitle": "Conformidade e escopo",
+    "scope": "A SALMO publica apenas probabilidades e calibração derivadas próprias. Sem execução de apostas, redistribuição de cotações brutas ou paywall durante a validação de 150–200 amostras liquidadas. /api/v1/signals permanece bloqueado em HTTP 503 até validação e provisionamento.",
+    "markets": "Moneyline 1X2 e Asian Handicap condicionado. O/U 2.5 e BTTS removidos após testes walk-forward; não são produtos ativos. Tennis Beta é separado e não está incluído.",
+    "reference": "Referência de endpoints",
+    "response": "Resposta / escopo",
+    "proof": "Contagens liquidadas e pendentes sem seleções pendentes; CLV separados, cobertura única (blended: false), Brier e amostragem, auditoria agregada dos selos. Métricas desconhecidas: null, não zeros inventados.",
+    "leagues": "Exatamente 6 ligas Core GO e 2 Pilot, mercados ativos e notas de remoção.",
+    "architecture": "Perfil técnico, validação, endpoints oficiais e política de redistribuição.",
+    "mcp": "MCP remoto somente leitura por streamable HTTP. JSON-RPC 2.0: initialize, tools/list, tools/call. Sem autenticação.",
+    "transport": "REST: 200 em sucesso; proof 503 / no-store se indisponível. JSON, CORS *, GET/OPTIONS. Cache s-maxage: proof 60s; catálogo/overview 300s; stale-while-revalidate 300s. MCP: no-store, 60 solicitações/minuto por cliente, limite 16 KiB. Esquemas REST: OpenAPI.",
+    "examples": "Exemplos de solicitações",
+    "resources": "Descoberta e evidências"
   }
 }

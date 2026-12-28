@@ -577,5 +577,22 @@
     "pricingTrack2Title": "Bukti Publik Terbuka & Rencana Pass Riset Pro",
     "pricingTrack2Note": "Bukti publik, ledger, radar harga wajar, dan kalkulator statistik tetap terbuka permanen. Paket riset ritel opsional tetap nonaktif hingga gerbang validasi terpenuhi.",
     "footerTagline": "Intelijensi Kuantitatif untuk Pasar Olahraga"
+  },
+  "apiDocs": {
+    "title": "Dokumentasi API publik",
+    "overview": "Mesin probabilitas olahraga kuantitatif dan kalibrasi pasar prediksi: 8 liga Eropa, ledger SHA-256 sebelum kickoff, serta CLV Pinnacle dan Betfair Exchange terpisah, tanpa blending.",
+    "download": "Unduh OpenAPI 3.1",
+    "scopeTitle": "Kepatuhan data & cakupan",
+    "scope": "SALMO hanya menerbitkan probabilitas dan kalibrasi derivatif miliknya. Tanpa eksekusi taruhan, redistribusi odds sportsbook mentah, atau paywall selama validasi 150–200 sampel settled. /api/v1/signals tetap terkunci HTTP 503 sampai validasi dan provisioning.",
+    "markets": "Moneyline 1X2 dan Asian Handicap berpagar. O/U 2.5 dan BTTS dipangkas berdasarkan uji walk-forward, bukan produk aktif. Tennis Beta terpisah dan tidak termasuk.",
+    "reference": "Referensi endpoint",
+    "response": "Respons / cakupan",
+    "proof": "Jumlah settled dan pending tanpa pilihan pending; CLV terpisah, cakupan unik (blended: false), skor Brier dan jumlah sampel, audit agregat segel. Metrik tidak diketahui bernilai null, bukan nol rekaan.",
+    "leagues": "Tepat 6 liga Core GO dan 2 Pilot, pasar aktif dan catatan pemangkasan.",
+    "architecture": "Profil developer, status validasi, endpoint resmi dan kebijakan redistribusi.",
+    "mcp": "MCP remote read-only melalui streamable HTTP. JSON-RPC 2.0: initialize, tools/list, tools/call. Tanpa autentikasi.",
+    "transport": "REST: 200 jika berhasil; proof 503 / no-store jika tidak tersedia. JSON, CORS *, GET/OPTIONS. Cache s-maxage: proof 60dtk; katalog/overview 300dtk; stale-while-revalidate 300dtk. MCP: no-store, 60 permintaan/menit per pemanggil, batas 16 KiB. Skema REST: OpenAPI.",
+    "examples": "Contoh permintaan",
+    "resources": "Discovery & bukti"
   }
 }

@@ -577,5 +577,22 @@
     "pricingTrack2Title": "Open Public Proof & Future Pro Research Pass",
     "pricingTrack2Note": "Public proof, ledger, fair-price radar, and calculators stay permanently open. Optional retail research plans remain disabled until validation gates clear.",
     "footerTagline": "Quantitative Intelligence for Sports Markets"
+  },
+  "apiDocs": {
+    "title": "Public API documentation",
+    "overview": "Quantitative Sports Probability & Prediction-Market Calibration Engine: 8 European football leagues, a pre-kickoff SHA-256 ledger, and separate, unblended Pinnacle and Betfair Exchange CLV.",
+    "download": "Download OpenAPI 3.1",
+    "scopeTitle": "Data compliance & scope",
+    "scope": "SALMO publishes only its own derived probabilities and calibration outputs. No wager execution, no raw sportsbook odds redistribution, and no paywall during 150–200 settled-sample validation. The paid live endpoint /api/v1/signals remains locked with HTTP 503 until validation and provisioning.",
+    "markets": "Public focus: Moneyline 1X2 and gated Asian Handicap. O/U 2.5 and BTTS were pruned based on walk-forward testing; they are not active products. Tennis Beta is separate and not included.",
+    "reference": "Endpoint reference",
+    "response": "Response / scope",
+    "proof": "Settled and pending counts only (no pending selections), separate CLV, unique coverage (blended: false), Brier score and sample count, aggregate chain-seal audit. Unknown metrics are null, not invented zeroes.",
+    "leagues": "Exactly 6 Core GO leagues and 2 Pilot leagues, active markets and explicit pruning notes.",
+    "architecture": "Developer profile, validation status, official endpoints and redistribution policy.",
+    "mcp": "Remote read-only MCP over streamable HTTP. JSON-RPC 2.0: initialize, tools/list, tools/call. No authentication.",
+    "transport": "REST: 200 on success; proof returns 503 / no-store if unavailable. JSON, CORS *, GET/OPTIONS. Cache s-maxage: proof 60s; catalog/overview 300s; stale-while-revalidate 300s. MCP: no-store, 60 requests/minute per caller, 16 KiB limit. Exact REST schemas: OpenAPI.",
+    "examples": "Request examples",
+    "resources": "Discovery & evidence"
   }
 }

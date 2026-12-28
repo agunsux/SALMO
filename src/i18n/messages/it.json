@@ -577,5 +577,22 @@
     "pricingTrack2Title": "Prova pubblica aperta e futuro pass ricerca Pro",
     "pricingTrack2Note": "Prova pubblica, registro, radar e calcolatori restano sempre aperti. I piani retail opzionali restano disattivati fino al superamento delle soglie.",
     "footerTagline": "Intelligenza quantitativa per i mercati sportivi"
+  },
+  "apiDocs": {
+    "title": "Documentazione API pubblica",
+    "overview": "Motore quantitativo di probabilità sportive e calibrazione dei mercati predittivi: 8 campionati europei, registro SHA-256 pre-partita e CLV Pinnacle e Betfair Exchange separati, non combinati.",
+    "download": "Scarica OpenAPI 3.1",
+    "scopeTitle": "Conformità e ambito",
+    "scope": "SALMO pubblica solo probabilità e calibrazione derivate proprie. Nessuna esecuzione, ridistribuzione di quote grezze o paywall durante la validazione di 150–200 campioni conclusi. /api/v1/signals resta bloccato in HTTP 503 fino a validazione e attivazione.",
+    "markets": "Moneyline 1X2 e Asian Handicap condizionato. O/U 2.5 e BTTS eliminati dai test walk-forward; non sono prodotti attivi. Tennis Beta è separato e non incluso.",
+    "reference": "Riferimento endpoint",
+    "response": "Risposta / ambito",
+    "proof": "Conteggi conclusi e in attesa senza selezioni in attesa; CLV separati, copertura unica (blended: false), Brier e campioni, audit aggregato dei sigilli. Metriche sconosciute: null, non zeri inventati.",
+    "leagues": "Esattamente 6 campionati Core GO e 2 Pilot, mercati attivi e note di rimozione.",
+    "architecture": "Profilo tecnico, stato di validazione, endpoint ufficiali e politica di ridistribuzione.",
+    "mcp": "MCP remoto di sola lettura su streamable HTTP. JSON-RPC 2.0: initialize, tools/list, tools/call. Senza autenticazione.",
+    "transport": "REST: successo 200; proof 503 / no-store se indisponibile. JSON, CORS *, GET/OPTIONS. Cache s-maxage: proof 60s; catalogo/overview 300s; stale-while-revalidate 300s. MCP: no-store, 60 richieste/minuto per client, limite 16 KiB. Schemi REST: OpenAPI.",
+    "examples": "Esempi di richieste",
+    "resources": "Scoperta e prove"
   }
 }

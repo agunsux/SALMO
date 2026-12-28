@@ -577,5 +577,22 @@
     "pricingTrack2Title": "Offener Live-Nachweis & künftiger Pro-Research-Pass",
     "pricingTrack2Note": "Öffentlicher Nachweis, Register, Fair-Price-Radar und Rechner bleiben dauerhaft offen. Optionale Einzelpläne bleiben bis zum Erreichen der Gates deaktiviert.",
     "footerTagline": "Quantitative Intelligenz für Sportmärkte"
+  },
+  "apiDocs": {
+    "title": "Öffentliche API-Dokumentation",
+    "overview": "Quantitative Sportwahrscheinlichkeiten und Kalibrierung von Prognosemärkten: 8 europäische Ligen, SHA-256-Register vor Spielbeginn und getrennte, unvermischte Pinnacle- und Betfair-Exchange-CLV.",
+    "download": "OpenAPI 3.1 herunterladen",
+    "scopeTitle": "Datenkonformität und Umfang",
+    "scope": "SALMO veröffentlicht nur eigene abgeleitete Wahrscheinlichkeiten und Kalibrierung. Keine Ausführung, Rohquotenweitergabe oder Bezahlschranke während der Validierung mit 150–200 abgerechneten Stichproben. /api/v1/signals bleibt bis Validierung und Bereitstellung mit HTTP 503 gesperrt.",
+    "markets": "Moneyline 1X2 und bedingtes Asian Handicap. O/U 2.5 und BTTS wurden nach Walk-forward-Tests entfernt; keine aktiven Produkte. Tennis Beta ist getrennt und nicht enthalten.",
+    "reference": "Endpunktreferenz",
+    "response": "Antwort / Umfang",
+    "proof": "Abgerechnete und ausstehende Anzahlen ohne ausstehende Auswahlen; getrennte CLV, eindeutige Abdeckung (blended: false), Brier und Stichprobengröße, aggregierte Siegelprüfung. Unbekannte Metriken sind null, keine erfundenen Nullen.",
+    "leagues": "Genau 6 Core-GO- und 2 Pilot-Ligen, aktive Märkte und Entfernungshinweise.",
+    "architecture": "Entwicklerprofil, Validierungsstatus, offizielle Endpunkte und Weitergaberichtlinie.",
+    "mcp": "Entferntes, schreibgeschütztes MCP über streamable HTTP. JSON-RPC 2.0: initialize, tools/list, tools/call. Keine Anmeldung.",
+    "transport": "REST: Erfolg 200; proof bei Nichtverfügbarkeit 503 / no-store. JSON, CORS *, GET/OPTIONS. Cache s-maxage: proof 60s; Katalog/overview 300s; stale-while-revalidate 300s. MCP: no-store, 60 Anfragen/Minute je Aufrufer, 16-KiB-Limit. REST-Schemata: OpenAPI.",
+    "examples": "Anfragebeispiele",
+    "resources": "Entdeckung und Nachweise"
   }
 }

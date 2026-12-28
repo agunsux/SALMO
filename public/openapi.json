@@ -1,0 +1,742 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "SALMO Derived Public Analytics API",
+    "version": "1.0.0",
+    "description": "Analytics-only, derived calibration outputs, zero raw third-party bookmaker odds, $0/call public read-only discovery tier. Quantitative Sports Probability & Prediction-Market Calibration Analytics. Eight European football leagues; pre-kickoff SHA-256 seals; separate unblended Pinnacle and Betfair Exchange CLV. Forward validation: 150-200 settled picks. No execution or pending selections.",
+    "contact": {
+      "name": "SALMO B2B",
+      "url": "https://salmo.dev/en/b2b"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://salmo.dev"
+    }
+  ],
+  "externalDocs": {
+    "url": "https://salmo.dev/en/api-docs"
+  },
+  "security": [],
+  "paths": {
+    "/api/v1/proof": {
+      "get": {
+        "operationId": "getSalmoProof",
+        "summary": "Read SALMO proof",
+        "security": [],
+        "description": "Live aggregate evidence only. Pinnacle and Betfair Exchange benchmarks are separate, never blended. Null means unavailable. The example is illustrative, not a live performance claim. Only active public market aggregates are included.",
+        "responses": {
+          "200": {
+            "description": "Derived analytics; example values are illustrative, not live evidence.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "public, s-maxage=60, stale-while-revalidate=300"
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "const": "*"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "schema": {
+                  "type": "string",
+                  "const": "GET, OPTIONS"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Proof"
+                },
+                "example": {
+                  "as_of_utc": "2026-12-28T00:00:00.000Z",
+                  "validation_gate": "150-200 settled picks",
+                  "settled_picks": 10,
+                  "pending_picks": 0,
+                  "primary_pinnacle_clv": {
+                    "matched_count": 8,
+                    "settled_count": 10,
+                    "mean_clv_pct": 1.2,
+                    "median_clv_pct": null,
+                    "beat_close_pct": null,
+                    "std_error_pct": null,
+                    "ci_95": null
+                  },
+                  "secondary_bfe_clv": {
+                    "matched_count": 4,
+                    "settled_count": 10,
+                    "mean_clv_pct": 0.8,
+                    "median_clv_pct": null,
+                    "beat_close_pct": null,
+                    "std_error_pct": null,
+                    "ci_95": null
+                  },
+                  "sharp_clv_coverage": {
+                    "blended": false,
+                    "covered_count": 9,
+                    "settled_count": 10,
+                    "coverage_pct": 90,
+                    "pin_only_count": 5,
+                    "bfe_only_count": 1,
+                    "overlap_count": 3,
+                    "unmatched_count": 1,
+                    "double_count_delta": 0
+                  },
+                  "brier_score": 0.2,
+                  "brier_n": 10,
+                  "market_breakdown": [
+                    {
+                      "market": "Moneyline",
+                      "settled_picks": 10,
+                      "mean_clv_pct": 1.2
+                    }
+                  ],
+                  "chain_seal_audit": {
+                    "pre_kickoff": {
+                      "batches": null,
+                      "picks": null
+                    },
+                    "post_kickoff": {
+                      "batches": null,
+                      "picks": null
+                    },
+                    "failed": {
+                      "batches": null,
+                      "picks": null
+                    },
+                    "not_configured": {
+                      "batches": null,
+                      "picks": null
+                    },
+                    "not_confirmed_pre_kickoff": {
+                      "batches": null,
+                      "picks": null
+                    }
+                  },
+                  "data_policy": "derived_probabilities_and_calibration_only_no_raw_third_party_odds"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Evidence unavailable; Cache-Control: no-store. No fabricated fallback.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Public calibration evidence unavailable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/leagues": {
+      "get": {
+        "operationId": "getSalmoLeagues",
+        "summary": "Read SALMO leagues",
+        "security": [],
+        "description": "Public read-only discovery; no authentication or payment required.",
+        "responses": {
+          "200": {
+            "description": "Derived analytics; example values are illustrative, not live evidence.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "public, s-maxage=300, stale-while-revalidate=300"
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "const": "*"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "schema": {
+                  "type": "string",
+                  "const": "GET, OPTIONS"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Leagues"
+                },
+                "example": {
+                  "leagues": [
+                    {
+                      "code": "I1",
+                      "name": "Serie A",
+                      "country": "Italy",
+                      "tier": "GO",
+                      "badge": "GO"
+                    },
+                    {
+                      "code": "T1",
+                      "name": "Süper Lig",
+                      "country": "Türkiye",
+                      "tier": "GO",
+                      "badge": "GO"
+                    },
+                    {
+                      "code": "E1",
+                      "name": "EFL Championship",
+                      "country": "England",
+                      "tier": "GO",
+                      "badge": "GO"
+                    },
+                    {
+                      "code": "I2",
+                      "name": "Serie B",
+                      "country": "Italy",
+                      "tier": "GO",
+                      "badge": "GO"
+                    },
+                    {
+                      "code": "E2",
+                      "name": "EFL League One",
+                      "country": "England",
+                      "tier": "PILOT",
+                      "badge": "Pilot · Building Track Record"
+                    },
+                    {
+                      "code": "E0",
+                      "name": "Premier League",
+                      "country": "England",
+                      "tier": "GO",
+                      "badge": "GO"
+                    },
+                    {
+                      "code": "D1",
+                      "name": "Bundesliga",
+                      "country": "Germany",
+                      "tier": "GO",
+                      "badge": "GO"
+                    },
+                    {
+                      "code": "E3",
+                      "name": "EFL League Two",
+                      "country": "England",
+                      "tier": "PILOT",
+                      "badge": "Pilot · Building Track Record"
+                    }
+                  ],
+                  "active_markets": [
+                    "Moneyline 1X2",
+                    "gated Asian Handicap"
+                  ],
+                  "pruned_markets_note": "O/U 2.5 and BTTS were pruned based on walk-forward testing; neither is an active public product.",
+                  "data_policy": "derived_probabilities_and_calibration_only_no_raw_third_party_odds"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/overview": {
+      "get": {
+        "operationId": "getSalmoOverview",
+        "summary": "Read SALMO overview",
+        "security": [],
+        "description": "Public read-only discovery; no authentication or payment required.",
+        "responses": {
+          "200": {
+            "description": "Derived analytics; example values are illustrative, not live evidence.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "public, s-maxage=300, stale-while-revalidate=300"
+              },
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string",
+                  "const": "*"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "schema": {
+                  "type": "string",
+                  "const": "GET, OPTIONS"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                },
+                "example": {
+                  "name": "SALMO",
+                  "positioning": "Quantitative Sports Probability & Prediction-Market Calibration Analytics",
+                  "validation_status": "Forward validation toward 150-200 settled picks; paid live signals remain locked (HTTP 503) until validation and provisioning.",
+                  "endpoints": [
+                    "/api/v1/proof",
+                    "/api/v1/leagues",
+                    "/api/v1/overview",
+                    "/api/mcp",
+                    "/openapi.json",
+                    "/llms.txt",
+                    "/.well-known/mcp.json"
+                  ],
+                  "docs_url": "https://salmo.dev/en/api-docs",
+                  "ledger_url": "https://salmo.dev/en/ledger",
+                  "b2b_url": "https://salmo.dev/en/b2b",
+                  "redistribution_policy": "derived_probabilities_and_calibration_only_no_raw_third_party_odds",
+                  "discovery_tier": "$0/call public read-only discovery tier"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Benchmark": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "matched_count",
+          "settled_count",
+          "mean_clv_pct",
+          "median_clv_pct",
+          "beat_close_pct",
+          "std_error_pct",
+          "ci_95"
+        ],
+        "properties": {
+          "matched_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "settled_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "mean_clv_pct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "median_clv_pct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "beat_close_pct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "std_error_pct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "ci_95": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "AuditCount": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "batches",
+          "picks"
+        ],
+        "properties": {
+          "batches": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "picks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      },
+      "Coverage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "blended"
+        ],
+        "properties": {
+          "blended": {
+            "const": false,
+            "type": "boolean"
+          },
+          "covered_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "settled_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "coverage_pct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pin_only_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "bfe_only_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "overlap_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "unmatched_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "double_count_delta": {
+            "type": "integer",
+            "const": 0
+          }
+        }
+      },
+      "Proof": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "as_of_utc",
+          "validation_gate",
+          "settled_picks",
+          "pending_picks",
+          "primary_pinnacle_clv",
+          "secondary_bfe_clv",
+          "sharp_clv_coverage",
+          "brier_score",
+          "brier_n",
+          "market_breakdown",
+          "chain_seal_audit",
+          "data_policy"
+        ],
+        "properties": {
+          "as_of_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validation_gate": {
+            "const": "150-200 settled picks",
+            "type": "string"
+          },
+          "settled_picks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "pending_picks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "primary_pinnacle_clv": {
+            "$ref": "#/components/schemas/Benchmark"
+          },
+          "secondary_bfe_clv": {
+            "$ref": "#/components/schemas/Benchmark"
+          },
+          "sharp_clv_coverage": {
+            "$ref": "#/components/schemas/Coverage"
+          },
+          "brier_score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "brier_n": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "market_breakdown": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "market",
+                "settled_picks",
+                "mean_clv_pct"
+              ],
+              "properties": {
+                "market": {
+                  "type": "string",
+                  "enum": [
+                    "Moneyline",
+                    "Asian Handicap"
+                  ]
+                },
+                "settled_picks": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "mean_clv_pct": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "chain_seal_audit": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pre_kickoff",
+              "post_kickoff",
+              "failed",
+              "not_configured",
+              "not_confirmed_pre_kickoff"
+            ],
+            "properties": {
+              "pre_kickoff": {
+                "$ref": "#/components/schemas/AuditCount"
+              },
+              "post_kickoff": {
+                "$ref": "#/components/schemas/AuditCount"
+              },
+              "failed": {
+                "$ref": "#/components/schemas/AuditCount"
+              },
+              "not_configured": {
+                "$ref": "#/components/schemas/AuditCount"
+              },
+              "not_confirmed_pre_kickoff": {
+                "$ref": "#/components/schemas/AuditCount"
+              }
+            }
+          },
+          "data_policy": {
+            "type": "string",
+            "const": "derived_probabilities_and_calibration_only_no_raw_third_party_odds"
+          }
+        }
+      },
+      "Leagues": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "leagues",
+          "active_markets",
+          "pruned_markets_note",
+          "data_policy"
+        ],
+        "properties": {
+          "leagues": {
+            "type": "array",
+            "minItems": 8,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "name",
+                "country",
+                "tier",
+                "badge"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "E0",
+                    "E1",
+                    "I1",
+                    "I2",
+                    "D1",
+                    "T1",
+                    "E2",
+                    "E3"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "country": {
+                  "type": "string"
+                },
+                "tier": {
+                  "type": "string",
+                  "enum": [
+                    "GO",
+                    "PILOT"
+                  ]
+                },
+                "badge": {
+                  "type": "string",
+                  "enum": [
+                    "GO",
+                    "Pilot · Building Track Record"
+                  ]
+                }
+              }
+            }
+          },
+          "active_markets": {
+            "type": "array",
+            "const": [
+              "Moneyline 1X2",
+              "gated Asian Handicap"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "pruned_markets_note": {
+            "type": "string"
+          },
+          "data_policy": {
+            "type": "string",
+            "const": "derived_probabilities_and_calibration_only_no_raw_third_party_odds"
+          }
+        }
+      },
+      "Overview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "positioning",
+          "validation_status",
+          "endpoints",
+          "docs_url",
+          "ledger_url",
+          "b2b_url",
+          "redistribution_policy",
+          "discovery_tier"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "const": "SALMO"
+          },
+          "positioning": {
+            "type": "string"
+          },
+          "validation_status": {
+            "type": "string"
+          },
+          "endpoints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "docs_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "ledger_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "b2b_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "redistribution_policy": {
+            "type": "string",
+            "const": "derived_probabilities_and_calibration_only_no_raw_third_party_odds"
+          },
+          "discovery_tier": {
+            "type": "string"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

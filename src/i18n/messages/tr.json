@@ -577,5 +577,22 @@
     "pricingTrack2Title": "Açık Kamu Kanıtı ve Gelecek Pro Araştırma Geçişi",
     "pricingTrack2Note": "Kamu kanıtı, defter, adil fiyat radarı ve hesaplayıcılar her zaman açık kalır. İsteğe bağlı bireysel planlar eşikler aşılana kadar kapalıdır.",
     "footerTagline": "Spor piyasaları için kantitatif istihbarat"
+  },
+  "apiDocs": {
+    "title": "Herkese açık API belgeleri",
+    "overview": "Nicel spor olasılığı ve tahmin piyasası kalibrasyon motoru: 8 Avrupa ligi, maç öncesi SHA-256 kaydı ve ayrı, harmanlanmamış Pinnacle ve Betfair Exchange CLV.",
+    "download": "OpenAPI 3.1 indir",
+    "scopeTitle": "Veri uyumu ve kapsam",
+    "scope": "SALMO yalnızca kendi türetilmiş olasılık ve kalibrasyon çıktılarını yayımlar. Bahis yürütme, ham oran dağıtımı ve 150–200 sonuçlanmış örnek doğrulamasında ödeme duvarı yoktur. /api/v1/signals doğrulama ve yapılandırmaya kadar HTTP 503 ile kilitlidir.",
+    "markets": "Moneyline 1X2 ve koşullu Asian Handicap. O/U 2.5 ve BTTS walk-forward testleriyle çıkarılmıştır; aktif ürün değildir. Tennis Beta ayrıdır ve dahil değildir.",
+    "reference": "Uç nokta referansı",
+    "response": "Yanıt / kapsam",
+    "proof": "Bekleyen seçimler olmadan sonuçlanan ve bekleyen sayıları; ayrı CLV, tekil kapsam (blended: false), Brier ve örnek sayısı, toplu mühür denetimi. Bilinmeyen metrikler null, uydurma sıfır değil.",
+    "leagues": "Tam olarak 6 Core GO ve 2 Pilot lig, aktif piyasalar ve çıkarma notları.",
+    "architecture": "Geliştirici profili, doğrulama durumu, resmi uç noktalar ve yeniden dağıtım politikası.",
+    "mcp": "Streamable HTTP ile uzaktan salt okunur MCP. JSON-RPC 2.0: initialize, tools/list, tools/call. Kimlik doğrulama yok.",
+    "transport": "REST: başarı 200; proof kullanılamazsa 503 / no-store. JSON, CORS *, GET/OPTIONS. Önbellek s-maxage: proof 60s; katalog/overview 300s; stale-while-revalidate 300s. MCP: no-store, istemci başına 60 istek/dakika, 16 KiB sınır. REST şemaları: OpenAPI.",
+    "examples": "İstek örnekleri",
+    "resources": "Keşif ve kanıt"
   }
 }

@@ -577,5 +577,22 @@
     "pricingTrack2Title": "Preuve publique ouverte & futur pass recherche Pro",
     "pricingTrack2Note": "La preuve publique, le registre, le radar et les calculateurs restent ouverts. Les offres grand public demeurent désactivées avant validation des seuils.",
     "footerTagline": "Intelligence quantitative pour les marchés sportifs"
+  },
+  "apiDocs": {
+    "title": "Documentation API publique",
+    "overview": "Moteur quantitatif de probabilités sportives et de calibration des marchés prédictifs : 8 ligues européennes, registre SHA-256 avant match et CLV Pinnacle et Betfair Exchange séparés, non fusionnés.",
+    "download": "Télécharger OpenAPI 3.1",
+    "scopeTitle": "Conformité et périmètre",
+    "scope": "SALMO ne publie que ses probabilités et calibrations dérivées. Aucune exécution, redistribution de cotes brutes ni barrière payante pendant la validation de 150–200 échantillons réglés. /api/v1/signals reste verrouillé en HTTP 503 avant validation et activation.",
+    "markets": "Moneyline 1X2 et Asian Handicap conditionnel. O/U 2.5 et BTTS supprimés après tests walk-forward ; aucun produit actif. Tennis Beta est indépendant et non inclus.",
+    "reference": "Référence des endpoints",
+    "response": "Réponse / périmètre",
+    "proof": "Comptages réglés et en attente sans sélections en attente ; CLV séparés, couverture unique (blended: false), Brier et échantillons, audit agrégé des sceaux. Métriques inconnues : null, pas de zéros inventés.",
+    "leagues": "Exactement 6 ligues Core GO et 2 Pilot, marchés actifs et notes de suppression.",
+    "architecture": "Profil technique, état de validation, endpoints officiels et politique de redistribution.",
+    "mcp": "MCP distant en lecture seule par streamable HTTP. JSON-RPC 2.0 : initialize, tools/list, tools/call. Sans authentification.",
+    "transport": "REST : succès 200 ; proof 503 / no-store si indisponible. JSON, CORS *, GET/OPTIONS. Cache s-maxage : proof 60s ; catalogue/overview 300s ; stale-while-revalidate 300s. MCP : no-store, 60 requêtes/minute par client, limite 16 Kio. Schémas REST : OpenAPI.",
+    "examples": "Exemples de requêtes",
+    "resources": "Découverte et preuves"
   }
 }

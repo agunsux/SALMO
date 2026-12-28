@@ -43,6 +43,10 @@ export function resolvePublicPageCacheHeader({
   if (upperMethod !== 'GET' && upperMethod !== 'HEAD') return null;
   if (hasAuthCookie) return null;
 
+  if (/^\/(en|es|pt-br|id|tr|it|de|fr|vi|th)\/api-docs\/?$/i.test(pathname)) {
+    return 'public, s-maxage=300, stale-while-revalidate=600';
+  }
+
   if (/^\/(en|es|pt-br|id|tr|it|de|fr|vi|th)\/(radar|fixtures\/[^/]+)\/?$/i.test(pathname)) {
     return FAIR_PRICE_RADAR_CACHE_CONTROL;
   }
