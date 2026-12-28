@@ -16,6 +16,7 @@
     "badge": "Sellado Prematch · 1.00 U Fijo · SHA-256"
   },
   "nav": {
+    "cryptoEvents": "Cripto",
     "home": "Inicio",
     "picks": "Selecciones de hoy",
     "ledger": "Registro Verificado",

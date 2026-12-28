@@ -164,6 +164,9 @@ export function EditorialShell({
     return pathname.startsWith(item.href);
   }
   const isTennisRoute = pathname === `/${locale}/tennis` || pathname.startsWith(`/${locale}/tennis/`);
+  const cryptoHref = `/${locale}/crypto-events`;
+  const isCryptoRoute = pathname === cryptoHref;
+  const showCrypto = !['/ledger', '/picks', '/tennis/ledger'].some(path => pathname === `/${locale}${path}`);
 
   function switchLocale(nextLocale: AppLocale) {
     const segments = pathname.split('/').filter(Boolean);
@@ -251,7 +254,7 @@ export function EditorialShell({
             })}
           </nav>
 
-          {/* Isolated Sport Switcher: Tennis [BETA] */}
+          {/* Isolated vertical navigation */}
           <div className={`mt-4 border-t border-[var(--border-hairline)] pt-3 ${collapsed ? 'px-2.5' : 'px-3.5'}`}>
             <Link
               href={`/${locale}/tennis`}
@@ -275,6 +278,12 @@ export function EditorialShell({
                 </span>
               )}
             </Link>
+            {showCrypto && <Link href={cryptoHref} aria-current={isCryptoRoute ? 'page' : undefined} aria-label={dict.nav.cryptoEvents}
+              title={dict.nav.cryptoEvents} data-testid="sidebar-crypto-lab-link"
+              className={`flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] aria-current:text-[var(--accent-terracotta)] ${collapsed ? 'justify-center px-0' : ''}`}>
+              <BarChart3 className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+              {!collapsed && <><span className="truncate">{dict.nav.cryptoEvents}</span><span className="ml-auto font-quant text-[9px] font-bold text-[var(--accent-terracotta)]">LAB</span></>}
+            </Link>}
           </div>
         </div>
 
@@ -339,7 +348,7 @@ export function EditorialShell({
         <header className="sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] backdrop-blur-md">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-10">
             {/* Left: Mobile Brand Mark / Desktop Calm Status Pill */}
-            <div className="flex min-w-0 items-center gap-3">
+            <div className={`flex min-w-0 items-center ${showCrypto ? 'gap-1.5 sm:gap-2' : 'gap-3'}`}>
               <Link href={`/${locale}`} className="flex items-center text-[var(--text-primary)] lg:hidden">
                 <SalmoBrandLogo variant="header" />
               </Link>
@@ -348,19 +357,23 @@ export function EditorialShell({
                 className="shrink-0 whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-1 font-quant text-[10px] text-[var(--text-primary)] aria-current:border-[var(--accent-terracotta)] sm:hidden">
                 {dict.nav.tennis} <span className="font-bold text-[var(--accent-terracotta)]">· BETA</span>
               </Link>
-              <span className="hidden items-center gap-2 font-quant text-[11px] uppercase tracking-[0.16em] text-[var(--text-tertiary)] lg:inline-flex">
+              {showCrypto && <Link href={cryptoHref} aria-current={isCryptoRoute ? 'page' : undefined} data-testid="mobile-crypto-lab-link"
+                className="shrink-0 whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-1 font-quant text-[10px] text-[var(--text-primary)] aria-current:border-[var(--accent-terracotta)] sm:hidden">
+                {dict.nav.cryptoEvents} <span className="font-bold text-[var(--accent-terracotta)]">· LAB</span>
+              </Link>}
+              <span className={`hidden items-center gap-2 whitespace-nowrap font-quant text-[11px] uppercase tracking-[0.16em] text-[var(--text-tertiary)] ${showCrypto ? '2xl:inline-flex' : 'lg:inline-flex'}`}>
                 <ShieldCheck className="h-3.5 w-3.5 text-[var(--quant-positive)]" />
                 {dict.brand.badge}
               </span>
               <div
-                className="hidden items-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5 font-quant text-[11px] sm:inline-flex"
+                className="hidden items-center whitespace-nowrap rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5 font-quant text-[11px] sm:inline-flex"
                 data-testid="header-sport-switcher"
               >
                 <Link
                   href={`/${locale}/picks`}
-                  aria-current={!isTennisRoute ? 'page' : undefined}
+                  aria-current={!isTennisRoute && !isCryptoRoute ? 'page' : undefined}
                   className={`rounded-full px-2.5 py-1 transition-colors ${
-                    !isTennisRoute
+                    !isTennisRoute && !isCryptoRoute
                       ? 'bg-[var(--accent-terracotta)] font-semibold text-white shadow-sm'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
@@ -378,6 +391,10 @@ export function EditorialShell({
                 >
                   {dict.nav.tennis} <span className={`text-[9px] font-bold uppercase ${isTennisRoute ? 'text-white' : 'text-[var(--accent-terracotta)]'}`}>· BETA</span>
                 </Link>
+                {showCrypto && <Link href={cryptoHref} aria-current={isCryptoRoute ? 'page' : undefined} data-testid="header-crypto-lab-link"
+                  className="rounded-full px-2.5 py-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] aria-current:bg-[var(--accent-terracotta)] aria-current:text-white">
+                  {dict.nav.cryptoEvents} <span className="text-[9px] font-bold">· LAB</span>
+                </Link>}
               </div>
             </div>
 
@@ -684,6 +701,7 @@ export function EditorialShell({
               )}
               {[
                 { href: `/${locale}/tennis`, label: `${dict.nav.tennis} [BETA]`, icon: Activity },
+                ...(showCrypto ? [{ href: cryptoHref, label: `${dict.nav.cryptoEvents} · LAB`, icon: BarChart3 }] : []),
                 { href: `/${locale}/tennis/ledger`, label: dict.nav.tennisLedger, icon: ShieldCheck },
                 { href: `/${locale}/tools`, label: dict.nav.tools, icon: Calculator },
                 { href: `/${locale}/guides`, label: dict.nav.guides, icon: BookOpen },

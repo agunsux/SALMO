@@ -16,6 +16,7 @@
     "badge": "Niêm Phong Trước Trận · 1.00 U Cố Định · SHA-256"
   },
   "nav": {
+    "cryptoEvents": "Crypto",
     "home": "Tổng Quan",
     "picks": "Lựa chọn hôm nay",
     "ledger": "Sổ Cái Công Khai",

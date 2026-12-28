@@ -16,6 +16,7 @@
     "badge": "Prematch Sealed · 1.00 U Flat · SHA-256"
   },
   "nav": {
+    "cryptoEvents": "Crypto",
     "home": "Overview",
     "picks": "Today's Picks",
     "ledger": "Verified Ledger",

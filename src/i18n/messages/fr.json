@@ -16,6 +16,7 @@
     "badge": "Scellé Pré-Match · 1,00 U Fixe · SHA-256"
   },
   "nav": {
+    "cryptoEvents": "Crypto",
     "home": "Aperçu",
     "picks": "Sélections du jour",
     "ledger": "Registre Vérifié",

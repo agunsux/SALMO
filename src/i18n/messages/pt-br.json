@@ -16,6 +16,7 @@
     "badge": "Selado Pré-Jogo · 1.00 U Fixo · SHA-256"
   },
   "nav": {
+    "cryptoEvents": "Cripto",
     "home": "Visão Geral",
     "picks": "Escolhas de hoje",
     "ledger": "Planilha Verificada",

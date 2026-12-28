@@ -16,6 +16,7 @@
     "badge": "Maç Öncesi Mühürlü · 1.00 U Sabit · SHA-256"
   },
   "nav": {
+    "cryptoEvents": "Kripto",
     "home": "Genel Bakış",
     "picks": "Bugünün seçimleri",
     "ledger": "Doğrulanmış Defter",

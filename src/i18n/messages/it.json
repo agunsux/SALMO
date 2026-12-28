@@ -16,6 +16,7 @@
     "badge": "Sigillo Pre-Match · 1.00 U Fisso · SHA-256"
   },
   "nav": {
+    "cryptoEvents": "Cripto",
     "home": "Panoramica",
     "picks": "Scelte di oggi",
     "ledger": "Registro Verificato",

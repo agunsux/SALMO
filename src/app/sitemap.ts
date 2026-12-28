@@ -20,6 +20,7 @@ const CORE_LOCALIZED_PATHS: ReadonlyArray<{
   { suffix: '/ledger', changeFrequency: 'hourly', priority: 0.95 },
   { suffix: '/radar', changeFrequency: 'hourly', priority: 0.92 },
   { suffix: '/tennis', changeFrequency: 'hourly', priority: 0.85 },
+  { suffix: '/crypto-events', changeFrequency: 'hourly', priority: 0.7 },
   { suffix: '/tennis/ledger', changeFrequency: 'hourly', priority: 0.85 },
   { suffix: '/pricing', changeFrequency: 'weekly', priority: 0.85 },
   { suffix: '/b2b', changeFrequency: 'weekly', priority: 0.85 },
