@@ -372,9 +372,15 @@ def test_zero_transport_zero_ledger_touch_and_non_blocking_shadow_isolation(monk
     assert "UPDATE public.salmo_picks_ledger" not in fpt_source
 
     # Behavioral check: a crash inside shadow telemetry NEVER disrupts public ML sealing
+    class _FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return NOW if tz is None else NOW.astimezone(tz)
+
     def crash_shadow(*args, **kwargs):
         raise RuntimeError("simulated shadow hook failure")
 
+    monkeypatch.setattr(scanner, "datetime", _FrozenDatetime)
     monkeypatch.setattr(scanner, "build_observations", crash_shadow)
     monkeypatch.setattr(scanner, "archive_anchor", lambda *args: (None, "MID_SEASON"))
     monkeypatch.setattr(scanner, "fit_live_league_params", lambda *args: (-0.05, 0.0))

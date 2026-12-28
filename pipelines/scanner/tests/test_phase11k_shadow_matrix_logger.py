@@ -435,6 +435,12 @@ def test_batch_insert_non_blocking_isolation_and_migration_hygiene(monkeypatch, 
     assert "simulated shadow matrix db failure" not in caplog.text
 
     # Crash inside build_matrix_signals during run_7day_scan.evaluate NEVER breaks public ML seal
+    class _FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return NOW if tz is None else NOW.astimezone(tz)
+
+    monkeypatch.setattr(scanner, "datetime", _FrozenDatetime)
     monkeypatch.setattr(scanner, "build_matrix_signals", lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("boom")))
     monkeypatch.setattr(scanner, "archive_anchor", lambda *args: (None, "MID_SEASON"))
     monkeypatch.setattr(scanner, "fit_live_league_params", lambda *args: (-0.05, 0.0))
