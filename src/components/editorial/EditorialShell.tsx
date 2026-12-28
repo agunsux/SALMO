@@ -457,7 +457,7 @@ export function EditorialShell({
                 </>
               )}
 
-              <div className={`hidden items-center gap-2 ${isCryptoRoute ? 'lg:flex' : 'sm:flex'}`}>{dashboardPill}{authPill}</div>
+              <div className="hidden items-center gap-2 sm:flex">{dashboardPill}{authPill}</div>
 
               <button
                 type="button"
@@ -567,7 +567,7 @@ export function EditorialShell({
                 </p>
                 <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-[var(--text-secondary)]" data-testid="footer-active-leagues">
                   {PUBLIC_PUBLISHED_LEAGUES.map((lg) => (
-                    <li key={lg.code} className="flex items-center gap-1">
+                    <li key={lg.code} className={`flex items-center gap-1 ${isCryptoRoute ? 'min-w-0 flex-wrap break-words' : ''}`}>
                       <Link
                         href={`/${locale}/leagues/${lg.slug}`}
                         className="hover:text-[var(--accent-terracotta)]"
