@@ -24,6 +24,8 @@ import { TermTooltip } from './TermTooltip';
 import { ThirdPartyMirrorsStrip } from './ThirdPartyMirrorsStrip';
 import { MONETIZATION_ENABLED } from '@/config/entitlements';
 import { ClvFirstSummary } from './ClvFirstSummary';
+import { MarketKpiBreakdown } from './MarketKpiBreakdown';
+import type { MarketBreakdownResult } from '@/lib/ledger/marketBreakdown';
 import type { RoiUncertainty } from '@/lib/ledger/uncertainty';
 
 function fmtSigned(v: number | null | undefined, digits = 2, suffix = ''): string {
@@ -41,24 +43,25 @@ export function EditorialLedgerView({
   locale,
   dict,
   overall,
-  byMarket,
   byLeague,
   curve,
   settledRows,
   auditPreview,
   clvBenchmarks,
   roiUncertainty,
+  marketBreakdown,
 }: {
   locale: AppLocale;
   dict: EditorialDictionary;
   overall: LedgerKpi;
-  byMarket: LedgerKpi[];
+  byMarket?: LedgerKpi[];
   byLeague: LedgerKpi[];
   curve: EquityPoint[];
   settledRows: LedgerPick[];
   auditPreview: WalkForwardAuditPreview | null;
   clvBenchmarks: ClvBenchmarkSummary | null;
   roiUncertainty?: RoiUncertainty;
+  marketBreakdown?: MarketBreakdownResult;
 }) {
   const { oddsFormat, pricing } = useEditorial();
   const [tab, setTab] = useState<'LIVE' | 'AUDIT'>('LIVE');
@@ -263,6 +266,8 @@ export function EditorialLedgerView({
             </div>
           </div>
 
+          <MarketKpiBreakdown breakdown={marketBreakdown} locale={locale} dict={dict} />
+
           <ThirdPartyMirrorsStrip variant="ledger" copy={dict.thirdPartyMirrors} />
 
           {/* Latest Research Note (Football Efficiency & MCP Fair Pricing) */}
@@ -363,82 +368,46 @@ export function EditorialLedgerView({
           {/* Inline Weekly Audited Ledger Proof Lead Capture */}
           <LeadCaptureCard locale={locale} dict={dict} sourcePath={`/${locale}/ledger`} intent="weekly_digest" compact />
 
-          {/* Market & League Breakdown */}
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div className="bento-card overflow-x-auto p-5">
-              <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
-                {dict.ledger.breakdownMarket}
-              </h3>
-              {byMarket.length ? (
-                <table className="mt-3 w-full text-left font-quant text-xs">
-                  <thead className="border-b border-[var(--border-hairline)] text-[10px] uppercase text-[var(--text-secondary)]">
-                    <tr>
-                      <th className="py-2">Market</th>
-                      <th className="py-2 text-right">Settled</th>
-                      <th className="py-2 text-right">Pending</th>
-                      <th className="py-2 text-right">Net U</th>
-                      <th className="py-2 text-right">Yield %</th>
+          {/* League Breakdown */}
+          <div className="bento-card overflow-x-auto p-5">
+            <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
+              {dict.ledger.breakdownLeague}
+            </h3>
+            {byLeague.length ? (
+              <table className="mt-3 w-full text-left font-quant text-xs">
+                <thead className="border-b border-[var(--border-hairline)] text-[10px] uppercase text-[var(--text-secondary)]">
+                  <tr>
+                    <th className="py-2">League</th>
+                    <th className="py-2 text-right">Settled</th>
+                    <th className="py-2 text-right">Pending</th>
+                    <th className="py-2 text-right">Net U</th>
+                    <th className="py-2 text-right">Yield %</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-hairline)]">
+                  {byLeague.map((l) => (
+                    <tr key={l.league_code ?? 'l'}>
+                      <td className="py-2.5 font-semibold text-[var(--accent-terracotta)]">
+                        <span translate="no" className="notranslate">{l.league_code}</span>{' '}
+                        <ForwardTrackRecord
+                          locale={locale}
+                          leagueCode={l.league_code ?? undefined}
+                          settled={l.total_settled_bets - l.voids}
+                        />
+                      </td>
+                      <td className="py-2.5 text-right">{l.total_settled_bets}</td>
+                      <td className="py-2.5 text-right">{l.pending_bets}</td>
+                      <td className="py-2.5 text-right"><span translate="no" className="notranslate">{fmtSigned(l.net_profit_units, 2)}</span></td>
+                      <td className="py-2.5 text-right font-semibold"><span translate="no" className="notranslate">{fmtSigned(l.roi_yield_pct, 2, '%')}</span></td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border-hairline)]">
-                    {byMarket.map((m) => (
-                      <tr key={m.market ?? 'm'}>
-                        <td className="py-2.5 pr-3 font-semibold leading-snug text-[var(--text-primary)]">{formatMarketLabel(m.market, locale)}</td>
-                        <td className="py-2.5 text-right">{m.total_settled_bets}</td>
-                        <td className="py-2.5 text-right text-[var(--accent-terracotta)]">{m.pending_bets}</td>
-                        <td className="py-2.5 text-right"><span translate="no" className="notranslate">{fmtSigned(m.net_profit_units, 2)}</span></td>
-                        <td className="py-2.5 text-right font-semibold"><span translate="no" className="notranslate">{fmtSigned(m.roi_yield_pct, 2, '%')}</span></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <p className="mt-3 text-xs text-[var(--text-secondary)]">
-                  Populates automatically as sealed picks settle post-kickoff.
-                </p>
-              )}
-            </div>
-
-            <div className="bento-card overflow-x-auto p-5">
-              <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
-                {dict.ledger.breakdownLeague}
-              </h3>
-              {byLeague.length ? (
-                <table className="mt-3 w-full text-left font-quant text-xs">
-                  <thead className="border-b border-[var(--border-hairline)] text-[10px] uppercase text-[var(--text-secondary)]">
-                    <tr>
-                      <th className="py-2">League</th>
-                      <th className="py-2 text-right">Settled</th>
-                      <th className="py-2 text-right">Pending</th>
-                      <th className="py-2 text-right">Net U</th>
-                      <th className="py-2 text-right">Yield %</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border-hairline)]">
-                    {byLeague.map((l) => (
-                      <tr key={l.league_code ?? 'l'}>
-                        <td className="py-2.5 font-semibold text-[var(--accent-terracotta)]">
-                          <span translate="no" className="notranslate">{l.league_code}</span>{' '}
-                          <ForwardTrackRecord
-                            locale={locale}
-                            leagueCode={l.league_code ?? undefined}
-                            settled={l.total_settled_bets - l.voids}
-                          />
-                        </td>
-                        <td className="py-2.5 text-right">{l.total_settled_bets}</td>
-                        <td className="py-2.5 text-right">{l.pending_bets}</td>
-                        <td className="py-2.5 text-right"><span translate="no" className="notranslate">{fmtSigned(l.net_profit_units, 2)}</span></td>
-                        <td className="py-2.5 text-right font-semibold"><span translate="no" className="notranslate">{fmtSigned(l.roi_yield_pct, 2, '%')}</span></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <p className="mt-3 text-xs text-[var(--text-secondary)]">
-                  Populates automatically across all 10 active leagues as matches finish.
-                </p>
-              )}
-            </div>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p className="mt-3 text-xs text-[var(--text-secondary)]">
+                Populates automatically across all 10 active leagues as matches finish.
+              </p>
+            )}
           </div>
 
           {/* Transparent Settled & Sealed Pending Ledger Table */}

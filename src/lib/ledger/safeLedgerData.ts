@@ -11,6 +11,7 @@ import {
   type WalkForwardAuditPreview,
 } from './ledgerQueries';
 import { calculateLedgerRoiUncertainty, type RoiUncertainty } from './uncertainty';
+import { computeMarketBreakdown, type MarketBreakdownResult } from './marketBreakdown';
 
 const FALLBACK_OVERALL: LedgerKpi = {
   scope: 'OVERALL',
@@ -47,6 +48,7 @@ export interface SafeLedgerBundle {
   ledgerAvailable: boolean;
   latestSealedAtUtc: string | null;
   roiUncertainty: RoiUncertainty;
+  marketBreakdown: MarketBreakdownResult;
 }
 
 export function getLatestSealedTimestamp(
@@ -100,6 +102,19 @@ export async function getSafeLedgerBundle(): Promise<SafeLedgerBundle> {
     pending_bets: upcomingRes.length,
   };
 
+  const pendingByMarket: Record<string, number> = {};
+  if (summaryRes?.byMarket.length) {
+    for (const m of summaryRes.byMarket) {
+      if (m.market) {
+        pendingByMarket[m.market] = (pendingByMarket[m.market] ?? 0) + Number(m.pending_bets ?? 0);
+      }
+    }
+  } else {
+    for (const p of upcomingRes) {
+      pendingByMarket[p.market] = (pendingByMarket[p.market] ?? 0) + 1;
+    }
+  }
+
   return {
     upcomingPicks: upcomingRes,
     overall,
@@ -113,5 +128,6 @@ export async function getSafeLedgerBundle(): Promise<SafeLedgerBundle> {
     ledgerAvailable: summaryRes !== null,
     latestSealedAtUtc: getLatestSealedTimestamp(upcomingRes, settledRes.rows),
     roiUncertainty: calculateLedgerRoiUncertainty(complete ? uncertaintyRows : []),
+    marketBreakdown: computeMarketBreakdown(complete ? uncertaintyRows : [], pendingByMarket),
   };
 }

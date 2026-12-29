@@ -87,6 +87,7 @@ export default async function LocalizedLedgerPage({
 
       <EditorialLedgerView
         roiUncertainty={bundle.roiUncertainty}
+        marketBreakdown={bundle.marketBreakdown}
         clvBenchmarks={bundle.clvBenchmarks}
         locale={locale}
         dict={dict}
