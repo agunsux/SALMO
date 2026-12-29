@@ -128,23 +128,37 @@ def open_readonly_connection(dsn: str, connect_fn=psycopg.connect):
     return conn
 
 
+SUMMER_CALENDAR_LEAGUES = frozenset({"BRA", "USA", "SWE", "NOR"})
+SUMMER_OOS_FOLDS: Tuple[str, ...] = ("2023", "2024", "2025", "2026")
+
+
 def effective_era_start(league_code: str) -> date:
-    """Respect JPN 2021 calendar season (starts Feb 2021) instead of July 2021 cutoff."""
-    if league_code == "JPN":
+    """Respect JPN 2021 calendar season and summer YYYY leagues (BRA, USA, SWE, NOR)."""
+    if league_code == "JPN" or league_code in SUMMER_CALENDAR_LEAGUES:
         return date(2021, 1, 1)
     return var_era_start(league_code)
 
 
 def oos_folds_for_league(league_code: str) -> Tuple[str, ...]:
-    return JPN_OOS_FOLDS if league_code == "JPN" else SPLIT_YEAR_OOS_FOLDS
+    if league_code == "JPN":
+        return JPN_OOS_FOLDS
+    if league_code in SUMMER_CALENDAR_LEAGUES:
+        return SUMMER_OOS_FOLDS
+    return SPLIT_YEAR_OOS_FOLDS
 
 
 def pre_oos_val_season(league_code: str) -> str:
-    return "2022" if league_code == "JPN" else "2223"
+    if league_code == "JPN" or league_code in SUMMER_CALENDAR_LEAGUES:
+        return "2022"
+    return "2223"
 
 
 def active_seasons_for_league(league_code: str) -> Tuple[str, ...]:
-    return ("2025", "2627") if league_code == "JPN" else ("2526", "2627")
+    if league_code == "JPN":
+        return ("2025", "2627")
+    if league_code in SUMMER_CALENDAR_LEAGUES:
+        return ("2025", "2026")
+    return ("2526", "2627")
 
 
 def fetch_archive_matches(conn, leagues: Sequence[str]) -> pd.DataFrame:

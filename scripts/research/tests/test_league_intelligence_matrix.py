@@ -78,6 +78,14 @@ def test_jpn_calendar_transition_and_folds():
     assert lim.active_seasons_for_league("JPN") == ("2025", "2627")
 
 
+def test_summer_calendar_folds_and_era_start():
+    for code in ("BRA", "USA", "SWE", "NOR"):
+        assert lim.effective_era_start(code) == date(2021, 1, 1)
+        assert lim.oos_folds_for_league(code) == ("2023", "2024", "2025", "2026")
+        assert lim.pre_oos_val_season(code) == "2022"
+        assert lim.active_seasons_for_league(code) == ("2025", "2026")
+
+
 def test_walk_forward_zero_lookahead_and_future_perturbation():
     base_df = _make_synthetic_league_df("AUT", seed=7, seasons=("2122", "2223", "2324"))
     perturbed = base_df.copy()
