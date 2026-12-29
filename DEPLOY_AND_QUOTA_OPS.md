@@ -6,14 +6,15 @@ Panduan operasional ringkas untuk mengelola web `https://salmo.dev` di AWS Light
 
 ## 1. Arsitektur Produksi (Web-Only VPS + GitHub Actions Scanner)
 
-- **VPS AWS (`ubuntu@3.105.254.99`, `/var/www/salmo`)**: Hanya menjalankan web Next.js (`salmo-web`, PM2 fork, binding `127.0.0.1:3002`, `max_memory_restart: 450M`) di belakang Caddy HTTPS otomatis.
-  - **Zero cron SALMO di VPS** (`ENABLE_PRODUCTION_CRON=false`, tidak ada API key OddsPapi/The Odds API di `.env.production`).
-  - **Isolasi penuh:** Jangan pernah menyentuh PM2/direktori/blok Caddy milik `shinerva.id`, `shinerva.com`, maupun `tikum-app`.
+- **VPS AWS (`ubuntu@3.105.254.99`, `/var/www/salmo-next`)**: Hanya menjalankan web Next.js (`salmo-web-next`, PM2 fork, binding `127.0.0.1:3003`, `max_memory_restart: 450M`) di belakang Caddy HTTPS otomatis (`salmo.dev` → `reverse_proxy 127.0.0.1:3003`).
+  - **Direktori legacy `/var/www/salmo` (`:3002`):** Terverifikasi tidak aktif melalui audit read-only (0 blok Caddy aktif, 0 aplikasi PM2, 0 cron, 0 listener pada `:3002`; hanya backup lama `/etc/caddy/Caddyfile.bak.20261220T095718Z` yang menyebut `3002`). Jangan dihapus otomatis sebelum konfirmasi manual terpisah.
+  - **Zero cron SALMO di VPS** (`ENABLE_PRODUCTION_CRON=false`, tidak ada API key OddsPapi/The Odds API di `/var/www/salmo-next/.env.production`, mode `600`).
+  - **Isolasi penuh:** Jangan pernah menyentuh PM2/direktori/blok Caddy milik layanan sibling di VPS yang sama (`shinerva.id`, `shinerva.com`, `selidiki.id`, `tikum-prod-web-1`).
 - **GitHub Actions (`.github/workflows/salmo-prematch-scan-and-settle.yml`)**: Satu-satunya tempat scanner prematch & auto-settlement berjalan secara terjadwal.
 
 ---
 
-## 2. Cara Update Web `salmo-web` di VPS dengan Aman
+## 2. Cara Update Web `salmo-web-next` di VPS dengan Aman
 
 Perubahan yang hanya menyentuh workflow, dokumentasi, atau tes operasional tidak perlu deploy web, SSH, atau restart layanan di VPS.
 
@@ -26,12 +27,12 @@ ssh -i "C:\Users\RYZEN\.ssh\aws-lightsail-sydney.pem" ubuntu@3.105.254.99
 Untuk deploy web, jalankan perintah berikut di sesi SSH:
 
 ```bash
-cd /var/www/salmo
+cd /var/www/salmo-next
 git fetch origin main && git checkout -B main origin/main
 # Jalankan npm ci hanya bila package-lock.json berubah:
 # npm ci --no-audit --no-fund
 NODE_OPTIONS="--max-old-space-size=1024" npm run build
-pm2 reload salmo-web --update-env
+pm2 reload salmo-web-next --update-env
 pm2 save
 ```
 
@@ -39,16 +40,20 @@ pm2 save
 ```bash
 pm2 list
 free -h
-pm2 logs salmo-web --lines 40 --nostream
+pm2 logs salmo-web-next --lines 40 --nostream
 curl -I https://salmo.dev/en/picks
+curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3003/en/ledger
 ```
+
+### Catatan Backlog CI
+- **Flake transien `next/font/google` di GitHub Actions:** Pada commit `c75c91a` dan `7f57189`, langkah `Verify Production Build` di runner sempat gagal transien akibat fetch `next/font/google` (`TypeError: Cannot read properties of null (reading '1')`) dan lulus bersih pada rerun job `--failed`. Backlog web terpisah: pertimbangkan migrasi ke `next/font/local` agar CI 100% bebas ketergantungan jaringan eksternal saat build.
 
 ---
 
 ## 3. Cara Mengelola Dashboard Analytics Privat (`/admin/analytics`)
 
 - **Pengumpulan data:** Komponen client mengirim beacon ringan (`navigator.sendBeacon`) ke `POST /api/analytics/collect` (`Cache-Control: no-store`) → menyimpan hash anonim harian (`ANALYTICS_HASH_SALT`), negara (`CF-IPCountry`), sumber trafik/subreddit Reddit, dan halaman ke tabel `public.salmo_analytics_events` (RLS ketat `service_role` only).
-- **Akses admin:** Pastikan email Anda terdaftar pada `ADMIN_EMAILS=emailanda@domain.com` di `/var/www/salmo/.env.production`, lalu login via Magic Link di `https://salmo.dev/en/login?next=/admin/analytics`.
+- **Akses admin:** Pastikan email Anda terdaftar pada `ADMIN_EMAILS=emailanda@domain.com` di `/var/www/salmo-next/.env.production` (mode `600`), lalu login via Magic Link di `https://salmo.dev/en/login?next=/admin/analytics`.
 
 ---
 

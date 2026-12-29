@@ -47,6 +47,10 @@ LEAGUE_COUNTRY_PREFIX: Dict[str, str] = {
     "JPN": "jpn",
     "POL": "pol",
     "SWZ": "swz",
+    "BRA": "bra",
+    "USA": "usa",
+    "SWE": "swe",
+    "NOR": "nor",
 }
 
 # Built-in seed mappings matching 20261128000001_create_archive_schema.sql for offline / test use
@@ -446,6 +450,9 @@ DEFAULT_ALIAS_SEEDS: List[Tuple[str, str, str, str, str]] = [
         for source in ("football_data", "oddspapi", "the_odds_api")
         for alias in aliases
     ],
+    # Summer /new/*.csv spelling variant unification (mirrored with 20261230000001_seed_summer_team_aliases.sql)
+    ("nor_hamkam", "HamKam", "football_data", "Ham-Kam", "NOR"),
+    ("nor_hamkam", "HamKam", "football_data", "HamKam", "NOR"),
 ]
 
 
