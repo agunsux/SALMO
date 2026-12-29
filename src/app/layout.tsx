@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { ThemeProvider } from '@/theme/context';
 import { I18nProvider } from '@/i18n/context';
@@ -9,25 +9,31 @@ import { SITE_ORIGIN } from '@/lib/seo/metadata';
 import { X_HANDLE } from '@/lib/config/community';
 import { RegisterServiceWorker } from '@/components/brand/RegisterServiceWorker';
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const inter = localFont({
+  src: './fonts/InterVariable.woff2',
+  weight: '400 600',
+  style: 'normal',
   variable: '--font-inter',
   display: 'swap',
+  fallback: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['600', '700', '800'],
+const plusJakarta = localFont({
+  src: './fonts/PlusJakartaSans-Variable.woff2',
+  weight: '600 800',
+  style: 'normal',
   variable: '--font-jakarta',
   display: 'swap',
+  fallback: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const jetbrainsMono = localFont({
+  src: './fonts/JetBrainsMono-Variable.woff2',
+  weight: '400 600',
+  style: 'normal',
   variable: '--font-jetbrains',
   display: 'swap',
+  fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
 });
 
 export const viewport: Viewport = {

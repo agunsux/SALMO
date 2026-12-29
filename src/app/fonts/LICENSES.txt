@@ -1,0 +1,41 @@
+SALMO Self-Hosted Variable Webfonts — Provenance & Licenses
+==========================================================
+
+All fonts below are loaded offline via Next.js built-in `next/font/local`
+from `src/app/layout.tsx` (zero runtime or build-time requests to Google Fonts).
+Thai (`th`) text continues to render through the existing system fallback stack.
+
+1. InterVariable.woff2
+   - Family: Inter (variable: opsz 14..32, wght 100..900; used at 400..600)
+   - Upstream: https://github.com/rsms/inter (v4.1)
+   - Source URL: https://cdn.jsdelivr.net/gh/rsms/inter@v4.1/docs/font-files/InterVariable.woff2
+   - Size: 352240 bytes
+   - SHA-256: 693B77D4F32EE9B8BFC995589B5FAD5E99ADF2832738661F5402F9978429A8E3
+   - Verified cmap: 2852 glyphs (latin, latin-ext, vietnamese FULL)
+   - License: SIL Open Font License 1.1 (OFL-1.1) — Copyright (c) 2016-2024 The Inter Project Authors
+
+2. PlusJakartaSans-Variable.woff2
+   - Family: Plus Jakarta Sans (variable: wght 200..800; used at 600..800)
+   - Upstream: https://github.com/tokotype/PlusJakartaSans
+   - Source URL: https://raw.githubusercontent.com/tokotype/PlusJakartaSans/master/fonts/webfonts/PlusJakartaSans%5Bwght%5D.woff2
+   - Size: 60612 bytes
+   - SHA-256: 49C62CF1FB70F225EA113361F0134A48858C3A7D0175173AA3E38A0C6C8539D2
+   - Verified cmap: 721 glyphs (latin, latin-ext, vietnamese FULL)
+   - License: SIL Open Font License 1.1 (OFL-1.1) — Copyright (c) 2020 Tokotype
+
+3. JetBrainsMono-Variable.woff2
+   - Family: JetBrains Mono (variable: wght 100..800; used at 400..600)
+   - Upstream: https://github.com/JetBrains/JetBrainsMono
+   - Source URL: https://raw.githubusercontent.com/JetBrains/JetBrainsMono/master/fonts/webfonts/JetBrainsMono%5Bwght%5D.woff2
+   - Size: 113672 bytes
+   - SHA-256: 31EC365B93E4BAD6F202CE23352A56D01CA4462B2AFC782ED2CF6FA42CA9AC0E
+   - Verified cmap: 1372 glyphs (latin, latin-ext, vietnamese FULL)
+   - License: SIL Open Font License 1.1 (OFL-1.1) — Copyright (c) 2020 JetBrains s.r.o.
+
+Total payload: 526524 bytes (514.2 KB)
+
+License Summary (SIL Open Font License 1.1):
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the Font Software, to use, study, copy, merge, embed, modify, redistribute,
+and sell modified and unmodified copies of the Font Software, subject to the
+conditions of the SIL Open Font License 1.1 (https://openfontlicense.org).
