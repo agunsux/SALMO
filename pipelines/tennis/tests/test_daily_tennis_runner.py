@@ -474,3 +474,132 @@ def test_settlement_and_organic_plain_elo_update():
     )
     assert res_empty["status"] == "zero_overdue_pending"
     assert res_empty["credits_spent"] == 0
+
+
+def test_jan_2027_australian_swing_discovery_and_exclusions():
+    sports_payload = [
+        {"key": "tennis_atp_aus_open_singles", "active": True, "title": "ATP Aus Open"},
+        {"key": "tennis_wta_aus_open_singles", "active": True, "title": "WTA Aus Open"},
+        {"key": "tennis_atp_australian_open", "active": True, "title": "ATP Australian Open"},
+        {"key": "tennis_wta_australian_open", "active": True, "title": "WTA Australian Open"},
+        {"key": "tennis_atp_brisbane", "active": True, "title": "ATP Brisbane International"},
+        {"key": "tennis_wta_brisbane", "active": True, "title": "WTA Brisbane International"},
+        {"key": "tennis_atp_adelaide", "active": True, "title": "ATP Adelaide International"},
+        {"key": "tennis_wta_adelaide", "active": True, "title": "WTA Adelaide International"},
+        {"key": "tennis_atp_auckland", "active": True, "title": "ASB Classic Auckland"},
+        {"key": "tennis_wta_auckland", "active": True, "title": "ASB Classic Auckland"},
+        {"key": "tennis_atp_united_cup", "active": True, "title": "United Cup"},
+        {"key": "tennis_wta_united_cup", "active": True, "title": "United Cup"},
+        {"key": "tennis_atp_hong_kong", "active": True, "title": "Hong Kong Open"},
+        {"key": "tennis_wta_hobart", "active": True, "title": "Hobart International"},
+        # Excluded formats
+        {"key": "tennis_atp_aus_open_doubles", "active": True, "title": "AO Doubles"},
+        {"key": "tennis_wta_mixed_doubles", "active": True, "title": "AO Mixed Doubles"},
+        {"key": "tennis_atp_canberra_challenger", "active": True, "title": "Challenger"},
+        {"key": "tennis_wta_canberra_wta_125", "active": True, "title": "Canberra WTA 125"},
+        {"key": "tennis_wta_canberra_open", "active": True, "title": "Canberra WTA125"},
+        {"key": "tennis_atp_itf_melbourne", "active": True, "title": "ITF"},
+        {"key": "tennis_atp_aus_open_qualifying", "active": True, "title": "AO Qualifying"},
+    ]
+
+    discovered, _, _ = runner.discover_tennis_tournaments(
+        "k",
+        http_get=lambda url, **kw: FakeResponse(200, sports_payload, headers={"x-requests-remaining": "400", "x-requests-used": "100"}),
+    )
+    by_key = {t["sport_key"]: t for t in discovered}
+    assert len(by_key) == 14
+    assert by_key["tennis_atp_australian_open"]["best_of"] == "5"
+    assert by_key["tennis_atp_australian_open"]["surface"] == "Hard"
+    assert by_key["tennis_wta_australian_open"]["best_of"] == "3"
+    assert all(k not in by_key for k in (
+        "tennis_atp_aus_open_doubles",
+        "tennis_wta_mixed_doubles",
+        "tennis_atp_canberra_challenger",
+        "tennis_wta_canberra_wta_125",
+        "tennis_wta_canberra_open",
+        "tennis_atp_itf_melbourne",
+        "tennis_atp_aus_open_qualifying",
+    ))
+
+
+def test_ret_zero_sets_and_walkover_settle_void_without_elo_update():
+    past_start = NOW - timedelta(hours=5)
+    pending_rows = [
+        (
+            "33333333-3333-4333-8333-333333333333",
+            "ATP",
+            "tennis_atp_brisbane",
+            "evt-ret-0",
+            "Player A",
+            "Player B",
+            "Player A",
+            RetirementRule.ONE_SET_COMPLETED.value,
+            2.05,
+            past_start,
+        ),
+        (
+            "44444444-4444-4444-8444-444444444444",
+            "WTA",
+            "tennis_wta_brisbane",
+            "evt-wo",
+            "Player C",
+            "Player D",
+            "Player C",
+            RetirementRule.ONE_SET_COMPLETED.value,
+            1.90,
+            past_start,
+        ),
+    ]
+    db = FakeTennisDb(pending_rows=pending_rows)
+
+    def fake_get(url, **kwargs):
+        if url.endswith("/sports"):
+            return FakeResponse(200, [], headers={"x-requests-remaining": "300", "x-requests-used": "200"})
+        if "tennis_atp_brisbane/scores/" in url:
+            return FakeResponse(
+                200,
+                [{
+                    "id": "evt-ret-0",
+                    "completed": True,
+                    "status": "RET",
+                    "home_team": "Player A",
+                    "away_team": "Player B",
+                    "scores": [{"name": "Player A", "score": "0"}, {"name": "Player B", "score": "0"}],
+                }],
+                headers={"x-requests-remaining": "298", "x-requests-used": "202"},
+            )
+        if "tennis_wta_brisbane/scores/" in url:
+            return FakeResponse(
+                200,
+                [{
+                    "id": "evt-wo",
+                    "completed": False,
+                    "status": "W/O",
+                    "home_team": "Player C",
+                    "away_team": "Player D",
+                }],
+                headers={"x-requests-remaining": "296", "x-requests-used": "204"},
+            )
+        raise AssertionError(f"Unexpected URL: {url}")
+
+    res = runner.run_tennis_settlement(db, api_key="k", dry_run=False, http_get=fake_get, now_utc=NOW)
+    assert res["settled_count"] == 2
+    assert res["elo_updates"] == 0
+    assert db.ratings == {}
+    assert [u[0] for u in db.settled_updates] == ["VOID", "VOID"]
+    assert [float(u[5]) for u in db.settled_updates] == [0.0, 0.0]
+
+
+def test_paid_stage1_residual_quota_cap_stays_85_on_toa_free():
+    assert runner._resolve_tennis_quota_config({
+        "THE_ODDS_API_MONTHLY_BUDGET": "500",
+        "TENNIS_MONTHLY_CREDIT_CAP": "150",
+    }) == (500, 85)
+    assert runner._resolve_tennis_quota_config({
+        "THE_ODDS_API_MONTHLY_BUDGET": "500",
+        "TENNIS_MONTHLY_CREDIT_CAP": "85",
+    }) == (500, 85)
+    assert runner._resolve_tennis_quota_config({
+        "THE_ODDS_API_MONTHLY_BUDGET": "20000",
+        "TENNIS_MONTHLY_CREDIT_CAP": "160",
+    }) == (20000, 160)

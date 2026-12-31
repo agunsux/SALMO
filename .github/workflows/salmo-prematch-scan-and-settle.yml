@@ -30,7 +30,7 @@ on:
         type: number
         default: 4
       max_calls:
-        description: Maximum billable scan calls (integer 1–18; provider caps still apply)
+        description: Maximum billable scan calls (integer 1–30; provider caps still apply)
         type: number
         default: 18
       force_scan:
@@ -65,6 +65,8 @@ on:
     - cron: '17 8 * * 5'
     # Saturday 08:17 UTC (15:17 WIB): Weekend Saturday/Sunday/Monday refresh (4d window, shares 08:17 slot with Fri for CF 4-trigger budget)
     - cron: '17 8 * * 6'
+    # Wednesday 08:17 UTC (15:17 WIB): Paid Stage #1 only (6x/wk OddsPapi Pro 20-league SHADOW expansion; skipped on Free Tier)
+    - cron: '17 8 * * 3'
     # ML Booster Scan (The Odds API EU h2h, <=8 credits/scan prioritizing 8 published leagues, 3x/wk)
     # Tuesday 09:17 UTC (16:17 WIB): Midweek slate (3d window)
     - cron: '17 9 * * 2'
@@ -122,7 +124,8 @@ jobs:
   forward:
     if: >-
       vars.SALMO_FORWARD_ENABLED == 'true' &&
-      ((github.event_name == 'schedule' && vars.EXTERNAL_CRON_ACTIVE != 'true') ||
+      ((github.event_name == 'schedule' && vars.EXTERNAL_CRON_ACTIVE != 'true' &&
+        (github.event.schedule != '17 8 * * 3' || vars.EXPANSION_SHADOW_ENABLED == 'true')) ||
        (github.event_name == 'workflow_dispatch' && !inputs.live_preview && !inputs.telegram_test_ping &&
         !inputs.dispatch_test && !inputs.verify_batch3_readiness && (!inputs.external_cron || vars.EXTERNAL_CRON_ACTIVE == 'true')))
     concurrency:
@@ -142,6 +145,8 @@ jobs:
       THE_ODDS_API_MONTHLY_BUDGET: ${{ vars.THE_ODDS_API_MONTHLY_BUDGET || '500' }}
       SCANNER_HARD_STOP_PCT: ${{ vars.SCANNER_HARD_STOP_PCT || '80' }}
       QUOTA_HARD_STOP_PCT: ${{ vars.QUOTA_HARD_STOP_PCT || '85' }}
+      EXPANSION_SHADOW_ENABLED: ${{ vars.EXPANSION_SHADOW_ENABLED || 'false' }}
+      EXPANSION_SHADOW_WAVE: ${{ vars.EXPANSION_SHADOW_WAVE || '' }}
       ADMIN_SMTP_HOST: ${{ vars.ADMIN_SMTP_HOST }}
       ADMIN_SMTP_PORT: ${{ vars.ADMIN_SMTP_PORT }}
       ADMIN_SMTP_USER: ${{ secrets.ADMIN_SMTP_USER }}
@@ -155,20 +160,38 @@ jobs:
       - name: Install scanner & archive dependencies
         run: pip install -r pipelines/archive/requirements.txt -r pipelines/scanner/requirements.txt
       - name: Run scheduled Weekend Main Full Scan (Fri 08:17 UTC / 15:17 WIB, 96h window, up to 3 batches)
-        if: github.event.schedule == '17 8 * * 5'
+        if: github.event.schedule == '17 8 * * 5' && vars.EXPANSION_SHADOW_ENABLED != 'true'
         run: python pipelines/scanner/run_7day_scan.py --days 4 --mode full --provider auto --max-calls 18
       - name: Run scheduled Weekend Refresh Full Scan (Sat 08:17 UTC / 15:17 WIB, 96h window, up to 3 batches)
-        if: github.event.schedule == '17 8 * * 6'
+        if: github.event.schedule == '17 8 * * 6' && vars.EXPANSION_SHADOW_ENABLED != 'true'
         run: python pipelines/scanner/run_7day_scan.py --days 4 --mode full --provider auto --max-calls 18
       - name: Run scheduled Midweek ML Booster Scan (Tue 09:17 UTC / 16:17 WIB, 72h window, 8 published priority)
-        if: github.event.schedule == '17 9 * * 2'
+        if: github.event.schedule == '17 9 * * 2' && vars.EXPANSION_SHADOW_ENABLED != 'true'
         run: python pipelines/scanner/run_7day_scan.py --days 3 --mode ml-booster --max-calls 8
       - name: Run scheduled Weekend Opener ML Booster Scan (Thu 09:17 UTC / 16:17 WIB, 96h window, 8 published priority)
-        if: github.event.schedule == '17 9 * * 4'
+        if: github.event.schedule == '17 9 * * 4' && vars.EXPANSION_SHADOW_ENABLED != 'true'
         run: python pipelines/scanner/run_7day_scan.py --days 4 --mode ml-booster --max-calls 8
       - name: Run scheduled Weekend Final ML Booster Scan (Sun 09:17 UTC / 16:17 WIB, 72h window, 8 published priority)
-        if: github.event.schedule == '17 9 * * 0'
+        if: github.event.schedule == '17 9 * * 0' && vars.EXPANSION_SHADOW_ENABLED != 'true'
         run: python pipelines/scanner/run_7day_scan.py --days 3 --mode ml-booster --max-calls 8
+      - name: Run Paid Stage #1 Weekend Main Full Scan (Fri 08:17 UTC, up to 20L / 4 batches)
+        if: github.event.schedule == '17 8 * * 5' && vars.EXPANSION_SHADOW_ENABLED == 'true'
+        run: python pipelines/scanner/run_7day_scan.py --days 4 --mode full --provider auto --max-calls 24
+      - name: Run Paid Stage #1 Weekend Refresh Full Scan (Sat 08:17 UTC, up to 20L / 4 batches)
+        if: github.event.schedule == '17 8 * * 6' && vars.EXPANSION_SHADOW_ENABLED == 'true'
+        run: python pipelines/scanner/run_7day_scan.py --days 4 --mode full --provider auto --max-calls 24
+      - name: Run Paid Stage #1 Midweek OddsPapi Full Scan (Wed 08:17 UTC, 72h window, up to 20L)
+        if: github.event.schedule == '17 8 * * 3' && vars.EXPANSION_SHADOW_ENABLED == 'true'
+        run: python pipelines/scanner/run_7day_scan.py --days 3 --mode full --provider oddspapi --max-calls 24
+      - name: Run Paid Stage #1 Tue OddsPapi Full Scan (Tue 09:17 UTC, 72h window, up to 20L)
+        if: github.event.schedule == '17 9 * * 2' && vars.EXPANSION_SHADOW_ENABLED == 'true'
+        run: python pipelines/scanner/run_7day_scan.py --days 3 --mode full --provider oddspapi --max-calls 24
+      - name: Run Paid Stage #1 Thu OddsPapi Full Scan (Thu 09:17 UTC, 96h window, up to 20L)
+        if: github.event.schedule == '17 9 * * 4' && vars.EXPANSION_SHADOW_ENABLED == 'true'
+        run: python pipelines/scanner/run_7day_scan.py --days 4 --mode full --provider oddspapi --max-calls 24
+      - name: Run Paid Stage #1 Sun OddsPapi Full Scan (Sun 09:17 UTC, 72h window, up to 20L)
+        if: github.event.schedule == '17 9 * * 0' && vars.EXPANSION_SHADOW_ENABLED == 'true'
+        run: python pipelines/scanner/run_7day_scan.py --days 3 --mode full --provider oddspapi --max-calls 24
       - name: Run manually configured scan
         if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'scan' || inputs.mode == 'both')
         env:
@@ -205,6 +228,8 @@ jobs:
       THE_ODDS_API_MONTHLY_BUDGET: ${{ vars.THE_ODDS_API_MONTHLY_BUDGET || '500' }}
       SCANNER_HARD_STOP_PCT: ${{ vars.SCANNER_HARD_STOP_PCT || '80' }}
       QUOTA_HARD_STOP_PCT: ${{ vars.QUOTA_HARD_STOP_PCT || '85' }}
+      EXPANSION_SHADOW_ENABLED: ${{ vars.EXPANSION_SHADOW_ENABLED || 'false' }}
+      EXPANSION_SHADOW_WAVE: ${{ vars.EXPANSION_SHADOW_WAVE || '' }}
       SCAN_MODE: ${{ inputs.scan_mode }}
       SCAN_PROVIDER: ${{ inputs.provider }}
       SCAN_DAYS: ${{ inputs.days }}

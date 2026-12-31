@@ -62,6 +62,7 @@ LEAGUE_TOTAL_MATCHWEEKS: Dict[str, int] = {
     "JPN": 38,
     "POL": 34,
     "SWZ": 38,
+    "SC1": 36,
 }
 
 # Columns STRICTLY forbidden as pre-match predictive features (LeakageGuard contract)

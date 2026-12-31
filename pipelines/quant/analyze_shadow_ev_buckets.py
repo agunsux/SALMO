@@ -83,6 +83,35 @@ def analyze(rows, *, resamples=2000):
         key = '/'.join((row['benchmark_source'], row['ev_bucket'], row['timing_bucket'], attribution(row)))
         joint[key].append(row)
     report['groups']['v2_timing_attribution'] = {key: summarize(group, resamples=resamples) for key, group in sorted(joint.items())}
+
+    # Phase 11/11K AH Shadow Gate summary (strictly separated PIN vs BFE, never auto-promoted).
+    ah_pin_rows = [r for r in overall if r['market'] == 'AH' and r['benchmark_source'] == 'PIN']
+    ah_bfe_rows = [r for r in overall if r['market'] == 'AH' and r['benchmark_source'] == 'BFE']
+    pin_ah_summary = summarize(ah_pin_rows, resamples=resamples)
+    bfe_ah_summary = summarize(ah_bfe_rows, resamples=resamples)
+    report['ah_shadow_gate'] = {
+        'blended': False,
+        'auto_promote_public': False,
+        'thresholds': {
+            'min_unique_fixtures': V2_MIN_UNIQUE_FIXTURES,
+            'min_mean_clv_pct': V2_MIN_MEAN_CLV_PCT,
+            'min_ci95_lower_pct': 0.0,
+        },
+        'pinnacle': {
+            **pin_ah_summary,
+            'unique_fixtures_settled': pin_ah_summary['n'],
+            'gate_status': (
+                'BUILDING_SAMPLE'
+                if pin_ah_summary['n'] < V2_MIN_UNIQUE_FIXTURES
+                else ('GATE_PASSED_MANUAL_REVIEW' if pin_ah_summary['numerical_gate_passed'] else 'HOLD_OR_FAIL')
+            ),
+        },
+        'betfair_exchange': {
+            **bfe_ah_summary,
+            'unique_fixtures_settled': bfe_ah_summary['n'],
+            'note': 'Separated from Pinnacle (blended: false); AH BFE close is explicitly unsupported.',
+        },
+    }
     return report
 
 

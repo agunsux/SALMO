@@ -13,6 +13,10 @@ EUROPEAN_MAIN_MONTHS: Tuple[int, ...] = (8, 9, 10, 11, 12, 1, 2, 3, 4, 5)
 EUROPEAN_EARLY_START_MONTHS: Tuple[int, ...] = (7, 8, 9, 10, 11, 12, 1, 2, 3, 4, 5)
 # J1 League shifted to an August–June schedule with a winter break starting 2026–27
 JPN_2026_27_MONTHS: Tuple[int, ...] = (8, 9, 10, 11, 12, 2, 3, 4, 5, 6)
+BRA_SUMMER_MONTHS: Tuple[int, ...] = (4, 5, 6, 7, 8, 9, 10, 11, 12)
+USA_SUMMER_MONTHS: Tuple[int, ...] = (2, 3, 4, 5, 6, 7, 8, 9, 10, 11)
+SWE_SUMMER_MONTHS: Tuple[int, ...] = (4, 5, 6, 7, 8, 9, 10, 11)
+NOR_SUMMER_MONTHS: Tuple[int, ...] = (3, 4, 5, 6, 7, 8, 9, 10, 11)
 
 
 @dataclass(frozen=True)
@@ -24,6 +28,7 @@ class League:
     group: str = "HIGH_DISPARITY"
     off_season: bool = False
     active_months: Tuple[int, ...] = EUROPEAN_MAIN_MONTHS
+    toa_sport_key_verified: bool = True
 
 
 HIGH_DISPARITY = "HIGH_DISPARITY"
@@ -64,18 +69,44 @@ RETIRED_LEAGUES: Dict[str, League] = {
     "F1": League("France Ligue 1", 34, "soccer_france_ligue_one", 61, POPULAR),
 }
 
+# Paid Stage #1 (Phase 9H) expansion registries — isolated behind EXPANSION_SHADOW_ENABLED + ODDSPAPI_MONTHLY_BUDGET >= 10000.
+# Existing Free-Tier constants (LEAGUES=15, PUBLISHED_LEAGUES=8, BATCH3_SHADOW_LEAGUES=5, SHADOW_LEAGUES=7, TOURNAMENT_BATCHES=3x5)
+# remain unchanged for backward compatibility.
+BASELINE_10_LEAGUES: Tuple[str, ...] = ("I1", "T1", "E1", "I2", "E2", "E0", "D1", "SC0", "E3", "G1")
+EXPANSION_WAVE1_CODES: Tuple[str, ...] = ("BRA", "USA", "SWE", "POL", "DNK")
+EXPANSION_WAVE2_CODES: Tuple[str, ...] = ("AUT", "SWZ", "JPN", "NOR", "SC1")
+
+# OddsPapi tournament IDs verified against data/external/oddspapi_tournaments_cache.json;
+# TOA sport_keys marked toa_sport_key_verified=False until live 0-credit GET /v4/sports?all=true in CI/prod.
+PAID_STAGE1_EXTRA_LEAGUES: Dict[str, League] = {
+    "BRA": League("Brazil Serie A", 325, "soccer_brazil_campeonato", 71, HIGH_DISPARITY, active_months=BRA_SUMMER_MONTHS, toa_sport_key_verified=False),
+    "USA": League("USA MLS", 242, "soccer_usa_mls", 253, HIGH_DISPARITY, active_months=USA_SUMMER_MONTHS, toa_sport_key_verified=False),
+    "SWE": League("Sweden Allsvenskan", 40, "", 113, HIGH_DISPARITY, active_months=SWE_SUMMER_MONTHS, toa_sport_key_verified=False),
+    "NOR": League("Norway Eliteserien", 20, "", 103, HIGH_DISPARITY, active_months=NOR_SUMMER_MONTHS, toa_sport_key_verified=False),
+    "SC1": League("Scotland Championship", 206, "", 0, HIGH_DISPARITY, active_months=EUROPEAN_MAIN_MONTHS, toa_sport_key_verified=False),
+}
+
+SHADOW_EXPANSION_LEAGUES: Dict[str, League] = {
+    code: LEAGUES[code] if code in LEAGUES else PAID_STAGE1_EXTRA_LEAGUES[code]
+    for code in (*EXPANSION_WAVE1_CODES, *EXPANSION_WAVE2_CODES)
+}
+SHADOW_EXPANSION_CODES: FrozenSet[str] = frozenset(SHADOW_EXPANSION_LEAGUES.keys())
+ALL_SCAN_LEAGUES: Dict[str, League] = {**LEAGUES, **PAID_STAGE1_EXTRA_LEAGUES}
+ALL_SHADOW_LEAGUES: FrozenSet[str] = frozenset({*SHADOW_LEAGUES, *SHADOW_EXPANSION_CODES})
+
 # Full lookup table for post-match settlement & immutable historical ledger resolution.
-SETTLEMENT_LEAGUES: Dict[str, League] = {**LEAGUES, **RETIRED_LEAGUES}
+SETTLEMENT_LEAGUES: Dict[str, League] = {**ALL_SCAN_LEAGUES, **RETIRED_LEAGUES}
 
 
 def is_league_in_season(code: str, asof: Optional[date] = None) -> bool:
     """Return False when a league is flagged off-season or outside its active calendar months."""
-    lg = LEAGUES[code]
+    lg = LEAGUES[code] if code in LEAGUES else PAID_STAGE1_EXTRA_LEAGUES[code]
     if lg.off_season:
         return False
     if asof is None:
         return True
     return asof.month in lg.active_months
+
 
 # Phase 10.8B 15-Slot Free-Tier Expansion: Exact 3-batch 5-tournament split (3 batches x 6 bookmakers = 18 billable calls max)
 TOURNAMENT_BATCHES: Tuple[Tuple[str, ...], ...] = (
@@ -84,14 +115,33 @@ TOURNAMENT_BATCHES: Tuple[Tuple[str, ...], ...] = (
     ("POL", "SWZ", "DNK", "JPN", "AUT"),
 )
 
+# Phase 9H Paid Stage #1 canonical 5-tournament batch layouts (15L Wave 1 = 3 batches, 20L Wave 1+2 = 4 batches)
+PAID_STAGE1_WAVE1_BATCHES: Tuple[Tuple[str, ...], ...] = (
+    ("I1", "T1", "E1", "I2", "E2"),
+    ("E0", "D1", "SC0", "E3", "G1"),
+    ("BRA", "USA", "SWE", "POL", "DNK"),
+)
+PAID_STAGE1_20_BATCHES: Tuple[Tuple[str, ...], ...] = (
+    ("I1", "T1", "E1", "I2", "E2"),
+    ("E0", "D1", "SC0", "E3", "G1"),
+    ("BRA", "USA", "SWE", "POL", "DNK"),
+    ("AUT", "SWZ", "JPN", "NOR", "SC1"),
+)
+
 TOURNAMENTS_CACHE_PATH: Path = REPO_ROOT / "data" / "external" / "oddspapi_tournaments_cache.json"
 
 
 def build_league_batches(league_codes: List[str], batch_size: int = 5) -> List[List[str]]:
     """Group requested leagues into canonical 5-tournament batches preserving Addendum ordering."""
     ordered = list(dict.fromkeys(c.upper() for c in league_codes))
-    if set(ordered) == set(LEAGUES.keys()) and batch_size == 5:
-        return [list(b) for b in TOURNAMENT_BATCHES]
+    if batch_size == 5:
+        code_set = set(ordered)
+        if code_set == set(LEAGUES.keys()):
+            return [list(b) for b in TOURNAMENT_BATCHES]
+        if code_set == set(BASELINE_10_LEAGUES) | set(EXPANSION_WAVE1_CODES):
+            return [list(b) for b in PAID_STAGE1_WAVE1_BATCHES]
+        if code_set == set(ALL_SCAN_LEAGUES.keys()):
+            return [list(b) for b in PAID_STAGE1_20_BATCHES]
     return [ordered[i : i + batch_size] for i in range(0, len(ordered), batch_size)]
 
 

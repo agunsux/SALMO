@@ -54,7 +54,11 @@ from pipelines.scanner.telegram_notify import notify_settlement
 
 # Canonical The Odds API sport_key map covering active 10 leagues PLUS retired leagues (B1/SP1/F1)
 # so any remaining historical PENDING picks from retired leagues still settle cleanly via Tier 1.
-LEAGUE_SPORT_KEYS: Dict[str, str] = {code: lg.sport_key for code, lg in SETTLEMENT_LEAGUES.items()}
+LEAGUE_SPORT_KEYS: Dict[str, str] = {
+    code: lg.sport_key
+    for code, lg in SETTLEMENT_LEAGUES.items()
+    if lg.sport_key and lg.toa_sport_key_verified
+}
 
 TIER1_MAX_AGE_SECONDS = 3.5 * 86400  # The Odds API daysFrom=3 window (+12h clock buffer)
 TIER1_KICKOFF_TOLERANCE_SECONDS = 4 * 3600
@@ -640,17 +644,18 @@ def settle_pending_picks(
             if res is not None:
                 source_tier = "tier2"
 
-        # Tier 3: Final Fallback — OddsPapi `GET /v4/scores?fixtureId=...` (< 230/250 hard cap, >= 1.1s sleep)
+        # Tier 3: Final Fallback — OddsPapi `GET /v4/scores?fixtureId=...` (85% hard cap, >= 1.1s sleep)
         if res is None and allow_tier3 and oddspapi_fid:
             if provider_fid not in tier3_cache:
                 if _ensure_oddspapi_account_snapshot(conn, run, oddspapi_key, req_fn, tier3_snapshot_state):
+                    tier3_cap = 30 if resolve_quota_policy().oddspapi_budget >= 10000 else 12
                     try:
                         score_data, _ = req_fn(
                             conn,
                             "oddspapi",
                             "/scores",
                             run,
-                            12,
+                            tier3_cap,
                             {"fixtureId": provider_fid},
                             oddspapi_key,
                         )

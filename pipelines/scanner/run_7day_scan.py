@@ -38,9 +38,15 @@ from pipelines.quant.data_loader import var_era_start
 from pipelines.quant.models import fit_live_league_params
 from pipelines.quant.score_matrix import dixon_coles_matrix
 from pipelines.scanner.league_registry import (
+    ALL_SCAN_LEAGUES,
+    BASELINE_10_LEAGUES,
     BATCH3_SHADOW_LEAGUES,
+    EUROPEAN_EARLY_START_MONTHS,
+    EUROPEAN_MAIN_MONTHS,
     LEAGUES,
+    PAID_STAGE1_EXTRA_LEAGUES,
     POPULAR,
+    SHADOW_EXPANSION_CODES,
     build_league_batches as build_batches,
     is_league_in_season,
 )
@@ -68,6 +74,7 @@ from pipelines.scanner.providers import (
     prioritize_leagues_for_throttle,
     quota_available,
     request,
+    resolve_expansion_shadow_policy,
     resolve_quota_policy,
     the_odds_api_key,
 )
@@ -208,7 +215,7 @@ def select_leagues(leagues, core_only):
 
 
 def pocket_status(pockets, code, market):
-    if code in BATCH3_SHADOW_LEAGUES:
+    if code in BATCH3_SHADOW_LEAGUES or code in SHADOW_EXPANSION_CODES:
         return "SHADOW" if market in ("ML", "AH", "OU", "BTTS") else "DISABLED"
     status = pockets.get((code, "OU25" if market == "OU" else market), {}).get("status")
     if market == "BTTS":
@@ -234,7 +241,16 @@ def _resolve_team_id(name: str, aliases: Dict[str, set]) -> Optional[str]:
     return next(iter(ids)) if len(ids) == 1 else None
 
 
-def _calendar_regime_fallback(kickoff: datetime) -> str:
+def _calendar_regime_fallback(kickoff: datetime, code: Optional[str] = None) -> str:
+    if code is not None and code in ALL_SCAN_LEAGUES:
+        months = ALL_SCAN_LEAGUES[code].active_months
+        if months not in (EUROPEAN_MAIN_MONTHS, EUROPEAN_EARLY_START_MONTHS) and kickoff.month in months:
+            idx = months.index(kickoff.month)
+            if idx < 2:
+                return "EARLY_SEASON"
+            if idx >= len(months) - 2:
+                return "LATE_SEASON"
+            return "MID_SEASON"
     if kickoff.month in (7, 8, 9):
         return "EARLY_SEASON"
     if kickoff.month in (4, 5, 6):
@@ -251,7 +267,7 @@ def archive_anchor(history, team_aliases, code: str, kickoff: datetime, teams: T
     cutoff = min(asof.date(), kickoff.date())
     rows = [r[:-1] for r in history if var_era_start(code) <= r[-1] < cutoff]
     if len(rows) < 60:
-        return None, _calendar_regime_fallback(kickoff)
+        return None, _calendar_regime_fallback(kickoff, code)
 
     aliases: Dict[str, set] = defaultdict(set)
     historical_ids = set()
@@ -266,7 +282,7 @@ def archive_anchor(history, team_aliases, code: str, kickoff: datetime, teams: T
     season = f"{season_start % 100:02d}{(season_start + 1) % 100:02d}"
     games = Counter(t for x, y, _, __, ___, ____, s in rows if s == season for t in (x, y))
     league_median_md = int(median(games.values())) + 1 if games else None
-    fallback_regime = classify_regime(league_median_md, code) if league_median_md else _calendar_regime_fallback(kickoff)
+    fallback_regime = classify_regime(league_median_md, code) if league_median_md else _calendar_regime_fallback(kickoff, code)
 
     h = _resolve_team_id(teams[0], aliases)
     a = _resolve_team_id(teams[1], aliases)
@@ -351,7 +367,7 @@ def prices_for_fixture(boards, grid, code: str, regime: str, pockets, weights, m
         metrics["disabled_pocket_skips"] += len(boards)
         return []
     effective_grid = grid if grid is not None else _sharp_grid_fallback(boards, params, metadata)
-    is_popular = LEAGUES[code].group == POPULAR
+    is_popular = ALL_SCAN_LEAGUES[code].group == POPULAR
     hc_floor = 3.5 if is_popular else 3.0
     std_floor = 2.0 if is_popular else 2.5
 
@@ -410,7 +426,7 @@ def prices_for_fixture(boards, grid, code: str, regime: str, pockets, weights, m
                     m = [median(p[j] for p in pool) for j in range(len(SIDES[market]))]
                     tot_m = sum(m)
                     m = [v / tot_m for v in m]
-                    w = weights.get(f"tier{LEAGUE_REGISTRY[code].tier}_{policy_market}_{regime}", 0.0)
+                    w = weights.get(f"tier{LEAGUE_REGISTRY[code].tier if code in LEAGUE_REGISTRY else 2}_{policy_market}_{regime}", 0.0)
                     if model_prob is not None and 0.0 < model_prob < 1.0 and w > 0.0:
                         if market == "ML" and effective_grid is not None:
                             blend = [
@@ -544,7 +560,7 @@ def evaluate(
     scan_mode: str = "full",
 ) -> dict:
     now = datetime.now(timezone.utc)
-    desks = {LEAGUES[c].tournament: c for c in leagues}
+    desks = {ALL_SCAN_LEAGUES[c].tournament: c for c in leagues}
     fixtures: Dict[str, Tuple[tuple, dict]] = {}
     book_counts: Dict[str, set] = defaultdict(set)
     timestamps = defaultdict(lambda: defaultdict(dict))
@@ -712,6 +728,8 @@ def evaluate(
             pick_metadata["policy_tier"] = (
                 "PILOT_WATCHLIST" if policy_status == "PILOT" else ("GO" if policy_status == "ACTIVE" else "SHADOW")
             )
+            if code in SHADOW_EXPANSION_CODES:
+                pick_metadata["expansion_cohort"] = "FORWARD_SHADOW_9H"
             side_grp = correlated_side_group(row["market"], row["side"])
             if (
                 row["market"] in sealed_markets_by_fixture[fkey]
@@ -721,7 +739,7 @@ def evaluate(
                 counts["correlated_side_db_skipped"] += 1
                 continue
             counts["selected_" + row["tier"]] += 1
-            lg = LEAGUES[code]
+            lg = ALL_SCAN_LEAGUES[code]
             enriched = {
                 **row,
                 **versions,
@@ -937,7 +955,8 @@ def _preflight_fixture_radar(
 
     candidate_leagues: List[str] = []
     for code in in_season:
-        if active_keys is not None and LEAGUES[code].sport_key not in active_keys:
+        lg = ALL_SCAN_LEAGUES[code]
+        if lg.sport_key and lg.toa_sport_key_verified and active_keys is not None and lg.sport_key not in active_keys:
             skipped_off_season.append(code)
             continue
         candidate_leagues.append(code)
@@ -946,6 +965,10 @@ def _preflight_fixture_radar(
     window_start = max(now_utc + timedelta(minutes=15), start) if start is not None else None
     needed: List[str] = []
     for code in candidate_leagues:
+        lg = ALL_SCAN_LEAGUES[code]
+        if not lg.sport_key or not lg.toa_sport_key_verified:
+            needed.append(code)
+            continue
         events: Optional[List[dict]] = None
         try:
             events = source.upcoming_events(conn, code, run, cap, start=window_start, end=end)
@@ -991,8 +1014,19 @@ def fetch_scan_boards(
     end: Optional[datetime] = None,
 ):
     policy = resolve_quota_policy()
+    exp_policy = resolve_expansion_shadow_policy()
     asof_date = (start or datetime.now(timezone.utc)).date()
     effective_provider = "the_odds_api" if mode == "ml-booster" else provider
+    requested_leagues = list(dict.fromkeys(leagues))
+    if not exp_policy.active:
+        requested_leagues = [c for c in requested_leagues if c not in PAID_STAGE1_EXTRA_LEAGUES]
+        if exp_policy.enabled_flag:
+            # Interlock tripped (budget < 10000): fall back strictly to 10-league Free Tier baseline.
+            requested_leagues = [c for c in requested_leagues if c in BASELINE_10_LEAGUES]
+    if effective_provider == "the_odds_api":
+        # Keep TOA Free strictly on verified leagues + Radar + Tennis Beta.
+        requested_leagues = [c for c in requested_leagues if c not in PAID_STAGE1_EXTRA_LEAGUES]
+    leagues = requested_leagues
     report: Dict[str, Any] = {
         "scan_id": str(run),
         "scan_mode": mode,
@@ -1000,6 +1034,14 @@ def fetch_scan_boards(
         "billable_calls_used": 0,
         "quota_stopped": False,
         "failed_calls": [],
+        "expansion_shadow": {
+            "enabled_flag": exp_policy.enabled_flag,
+            "wave": exp_policy.wave,
+            "active": exp_policy.active,
+            "reason": exp_policy.reason,
+            "oddspapi_batches": exp_policy.oddspapi_batches,
+            "oddspapi_runs_per_week": exp_policy.oddspapi_runs_per_week,
+        },
         "quota_policy": {
             "oddspapi_budget": policy.oddspapi_budget,
             "oddspapi_scanner_cap": policy.oddspapi_scanner_cap,
@@ -1053,7 +1095,7 @@ def fetch_scan_boards(
                 conn,
                 scan_leagues,
                 run=run,
-                cap=len(LEAGUES),
+                cap=len(ALL_SCAN_LEAGUES),
                 start=start,
                 end=end,
                 asof_date=asof_date,
@@ -1077,8 +1119,22 @@ def fetch_scan_boards(
                 )
                 return [], report
 
-            # The canonical tournament IDs are already in LEAGUES; no paid metadata call on a cold runner.
+            # The canonical tournament IDs are already in ALL_SCAN_LEAGUES; no paid metadata call on a cold runner.
             info = probe(conn, run, cap=op_effective_cap, ensure_tournament_cache=False)
+            live_exp_policy = resolve_expansion_shadow_policy(account_limit=info["limit"])
+            report["expansion_shadow"]["account_limit"] = info["limit"]
+            report["expansion_shadow"]["live_active"] = live_exp_policy.active
+            if not live_exp_policy.active:
+                needed_leagues = [c for c in needed_leagues if c not in PAID_STAGE1_EXTRA_LEAGUES]
+                if live_exp_policy.enabled_flag:
+                    needed_leagues = [c for c in needed_leagues if c in BASELINE_10_LEAGUES]
+                    report["expansion_shadow"]["reason"] = live_exp_policy.reason
+                op_effective_cap = min(op_effective_cap, 18)
+                if not needed_leagues:
+                    report["preflight_skipped"] = True
+                    report["batches"] = []
+                    report["reason"] = f"Expansion interlock blocked ({live_exp_policy.reason})"
+                    return [], report
             roster = info["roster"]
             # Pack only active leagues with unsealed upcoming fixtures into 5-tournament batches (saves 6 req per empty batch).
             batches = build_batches(needed_leagues, batch_size=5)
@@ -1099,7 +1155,7 @@ def fetch_scan_boards(
                           roster=roster, batches=batches, snapshot_dir=str(snap_dir))
             boards = []
             for b_idx, batch_codes in enumerate(batches, start=1):
-                t_ids = ",".join(str(LEAGUES[c].tournament) for c in batch_codes)
+                t_ids = ",".join(str(ALL_SCAN_LEAGUES[c].tournament) for c in batch_codes)
                 for book in scan_books:
                     try:
                         data, _ = request(
@@ -1374,7 +1430,7 @@ def verify_batch3_readiness(*, http_get=None, db_conn=None, now_utc: Optional[da
 def main() -> int:
     p = argparse.ArgumentParser(description="SALMO Quota-Guarded 7-Day Live Prematch +EV Scanner")
     p.add_argument("--days", type=int, default=7, choices=range(1, 8))
-    p.add_argument("--leagues", default=",".join(LEAGUES.keys()))
+    p.add_argument("--leagues", default=None)
     p.add_argument("--core-only", action="store_true", help="Scan only leagues with a GO policy pocket")
     p.add_argument(
         "--mode",
@@ -1383,7 +1439,7 @@ def main() -> int:
         help="Scan mode: 'full' (OddsPapi multi-market with automatic ml-booster failover) or 'ml-booster' (The Odds API EU h2h)",
     )
     p.add_argument("--provider", choices=("auto", "oddspapi", "the_odds_api"), default="auto")
-    p.add_argument("--max-calls", type=int, default=18, choices=range(1, 19))
+    p.add_argument("--max-calls", type=int, default=None, choices=range(1, 31))
     p.add_argument("--force-scan", action="store_true", help="Bypass the production cooldown, not locks or quota")
     p.add_argument("--start-date", type=date.fromisoformat, help="Window start date in WIB; end is +days")
     p.add_argument(
@@ -1407,15 +1463,31 @@ def main() -> int:
         p.error("Local snapshot replay is dry-run only")
     if a.mode == "ml-booster" and a.provider == "oddspapi":
         p.error("--mode ml-booster requires The Odds API provider")
-    leagues = list(dict.fromkeys(a.leagues.upper().split(",")))
-    unknown = set(leagues) - set(LEAGUES.keys())
+
+    configure()
+    exp_policy = resolve_expansion_shadow_policy()
+    if a.leagues is not None:
+        leagues = list(dict.fromkeys(a.leagues.upper().split(",")))
+    elif exp_policy.active:
+        leagues = list(exp_policy.target_leagues)
+    elif exp_policy.enabled_flag:
+        # Interlock tripped (EXPANSION_SHADOW_ENABLED=true but ODDSPAPI_MONTHLY_BUDGET < 10000): stay on 10L Free Tier.
+        leagues = list(BASELINE_10_LEAGUES)
+    else:
+        leagues = list(LEAGUES.keys())
+    unknown = set(leagues) - set(ALL_SCAN_LEAGUES.keys())
     if unknown:
         p.error(f"Unknown league code(s): {sorted(unknown)}")
     leagues = select_leagues(leagues, a.core_only)
     if not leagues:
         p.error("No requested leagues have a GO policy pocket")
 
-    configure()
+    resolved_max_calls = (
+        a.max_calls
+        if a.max_calls is not None
+        else (exp_policy.recommended_max_calls if exp_policy.active else (12 if exp_policy.enabled_flag else 18))
+    )
+
     now = datetime.now(timezone.utc)
     start = datetime.combine(a.start_date, datetime.min.time(), ZoneInfo("Asia/Jakarta")) if a.start_date else now
     end = start + timedelta(days=a.days)
@@ -1423,7 +1495,7 @@ def main() -> int:
         p.error("Scan horizon has expired")
 
     effective_provider = "the_odds_api" if a.mode == "ml-booster" else a.provider
-    effective_cap = min(a.max_calls, len(LEAGUES)) if a.mode == "ml-booster" else a.max_calls
+    effective_cap = min(resolved_max_calls, len(LEAGUES)) if a.mode == "ml-booster" else resolved_max_calls
 
     run = uuid4()
     boards: List[Any] = []

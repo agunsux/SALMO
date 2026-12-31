@@ -477,6 +477,26 @@ def build_clv_report(
             **_summarize_group(group_rows, min_sample=min_sample, resamples=resamples),
         }
 
+    ah_clean = [r for r in eligible if str(r.get("market")) == "AH" and not bool(r.get("is_outlier"))]
+    ah_summary = _summarize_group(ah_clean, min_sample=min_sample, resamples=resamples)
+    ah_fx_ready = min(ah_summary["unique_fixtures_settled"], ah_summary["unique_fixtures_with_clv"])
+    ah_clv_ok = (
+        ah_summary["mean_clv_pct"] is not None
+        and ah_summary["mean_clv_pct"] >= 1.5
+        and ah_summary["clv_ci95_low"] is not None
+        and ah_summary["clv_ci95_low"] > 0.0
+    )
+    pilot_gate_passed = ah_fx_ready >= 100 and ah_clv_ok
+    full_gate_passed = ah_fx_ready >= 200 and ah_clv_ok
+    if full_gate_passed:
+        ah_gate_status = "FULL_GATE_PASSED_MANUAL_REVIEW"
+    elif pilot_gate_passed:
+        ah_gate_status = "PILOT_GATE_PASSED_MANUAL_REVIEW"
+    elif ah_fx_ready < min_sample:
+        ah_gate_status = "BUILDING_SAMPLE"
+    else:
+        ah_gate_status = "HOLD_OR_FAIL"
+
     return {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "experiment_rule_version": rule_version,
@@ -486,6 +506,21 @@ def build_clv_report(
         "overall": _summarize_group(eligible, min_sample=min_sample, resamples=resamples),
         "by_pricing_type_x_outlier": groups_type_outlier,
         "by_market_x_pricing_type_x_outlier": groups_market_type_outlier,
+        "ah_shadow_gate": {
+            "benchmark_source": "PIN",
+            "blended": False,
+            "auto_promote_public": False,
+            "thresholds": {
+                "pilot_min_unique_fixtures": 100,
+                "full_min_unique_fixtures": 200,
+                "min_mean_clv_pct": 1.5,
+                "min_ci95_lower_pct": 0.0,
+            },
+            "pilot_gate_passed": pilot_gate_passed,
+            "full_gate_passed": full_gate_passed,
+            "gate_status": ah_gate_status,
+            **ah_summary,
+        },
     }
 
 

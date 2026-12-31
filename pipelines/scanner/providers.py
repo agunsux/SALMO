@@ -14,7 +14,14 @@ from dotenv import load_dotenv
 from pipelines.archive.config import REPO_ROOT
 from pipelines.archive.db import get_connection
 from pipelines.scanner.admin_alert import send_admin_alert
-from pipelines.scanner.league_registry import HIGH_DISPARITY, LEAGUES
+from pipelines.scanner.league_registry import (
+    ALL_SCAN_LEAGUES,
+    BASELINE_10_LEAGUES,
+    EXPANSION_WAVE1_CODES,
+    EXPANSION_WAVE2_CODES,
+    HIGH_DISPARITY,
+    LEAGUES,
+)
 
 ODDSPAPI_ALLOWED_ENDPOINTS = frozenset(
     {"/account", "/tournaments", "/odds-by-tournaments", "/historical-odds", "/scores"}
@@ -40,6 +47,9 @@ DEFAULT_QUOTA_HARD_STOP_PCT = 85
 # Phase 10.8B 15-slot Free Tier: OddsPapi full 2x/wk (Fri 08:17 UTC, Sat 05:17 UTC, max 18 req);
 # The Odds API ml-booster 3x/wk (Tue, Thu, Sun 09:17 UTC, max 8 credits, 8 published leagues prioritized).
 ODDSPAPI_SCHEDULED_WEEKDAYS = frozenset({4, 5})  # Fri, Sat
+PAID_STAGE1_MIN_BUDGET = 10000
+PAID_STAGE1_ODDSPAPI_SCHEDULED_WEEKDAYS = frozenset({1, 2, 3, 4, 5, 6})  # Tue..Sun (6x/wk)
+PAID_STAGE1_MAX_CALLS_PER_RUN = 30
 THE_ODDS_API_SCHEDULED_WEEKDAYS = frozenset({1, 3, 6})  # Tue, Thu, Sun
 # Published league priority tiers for throttling (Core GO + Public Pilot before Shadow)
 _PUBLISHED_HIGH_DISPARITY = frozenset({"I1", "T1", "E1", "I2", "E2", "E3"})
@@ -57,19 +67,126 @@ def recommended_scan_days(weekday_utc: int) -> int:
     return 3
 
 
-def count_remaining_scheduled_runs(today_utc: date, provider: str) -> int:
+def count_remaining_scheduled_runs(
+    today_utc: date,
+    provider: str,
+    *,
+    env: dict[str, str] | None = None,
+) -> int:
     """Count remaining scheduled scanner run dates in today_utc's calendar month (inclusive of today)."""
-    weekdays = (
-        ODDSPAPI_SCHEDULED_WEEKDAYS
-        if provider == "oddspapi"
-        else THE_ODDS_API_SCHEDULED_WEEKDAYS
-    )
+    if provider == "oddspapi":
+        weekdays = (
+            PAID_STAGE1_ODDSPAPI_SCHEDULED_WEEKDAYS
+            if resolve_expansion_shadow_policy(env).active
+            else ODDSPAPI_SCHEDULED_WEEKDAYS
+        )
+    else:
+        weekdays = THE_ODDS_API_SCHEDULED_WEEKDAYS
     days_in_month = monthrange(today_utc.year, today_utc.month)[1]
     remaining = 0
     for day_num in range(today_utc.day, days_in_month + 1):
         if date(today_utc.year, today_utc.month, day_num).weekday() in weekdays:
             remaining += 1
     return max(1, remaining)
+
+
+@dataclass(frozen=True)
+class ExpansionShadowPolicy:
+    enabled_flag: bool
+    wave: str  # none | wave1 | wave2
+    active: bool
+    oddspapi_budget: int
+    account_limit: int | None
+    expansion_leagues: tuple[str, ...]
+    target_leagues: tuple[str, ...]
+    oddspapi_batches: int
+    recommended_max_calls: int
+    oddspapi_runs_per_week: int
+    reason: str
+
+
+def resolve_expansion_shadow_policy(
+    env: dict[str, str] | None = None,
+    *,
+    account_limit: int | None = None,
+) -> ExpansionShadowPolicy:
+    """
+    Hard Paid Stage #1 interlock for Phase 9H 15-20 league SHADOW expansion.
+    Expansion batches activate ONLY when EXPANSION_SHADOW_ENABLED=true AND
+    ODDSPAPI_MONTHLY_BUDGET >= 10000 AND (if probed) live /account limit >= 10000.
+    """
+    source = os.environ if env is None else env
+    enabled_flag = (source.get("EXPANSION_SHADOW_ENABLED") or "false").strip().lower() in (
+        "true", "1", "yes", "on",
+    )
+    raw_wave = (source.get("EXPANSION_SHADOW_WAVE") or "").strip().lower()
+    if not enabled_flag:
+        wave = "none"
+    elif raw_wave in ("none", "off", "0", "false"):
+        wave = "none"
+    elif raw_wave in ("wave1", "1", "15", "15l"):
+        wave = "wave1"
+    else:
+        wave = "wave2"
+
+    quota_policy = resolve_quota_policy(source)
+    budget_ok = quota_policy.oddspapi_budget >= PAID_STAGE1_MIN_BUDGET
+    account_ok = (account_limit is None) or (account_limit >= PAID_STAGE1_MIN_BUDGET)
+    active = enabled_flag and wave != "none" and budget_ok and account_ok
+
+    if not enabled_flag:
+        reason = "EXPANSION_SHADOW_DISABLED"
+    elif wave == "none":
+        reason = "EXPANSION_WAVE_NONE"
+    elif not budget_ok:
+        reason = "INTERLOCK_BLOCKED_BUDGET_LT_10000"
+    elif not account_ok:
+        reason = "INTERLOCK_BLOCKED_ACCOUNT_LIMIT_LT_10000"
+    else:
+        reason = f"ACTIVE_PAID_STAGE1_{wave.upper()}"
+
+    if active:
+        if wave == "wave1":
+            return ExpansionShadowPolicy(
+                enabled_flag=enabled_flag,
+                wave=wave,
+                active=True,
+                oddspapi_budget=quota_policy.oddspapi_budget,
+                account_limit=account_limit,
+                expansion_leagues=EXPANSION_WAVE1_CODES,
+                target_leagues=(*BASELINE_10_LEAGUES, *EXPANSION_WAVE1_CODES),
+                oddspapi_batches=3,
+                recommended_max_calls=18,
+                oddspapi_runs_per_week=6,
+                reason=reason,
+            )
+        return ExpansionShadowPolicy(
+            enabled_flag=enabled_flag,
+            wave=wave,
+            active=True,
+            oddspapi_budget=quota_policy.oddspapi_budget,
+            account_limit=account_limit,
+            expansion_leagues=(*EXPANSION_WAVE1_CODES, *EXPANSION_WAVE2_CODES),
+            target_leagues=(*BASELINE_10_LEAGUES, *EXPANSION_WAVE1_CODES, *EXPANSION_WAVE2_CODES),
+            oddspapi_batches=4,
+            recommended_max_calls=24,
+            oddspapi_runs_per_week=6,
+            reason=reason,
+        )
+
+    return ExpansionShadowPolicy(
+        enabled_flag=enabled_flag,
+        wave=wave,
+        active=False,
+        oddspapi_budget=quota_policy.oddspapi_budget,
+        account_limit=account_limit,
+        expansion_leagues=(),
+        target_leagues=BASELINE_10_LEAGUES,
+        oddspapi_batches=2,
+        recommended_max_calls=12,
+        oddspapi_runs_per_week=2,
+        reason=reason,
+    )
 
 
 @dataclass(frozen=True)
@@ -163,7 +280,7 @@ def prioritize_leagues_for_throttle(leagues: list[str], limit: int) -> tuple[str
             tier = 0
         elif code in _PUBLISHED_POPULAR:
             tier = 1
-        elif code in LEAGUES and LEAGUES[code].group == HIGH_DISPARITY:
+        elif code in ALL_SCAN_LEAGUES and ALL_SCAN_LEAGUES[code].group == HIGH_DISPARITY:
             tier = 2
         else:
             tier = 3
@@ -187,6 +304,7 @@ def compute_throttle_plan(
     today_utc: date | None = None,
     base_max_calls: int = 12,
     leagues: list[str] | None = None,
+    env: dict[str, str] | None = None,
 ) -> ThrottlePlan:
     """Compute 30-day calendar-paced auto-throttling & 80% scanner hard-stop plan (preserving >=15% total buffer)."""
     today = today_utc or datetime.now(timezone.utc).date()
@@ -202,7 +320,7 @@ def compute_throttle_plan(
     used_pct = round((used / safe_budget) * 100.0, 2)
     burn_ratio = round(used_pct / max(elapsed_pct, 10.0), 3)
     league_list = list(leagues) if leagues is not None else list(LEAGUES.keys())
-    remaining_runs = count_remaining_scheduled_runs(today, provider)
+    remaining_runs = count_remaining_scheduled_runs(today, provider, env=env)
     remaining_before_cap = max(0, effective_scanner_cap - used)
     safe_budget_per_run = remaining_before_cap // remaining_runs
 
@@ -229,8 +347,9 @@ def compute_throttle_plan(
 
     # Eco throttle: >= 70% monthly budget used OR fast burn rate (> 62% with >= 6 days left)
     # OR 30-day pacing indicates safe_budget_per_run can no longer sustain full multi-batch/all-league runs.
+    eco_min_run_calls = 24 if safe_budget >= PAID_STAGE1_MIN_BUDGET else 12
     eco_pacing_triggered = (
-        (provider == "oddspapi" and safe_budget_per_run < min(base_max_calls, 12))
+        (provider == "oddspapi" and safe_budget_per_run < min(base_max_calls, eco_min_run_calls))
         or (provider != "oddspapi" and safe_budget_per_run <= 5)
     )
     if used_pct >= 70.0 or (used_pct >= 62.0 and burn_ratio >= 1.25 and days_remaining >= 6) or eco_pacing_triggered:
@@ -409,9 +528,14 @@ def check_local_oddspapi_quota(conn, *, is_settlement: bool = False) -> tuple[in
                ) q ON true"""
         ).fetchone()
     effective_limit = policy.oddspapi_budget if policy.dynamic_env_active else int(limit)
+    effective_safe_limit = (
+        max(int(safe_limit), policy.oddspapi_scanner_cap)
+        if policy.dynamic_env_active and policy.oddspapi_budget > ODDSPAPI_MONTHLY_LIMIT
+        else int(safe_limit)
+    )
     effective_used = int(max(usage + since + held, monthly, consumed + held))
     if not quota_available(
-        usage, since, consumed, held, monthly, effective_limit, safe_limit, 1, is_settlement=is_settlement
+        usage, since, consumed, held, monthly, effective_limit, effective_safe_limit, 1, is_settlement=is_settlement
     ):
         raise OddsPapiQuotaStop(
             f"OddsPapi local monthly safety cap reached ({effective_used}/{effective_limit})",
@@ -489,12 +613,14 @@ def reserve(conn, provider: str, endpoint: str, run, cap: int, cost: int = 1, *,
 
         if provider == "oddspapi":
             if cost > 0:
+                policy = resolve_quota_policy()
+                per_run_ceiling = PAID_STAGE1_MAX_CALLS_PER_RUN if policy.oddspapi_budget >= PAID_STAGE1_MIN_BUDGET else 18
                 billable_calls = conn.execute(
                     """SELECT COUNT(*) FROM public.api_quota_ledger
                        WHERE provider=%s AND scan_id=%s AND cost_units > 0""",
                     (provider, run),
                 ).fetchone()[0]
-                if billable_calls >= min(cap, 18):
+                if billable_calls >= min(cap, per_run_ceiling):
                     raise RuntimeError("Per-run request cap reached")
 
                 snapshot = conn.execute(
@@ -530,11 +656,19 @@ def reserve(conn, provider: str, endpoint: str, run, cap: int, cost: int = 1, *,
                     (provider, month),
                 ).fetchone()[0]
 
-                policy = resolve_quota_policy()
                 is_settlement_call = endpoint == "/scores"
-                effective_limit = policy.oddspapi_budget if policy.dynamic_env_active else limit
+                effective_limit = (
+                    min(policy.oddspapi_budget, int(limit))
+                    if (policy.dynamic_env_active and int(limit) > 0)
+                    else (policy.oddspapi_budget if policy.dynamic_env_active else int(limit))
+                )
+                effective_safe_limit = (
+                    max(int(safe_limit), (effective_limit * policy.scanner_hard_stop_pct) // 100)
+                    if policy.dynamic_env_active and effective_limit > ODDSPAPI_MONTHLY_LIMIT
+                    else int(safe_limit)
+                )
                 if not quota_available(
-                    usage, since, consumed, held, monthly, effective_limit, safe_limit, cost,
+                    usage, since, consumed, held, monthly, effective_limit, effective_safe_limit, cost,
                     is_settlement=is_settlement_call,
                 ):
                     effective_used = max(usage + since + held, consumed + held, monthly)

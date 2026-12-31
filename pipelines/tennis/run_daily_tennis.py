@@ -58,12 +58,13 @@ EXCLUDED_TENNIS_TOKENS = frozenset({
     "juniors",
     "wheelchair",
     "utr",
+    "wta125",
 })
 EXCLUDED_TENNIS_TITLE_RE = re.compile(
-    r"\b(doubles|mixed|challenger|itf|futures|exhibition|qualifying|qualifiers?|juniors?|wheelchair|utr)\b",
+    r"\b(doubles|mixed|challenger|itf|futures|exhibition|qualifying|qualifiers?|juniors?|wheelchair|utr|wta[\s_-]*125)\b",
     re.IGNORECASE,
 )
-GRAND_SLAM_TOKENS = ("aus_open", "french_open", "roland_garros", "wimbledon", "us_open")
+GRAND_SLAM_TOKENS = ("aus_open", "australian_open", "french_open", "roland_garros", "wimbledon", "us_open")
 CLAY_TOKENS = (
     "french_open", "roland_garros", "monte_carlo", "madrid", "rome", "italian_open",
     "barcelona", "hamburg", "rio", "buenos_aires", "geneva", "lyon", "munich",
@@ -170,11 +171,36 @@ def _parse_int_header(headers: Mapping[str, str], name: str) -> int | None:
     return None
 
 
+def _resolve_tennis_quota_config(env: Mapping[str, str] | None = None) -> tuple[int, int]:
+    """Resolve TOA monthly budget & tennis credit cap (capped at <=85 on TOA Free 500)."""
+    source = os.environ if env is None else env
+    raw_budget = (source.get("THE_ODDS_API_MONTHLY_BUDGET") or "").strip()
+    raw_cap = (source.get("TENNIS_MONTHLY_CREDIT_CAP") or "").strip()
+    try:
+        monthly_limit = int(raw_budget) if raw_budget else THE_ODDS_API_MONTHLY_LIMIT
+        if monthly_limit < 50:
+            monthly_limit = THE_ODDS_API_MONTHLY_LIMIT
+    except ValueError:
+        monthly_limit = THE_ODDS_API_MONTHLY_LIMIT
+    try:
+        tennis_cap = int(raw_cap) if raw_cap else TENNIS_MONTHLY_CREDIT_CAP
+        if tennis_cap < 0:
+            tennis_cap = TENNIS_MONTHLY_CREDIT_CAP
+    except ValueError:
+        tennis_cap = TENNIS_MONTHLY_CREDIT_CAP
+    if monthly_limit <= THE_ODDS_API_MONTHLY_LIMIT:
+        tennis_cap = min(tennis_cap, TENNIS_MONTHLY_CREDIT_CAP)
+    return monthly_limit, tennis_cap
+
+
 def is_supported_tennis_sport(sport_key: str, title: str = "", description: str = "") -> bool:
-    """Allow ATP/WTA main-tour singles keys (with or without `_singles`) while blocking doubles/ITF/Challenger."""
+    """Allow ATP/WTA main-tour singles keys (with or without `_singles`) while blocking doubles/ITF/Challenger/WTA125."""
     if not isinstance(sport_key, str) or not TENNIS_SPORT_KEY_RE.fullmatch(sport_key):
         return False
-    tokens = set(sport_key.lower().split("_"))
+    lower_key = sport_key.lower()
+    if re.search(r"(?:^|_)wta_?125(?:_|$)", lower_key):
+        return False
+    tokens = set(lower_key.split("_"))
     if tokens & EXCLUDED_TENNIS_TOKENS:
         return False
     if title and EXCLUDED_TENNIS_TITLE_RE.search(title):
@@ -818,6 +844,15 @@ def parse_the_odds_api_tennis_score(
         elif name == player_b.casefold():
             score_b = score_val
 
+    if score_a is not None and score_b is not None and status_hint in {"RET", "RETIRED"} and score_a == 0 and score_b == 0:
+        return {
+            "match_status": "RET",
+            "winner": None,
+            "sets_completed": 0,
+            "score_summary": "0-0 RET",
+            "retired": None,
+        }
+
     if score_a is None or score_b is None or score_a == score_b:
         return None
 
@@ -962,14 +997,16 @@ def run_tennis_scan(
     else:
         fb_used, tn_used, db_limit = 0, 0, None
 
+    monthly_limit_cfg, tennis_cap_cfg = _resolve_tennis_quota_config()
     allowance = compute_residual_quota_budget(
         reported_remaining=rep_rem,
         reported_used=rep_used,
         football_ledger_used=fb_used,
         tennis_monthly_used=tn_used,
-        monthly_limit=db_limit,
+        monthly_limit=db_limit or monthly_limit_cfg,
         cost_per_call=1,
         max_calls_today=min(max_tournaments, MAX_TOURNAMENTS_PER_DAY),
+        tennis_monthly_cap=tennis_cap_cfg,
     )
     report["quota"] = {
         "allowed_calls": allowance.allowed_calls,
@@ -977,7 +1014,7 @@ def run_tennis_scan(
         "football_ledger_used": allowance.football_ledger_used,
         "tennis_monthly_used": allowance.tennis_monthly_used,
         "football_reserve_credits": FOOTBALL_RESERVE_CREDITS,
-        "tennis_monthly_cap": TENNIS_MONTHLY_CREDIT_CAP,
+        "tennis_monthly_cap": tennis_cap_cfg,
         "reason": allowance.reason,
     }
 
@@ -1038,9 +1075,10 @@ def run_tennis_scan(
             reported_used=rep_used,
             football_ledger_used=fb_used,
             tennis_monthly_used=tn_used,
-            monthly_limit=db_limit,
+            monthly_limit=db_limit or monthly_limit_cfg,
             cost_per_call=1,
             max_calls_today=1,
+            tennis_monthly_cap=tennis_cap_cfg,
         )
         if step_allowance.allowed_calls < 1:
             report["status"] = f"stopped_mid_scan:{step_allowance.reason}"
@@ -1174,6 +1212,7 @@ def run_tennis_settlement(
     for row in overdue:
         by_sport.setdefault(str(row[2]), []).append(row)
 
+    monthly_limit_cfg, tennis_cap_cfg = _resolve_tennis_quota_config()
     for sport_key, sport_rows in by_sport.items():
         fb_used, tn_used, db_limit = _read_monthly_quota_usage(conn)
         allowance = compute_residual_quota_budget(
@@ -1181,9 +1220,10 @@ def run_tennis_settlement(
             reported_used=rep_used,
             football_ledger_used=fb_used,
             tennis_monthly_used=tn_used,
-            monthly_limit=db_limit,
+            monthly_limit=db_limit or monthly_limit_cfg,
             cost_per_call=2,
             max_calls_today=1,
+            tennis_monthly_cap=tennis_cap_cfg,
         )
         if allowance.allowed_calls < 1:
             report["status"] = f"stopped_settle_quota:{allowance.reason}"
@@ -1244,7 +1284,9 @@ def run_tennis_settlement(
                 pnl_d = Decimal("0.000000")
 
             with conn.transaction():
-                will_update_elo = outcome in {"WIN", "LOSS"} or parsed["match_status"] == "RET"
+                will_update_elo = outcome in {"WIN", "LOSS"} or (
+                    parsed["match_status"] == "RET" and parsed["winner"] in {str(player_a), str(player_b)}
+                )
                 updated = conn.execute(
                     """
                     UPDATE public.salmo_tennis_picks_ledger
@@ -1320,12 +1362,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     elif not args.dry_run:
         raise RuntimeError("SUPABASE_DB_URL is required unless --dry-run is set")
 
+    monthly_limit_cfg, tennis_cap_cfg = _resolve_tennis_quota_config()
     output: dict[str, Any] = {
         "mode": args.mode,
         "dry_run": args.dry_run,
         "oddspapi_requests": 0,
         "football_reserve_credits": FOOTBALL_RESERVE_CREDITS,
-        "tennis_monthly_credit_cap": TENNIS_MONTHLY_CREDIT_CAP,
+        "the_odds_api_monthly_budget": monthly_limit_cfg,
+        "tennis_monthly_credit_cap": tennis_cap_cfg,
         "max_tournaments_per_day": max_tournaments,
     }
     try:

@@ -40,6 +40,8 @@ jobs:
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
+      THE_ODDS_API_MONTHLY_BUDGET: ${{ vars.THE_ODDS_API_MONTHLY_BUDGET || '500' }}
+      TENNIS_MONTHLY_CREDIT_CAP: ${{ vars.TENNIS_MONTHLY_CREDIT_CAP || '85' }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-python@v7.1.0

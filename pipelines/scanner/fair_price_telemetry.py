@@ -14,7 +14,7 @@ from statistics import median
 import unicodedata
 
 from pipelines.scanner.bookmaker_offers import EXCHANGES, SHARP_BOOKS, is_exchange
-from pipelines.scanner.league_registry import LEAGUES, PUBLISHED_LEAGUES
+from pipelines.scanner.league_registry import ALL_SCAN_LEAGUES, LEAGUES, PUBLISHED_LEAGUES
 from pipelines.scanner.pricing import SIDES, devig_market, distribution
 from pipelines.scanner.sharp_matrix_v2 import build_phase11k_shadow_signals
 
@@ -106,7 +106,7 @@ def build_observations(boards, grid, metadata, *, fixture_key, code, home, away,
     still contain a fair price when there is no soft-book observation.
     """
     provider = canonical_provider(provider)
-    if code not in LEAGUES:
+    if code not in ALL_SCAN_LEAGUES:
         return [], []
     hours = (kickoff - observed_at).total_seconds() / 3600
     timing = timing_bucket(hours)
@@ -247,7 +247,7 @@ def build_matrix_signals(
     Never alters public picks, fair_price_snapshots, or salmo_shadow_ev_candidates.
     """
     provider = canonical_provider(provider)
-    if code not in LEAGUES or kickoff <= observed_at:
+    if code not in ALL_SCAN_LEAGUES or kickoff <= observed_at:
         return []
     source = (
         'archive_dc_elo' if grid is not None and metadata.get('model_source') == 'archive_elo'
