@@ -1,4 +1,10 @@
 {
+  "radarSeal": {
+    "COMPRESSED": "Lợi thế thu hẹp · kiểm tra tỷ lệ trực tiếp",
+    "BELOW_FAIR": "Thấp hơn tỷ lệ hợp lý hiện tại · kiểm tra trực tiếp",
+    "age": "Đã niêm phong {hours} giờ trước",
+    "prior": "+{count} niêm phong trước đó"
+  },
   "radarHunter": {
     "purpose": "Tìm giá hợp lý và kiểm tra tỷ lệ của bạn. Chỉ lựa chọn đã niêm phong mới đến Bet2Invest/Tipstrr.",
     "NEAR_TARGET": "Gần mục tiêu",

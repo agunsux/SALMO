@@ -1,4 +1,10 @@
 {
+  "radarSeal": {
+    "COMPRESSED": "Ventaja reducida · verifica la cuota actual",
+    "BELOW_FAIR": "Por debajo de la cuota justa · verifica la cuota actual",
+    "age": "Sellado hace {hours} h",
+    "prior": "+{count} sellos previos"
+  },
   "radarHunter": {
     "purpose": "Busca precios justos y comprueba tus cuotas. Solo los pronósticos sellados llegan a Bet2Invest/Tipstrr.",
     "NEAR_TARGET": "Cerca del objetivo",

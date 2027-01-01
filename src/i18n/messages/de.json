@@ -1,4 +1,10 @@
 {
+  "radarSeal": {
+    "COMPRESSED": "Vorteil geschrumpft · Live-Quote prüfen",
+    "BELOW_FAIR": "Unter der aktuellen fairen Quote · live prüfen",
+    "age": "Vor {hours} Std. versiegelt",
+    "prior": "+{count} frühere Siegel"
+  },
   "radarHunter": {
     "purpose": "Faire Quoten finden und eigene Quoten prüfen. Nur versiegelte Tipps gehen an Bet2Invest/Tipstrr.",
     "NEAR_TARGET": "Nahe am Ziel",

@@ -1,4 +1,10 @@
 {
+  "radarSeal": {
+    "COMPRESSED": "Edge narrowed · check live",
+    "BELOW_FAIR": "Below current fair · check live",
+    "age": "Sealed {hours}h ago",
+    "prior": "+{count} earlier seal(s)"
+  },
   "radarHunter": {
     "purpose": "Find fair prices and check your own odds. Only sealed picks go to Bet2Invest/Tipstrr.",
     "NEAR_TARGET": "Near target",

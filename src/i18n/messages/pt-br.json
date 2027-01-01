@@ -1,4 +1,10 @@
 {
+  "radarSeal": {
+    "COMPRESSED": "Vantagem menor · confira a odd ao vivo",
+    "BELOW_FAIR": "Abaixo da odd justa atual · confira ao vivo",
+    "age": "Selado há {hours} h",
+    "prior": "+{count} selos anteriores"
+  },
   "radarHunter": {
     "purpose": "Encontre preços justos e confira suas cotações. Só palpites selados vão para Bet2Invest/Tipstrr.",
     "NEAR_TARGET": "Perto do alvo",

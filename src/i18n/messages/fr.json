@@ -1,4 +1,10 @@
 {
+  "radarSeal": {
+    "COMPRESSED": "Avantage réduit · vérifiez la cote en direct",
+    "BELOW_FAIR": "Sous la cote juste actuelle · vérifiez en direct",
+    "age": "Scellé il y a {hours} h",
+    "prior": "+{count} sceaux précédents"
+  },
   "radarHunter": {
     "purpose": "Repérez les prix justes et testez vos cotes. Seuls les paris scellés vont sur Bet2Invest/Tipstrr.",
     "NEAR_TARGET": "Proche du seuil",

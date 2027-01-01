@@ -1,4 +1,10 @@
 {
+  "radarSeal": {
+    "COMPRESSED": "Avantaj azaldı · canlı oranı kontrol edin",
+    "BELOW_FAIR": "Güncel adil oranın altında · canlı oranı kontrol edin",
+    "age": "{hours} sa. önce mühürlendi",
+    "prior": "+{count} önceki mühür"
+  },
   "radarHunter": {
     "purpose": "Adil fiyatları bulun ve kendi oranınızı kontrol edin. Bet2Invest/Tipstrr yalnızca mühürlü seçimleri izler.",
     "NEAR_TARGET": "Hedefe yakın",

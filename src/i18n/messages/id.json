@@ -1,4 +1,10 @@
 {
+  "radarSeal": {
+    "COMPRESSED": "Keunggulan menyempit · cek odds live",
+    "BELOW_FAIR": "Di bawah odds wajar saat ini · cek odds live",
+    "age": "Disegel {hours} jam lalu",
+    "prior": "+{count} segel sebelumnya"
+  },
   "radarHunter": {
     "purpose": "Cari harga wajar dan periksa odds Anda. Hanya pilihan tersegel masuk Bet2Invest/Tipstrr.",
     "NEAR_TARGET": "Mendekati target",

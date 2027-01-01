@@ -12,6 +12,17 @@ export function classifyRadarOutcome(sealed:boolean, playable:number, ev:number|
   return ev!==null && ev>=0 && ev<2 ? 'NEAR_TARGET' : 'BELOW_FAIR';
 }
 export function actionRank(tier:string,steam:string) { return tier==='SEALED'?0:tier==='NEAR_TARGET'||steam==='STEAMING_DOWN'?1:2; }
+const tierOrder = { SEALED: 0, NEAR_TARGET: 1, BELOW_FAIR: 2, OUT_OF_RANGE: 3 } as const;
+
+// Local user quotes only; never rank using historical seal EV or apply one side's quote to another.
+export function rankFixtureOutcomesByCurrentEv<T extends {
+  tier: keyof typeof tierOrder; currentRadarFair: number; candidateOdds?: number;
+}>(outcomes: readonly T[]): T[] {
+  const ev = ({ candidateOdds, currentRadarFair }: T) => candidateOdds !== undefined
+    && Number.isFinite(candidateOdds) && candidateOdds > 0 && Number.isFinite(currentRadarFair) && currentRadarFair > 0
+    ? candidateOdds / currentRadarFair - 1 : -Infinity;
+  return [...outcomes].sort((a,b) => ev(b)-ev(a) || tierOrder[a.tier]-tierOrder[b.tier]);
+}
 export function getSnapshotAgeStatus(iso:string,now:number) {
   const age=(now-Date.parse(iso))/3600000;
   return age>=0 && age<=6?'FRESH':age>6 && age<=18?'AGING':'STALE';

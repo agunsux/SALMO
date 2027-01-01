@@ -1,4 +1,10 @@
 {
+  "radarSeal": {
+    "COMPRESSED": "Vantaggio ridotto · verifica la quota live",
+    "BELOW_FAIR": "Sotto la quota equa attuale · verifica live",
+    "age": "Sigillato {hours} ore fa",
+    "prior": "+{count} sigilli precedenti"
+  },
   "radarHunter": {
     "purpose": "Trova prezzi equi e verifica le tue quote. Solo i pronostici sigillati arrivano su Bet2Invest/Tipstrr.",
     "NEAR_TARGET": "Vicino alla soglia",

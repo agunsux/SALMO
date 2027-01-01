@@ -4,6 +4,8 @@ import {unstable_cache} from 'next/cache';
 import {getUpcomingFairPriceFixtures} from '@/lib/ledger/fairPriceQueries';
 import {PUBLIC_FAIR_PRICE_LEAGUES} from '@/lib/markets/fairPrice';
 import {actionRank,classifyRadarOutcome,computeModelLean,computeSharpSteam} from './radarAnalytics';
+import {getPendingRadarSeals} from './pendingRadarSeals';
+import {matchesSealedOutcome,resolveSealedMatchForOutcome} from './sealMatching';
 
 type Obs={fixture_key:string;selection:string;line_key:string;observed_at:string;sharp_fair_odds:number;ev_vs_sharp_pct:number|null};
 const history=unstable_cache(async ():Promise<Obs[]>=>{
@@ -19,7 +21,8 @@ const history=unstable_cache(async ():Promise<Obs[]>=>{
   }
 },['radar-public-ml-history-v1'],{revalidate:120});
 export async function getRadarFeed(){
-  const [fixtures,obs]=await Promise.all([getUpcomingFairPriceFixtures(),history().catch(()=>[] as Obs[])]);
+  const [fixtures,obs,seals]=await Promise.all([getUpcomingFairPriceFixtures(),history().catch(()=>[] as Obs[]),getPendingRadarSeals().catch(()=>[])]);
+  const now=Date.now();
   const groups=new Map<string,Obs[]>(),id=(x:Pick<Obs,'fixture_key'|'selection'|'line_key'>)=>JSON.stringify([x.fixture_key,x.selection,x.line_key]);
   for(const o of obs){const k=id(o);if(!groups.has(k))groups.set(k,[]);groups.get(k)!.push(o);}
   return fixtures.map(f=>{
@@ -28,8 +31,9 @@ export async function getRadarFeed(){
       const ev=series.find(o=>Date.parse(o.observed_at)===stamp)?.ev_vs_sharp_pct??null;
       const prev=series.find(o=>stamp-Date.parse(o.observed_at)>=1800000);
       const steam=computeSharpSteam(r.sharp_fair_odds,prev?.sharp_fair_odds??null,prev?.observed_at??null,r.updated_at);
-      const tier=classifyRadarOutcome(r.status==='SIGNAL_ACTIVE'&&!!r.linked_pick_id,r.min_playable_odds,ev);
-      return {market:r.market,side:r.selection,line:r.line,fair:r.sharp_fair_odds,playable:r.min_playable_odds,strong:r.strong_value_odds,updated:r.updated_at,previous:prev?.sharp_fair_odds??null,steam,tier,rank:actionRank(tier,steam.label),lean:computeModelLean(r.model_prob_source,r.model_prob,r.sharp_fair_odds,r.selection)};
+      const seal=resolveSealedMatchForOutcome(seals.filter(s=>matchesSealedOutcome(r,s)),r.sharp_fair_odds,now);
+      const tier=classifyRadarOutcome(seal!==null,r.min_playable_odds,ev);
+      return {market:r.market,side:r.selection,line:r.line,fair:r.sharp_fair_odds,playable:r.min_playable_odds,strong:r.strong_value_odds,updated:r.updated_at,previous:prev?.sharp_fair_odds??null,steam,tier,rank:actionRank(tier,steam.label),lean:computeModelLean(r.model_prob_source,r.model_prob,r.sharp_fair_odds,r.selection),seal};
     });
     return {slug:f.slug,league_code:f.league_code,home:f.home_team,away:f.away_team,kickoff:f.kickoff_utc,updated:f.updated_at,rank:Math.min(...markets.map(r=>r.rank)),markets};
   }).sort((a,b)=>a.rank-b.rank||Date.parse(a.kickoff)-Date.parse(b.kickoff));
