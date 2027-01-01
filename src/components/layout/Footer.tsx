@@ -32,6 +32,7 @@ export const Footer: React.FC = () => {
               Core Markets
             </h4>
             <ul className="mt-3 space-y-2 text-xs text-[#8A93A0] dark:text-[#8A93A0] light:text-[#5A6270]">
+              <li><Link href="/en/mcp" className="hover:text-emerald-400 transition-colors">MCP</Link></li>
               <li>
                 <Link href="/asian-handicap" className="hover:text-emerald-400 transition-colors">
                   Asian Handicap

@@ -149,12 +149,12 @@ export async function callTool(name: string, args: unknown): Promise<unknown> {
   const a = args as JsonObject;
   if (name !== 'get_salmo_sample_signals' && Object.keys(a).length) throw new Error('arguments');
   if (name === 'get_salmo_league_catalog') return publicLeagueCatalog();
-  if (name === 'get_salmo_b2b_overview') return { ...publicOverview(), sample_url: 'https://salmo.dev/api/v1/signals/sample', b2b_url: 'https://salmo.dev/en/b2b', tiers_usd: { entry: 150, pro: '225–250', syndicate: 300 }, tiers_status: 'planned_gate_locked', b2b_api_enabled: process.env.B2B_API_ENABLED === 'true', validation: 'Pre-revenue forward test toward 150–200 settled picks; live feed returns 503 until provisioned.' };
+  if (name === 'get_salmo_b2b_overview') return { ...publicOverview(), sample_url: 'https://salmo.dev/api/v1/signals/sample', b2b_url: 'https://salmo.dev/en/b2b', tiers_status: 'pre_validation_reference_inactive', b2b_api_enabled: process.env.B2B_API_ENABLED === 'true', validation: 'Pre-revenue forward test toward 150–200 settled picks; live feed returns 503 until provisioned.' };
   if (name === 'get_salmo_sample_signals') {
     if (Object.keys(a).some((key) => !['limit', 'league_code'].includes(key)) || (a.limit !== undefined && (typeof a.limit !== 'number' || !Number.isFinite(a.limit))) || (a.league_code !== undefined && (typeof a.league_code !== 'string' || !codes.has(a.league_code)))) throw new Error('arguments');
     const { sample } = await getB2BProof();
     const limit = Math.max(1, Math.min(3, Math.floor(typeof a.limit === 'number' ? a.limit : 3)));
-    return { ...sample, records: sample.records.filter((row) => codes.has(row.league_code) && SETTLED.includes(row.result) && (!a.league_code || row.league_code === a.league_code)).slice(0, limit) };
+    return { ...sample, records: sample.records.filter((row) => codes.has(row.league_code) && SETTLED.includes(row.result) && (!a.league_code || row.league_code === a.league_code)).slice(0, limit).map(({ sharp_open_odds: _open, sharp_close_odds: _close, ...row }) => row) };
   }
   const [response, b2b, stats] = await Promise.all([getProof(), getB2BProof(), summary()]);
   if (!response.ok) throw new Error('unavailable');

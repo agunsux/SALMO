@@ -94,6 +94,27 @@ MODEL_VERSION = "live-dc-elo-bivariate-v1"
 POLICY_PATH = REPO_ROOT / "src/lib/archive/edgePolicyConfig.ts"
 logger = logging.getLogger(__name__)
 
+
+def _phase11k_log(event: str, **fields: object) -> None:
+    """Telemetry must never interrupt the scan, including on logging failure."""
+    try:
+        logger.warning('%s %s', event, ' '.join(f'{key}={value}' for key, value in fields.items()))
+    except Exception:
+        pass
+
+
+def _phase11k_error(stage: str, exc: Exception) -> None:
+    """Use an entirely redacted message: arbitrary provider errors can contain secrets."""
+    try:
+        tb = exc.__traceback__
+        while tb and tb.tb_next:
+            tb = tb.tb_next
+        location = f'{Path(tb.tb_frame.f_code.co_filename).name}:{tb.tb_lineno}' if tb else 'unknown:0'
+        _phase11k_log('PHASE11K_MATRIX_ERROR', stage=stage, error_type=type(exc).__name__,
+                      location=location, message='[redacted]')
+    except Exception:
+        pass
+
 # App-owned UUIDv8 prefixes distinguish successful production scan modes in the
 # existing ops table without repurposing model/policy fields or requiring DDL.
 SCAN_OPS_PREFIX = {"full": "5a1f0900", "ml-booster": "5a1f0901"}
@@ -662,6 +683,8 @@ def evaluate(
     inserted: List[dict] = []
     preview_picks: List[dict] = []
     phase11k_matrix_signals: List[dict] = []
+    phase11k_eligible = publish and data_provider == "oddspapi" and scan_mode == "full"
+    phase11k_collection_errors = 0
     league_counts: Counter = Counter()
     league_params = {}
 
@@ -715,7 +738,8 @@ def evaluate(
                         )
                     )
                 except Exception as exc:
-                    logger.warning('Phase11K shadow matrix collection skipped (%s)', type(exc).__name__)
+                    phase11k_collection_errors += 1
+                    _phase11k_error('collection', exc)
         for row in prices_for_fixture(
             quotes, grid, code, regime, pockets, weights, counts, params, metadata, timestamps[fid], scan_mode
         ):
@@ -806,7 +830,13 @@ def evaluate(
         try:
             write_matrix_signals(conn, phase11k_matrix_signals)
         except Exception as exc:
-            logger.warning('Phase11K shadow matrix write skipped (%s)', type(exc).__name__)
+            _phase11k_error('write', exc)
+
+    if phase11k_eligible:
+        _phase11k_log('PHASE11K_MATRIX_SUMMARY', signals=len(phase11k_matrix_signals),
+                      collection_errors=phase11k_collection_errors)
+    else:
+        _phase11k_log('PHASE11K_MATRIX_SKIP', reason='guard_not_eligible')
 
     return {
         "fixtures_scanned": len(fixtures),

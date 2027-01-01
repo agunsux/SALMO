@@ -3,11 +3,11 @@ import { callTool, tools, socialLinks } from '@/lib/mcp/salmoMcp';
 
 export const dynamic = 'force-dynamic';
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Accept, MCP-Protocol-Version' };
-const noStore = { ...cors, 'Cache-Control': 'no-store' };
+const noStore = { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 const salt = randomBytes(32).toString('hex');
 const limits = new Map<string, { minute: number; count: number }>();
 export function OPTIONS() { return new Response(null, { status: 204, headers: cors }); }
-export function GET() { return Response.json({ name: 'salmo-football-proof-mcp', transport: 'streamable-http', instructions: 'POST JSON-RPC 2.0 to /api/mcp', social: socialLinks, tools }, { headers: { ...cors, 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } }); }
+export function GET() { return Response.json({ name: 'salmo-football-proof-mcp', transport: 'streamable-http', instructions: 'POST JSON-RPC 2.0 to /api/mcp', docs_url: 'https://salmo.dev/en/api-docs', openapi_url: 'https://salmo.dev/openapi.json', social: socialLinks, tools }, { headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } }); }
 export async function POST(request: Request) {
   const now = Date.now();
   const day = new Date(now).toISOString().slice(0, 10);
@@ -38,5 +38,5 @@ export async function POST(request: Request) {
     try { const payload = await callTool(String(params.name ?? ''), params.arguments ?? {}); result = { content: [{ type: 'text', text: JSON.stringify(payload, null, 2) }], structuredContent: payload, isError: false }; }
     catch (e) { const reason = e instanceof Error ? e.message : ''; if (reason === 'unknown') return error(-32601, 'Method not found', message.id); if (reason === 'arguments') return error(-32602, 'Invalid params', message.id); return Response.json({ jsonrpc: '2.0', id: message.id, error: { code: -32603, message: 'Public data unavailable' } }, { status: 503, headers: noStore }); }
   } else return error(-32601, 'Method not found', message.id);
-  return Response.json({ jsonrpc: '2.0', id: message.id, result }, { headers: { ...cors, 'Cache-Control': 'no-store' } });
+  return Response.json({ jsonrpc: '2.0', id: message.id, result }, { headers: noStore });
 }

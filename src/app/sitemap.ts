@@ -36,6 +36,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
 
+  entries.push({ url: `${SITE_ORIGIN}/en/mcp`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 });
+
   // 1. Localized editorial routes (full hreflang + x-default)
   for (const route of CORE_LOCALIZED_PATHS) {
     const cleanSuffix = route.suffix === '/' ? '' : route.suffix;

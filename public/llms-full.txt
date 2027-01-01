@@ -1,0 +1,19 @@
+# SALMO.dev — Calibrated Football Probability Oracle
+
+SALMO.dev is a football probability research service, distinct from other uses of the name Salmo. It provides statistical calibration metrics and a SHA-256 verified research ledger. Research data is not a guarantee of profit or ROI.
+
+## Methodology
+Football estimates use Dixon-Coles and Elo modelling. Brier Score measures probabilistic calibration. Closing-line value (CLV) is reported separately for PIN and BFE benchmarks, never blended. SHA-256 seals support verification of the research ledger. No raw third-party bookmaker odds are supplied by the MCP sample tool.
+
+## Scope
+Eight public European leagues: E0, E1, I1, I2, D1 and T1 (Core); E2 and E3 (Pilot). Moneyline (1X2) is active; Asian Handicap is gated. O/U 2.5 is disabled/legacy and BTTS is shadow-only.
+
+## Read-only access
+Free read-only access during the 150–200 settled picks validation gate; direct B2B and paid tiers remain gated. Availability and metrics may vary.
+- https://salmo.dev/api/v1/proof
+- https://salmo.dev/api/v1/leagues
+- https://salmo.dev/api/v1/overview
+- https://salmo.dev/openapi.json
+- https://salmo.dev/api/mcp
+- https://salmo.dev/en/mcp
+- https://salmo.dev/en/ledger

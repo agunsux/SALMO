@@ -1,0 +1,12 @@
+{
+  "name": "dev.salmo/football-probability",
+  "title": "SALMO Football Probability Oracle",
+  "description": "DRAFT_SCHEMA_UNVERIFIED_OFFLINE: Read-only football probability research, calibration metrics and SHA-256 ledger evidence.",
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://salmo.dev/api/mcp"
+    }
+  ]
+}
