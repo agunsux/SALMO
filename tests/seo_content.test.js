@@ -202,7 +202,10 @@ describe('SALMO SEO Content Engine & Publishing System', () => {
     assert.ok(sitemapContent.includes('/blog'), 'Sitemap must include /blog');
 
     assert.ok(robotsContent.includes('sitemap.xml'), 'Robots must reference sitemap.xml');
-    assert.ok(robotsContent.includes("allow: '/'"), 'Robots must allow crawling');
+    assert.match(robotsContent, /userAgent:\s*['"]\*['"]/);
+    assert.match(robotsContent, /allow:\s*(?:['"]\/['"]|\[\s*['"]\/['"])/, 'Robots must allow crawling');
+    assert.match(robotsContent, /allow:\s*\[[^\]]*['"]\/api\/v1\/['"]/, 'Robots must allow API v1 crawling');
+    assert.match(robotsContent, /disallow:\s*\[[^\]]*['"]\/api\/['"][^\]]*['"]\/admin\/['"]/);
   });
 
   test('8. Strict production boundary: Core betting engines and contracts untouched', () => {
