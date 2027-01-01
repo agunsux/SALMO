@@ -3,7 +3,7 @@ import { BLOG_POSTS, isBlogPostPublished, getBlogPostPublishTimestamp } from '@/
 import { APP_LOCALES } from '@/i18n/locales';
 import { LAUNCH_BLOG_POSTS } from '@/lib/content/blogPosts';
 import { QUANT_GUIDES } from '@/lib/guides/quantGuides';
-import { ACTIVE_10_LEAGUES } from '@/lib/leagues/leagueCatalog';
+import { PUBLIC_PUBLISHED_LEAGUES } from '@/lib/leagues/leagueCatalog';
 import { listPublishedPickSlugs } from '@/lib/ledger/ledgerQueries';
 import { getActiveFairPriceSlugsForSitemap } from '@/lib/ledger/fairPriceQueries';
 import { buildHreflangMap, SITE_ORIGIN } from '@/lib/seo/metadata';
@@ -84,8 +84,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // 3. All 10 locales × 10 active European league hubs (100 URLs with full hreflang + x-default)
-  for (const league of ACTIVE_10_LEAGUES) {
+  // 3. All 10 locales × 8 publicly published European league hubs (80 URLs with full hreflang + x-default)
+  for (const league of PUBLIC_PUBLISHED_LEAGUES) {
     const suffix = `/leagues/${league.slug}`;
     const languages = buildHreflangMap(suffix);
     for (const locale of APP_LOCALES) {

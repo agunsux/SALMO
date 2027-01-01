@@ -74,7 +74,7 @@ test('executes sitemap offline without duplicate URLs or excluded leagues', asyn
     '@/i18n/locales': { APP_LOCALES: ['en', 'id'] },
     '@/lib/content/blogPosts': { LAUNCH_BLOG_POSTS: [] },
     '@/lib/guides/quantGuides': { QUANT_GUIDES: [] },
-    '@/lib/leagues/leagueCatalog': { ACTIVE_10_LEAGUES: [{ slug: 'england', policyTier: 'GO' }] },
+    '@/lib/leagues/leagueCatalog': { PUBLIC_PUBLISHED_LEAGUES: [{ code: 'E0', slug: 'england', policyTier: 'GO', group: 'POPULAR' }] },
     '@/lib/ledger/ledgerQueries': { listPublishedPickSlugs: async () => [] },
     '@/lib/ledger/fairPriceQueries': { getActiveFairPriceSlugsForSitemap: async () => [] },
     '@/lib/seo/metadata': { SITE_ORIGIN: 'https://salmo.dev', buildHreflangMap: () => ({}) },
@@ -86,10 +86,22 @@ test('executes sitemap offline without duplicate URLs or excluded leagues', asyn
     const urls = entries.map(entry => entry.url);
     assert.equal(urls.filter(url => url === 'https://salmo.dev/en/mcp').length, 1);
     assert.equal(new Set(urls).size, urls.length);
-    assert.doesNotMatch(JSON.stringify(entries), /\b(?:SC0|G1)\b/i);
+    assert.doesNotMatch(JSON.stringify(entries), /\b(?:SC0|G1)\b|scottish-premiership|super-league-greece/i);
   } finally {
     for (const key of Object.keys(overrides)) delete overrides[key];
     Object.assign(overrides, saved);
+  }
+});
+
+test('explicit 405 handlers on /api/mcp return Allow and UTF-8 charset', async () => {
+  const route = load('src/app/api/mcp/route');
+  for (const method of ['PUT', 'PATCH', 'DELETE']) {
+    const res = route[method]();
+    assert.equal(res.status, 405, method);
+    assert.equal(res.headers.get('allow'), 'GET, POST, OPTIONS', method);
+    assert.equal(res.headers.get('cache-control'), 'no-store', method);
+    assert.match(res.headers.get('content-type') || '', /application\/json;\s*charset=utf-8/i, method);
+    assert.deepEqual(await res.json(), { error: 'Method Not Allowed' }, method);
   }
 });
 

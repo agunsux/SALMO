@@ -4,9 +4,13 @@ import { callTool, tools, socialLinks } from '@/lib/mcp/salmoMcp';
 export const dynamic = 'force-dynamic';
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Accept, MCP-Protocol-Version' };
 const noStore = { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+const methodNotAllowed = () => Response.json({ error: 'Method Not Allowed' }, { status: 405, headers: { ...noStore, Allow: 'GET, POST, OPTIONS' } });
 const salt = randomBytes(32).toString('hex');
 const limits = new Map<string, { minute: number; count: number }>();
 export function OPTIONS() { return new Response(null, { status: 204, headers: cors }); }
+export function PUT() { return methodNotAllowed(); }
+export function PATCH() { return methodNotAllowed(); }
+export function DELETE() { return methodNotAllowed(); }
 export function GET() { return Response.json({ name: 'salmo-football-proof-mcp', transport: 'streamable-http', instructions: 'POST JSON-RPC 2.0 to /api/mcp', docs_url: 'https://salmo.dev/en/api-docs', openapi_url: 'https://salmo.dev/openapi.json', social: socialLinks, tools }, { headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } }); }
 export async function POST(request: Request) {
   const now = Date.now();

@@ -92,8 +92,8 @@ test('Homepage and Footer sync from leagueCatalog with honest Pilot and Shadow b
   assert.match(shellSrc, /Shadow · Private Observation/);
   assert.doesNotMatch(shellSrc, /La Liga|Ligue 1|Belgian Pro League/);
 
-  // Sitemap uses ACTIVE_10_LEAGUES
-  assert.match(sitemapSrc, /ACTIVE_10_LEAGUES/);
+  // Sitemap uses PUBLIC_PUBLISHED_LEAGUES (excluding shadow leagues)
+  assert.match(sitemapSrc, /PUBLIC_PUBLISHED_LEAGUES/);
 });
 
 test('Homepage live freshness: force-dynamic SSR, <= 60s server/HTTP cache, latestSealedAtUtc helper, and Soft-Gate no-store safety', () => {
