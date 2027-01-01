@@ -106,7 +106,15 @@ def test_oddspapi_skips_entire_scan_during_empty_week_with_zero_requests(monkeyp
     monkeypatch.setattr(scan.time, "sleep", lambda _: None)
     monkeypatch.setattr(providers, "send_admin_alert", lambda *_: False)
 
-    now = datetime.now(timezone.utc) + timedelta(minutes=30)
+    frozen_now = datetime(2026, 12, 18, 12, 0, 0, tzinfo=timezone.utc)
+
+    class _FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return frozen_now if tz is None else frozen_now.astimezone(tz)
+
+    monkeypatch.setattr(scan, "datetime", _FrozenDatetime)
+    now = frozen_now + timedelta(minutes=30)
     conn = _QuotaConn(op_used=36, toa_used=40)
     oddspapi_calls: list[str] = []
 
@@ -143,7 +151,15 @@ def test_oddspapi_packs_only_active_unsealed_leagues_into_single_batch(monkeypat
     monkeypatch.setattr(scan.time, "sleep", lambda _: None)
     monkeypatch.setattr(providers, "send_admin_alert", lambda *_: False)
 
-    now = datetime.now(timezone.utc) + timedelta(minutes=30)
+    frozen_now = datetime(2026, 12, 18, 12, 0, 0, tzinfo=timezone.utc)
+
+    class _FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return frozen_now if tz is None else frozen_now.astimezone(tz)
+
+    monkeypatch.setattr(scan, "datetime", _FrozenDatetime)
+    now = frozen_now + timedelta(minutes=30)
     ko = now + timedelta(hours=30)
 
     conn = _QuotaConn(
