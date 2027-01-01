@@ -52,6 +52,53 @@ export default async function LocalizedToolsPage({
 
       <QuantToolsView dict={dict} />
 
+      <section aria-label="Standalone SEO calculators" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Link
+          href={`/${locale}/calculators/clv`}
+          className="bento-card p-4 transition-colors hover:border-[var(--accent-terracotta)]"
+        >
+          <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+            {dict.phase13a.clvCalcTitle}
+          </p>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Closing Line Value &amp; auto de-vig →
+          </p>
+        </Link>
+        <Link
+          href={`/${locale}/calculators/no-vig`}
+          className="bento-card p-4 transition-colors hover:border-[var(--accent-terracotta)]"
+        >
+          <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+            {dict.phase13a.noVigCalcTitle}
+          </p>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Multiplicative, Power &amp; Shin (z*) →
+          </p>
+        </Link>
+        <Link
+          href={`/${locale}/calculators/kelly`}
+          className="bento-card p-4 transition-colors hover:border-[var(--accent-terracotta)]"
+        >
+          <p className="font-display text-sm font-bold text-[var(--text-primary)]">
+            {dict.phase13a.kellyCalcTitle}
+          </p>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Exact 5-outcome AH Kelly sizing →
+          </p>
+        </Link>
+        <Link
+          href={`/${locale}/calculators`}
+          className="bento-subtle flex flex-col justify-center p-4 transition-colors hover:border-[var(--accent-terracotta)]"
+        >
+          <p className="font-display text-sm font-bold text-[var(--accent-terracotta)]">
+            {dict.phase13a.footerAllCalcs} →
+          </p>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Open dedicated calculator hub
+          </p>
+        </Link>
+      </section>
+
       <aside className="bento-subtle flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
         <div>
           <p className="font-display text-lg font-bold text-[var(--text-primary)]">

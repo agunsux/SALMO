@@ -19,7 +19,7 @@ export function isPublicOpenAccess(
 }
 
 const ALWAYS_PUBLIC_PAGE_RE =
-  /^\/(en|es|pt-br|id|tr|it|de|fr|vi|th)\/(ledger|tennis(\/ledger)?|blog(\/[^/]+)?|guides(\/[^/]+)?|glossary|tools|disclaimer|pricing|radar|fixtures\/[^/]+)\/?$/i;
+  /^\/(en|es|pt-br|id|tr|it|de|fr|vi|th)\/(ledger|tennis(\/ledger)?|blog(\/[^/]+)?|guides(\/[^/]+)?|glossary|tools|disclaimer|pricing|radar|fixtures\/[^/]+|acceptable-use|terms|privacy|quickstart|changelog|status|coverage|compare|calculators(\/(clv|no-vig|kelly))?)\/?$/i;
 
 const OPEN_ACCESS_CACHEABLE_PAGE_RE =
   /^\/(en|es|pt-br|id|tr|it|de|fr|vi|th)(\/(picks|leagues\/[^/]+|match\/[^/]+))?\/?$/i;

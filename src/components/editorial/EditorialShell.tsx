@@ -183,6 +183,19 @@ export function EditorialShell({
     router.push('/' + segments.join('/'));
   }
 
+  function buildLocaleHref(nextLocale: AppLocale): string {
+    const segments = pathname.split('/').filter(Boolean);
+    if (segments.length >= 2 && segments[1] === 'mcp' && nextLocale !== 'en') {
+      return `/${nextLocale}`;
+    }
+    if (segments.length > 0 && (APP_LOCALES as readonly string[]).includes(segments[0])) {
+      segments[0] = nextLocale;
+    } else {
+      segments.unshift(nextLocale);
+    }
+    return '/' + segments.join('/');
+  }
+
   return (
     <div className="salmo-editorial-root flex min-h-screen">
       {/* Desktop Slim Left Navigation Rail (lg+) */}
@@ -476,142 +489,136 @@ export function EditorialShell({
           {children}
         </main>
 
-        {/* Calm Editorial Footer with Prominent Non-Gambling Independence Compliance */}
+        {/* Dino-Blueprint 5-Column B2B Footer */}
         <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-12">
           <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-10">
-            <div className="grid gap-10 md:grid-cols-4">
-              <div className="md:col-span-2">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[var(--text-primary)]">
+            <div className="grid gap-10 lg:grid-cols-12">
+              {/* Left Brand Column */}
+              <div className="lg:col-span-3 space-y-3">
+                <div className="flex flex-wrap items-center gap-2 text-[var(--text-primary)]">
                   <SalmoBrandLogo variant="footer" />
-                  <span className="font-quant text-[11px] text-[var(--text-secondary)]">
-                    {dict.phase11d.footerTagline}
-                  </span>
                 </div>
-                <p className="mt-4 max-w-md text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {dict.homeAiry.independenceTitle}. {dict.homeAiry.independenceBody}
+                <p className="font-quant text-[11px] font-semibold text-[var(--text-secondary)]">
+                  {dict.phase11d.footerTagline}
                 </p>
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-1 font-quant text-[11px] text-[var(--quant-positive)]">
-                    <ShieldCheck className="h-3.5 w-3.5" />
+                <p className="max-w-xs text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {dict.phase13a.footerSubtitle}
+                </p>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-1 font-quant text-[10px] text-[var(--quant-positive)]">
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>{dict.brand.badge}</span>
                   </span>
-                  <Link
-                    href={`/${locale}/disclaimer`}
-                    className="font-quant text-[11px] font-semibold text-[var(--accent-terracotta)] hover:underline"
-                  >
-                    {dict.nav.disclaimer} →
-                  </Link>
                 </div>
               </div>
 
-              <div>
-                <p className="font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-                  Platform
-                </p>
-                <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
-                  <li><Link href={`/${locale}/b2b`} className="hover:text-[var(--accent-terracotta)]">B2B API</Link></li>
-                  <li>
-                    <Link href={`/${locale}/picks`} className="hover:text-[var(--accent-terracotta)]">
-                      {dict.nav.picks}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href={`/${locale}/ledger`} className="hover:text-[var(--accent-terracotta)]">
-                      {dict.nav.ledger}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href={`/${locale}/tennis`} className="inline-flex items-center gap-1.5 hover:text-[var(--accent-terracotta)]">
-                      <span>{dict.nav.tennis}</span>
-                      <span className="rounded bg-[var(--accent-terracotta-soft)] px-1 py-0.5 font-quant text-[9px] font-bold uppercase text-[var(--accent-terracotta)]">
-                        BETA
-                      </span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href={`/${locale}/tennis/ledger`} className="hover:text-[var(--accent-terracotta)]">
-                      {dict.nav.tennisLedger}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href={`/${locale}/blog`} className="hover:text-[var(--accent-terracotta)]">
-                      {dict.nav.blog}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href={`/${locale}/guides`} className="hover:text-[var(--accent-terracotta)]">
-                      {dict.nav.guides}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href={`/${locale}/glossary`} className="hover:text-[var(--accent-terracotta)]">
-                      {dict.nav.glossary}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href={`/${locale}/tools`} className="hover:text-[var(--accent-terracotta)]">
-                      {dict.nav.toolsFooter}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href={`/${locale}/pricing`} className="hover:text-[var(--accent-terracotta)]">
-                      {dict.nav.pricing}
-                    </Link>
-                  </li>
-                </ul>
-              </div>
+              {/* 5 Clean Navigation Columns */}
+              <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-9 lg:grid-cols-5">
+                <div>
+                  <p className="font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                    {dict.phase13a.colCoverage}
+                  </p>
+                  <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]" data-testid="footer-active-leagues">
+                    <li><Link href={`/${locale}/coverage#e0`} className="hover:text-[var(--accent-terracotta)]">Premier League (E0)</Link></li>
+                    <li><Link href={`/${locale}/coverage#e1`} className="hover:text-[var(--accent-terracotta)]">Championship (E1)</Link></li>
+                    <li><Link href={`/${locale}/coverage#i1`} className="hover:text-[var(--accent-terracotta)]">Serie A (I1)</Link></li>
+                    <li><Link href={`/${locale}/coverage#d1`} className="hover:text-[var(--accent-terracotta)]">Bundesliga (D1)</Link></li>
+                    <li><Link href={`/${locale}/coverage`} className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-terracotta)]">{dict.phase13a.footerAllLeagues}</Link></li>
+                  </ul>
+                </div>
 
-              <div>
-                <p className="font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-                  {dict.nav.leagues} ({ACTIVE_10_LEAGUES.length})
-                </p>
-                <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-[var(--text-secondary)]" data-testid="footer-active-leagues">
-                  {PUBLIC_PUBLISHED_LEAGUES.map((lg) => (
-                    <li key={lg.code} className={`flex items-center gap-1 ${isCryptoRoute ? 'min-w-0 flex-wrap break-words' : ''}`}>
-                      <Link
-                        href={`/${locale}/leagues/${lg.slug}`}
-                        className="hover:text-[var(--accent-terracotta)]"
-                        title={
-                          lg.policyTier === 'PILOT_WATCHLIST'
-                            ? pilotTrackRecordLabel(locale)
-                            : 'Core GO · Live'
-                        }
-                      >
-                        <span translate="no" className="notranslate">{lg.name}</span>
-                      </Link>
-                      {lg.policyTier === 'PILOT_WATCHLIST' && (
-                        <span className="rounded bg-[var(--accent-terracotta-soft)] px-1 py-0.5 font-quant text-[9px] font-bold uppercase text-[var(--accent-terracotta)]">
-                          {pilotTrackRecordLabel(locale)}
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                  {SHADOW_OBSERVATION_LEAGUES.map((lg) => (
-                    <li key={lg.code} className="flex items-center gap-1">
-                      <Link
-                        href={`/${locale}/leagues/${lg.slug}`}
-                        className="text-[var(--text-tertiary)] hover:text-[var(--accent-terracotta)]"
-                        title="Shadow · Private Observation"
-                      >
-                        <span translate="no" className="notranslate">{lg.name}</span>
-                      </Link>
-                      <span className="rounded bg-[var(--bg-subtle)] px-1 py-0.5 font-quant text-[9px] font-semibold uppercase text-[var(--text-tertiary)]">
-                        SHADOW
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <div>
+                  <p className="font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                    {dict.phase13a.colBenchmarks}
+                  </p>
+                  <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
+                    <li><Link href={`/${locale}/ledger`} className="hover:text-[var(--accent-terracotta)]">{dict.nav.ledger}</Link></li>
+                    <li><Link href={`/${locale}/radar`} className="hover:text-[var(--accent-terracotta)]">{dict.phase11.radarTitle}</Link></li>
+                    <li><Link href={`/${locale}/coverage#benchmarks`} className="hover:text-[var(--accent-terracotta)]">{dict.phase13a.footerPinnacleBfeClv}</Link></li>
+                    <li><Link href={`/${locale}/tennis/ledger`} className="hover:text-[var(--accent-terracotta)]">{dict.nav.tennisLedger}</Link></li>
+                  </ul>
+                </div>
+
+                <div>
+                  <p className="font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                    {dict.phase13a.colDevelopers}
+                  </p>
+                  <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
+                    <li><Link href={`/${locale}/quickstart`} className="hover:text-[var(--accent-terracotta)]">{dict.phase13a.footerQuickstart}</Link></li>
+                    <li><Link href="/en/mcp" className="hover:text-[var(--accent-terracotta)]">{dict.phase13a.footerMcpServer}</Link></li>
+                    <li><Link href={`/${locale}/api-docs`} className="hover:text-[var(--accent-terracotta)]">{dict.phase13a.footerApiDocs}</Link></li>
+                    <li><Link href={`/${locale}/changelog`} className="hover:text-[var(--accent-terracotta)]">{dict.phase13a.footerChangelog}</Link></li>
+                    <li><a href="/openapi.json" className="hover:text-[var(--accent-terracotta)]">OpenAPI 3.1</a></li>
+                    <li><a href="/llms.txt" className="hover:text-[var(--accent-terracotta)]">llms.txt</a></li>
+                  </ul>
+                </div>
+
+                <div>
+                  <p className="font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                    {dict.phase13a.colResources}
+                  </p>
+                  <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
+                    <li><Link href={`/${locale}/compare`} className="hover:text-[var(--accent-terracotta)]">{dict.phase13a.footerCompare}</Link></li>
+                    <li><Link href={`/${locale}/calculators/clv`} className="hover:text-[var(--accent-terracotta)]">{dict.phase13a.footerClvCalc}</Link></li>
+                    <li><Link href={`/${locale}/calculators/no-vig`} className="hover:text-[var(--accent-terracotta)]">{dict.phase13a.footerNoVigCalc}</Link></li>
+                    <li><Link href={`/${locale}/calculators/kelly`} className="hover:text-[var(--accent-terracotta)]">{dict.phase13a.footerKellyCalc}</Link></li>
+                    <li><Link href={`/${locale}/calculators`} className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-terracotta)]">{dict.phase13a.footerAllCalcs}</Link></li>
+                  </ul>
+                </div>
+
+                <div>
+                  <p className="font-quant text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                    {dict.phase13a.colCompany}
+                  </p>
+                  <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
+                    <li><Link href={`/${locale}/b2b`} className="hover:text-[var(--accent-terracotta)]">{dict.phase13a.footerB2bPilot}</Link></li>
+                    <li><Link href={`/${locale}/status`} className="hover:text-[var(--accent-terracotta)]">{dict.phase13a.footerStatus}</Link></li>
+                    <li><a href="mailto:admin@salmo.dev" className="hover:text-[var(--accent-terracotta)]">{dict.phase13a.footerSupport}</a></li>
+                    <li><a href={X_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-terracotta)]">X: {X_HANDLE}</a></li>
+                    <li><a href={TELEGRAM_BOT_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-terracotta)]">Telegram: {TELEGRAM_BOT_HANDLE}</a></li>
+                    <li><TelegramLink dict={dict} /></li>
+                  </ul>
+                </div>
               </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-[var(--text-secondary)]">
-              <a href={X_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--text-primary)] hover:underline">X / Twitter: {X_HANDLE}</a>
-              <a href={TELEGRAM_BOT_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--text-primary)] hover:underline">Telegram Bot: {TELEGRAM_BOT_HANDLE}</a>
-              <TelegramLink dict={dict} />
-            </div>
-            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-6 font-quant text-[11px] text-[var(--text-tertiary)]">
+            {/* Open Crawlable 10-Locale Language Switcher */}
+            <nav
+              aria-label="Language switcher"
+              data-testid="footer-locale-switcher"
+              className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border-hairline)] pt-6 text-xs"
+            >
+              {APP_LOCALES.map((loc) => {
+                const isCurrent = loc === locale;
+                return (
+                  <Link
+                    key={loc}
+                    href={buildLocaleHref(loc)}
+                    hrefLang={LOCALE_META[loc].hreflang}
+                    translate="no"
+                    className={`notranslate whitespace-nowrap transition-colors ${
+                      isCurrent
+                        ? 'font-semibold text-[var(--accent-terracotta)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline'
+                    }`}
+                  >
+                    {LOCALE_META[loc].nativeName}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Bottom Legal Bar */}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-hairline)] pt-6 font-quant text-[11px] text-[var(--text-tertiary)]">
               <span>© {new Date().getFullYear()} {dict.footer.rights.split(/(SALMO)/g).map((part, index) => part === 'SALMO' ? <span key={index} translate="no" className="notranslate">{part}</span> : part)}</span>
-              <span>18+ · Independent Analytics Only · Not a Gambling Site · Zero Bookmaker Affiliation</span>
+              <span>{dict.phase13a.footerNotice}</span>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Link href={`/${locale}/terms`} className="hover:text-[var(--text-primary)] hover:underline">{dict.phase13a.footerTerms}</Link>
+                <span aria-hidden="true">·</span>
+                <Link href={`/${locale}/privacy`} className="hover:text-[var(--text-primary)] hover:underline">{dict.phase13a.footerPrivacy}</Link>
+                <span aria-hidden="true">·</span>
+                <Link href={`/${locale}/acceptable-use`} className="hover:text-[var(--text-primary)] hover:underline">{dict.phase13a.footerAcceptableUse}</Link>
+              </div>
             </div>
           </div>
         </footer>
@@ -748,11 +755,16 @@ export function EditorialShell({
                   {dict.nav.leagues} (10)
                 </p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  {ACTIVE_10_LEAGUES.map((lg) => (
+                  {PUBLIC_PUBLISHED_LEAGUES.map((lg) => (
                     <Link
                       key={lg.code}
                       href={`/${locale}/leagues/${lg.slug}`}
                       onClick={() => setMobileOpen(false)}
+                      title={
+                        lg.policyTier === 'PILOT_WATCHLIST'
+                          ? pilotTrackRecordLabel(locale)
+                          : 'Core GO · Live'
+                      }
                       className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] text-[var(--text-primary)]"
                     >
                       <span><span translate="no" className="notranslate">{lg.name}</span></span>
@@ -761,11 +773,20 @@ export function EditorialShell({
                           {pilotTrackRecordLabel(locale)}
                         </span>
                       )}
-                      {lg.policyTier === 'SHADOW' && (
-                        <span className="rounded bg-[var(--bg-subtle)] px-1 font-quant text-[9px] font-semibold uppercase text-[var(--text-tertiary)]">
-                          SHADOW
-                        </span>
-                      )}
+                    </Link>
+                  ))}
+                  {SHADOW_OBSERVATION_LEAGUES.map((lg) => (
+                    <Link
+                      key={lg.code}
+                      href={`/${locale}/leagues/${lg.slug}`}
+                      onClick={() => setMobileOpen(false)}
+                      title="Shadow · Private Observation"
+                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11px] text-[var(--text-tertiary)]"
+                    >
+                      <span><span translate="no" className="notranslate">{lg.name}</span></span>
+                      <span className="rounded bg-[var(--bg-subtle)] px-1 font-quant text-[9px] font-semibold uppercase text-[var(--text-tertiary)]">
+                        SHADOW
+                      </span>
                     </Link>
                   ))}
                 </div>

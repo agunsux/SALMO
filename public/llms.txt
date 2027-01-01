@@ -2,7 +2,7 @@
 
 SALMO is a quantitative European football pricing pipeline using Dixon-Coles and Elo, a pre-kickoff SHA-256 sealed ledger, and separate unblended CLV benchmarks versus sharp close.
 
-Public scope: 10 registered European leagues, 8 public active leagues (6 Core GO: Premier League E0, Championship E1, Serie A I1, Serie B I2, Bundesliga D1, Super Lig T1; 2 Pilot: EFL League One E2, EFL League Two E3 — Pilot - Building Track Record). Active public markets: Moneyline 1X2 and gated Asian Handicap. O/U 2.5 is disabled/legacy and BTTS is shadow-only; neither is an active public product.
+Public scope: 10 registered European leagues, 8 public active leagues (6 Core GO: Premier League E0, Championship E1, Serie A I1, Serie B I2, Bundesliga D1, Super Lig T1; 2 Pilot: EFL League One E2, EFL League Two E3 - Pilot - Building Track Record). Active public markets: Moneyline 1X2 and gated Asian Handicap. O/U 2.5 is disabled/legacy and BTTS is shadow-only; neither is an active public product.
 
 This is a pre-revenue forward test targeting 150-200 settled picks. The paid live endpoint /api/v1/signals returns HTTP 503 during the validation gate.
 
@@ -24,3 +24,18 @@ Analytics-only: SALMO-derived calibration outputs; zero raw third-party bookmake
 - Derived proof: https://salmo.dev/api/v1/proof
 - Public league catalog: https://salmo.dev/api/v1/leagues
 - Developer overview: https://salmo.dev/api/v1/overview
+
+## Trust, Coverage, Calculators & Compliance
+
+- Quickstart (curl, Python, mcp.json): https://salmo.dev/en/quickstart
+- Public coverage & benchmarks: https://salmo.dev/en/coverage
+- Live system & pipeline status: https://salmo.dev/en/status
+- Changelog & model discipline: https://salmo.dev/en/changelog
+- Objective comparisons: https://salmo.dev/en/compare
+- Quant calculator hub: https://salmo.dev/en/calculators
+  - CLV calculator: https://salmo.dev/en/calculators/clv
+  - No-Vig calculator (Shin / Power / Multiplicative): https://salmo.dev/en/calculators/no-vig
+  - Fractional Kelly & Quarter-Line AH calculator: https://salmo.dev/en/calculators/kelly
+- Acceptable Use Policy: https://salmo.dev/en/acceptable-use
+- Terms of Service: https://salmo.dev/en/terms
+- Privacy Policy: https://salmo.dev/en/privacy
