@@ -1,45 +1,53 @@
 'use client';
-
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { ArrowUpRight, Search, ShieldCheck } from 'lucide-react';
-import { formatMarketSelection } from '@/lib/markets/marketLabels';
-import { marketSpreadTier, PUBLIC_FAIR_PRICE_LEAGUES } from '@/lib/markets/fairPrice';
-import type { FairPriceFixture } from '@/lib/ledger/fairPriceQueries';
-import { getDictionary, type AppLocale } from '@/i18n/locales';
+import {useState} from 'react';
+import {getDictionary,type AppLocale} from '@/i18n/locales';
+import {formatMarketSelection} from '@/lib/markets/marketLabels';
+import {checkBookieOdds,PUBLIC_FAIR_PRICE_LEAGUES} from '@/lib/markets/fairPrice';
+import type {RadarCard} from '@/lib/radar/radarFeed';
+import {deriveEquivalentMarkets,getSnapshotAgeStatus,nextRefresh} from '@/lib/radar/radarAnalytics';
 
-const LEAGUE_NAMES: Record<string, string> = { E0: 'Premier League', E1: 'Championship', E2: 'League One', E3: 'League Two', I1: 'Serie A', I2: 'Serie B', D1: 'Bundesliga', T1: 'Süper Lig' };
-const dateFormat = (date: string, locale: string, timeZone: string) => new Intl.DateTimeFormat(locale, { timeZone, weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(date));
-
-export function FairPriceRadar({ fixtures, locale }: { fixtures: FairPriceFixture[]; locale: AppLocale }) {
-  const t = getDictionary(locale).phase11;
-  const [league, setLeague] = useState('ALL');
-  const [search, setSearch] = useState('');
-  const visible = useMemo(() => fixtures.filter(fixture => (league === 'ALL' || fixture.league_code === league)
-    && `${fixture.home_team} ${fixture.away_team}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())), [fixtures, league, search]);
-  return <div className="space-y-6">
-    <header className="relative overflow-hidden rounded-[2rem] border border-[var(--border-hairline)] bg-[radial-gradient(ellipse_at_92%_12%,rgba(191,102,72,.16),transparent_43%),var(--bg-surface)] p-6 sm:p-10">
-      <div className="relative max-w-3xl"><span className="font-quant text-[10px] font-semibold uppercase tracking-[.2em] text-[var(--accent-terracotta)]"><span translate="no" className="notranslate">SALMO</span> / Market desk · Football · 01</span>
-        <h1 className="font-display mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">{t.radarTitle}</h1>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">A quiet screen for sharp-benchmarked Moneyline and Asian Handicap. Derived <span translate="no" className="notranslate">SALMO</span> prices only—no third-party bookmaker quote boards.</p>
-        <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3 py-2 font-quant text-[10px] text-[var(--text-secondary)]"><ShieldCheck className="h-3.5 w-3.5 text-[var(--quant-positive)]"/>8 public leagues · archive-model labels shown only when verified</div>
-      </div>
-    </header>
-    <section className="space-y-4" aria-label="Fair-price fixtures">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-quant text-xs text-[var(--text-secondary)]"><strong className="text-[var(--text-primary)]">{visible.length}</strong> {t.fixturesMonitored} <span className="text-[var(--text-tertiary)]">/ {fixtures.length} total</span></p>
-        <label className="relative"><Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[var(--text-tertiary)]"/><input value={search} onChange={event => setSearch(event.target.value)} placeholder={t.search} aria-label={t.search} className="min-h-10 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] pl-9 pr-3 text-sm outline-none focus:border-[var(--accent-terracotta)] sm:w-52"/></label>
-      </div>
-      <div className="flex gap-2 overflow-x-auto pb-1" aria-label="Filter by league">
-        {['ALL', ...PUBLIC_FAIR_PRICE_LEAGUES].map(code => <button key={code} type="button" onClick={() => setLeague(code)} aria-pressed={league === code} className={`shrink-0 rounded-full border px-3 py-1.5 font-quant text-[10px] transition-colors ${league === code ? 'border-[var(--accent-terracotta)] bg-[var(--accent-terracotta)] text-white' : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}>{code === 'ALL' ? t.allLeagues : LEAGUE_NAMES[code]}</button>)}
-      </div>
-      {visible.length === 0 ? <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-12 text-center"><span className="font-quant text-[10px] uppercase tracking-[.18em] text-[var(--accent-terracotta)]">{t.derivedOnly}</span><h2 className="font-display mt-3 text-xl font-bold">{fixtures.length === 0 ? t.empty : t.noMatches}</h2><p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">{fixtures.length === 0 ? `${t.emptyNote} ${t.nextScan}` : t.retry}</p></div> : <div className="grid gap-4 lg:grid-cols-2">{visible.map((fixture, index) => <article key={fixture.fixture_key} className="group min-w-0 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 transition-colors hover:border-[var(--border-strong)] sm:p-5" style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}>
-        <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-quant text-[10px] font-semibold uppercase tracking-[.12em] text-[var(--accent-terracotta)]"><span translate="no" className="notranslate">{LEAGUE_NAMES[fixture.league_code] ?? fixture.league_code}</span></span><span className="font-quant text-[10px] text-[var(--text-tertiary)]">WIB {dateFormat(fixture.kickoff_utc, locale, 'Asia/Jakarta')} · UTC {dateFormat(fixture.kickoff_utc, 'en-GB', 'UTC')}</span></div>
-        <div className="mt-3 flex items-center gap-2 font-display text-lg font-bold leading-snug"><span className="min-w-0 break-words"><span translate="no" className="notranslate">{fixture.home_team}</span> <span className="font-normal text-[var(--text-tertiary)]">vs</span> <span translate="no" className="notranslate">{fixture.away_team}</span></span><Link href={`/${locale}/fixtures/${fixture.slug}`} aria-label={`Inspect ${fixture.home_team} versus ${fixture.away_team}`} className="ml-auto shrink-0 rounded-full border border-[var(--border-hairline)] p-2 text-[var(--accent-terracotta)] hover:bg-[var(--accent-terracotta-soft)]"><ArrowUpRight className="h-4 w-4"/></Link></div>
-        <div className="mt-4 divide-y divide-[var(--border-hairline)]">{fixture.markets.map(row => <div key={`${row.market}:${row.selection}:${row.line_key}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-3 first:pt-0 last:pb-0"><div className="min-w-0"><p className="truncate text-xs font-semibold">{formatMarketSelection(row.market, locale, row.selection, row.line)}</p><p className="mt-1 break-words font-quant text-[10px] text-[var(--text-tertiary)]">Fair <span translate="no" className="notranslate">{row.sharp_fair_odds.toFixed(2)}</span> · Playable <span translate="no" className="notranslate">{row.min_playable_odds.toFixed(2)}</span> · +5% <span translate="no" className="notranslate">{row.strong_value_odds.toFixed(2)}</span></p></div><span className={`max-w-40 rounded-full px-2 py-1 font-quant text-[9px] font-semibold ${row.status === 'SIGNAL_ACTIVE' ? 'bg-[var(--quant-positive-soft)] text-[var(--quant-positive)]' : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'}`}><span translate="no" className="notranslate">{row.status === 'SIGNAL_ACTIVE' ? 'SEALED' : `WAIT · ${row.min_playable_odds.toFixed(2)}`}</span></span></div>)}</div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3 font-quant text-[10px] text-[var(--text-tertiary)]"><span>Spread · {marketSpreadTier(fixture.markets[0]?.soft_median_spread_pct).replace('_', ' ')}</span><time dateTime={fixture.updated_at}>{t.updated} {dateFormat(fixture.updated_at, 'en-GB', 'UTC')} UTC</time></div>
-      </article>)}</div>}
-      <p className="text-[11px] leading-relaxed text-[var(--text-tertiary)]">{t.derivedOnly} {t.disclaimer}</p>
-    </section>
-  </div>;
+const box='min-w-0 space-y-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4';
+const field='max-w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 py-1.5';
+const time=(iso:string,locale:string)=>new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'short',timeZone:'UTC'}).format(new Date(iso))+' UTC';
+const age=(iso:string,now:number,locale:string)=>new Intl.RelativeTimeFormat(locale).format(-Math.floor((now-Date.parse(iso))/3600000),'hour');
+function Card({f:fixture,locale,now,highlight}:{f:RadarCard;locale:AppLocale;now:number;highlight:boolean}){
+  const f=fixture;
+  const {phase11:t,radarHunter:h}=getDictionary(locale);
+  const [index,setIndex]=useState(0),[input,setInput]=useState('');
+  const ml=f.markets.filter(r=>r.market==='ML');
+  const sides=['HOME','DRAW','AWAY'].map(s=>ml.find(r=>r.side===s));
+  const derived=sides.every(r=>r && r.updated===sides[0]?.updated)?deriveEquivalentMarkets(sides[0]!.fair,sides[1]!.fair,sides[2]!.fair):[];
+  const choices=[...ml.map(r=>({side:formatMarketSelection(r.market,locale,r.side),fair:r.fair,push:0,updated:r.updated})),...derived.map(d=>({...d,updated:sides[0]!.updated}))];
+  const choice=choices[index]??choices[0],result=checkBookieOdds(Number(input.replace(',','.')),choice?.fair??0);
+  function row(r:RadarCard['markets'][number]){return <div key={`${r.market}:${r.side}:${r.line}`} className="border-t border-[var(--border-hairline)] py-2 text-xs">
+    <div className="flex flex-wrap items-baseline justify-between gap-1"><b>{formatMarketSelection(r.market,locale,r.side,r.line)}</b><span className={r.rank===0?'text-emerald-500':r.rank===1?'text-amber-500':'text-[var(--text-tertiary)]'}>{r.tier==='SEALED'?t.sealed:h[r.tier]}</span></div>
+    <p className="my-1 font-quant">{t.fairOdds} {r.fair.toFixed(2)} · {t.playable} {r.playable.toFixed(2)} · +5% {r.strong.toFixed(2)}</p>
+    {r.tier==='NEAR_TARGET'&&<p>{t.watch} {r.playable.toFixed(2)}</p>}
+    {r.market==='ML'&&<p title={t.derivedOnly} className={r.steam.label==='STEAMING_DOWN'?'text-emerald-500':r.steam.label==='DRIFTING_UP'?'text-amber-500':'text-[var(--text-secondary)]'}>{h[r.steam.label]} {r.previous!==null&&r.steam.deltaPct!==null&&`${r.previous.toFixed(2)} → ${r.fair.toFixed(2)} (${r.steam.deltaPct.toFixed(1)}%)`}</p>}
+    {r.lean&&<p>{h.lean}: +{r.lean.leanPp.toFixed(1)} pp</p>}</div>;}
+  return <article className={`${box} ${highlight&&result.verdict==='PLAYABLE'?'ring-2 ring-emerald-500':''}`}>
+    <div className="flex flex-wrap justify-between gap-2 font-quant text-xs"><span translate="no" className="notranslate">{fixture.league_code}</span><time>{time(f.kickoff,locale)}</time></div>
+    <h2 className="break-words font-display text-xl"><Link href={`/${locale}/fixtures/${f.slug}`}><span translate="no" className="notranslate">{f.home} · {f.away}</span> ↗</Link></h2>
+    {f.markets.filter(r=>r.rank<2).sort((a,b)=>a.rank-b.rank).map(row)}
+    {(['BELOW_FAIR','OUT_OF_RANGE'] as const).map(tier=>{const rows=f.markets.filter(r=>r.rank===2&&r.tier===tier);return rows.length>0&&<details key={tier} className={tier==='OUT_OF_RANGE'?'text-[var(--text-secondary)]':''}><summary>{h[tier]} ({rows.length})</summary>{rows.map(row)}</details>;})}
+    {derived.length>0&&<details><summary>DNB · 1X / X2 / 12</summary><p className="my-2 text-xs">{h.derived}</p>{derived.map(d=><p key={d.side} className="text-xs">{d.side} · {t.fairOdds} {d.fair.toFixed(2)} · +2% {d.playable.toFixed(2)} · +5% {d.strong.toFixed(2)}</p>)}</details>}
+    {choice&&<details><summary>{t.checkerTitle}</summary><div className="mt-2 grid gap-2 text-sm"><label>{t.outcome} <select className={field} value={index} onChange={e=>setIndex(Number(e.target.value))}>{choices.map((c,i)=><option key={c.side} value={i}>{c.side}</option>)}</select></label>
+    <label>{t.yourOdds} <input className={field} inputMode="decimal" value={input} placeholder="2.45" onChange={e=>setInput(e.target.value)}/></label>
+    {input&&<output aria-live="polite" className={result.verdict==='PLAYABLE'?'text-emerald-500':result.verdict==='MARGINAL'?'text-amber-500':'text-[var(--text-secondary)]'}>{t[result.verdict]} {result.evPct!==null&&`${result.evPct>=0?'+':''}${result.evPct.toFixed(2)}%`} {choice.push>0&&result.evPct!==null&&`${h.conditional} ${(result.evPct*(1-choice.push)).toFixed(2)}%`}</output>}
+    {result.verdict==='PLAYABLE'&&getSnapshotAgeStatus(choice.updated,now)!=='FRESH'&&<p>{age(choice.updated,now,locale)} · {h.verify}</p>}</div></details>}
+  </article>;
+}
+export function FairPriceRadar({fixtures,locale,now}:{fixtures:RadarCard[];locale:AppLocale;now:number}){
+  const {phase11:t,radarHunter:h}=getDictionary(locale);const [league,setLeague]=useState('ALL'),[search,setSearch]=useState(''),[highlight,setHighlight]=useState(false);
+  const visible=fixtures.filter(f=>(league==='ALL'||league===f.league_code)&&`${f.home} ${f.away}`.toLowerCase().includes(search.trim().toLowerCase()));
+  const latest=fixtures.map(f=>f.updated).sort().at(-1), status=getSnapshotAgeStatus(latest??'',now),next=nextRefresh(now);
+  const card=(f:RadarCard)=><Card key={f.slug} f={f} now={now} locale={locale} highlight={highlight}/>;
+  return <section className="space-y-4"><header className={box}><span translate="no" className="notranslate font-quant text-xs">SALMO / 1X2</span><h1 className="font-display text-4xl font-bold">{t.radarTitle}</h1><p>{h.purpose}</p></header>
+    {latest&&<aside className={`${box} ${status==='STALE'?'border-amber-500':status==='AGING'?'text-amber-600':'text-[var(--text-secondary)]'}`}>{t.updated}: {age(latest,now,locale)}. {status==='AGING'?h.verify:status==='STALE'?h.stale:''} {status==='STALE'&&next&&`${h.next}: ${time(next,locale)}`}</aside>}
+    <div className="flex flex-wrap gap-2">{['ALL',...PUBLIC_FAIR_PRICE_LEAGUES].map(code=><button className={field} key={code} aria-pressed={league===code} onClick={()=>setLeague(code)}>{code==='ALL'?t.allLeagues:code}</button>)}</div>
+    <div className="flex flex-wrap items-center gap-3"><input className={field} aria-label={t.search} placeholder={t.search} value={search} onChange={e=>setSearch(e.target.value)}/><label><input type="checkbox" checked={highlight} onChange={e=>setHighlight(e.target.checked)}/> {h.highlight}</label><span>{visible.length} {t.fixturesMonitored}</span></div>
+    {!visible.length&&<p>{fixtures.length?t.noMatches:t.empty}</p>}{visible.filter(f=>f.rank<2).map(card)}
+    {visible.some(f=>f.rank===2)&&<details key={search.trim()?'search':'browse'} open={search.trim()?true:undefined}><summary>{h.all} ({visible.filter(f=>f.rank===2).length})</summary><div className="mt-3 grid gap-3">{visible.filter(f=>f.rank===2).map(card)}</div></details>}
+    <footer className="text-xs">{t.derivedOnly} {t.disclaimer}</footer></section>;
 }

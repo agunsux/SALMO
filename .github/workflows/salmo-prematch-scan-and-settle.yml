@@ -62,6 +62,8 @@ on:
     #   the 80-85% slot (201-212 & 401-425) and stops at 85% so >= 15% buffer stays intact.
     # Full Multi-Market Scan (OddsPapi, <=18 req/scan across 3 batches, 2x/wk = ~162-180/250 req/mo, 0-credit radar skip)
     # Friday 08:17 UTC (15:17 WIB): Weekend main slate (4d window)
+    - cron: '17 14 * * 5'
+    - cron: '17 9 * * 6'
     - cron: '17 8 * * 5'
     # Saturday 08:17 UTC (15:17 WIB): Weekend Saturday/Sunday/Monday refresh (4d window, shares 08:17 slot with Fri for CF 4-trigger budget)
     - cron: '17 8 * * 6'
@@ -159,6 +161,9 @@ jobs:
           python-version: '3.12'
       - name: Install scanner & archive dependencies
         run: pip install -r pipelines/archive/requirements.txt -r pipelines/scanner/requirements.txt
+      - name: Weekend radar ML refresh (Friday 21:17 / Saturday 16:17 WIB)
+        if: github.event.schedule == '17 14 * * 5' || github.event.schedule == '17 9 * * 6'
+        run: python pipelines/scanner/run_7day_scan.py --days 3 --mode ml-booster --provider the_odds_api --max-calls 8
       - name: Run scheduled Weekend Main Full Scan (Fri 08:17 UTC / 15:17 WIB, 96h window, up to 3 batches)
         if: github.event.schedule == '17 8 * * 5' && vars.EXPANSION_SHADOW_ENABLED != 'true'
         run: python pipelines/scanner/run_7day_scan.py --days 4 --mode full --provider auto --max-calls 18

@@ -1,4 +1,22 @@
 {
+  "radarHunter": {
+    "purpose": "Faire Quoten finden und eigene Quoten prüfen. Nur versiegelte Tipps gehen an Bet2Invest/Tipstrr.",
+    "NEAR_TARGET": "Nahe am Ziel",
+    "BELOW_FAIR": "Unter fairem Wert / beobachtet",
+    "OUT_OF_RANGE": "Außerhalb der Spanne",
+    "STEAMING_DOWN": "Quote sinkt ↓",
+    "DRIFTING_UP": "Quote steigt ↑",
+    "STABLE": "Unverändert",
+    "NEW": "Neu",
+    "all": "Alle beobachteten Spiele",
+    "verify": "Vor dem Einsatz prüfen: aktuelle Pinnacle-Quote ≈ faire Quote.",
+    "stale": "Veraltet: nur nutzen, wenn Pinnacle die spielbare Schwelle nicht übersteigt.",
+    "next": "Nächste Abfrage",
+    "lean": "Vorteil laut Archivmodell — kein versiegelter Tipp",
+    "derived": "Aus SALMO-1X2 berechnet; das Register erfasst nur ML und gefiltertes AH.",
+    "conditional": "DNB: EV ohne Remis; je Ersteinsatz:",
+    "highlight": "Spielbare Quoten markieren"
+  },
   "thirdPartyMirrors": {
     "ledgerTitle": "Unabhängige Verifizierung durch Dritte",
     "b2bTitle": "Externes Audit und unabhängige Vergleichsprofile",

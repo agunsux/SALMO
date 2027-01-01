@@ -1,4 +1,22 @@
 {
+  "radarHunter": {
+    "purpose": "Busca precios justos y comprueba tus cuotas. Solo los pronósticos sellados llegan a Bet2Invest/Tipstrr.",
+    "NEAR_TARGET": "Cerca del objetivo",
+    "BELOW_FAIR": "Por debajo del valor / en seguimiento",
+    "OUT_OF_RANGE": "Fuera de rango",
+    "STEAMING_DOWN": "Baja ↓",
+    "DRIFTING_UP": "Sube ↑",
+    "STABLE": "Estable",
+    "NEW": "Nuevo",
+    "all": "Todos los partidos seguidos",
+    "verify": "Verifica que Pinnacle en vivo no supere la cuota justa.",
+    "stale": "Datos antiguos: usa solo si Pinnacle no supera el umbral jugable.",
+    "next": "Próxima revisión",
+    "lean": "Ventaja del modelo histórico — no es un pronóstico sellado",
+    "derived": "Derivado del 1X2 de SALMO; el registro cubre ML y AH filtrado.",
+    "conditional": "DNB: EV sin empates; por unidad inicial:",
+    "highlight": "Resaltar cuotas jugables"
+  },
   "thirdPartyMirrors": {
     "ledgerTitle": "Verificación independiente por terceros",
     "b2bTitle": "Auditoría externa y registros independientes",

@@ -8,11 +8,17 @@ function scan(scan_mode, days, max_calls) {
     provider: scan_mode === 'full' ? 'oddspapi' : 'auto' }];
 }
 
+function weekendBooster() {
+  return [FOOTBALL, { ...production, mode: 'scan', scan_mode: 'ml-booster', provider: 'the_odds_api', days: '3', max_calls: '8' }];
+}
+
 const SLOTS = new Map([
   ['23:17', [FOOTBALL, { ...production, mode: 'settle' }]],
   ['03:23', [TENNIS, { external_cron: 'true', mode: 'both', dry_run: 'false' }]],
   ['5/08:17', scan('full', '4', '18')],
   ['6/08:17', scan('full', '4', '18')],
+  ['5/14:17', weekendBooster()],
+  ['6/09:17', weekendBooster()],
   ['2/09:17', scan('ml-booster', '3', '8')],
   ['4/09:17', scan('ml-booster', '4', '8')],
   ['0/09:17', scan('ml-booster', '3', '8')],
@@ -25,8 +31,8 @@ export function resolveSlot({ cron, scheduledTime }) {
   const group = {
     '17 23 * * *': ['23:17', false],
     '23 3 * * *': ['03:23', false],
-    '17 8 * * FRI,SAT': ['08:17', true],
-    '17 9 * * TUE,THU,SUN': ['09:17', true],
+    '17 8,14 * * FRI,SAT': [hhmm === '14:17' ? '14:17' : '08:17', true],
+    '17 9 * * TUE,THU,SAT,SUN': ['09:17', true],
   }[cron];
   if (!group || group[0] !== hhmm) return null;
   return SLOTS.get(group[1] ? `${planned.getUTCDay()}/${hhmm}` : hhmm) ?? null;
@@ -65,6 +71,8 @@ export async function dispatch(slot, env, send = globalThis.fetch) {
 export default {
   async scheduled(controller, env) {
     const slot = resolveSlot(controller);
+    // The combined weekend trigger also wakes on Saturday afternoon; no dispatch then.
+    if (!slot && controller.cron === '17 8,14 * * FRI,SAT' && new Date(controller.scheduledTime).getUTCDay() === 6 && new Date(controller.scheduledTime).toISOString().slice(11, 16) === '14:17') return;
     if (!slot) throw new Error('Unsupported dispatcher cron slot');
     const target = env.DISPATCH_TEST_ONLY === 'true' ? [FOOTBALL, { dispatch_test: 'true' }] : slot;
     const status = await dispatch(target, env);

@@ -50,7 +50,7 @@ ODDSPAPI_SCHEDULED_WEEKDAYS = frozenset({4, 5})  # Fri, Sat
 PAID_STAGE1_MIN_BUDGET = 10000
 PAID_STAGE1_ODDSPAPI_SCHEDULED_WEEKDAYS = frozenset({1, 2, 3, 4, 5, 6})  # Tue..Sun (6x/wk)
 PAID_STAGE1_MAX_CALLS_PER_RUN = 30
-THE_ODDS_API_SCHEDULED_WEEKDAYS = frozenset({1, 3, 6})  # Tue, Thu, Sun
+THE_ODDS_API_SCHEDULED_WEEKDAYS = frozenset({1, 3, 4, 5, 6})  # Tue, Thu, Fri, Sat, Sun
 # Published league priority tiers for throttling (Core GO + Public Pilot before Shadow)
 _PUBLISHED_HIGH_DISPARITY = frozenset({"I1", "T1", "E1", "I2", "E2", "E3"})
 _PUBLISHED_POPULAR = frozenset({"E0", "D1"})
@@ -313,6 +313,10 @@ def compute_throttle_plan(
     elapsed_pct = (today.day / days_in_month) * 100.0
 
     safe_budget = max(1, int(budget))
+    # Leave room for tennis and settlement in five-weekend months. The new
+    # Fri/Sat boosters use all eight public slots at low usage, seven after 15%.
+    if provider == "the_odds_api" and safe_budget <= 500 and used >= safe_budget * 0.15 and today.weekday() in (4, 5):
+        base_max_calls = min(base_max_calls, 7)
     effective_stop_pct = scanner_hard_stop_pct if scanner_hard_stop_pct is not None else hard_stop_pct
     effective_scanner_cap = (
         scanner_cap if scanner_cap is not None else (safe_budget * effective_stop_pct) // 100

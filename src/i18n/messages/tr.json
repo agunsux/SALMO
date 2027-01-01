@@ -1,4 +1,22 @@
 {
+  "radarHunter": {
+    "purpose": "Adil fiyatları bulun ve kendi oranınızı kontrol edin. Bet2Invest/Tipstrr yalnızca mühürlü seçimleri izler.",
+    "NEAR_TARGET": "Hedefe yakın",
+    "BELOW_FAIR": "Adil fiyatın altında / izleniyor",
+    "OUT_OF_RANGE": "Aralık dışında",
+    "STEAMING_DOWN": "Oran düşüyor ↓",
+    "DRIFTING_UP": "Oran yükseliyor ↑",
+    "STABLE": "Sabit",
+    "NEW": "Yeni",
+    "all": "İzlenen tüm maçlar",
+    "verify": "Bahisten önce güncel Pinnacle oranının adil oranı aşmadığını doğrulayın.",
+    "stale": "Eski veri: yalnızca Pinnacle oynanabilir eşiği aşmadıysa kullanın.",
+    "next": "Sonraki tarama",
+    "lean": "Arşiv modeli avantajı — mühürlü seçim değildir",
+    "derived": "SALMO 1X2 üzerinden hesaplanır; kayıt yalnızca ML ve filtrelenmiş AH içerir.",
+    "conditional": "DNB: beraberlik hariç EV; ilk bahis başına:",
+    "highlight": "Oynanabilir oranları vurgula"
+  },
   "thirdPartyMirrors": {
     "ledgerTitle": "Bağımsız üçüncü taraf doğrulaması",
     "b2bTitle": "Dış denetim ve bağımsız karşılaştırma kayıtları",

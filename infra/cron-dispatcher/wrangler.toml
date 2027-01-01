@@ -7,7 +7,7 @@ preview_urls = false
 [triggers]
 # Cloudflare weekday numbering differs from GitHub; use named weekdays.
 # Keep at 4 triggers so account-wide Free limit (5) leaves room for existing account trigger.
-crons = ["17 23 * * *", "23 3 * * *", "17 8 * * FRI,SAT", "17 9 * * TUE,THU,SUN"]
+crons = ["17 23 * * *", "23 3 * * *", "17 8,14 * * FRI,SAT", "17 9 * * TUE,THU,SAT,SUN"]
 
 [observability]
 enabled = true

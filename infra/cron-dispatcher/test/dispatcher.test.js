@@ -5,8 +5,8 @@ import worker, { dispatch, resolveSlot } from '../src/index.js';
 
 const football = 'salmo-prematch-scan-and-settle.yml';
 const tennis = 'salmo-tennis-beta.yml';
-const booster = '17 9 * * TUE,THU,SUN';
-const weekendFull = '17 8 * * FRI,SAT';
+const booster = '17 9 * * TUE,THU,SAT,SUN';
+const weekendFull = '17 8,14 * * FRI,SAT';
 const prod = { external_cron: 'true', live_preview: 'false', core_only: 'false' };
 const scan = (scan_mode, provider, days, max_calls) => [football, { ...prod, mode: 'scan', scan_mode, provider, days, max_calls }];
 const cases = [
@@ -16,6 +16,8 @@ const cases = [
   [weekendFull, '2026-12-19T08:17:00Z', scan('full', 'oddspapi', '4', '18')],
   [booster, '2026-12-15T09:17:00Z', scan('ml-booster', 'auto', '3', '8')],
   [booster, '2026-12-17T09:17:00Z', scan('ml-booster', 'auto', '4', '8')],
+  [weekendFull, '2026-12-18T14:17:00Z', scan('ml-booster', 'the_odds_api', '3', '8')],
+  [booster, '2026-12-19T09:17:00Z', scan('ml-booster', 'the_odds_api', '3', '8')],
   [booster, '2026-12-20T09:17:00Z', scan('ml-booster', 'auto', '3', '8')],
 ];
 const env = { GITHUB_DISPATCH_TOKEN: 'unit-test-only' };

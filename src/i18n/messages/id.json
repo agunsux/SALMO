@@ -1,4 +1,22 @@
 {
+  "radarHunter": {
+    "purpose": "Cari harga wajar dan periksa odds Anda. Hanya pilihan tersegel masuk Bet2Invest/Tipstrr.",
+    "NEAR_TARGET": "Mendekati target",
+    "BELOW_FAIR": "Di bawah wajar / dipantau",
+    "OUT_OF_RANGE": "Di luar rentang",
+    "STEAMING_DOWN": "Memendek ↓",
+    "DRIFTING_UP": "Memanjang ↑",
+    "STABLE": "Stabil",
+    "NEW": "Baru",
+    "all": "Semua laga terpantau",
+    "verify": "Pastikan Pinnacle langsung ≈ harga wajar sebelum bertaruh.",
+    "stale": "Data lama: gunakan hanya jika Pinnacle langsung tidak melebihi ambang layak.",
+    "next": "Pemindaian berikutnya",
+    "lean": "Keunggulan model arsip — bukan pilihan tersegel",
+    "derived": "Turunan 1X2 SALMO; buku besar hanya mencatat ML dan AH tersaring.",
+    "conditional": "DNB: EV tanpa seri; per taruhan awal:",
+    "highlight": "Sorot yang layak"
+  },
   "thirdPartyMirrors": {
     "ledgerTitle": "Verifikasi Independen Pihak Ketiga",
     "b2bTitle": "Audit Eksternal & Cermin Independen",

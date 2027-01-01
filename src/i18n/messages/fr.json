@@ -1,4 +1,22 @@
 {
+  "radarHunter": {
+    "purpose": "Repérez les prix justes et testez vos cotes. Seuls les paris scellés vont sur Bet2Invest/Tipstrr.",
+    "NEAR_TARGET": "Proche du seuil",
+    "BELOW_FAIR": "Sous la juste cote / suivi",
+    "OUT_OF_RANGE": "Hors plage",
+    "STEAMING_DOWN": "En baisse ↓",
+    "DRIFTING_UP": "En hausse ↑",
+    "STABLE": "Inchangé",
+    "NEW": "Nouveau",
+    "all": "Tous les matchs suivis",
+    "verify": "Vérifiez que la cote Pinnacle actuelle ne dépasse pas la juste cote.",
+    "stale": "Données anciennes : à utiliser seulement si Pinnacle ne dépasse pas le seuil jouable.",
+    "next": "Prochain relevé",
+    "lean": "Avantage du modèle historique — pas un pari scellé",
+    "derived": "Calculé sur le 1X2 SALMO ; le registre suit uniquement ML et AH filtré.",
+    "conditional": "DNB : EV hors nuls ; par mise initiale :",
+    "highlight": "Surligner les cotes jouables"
+  },
   "thirdPartyMirrors": {
     "ledgerTitle": "Vérification indépendante par des tiers",
     "b2bTitle": "Audit externe et registres indépendants",

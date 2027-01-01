@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getDictionary, normalizeLocale } from '@/i18n/locales';
-import { getUpcomingFairPriceFixtures } from '@/lib/ledger/fairPriceQueries';
+import { getRadarFeed } from '@/lib/radar/radarFeed';
 import { buildLocalizedMetadata } from '@/lib/seo/metadata';
 import { FairPriceRadar } from '@/components/editorial/FairPriceRadar';
 
@@ -15,6 +15,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function RadarPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
   const locale = normalizeLocale(raw);
-  const fixtures = await getUpcomingFairPriceFixtures();
-  return <FairPriceRadar fixtures={fixtures} locale={locale} />;
+  const fixtures = await getRadarFeed();
+  return <FairPriceRadar now={Date.now()} fixtures={fixtures} locale={locale} />;
 }

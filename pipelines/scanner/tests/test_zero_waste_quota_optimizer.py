@@ -356,3 +356,16 @@ def test_30_day_full_month_quota_simulation_never_exhausts_and_protects_settleme
     assert toa_stress <= 400, f"The Odds API scanner exceeded 80% cap: {toa_stress}/500"
     assert op_settlement_total == 0
     assert toa_settlement_total > 0
+
+
+def test_weekend_radar_thirty_day_envelope():
+    from datetime import timedelta
+    weekdays = providers.THE_ODDS_API_SCHEDULED_WEEKDAYS
+    assert weekdays == {1, 3, 4, 5, 6}
+    days = [date(2027, 1, 1) + timedelta(days=i) for i in range(30)]
+    slots = sum(d.weekday() in weekdays for d in days)
+    # Scenario envelope, not a bound on unscheduled failover or settlement demand.
+    realistic = slots * 6 + 30 * 3
+    scheduled_stress = sum(providers.compute_throttle_plan(0, 500, provider="the_odds_api", today_utc=d, base_max_calls=8).effective_max_calls for d in days if d.weekday() in weekdays) + 30 * 4
+    assert realistic <= 280 and scheduled_stress <= 320
+    print(f"30d: {slots} boosters, realistic={realistic}, scheduled stress={scheduled_stress}")

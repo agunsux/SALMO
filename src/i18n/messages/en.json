@@ -1,4 +1,22 @@
 {
+  "radarHunter": {
+    "purpose": "Find fair prices and check your own odds. Only sealed picks go to Bet2Invest/Tipstrr.",
+    "NEAR_TARGET": "Near target",
+    "BELOW_FAIR": "Below fair / monitoring",
+    "OUT_OF_RANGE": "Outside price range",
+    "STEAMING_DOWN": "Shortening ↓",
+    "DRIFTING_UP": "Lengthening ↑",
+    "STABLE": "Stable",
+    "NEW": "New",
+    "all": "All monitored fixtures",
+    "verify": "Verify live Pinnacle ≈ fair before placing.",
+    "stale": "Stale: use only if live Pinnacle has not moved above playable.",
+    "next": "Next scheduled scan",
+    "lean": "Archive model edge — not a sealed pick",
+    "derived": "Derived from SALMO 1X2; the ledger tracks ML and gated AH only.",
+    "conditional": "DNB: EV excludes draws; per initial stake:",
+    "highlight": "Highlight playable"
+  },
   "thirdPartyMirrors": {
     "ledgerTitle": "Independent 3rd-Party Verification",
     "b2bTitle": "External Audit & Independent Mirrors",

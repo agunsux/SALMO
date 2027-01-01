@@ -1,4 +1,22 @@
 {
+  "radarHunter": {
+    "purpose": "Tìm giá hợp lý và kiểm tra tỷ lệ của bạn. Chỉ lựa chọn đã niêm phong mới đến Bet2Invest/Tipstrr.",
+    "NEAR_TARGET": "Gần mục tiêu",
+    "BELOW_FAIR": "Dưới giá hợp lý / đang theo dõi",
+    "OUT_OF_RANGE": "Ngoài phạm vi",
+    "STEAMING_DOWN": "Giá giảm ↓",
+    "DRIFTING_UP": "Giá tăng ↑",
+    "STABLE": "Ổn định",
+    "NEW": "Mới",
+    "all": "Tất cả trận đang theo dõi",
+    "verify": "Trước khi cược, kiểm tra giá Pinnacle hiện tại không vượt giá hợp lý.",
+    "stale": "Dữ liệu cũ: chỉ dùng khi giá Pinnacle chưa vượt ngưỡng có thể cược.",
+    "next": "Lần quét kế tiếp",
+    "lean": "Lợi thế theo mô hình lưu trữ — không phải lựa chọn đã niêm phong",
+    "derived": "Suy ra từ 1X2 của SALMO; sổ chỉ ghi ML và AH đã lọc.",
+    "conditional": "DNB: EV không tính hòa; trên tiền cược ban đầu:",
+    "highlight": "Làm nổi bật giá có thể cược"
+  },
   "thirdPartyMirrors": {
     "ledgerTitle": "Xác minh độc lập từ bên thứ ba",
     "b2bTitle": "Kiểm toán bên ngoài và hồ sơ đối chiếu độc lập",

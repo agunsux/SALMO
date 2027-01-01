@@ -1,4 +1,22 @@
 {
+  "radarHunter": {
+    "purpose": "Trova prezzi equi e verifica le tue quote. Solo i pronostici sigillati arrivano su Bet2Invest/Tipstrr.",
+    "NEAR_TARGET": "Vicino alla soglia",
+    "BELOW_FAIR": "Sotto il valore equo / monitorato",
+    "OUT_OF_RANGE": "Fuori intervallo",
+    "STEAMING_DOWN": "In calo ↓",
+    "DRIFTING_UP": "In aumento ↑",
+    "STABLE": "Invariata",
+    "NEW": "Nuova",
+    "all": "Tutte le partite monitorate",
+    "verify": "Verifica che Pinnacle in diretta non superi la quota equa.",
+    "stale": "Dati datati: usa solo se Pinnacle non supera la soglia giocabile.",
+    "next": "Prossimo controllo",
+    "lean": "Vantaggio del modello storico — non è un pronostico sigillato",
+    "derived": "Derivato da 1X2 SALMO; il registro segue solo ML e AH filtrato.",
+    "conditional": "DNB: EV senza pareggi; per puntata iniziale:",
+    "highlight": "Evidenzia quote giocabili"
+  },
   "thirdPartyMirrors": {
     "ledgerTitle": "Verifica indipendente di terze parti",
     "b2bTitle": "Audit esterno e registri indipendenti",
