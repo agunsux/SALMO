@@ -5,9 +5,14 @@ import { pilotTrackRecordLabel } from '@/i18n/pilotTrackRecord';
 import { useEffect, useMemo, useState } from 'react';
 import { isTrackableFootballPick } from '@/lib/member/trackerMath';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowUpDown, Flame, Lock, SlidersHorizontal } from 'lucide-react';
 import type { LedgerPick } from '@/lib/ledger/ledgerQueries';
 import type { LockedPick } from '@/lib/ledger/softGate';
+import type {
+  HomepageSanitizedLockedPick,
+  HomepageSanitizedPick,
+} from '@/lib/ledger/homepageRscSanitizer';
 import { getLatestPickWaveIds, isLatestWavePick } from '@/lib/ledger/latestPickWave';
 import { buildMatchSlug } from '@/lib/ledger/matchSlug';
 import { formatKickoffWib } from '@/lib/ledger/formatKickoffWib';
@@ -37,6 +42,19 @@ const DEFAULT_WEEKLY_RECAP: WeeklySettlementRecap = {
 type TierMode = 'HIGH_CONFIDENCE' | 'ALL';
 type MarketTab = 'ALL' | 'ML' | 'AH' | 'OU' | 'BTTS';
 type GroupTab = 'ALL' | 'HIGH_DISPARITY' | 'POPULAR';
+type EditorialPickRow = LedgerPick | HomepageSanitizedPick;
+type EditorialLockedPickRow = LockedPick | HomepageSanitizedLockedPick;
+
+function isFullLedgerPick(pick: EditorialPickRow): pick is LedgerPick {
+  return (
+    'best_odds' in pick &&
+    typeof pick.best_odds === 'number' &&
+    'best_bookmaker' in pick &&
+    typeof pick.best_bookmaker === 'string' &&
+    'seal_payload' in pick &&
+    typeof pick.seal_payload === 'string'
+  );
+}
 
 export function EditorialPicksView({
   locale,
@@ -54,8 +72,8 @@ export function EditorialPicksView({
 }: {
   locale: AppLocale;
   dict: EditorialDictionary;
-  picks: LedgerPick[];
-  lockedPicks?: LockedPick[];
+  picks: EditorialPickRow[];
+  lockedPicks?: EditorialLockedPickRow[];
   latestWaveIds?: string[];
   settledByLeague?: Record<string, number>;
   previewMode?: boolean;
@@ -66,12 +84,14 @@ export function EditorialPicksView({
   radarCount?: number;
 }) {
   const { oddsFormat } = useEditorial();
+  const router = useRouter();
   const [tier, setTier] = useState<TierMode>('ALL');
   const [market, setMarket] = useState<MarketTab>('ALL');
   const [group, setGroup] = useState<GroupTab>('ALL');
   const [sortBy, setSortBy] = useState<'KICKOFF' | 'EV'>('KICKOFF');
   const [activePick, setActivePick] = useState<LedgerPick | null>(null);
-  const bookmakers = useBookmakerPreferences(picks, !previewMode);
+  const fullPicks = useMemo(() => picks.filter(isFullLedgerPick), [picks]);
+  const bookmakers = useBookmakerPreferences(fullPicks, !previewMode);
   const [myLeagues, setMyLeagues] = useState(false);
   const [preferences, setPreferences] = useState<string[] | null>(null);
   const [tracked, setTracked] = useState<Record<string, boolean>>({});
@@ -134,6 +154,7 @@ export function EditorialPicksView({
 
   const previewLimit = openAccess ? 6 : 2;
   const unlockedRows = previewMode ? filtered.slice(0, previewLimit) : filtered;
+  const hasFullExecution = unlockedRows.some(isFullLedgerPick);
   const remainingPreviewCount = previewMode ? Math.max(0, filtered.length - previewLimit) : 0;
   const lockedCount = previewMode && !openAccess
     ? Math.max(lockedPicks.length, Math.max(0, filtered.length - 2))
@@ -253,7 +274,9 @@ export function EditorialPicksView({
             <div className="col-span-2 text-right">
               <TermTooltip termId="devig-fair-odds" locale={locale} label={dict.picks.colSharpFair} glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink} />
             </div>
-            <div className="col-span-2 text-right">{dict.picks.colBestSoft}</div>
+            <div className="col-span-2 text-right">
+              {hasFullExecution ? dict.picks.colBestSoft : dict.picks.inspectMath}
+            </div>
             <div className="col-span-1 text-right">
               <TermTooltip termId="ev" locale={locale} label={dict.picks.colEv} glossaryLinkLabel={dict.glossaryPage.fullGlossaryLink} />
             </div>
@@ -278,7 +301,13 @@ export function EditorialPicksView({
                 >
                 <button
                   type="button"
-                  onClick={() => setActivePick(p)}
+                  onClick={() => {
+                    if (isFullLedgerPick(p)) {
+                      setActivePick(p);
+                    } else {
+                      router.push(`/${locale}/match/${buildMatchSlug(p)}`);
+                    }
+                  }}
                   className="grid w-full grid-cols-1 gap-3 px-5 py-4 text-left transition-colors hover:bg-[var(--bg-subtle)] md:grid-cols-12 md:items-center"
                 >
                   {/* Match & Kickoff */}
@@ -369,19 +398,30 @@ export function EditorialPicksView({
                     </div>
                   </div>}
 
-                  {/* Best Soft */}
+                  {/* Best Soft (full execution rows) or Derived Proof CTA (sanitized homepage preview) */}
                   {previewMode && <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 md:col-span-2 md:block md:text-right">
                     <span className="text-[11px] text-[var(--text-secondary)] md:hidden">
-                      {dict.picks.colBestSoft}
+                      {isFullLedgerPick(p) ? dict.picks.colBestSoft : dict.picks.inspectMath}
                     </span>
-                    <div>
-                      <span className="font-quant text-sm font-bold text-[var(--accent-terracotta)]">
-                        <span translate="no" className="notranslate">{formatOdds(p.best_odds, oddsFormat)}</span>
-                      </span>
-                      <span className="ml-1.5 rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-quant text-[10px] uppercase text-[var(--text-secondary)] md:ml-0 md:mt-0.5 md:inline-block">
-                        <span translate="no" className="notranslate">{p.best_bookmaker}</span>
-                      </span>
-                    </div>
+                    {isFullLedgerPick(p) ? (
+                      <div>
+                        <span className="font-quant text-sm font-bold text-[var(--accent-terracotta)]">
+                          <span translate="no" className="notranslate">{formatOdds(p.best_odds, oddsFormat)}</span>
+                        </span>
+                        <span className="ml-1.5 rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-quant text-[10px] uppercase text-[var(--text-secondary)] md:ml-0 md:mt-0.5 md:inline-block">
+                          <span translate="no" className="notranslate">{p.best_bookmaker}</span>
+                        </span>
+                      </div>
+                    ) : (
+                      <div>
+                        <span className="font-quant text-xs font-semibold text-[var(--accent-terracotta)]">
+                          {dict.matchPage.viewProofLink}
+                        </span>
+                        <span className="ml-1.5 block font-quant text-[10px] uppercase text-[var(--text-tertiary)] md:ml-0">
+                          1.00 U Flat
+                        </span>
+                      </div>
+                    )}
                   </div>}
 
                   {/* +EV Pill */}
@@ -403,8 +443,8 @@ export function EditorialPicksView({
                     </span>
                   </div>
                 </button>
-                {!previewMode && <ExecutionStrip pick={p} locale={locale} selected={bookmakers.selected} now={bookmakers.now} />}
-                {member && !previewMode && isTrackableFootballPick(p) && <button type="button" disabled={!preferences || busy[p.pick_id]}
+                {!previewMode && isFullLedgerPick(p) && <ExecutionStrip pick={p} locale={locale} selected={bookmakers.selected} now={bookmakers.now} />}
+                {member && !previewMode && isFullLedgerPick(p) && isTrackableFootballPick(p) && <button type="button" disabled={!preferences || busy[p.pick_id]}
                   aria-pressed={Boolean(tracked[p.pick_id])} onClick={() => void toggleTrack(p.pick_id)}
                   className="mt-2 rounded-full border border-[var(--border-strong)] px-3 py-1.5 text-xs font-semibold disabled:opacity-50">
                   {tracked[p.pick_id] ? `✓ ${dict.dashboard.tracked}` : `+ ${dict.dashboard.track}`}

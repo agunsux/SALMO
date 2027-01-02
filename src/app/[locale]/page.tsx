@@ -13,6 +13,10 @@ import { getDictionary, normalizeLocale } from '@/i18n/locales';
 import { detectCountryFromHeaders, getPppPricing } from '@/lib/pricing/pppEngine';
 import { getSafeLedgerBundle } from '@/lib/ledger/safeLedgerData';
 import {
+  sanitizeHomepageLockedPicks,
+  sanitizeHomepageOpenPicks,
+} from '@/lib/ledger/homepageRscSanitizer';
+import {
   computeWeeklySettlementRecap,
   extractRecentMarketDrift,
 } from '@/lib/ledger/marketIntelligence';
@@ -73,8 +77,10 @@ export default async function LocalizedHomePage({
   const fullSlateUnlocked = openAccess || Boolean(member);
   const latestWaveIds = Array.from(getLatestPickWaveIds(upcomingPicks));
   const gatedUpcoming = softGate(upcomingPicks, fullSlateUnlocked);
-  const openUpcoming = gatedUpcoming.filter(isOpenPick);
-  const lockedUpcoming = gatedUpcoming.filter((p): p is LockedPick => p.isLocked);
+  const openUpcoming = sanitizeHomepageOpenPicks(gatedUpcoming.filter(isOpenPick));
+  const lockedUpcoming = sanitizeHomepageLockedPicks(
+    gatedUpcoming.filter((p): p is LockedPick => p.isLocked)
+  );
   const hcCount = upcomingPicks.filter((p) => p.confidence_tier === 'HIGH_CONFIDENCE').length;
   const latestSealedLabel = latestSealedAtUtc
     ? `${new Intl.DateTimeFormat('en-GB', {
